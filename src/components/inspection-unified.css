@@ -1,0 +1,95 @@
+.pixel-world.cartoon-ui .inspection-visual { border-radius: 22px; background: #e4e9cf; border: 2px solid #a6b18a; }
+.pixel-world.cartoon-ui :is(.condition-verdict, .condition-scores>div, .authenticity-panel, .pristine-note, .repair-history) { border-radius: 16px; }
+.pixel-world.cartoon-ui .inspection-face-switch { border-radius: 999px; }
+.pixel-world.cartoon-ui .inspection-face-switch button { border-radius: 999px; }
+.pixel-world.cartoon-ui .card-3d-scene { border-radius: 20px; background: #d6debf; isolation: isolate; }
+.card-3d-scene.with-loupe { cursor: crosshair; }
+.card-3d-scene.with-loupe:active { cursor: grabbing; }
+.card-3d-focus-anchor { position: absolute; width: 1px; height: 1px; translate: -.5px -.5px; opacity: 0; pointer-events: none; }
+.pixel-world.cartoon-ui .inspection-3d-lens {
+  border: 2px solid #fff4c7; border-radius: 50%; background: #d6debf;
+  box-shadow: 0 0 0 3px #5c7759, 0 5px 0 #344f4140;
+  overflow: visible; contain: layout; transform-origin: 0 0;
+}
+.inspection-3d-lens:after {
+  content: ''; position: absolute; width: 12px; height: 42px; right: -6px; bottom: -28px;
+  border: 2px solid #4c644d; border-radius: 4px 4px 8px 8px; background: #a28659;
+  transform: rotate(-38deg); transform-origin: top center; z-index: -1;
+}
+.inspection-3d-glass { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #d6debf; }
+.card-corner-anchor { position:absolute; width:0; height:0; pointer-events:none; }
+.loupe-sampling-plane, .loupe-artwork {
+  position:absolute;
+  inset:0 auto auto 0;
+  transform-origin:0 0;
+  pointer-events:none;
+}
+.loupe-artwork > div, .loupe-artwork .condition-card { position:absolute; inset:0; width:100%; height:100%; }
+.inspection-3d-lens[data-face="front"] [data-loupe-art="back"],
+.inspection-3d-lens[data-face="back"] [data-loupe-art="front"] { display:none; }
+.card-3d-solid .card-3d-face { backface-visibility:visible; -webkit-backface-visibility:visible; }
+.card-3d-solid[data-visible-face="front"] .card-3d-back,
+.card-3d-solid[data-visible-face="back"] .card-3d-front { visibility:hidden; }
+.pixel-world.cartoon-ui .inspection-visual:has(.card-3d-viewer) { display:grid; grid-template-columns:minmax(0,1fr); align-content:center; }
+.inspection-art-credit { min-height:24px; }
+.pixel-world.cartoon-ui .inspection-visual .card-3d-scene {
+  width:clamp(235px,calc((100svh - 295px) * .88),430px);
+  max-width:100%;
+}
+.inspection-records { display:grid; gap:0; list-style:none; padding:0; margin:0 0 12px; }
+.inspection-records li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 3px; border-bottom:1px solid #9aab8970; font-size:12px; }
+.inspection-records small { color:#586a50; font-size:10px; }
+.inspection-3d-projection {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center;
+  perspective: 1000px; perspective-origin: 50% 50%; transform-origin: 0 0;
+  pointer-events: none; will-change: transform;
+}
+.inspection-3d-crosshair { position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; translate: -50% -50%; border: 1px solid #fff8d899; border-radius: 50%; }
+.pixel-world.cartoon-ui .inspection-3d-lens .lens-magnification { background: #3c5a48e8; color: #fff2c6; }
+.pixel-world.cartoon-ui .card-3d-badge { border-radius: 999px; padding: 4px 9px; }
+.pixel-world.cartoon-ui .inspection-zoom { margin-top: 12px; }
+.pixel-world.cartoon-ui .inspection-edge-nav { margin-top: 10px; }
+.pixel-world.cartoon-ui .inspection-edge-nav button { min-height: 28px; border-radius: 9px; }
+.pixel-world.cartoon-ui .inspection-defect-list { border-radius: 14px; }
+.pixel-world.cartoon-ui .inspection-defect-list button { border-radius: 0; }
+.pixel-world.cartoon-ui .inspection-defect-list button.selected { box-shadow: none; }
+.pixel-world.cartoon-ui .card-inspector .authenticity-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 18px;
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+.pixel-world.cartoon-ui .card-inspector .condition-verdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+.card-inspector .condition-verdict > strong { position: static; }
+/* Keep the card and all of its controls together; only the notes scroll. */
+.pixel-world.cartoon-ui .modal:has(.card-inspector) { height: calc(100svh - 64px); max-height: calc(100svh - 64px); display: flex; flex-direction: column; }
+.pixel-world.cartoon-ui .modal:has(.card-inspector)>.modal-heading { flex: 0 0 auto; }
+.pixel-world.cartoon-ui .modal:has(.card-inspector)>.modal-content { flex: 1; min-height: 0; max-height: none; overflow: hidden; padding: 20px; }
+.pixel-world.cartoon-ui .card-inspector { height: 100%; min-height: 0; gap: 24px; }
+.pixel-world.cartoon-ui .inspection-visual { align-self: stretch; overflow: auto; scrollbar-width: thin; }
+.pixel-world.cartoon-ui .inspection-details { overflow: auto; overscroll-behavior: contain; padding-right: 6px; scrollbar-width: thin; }
+.pixel-world.cartoon-ui .card-3d-scene { width: clamp(150px, calc((100svh - 430px) * .88), 370px); max-width: 100%; }
+.pixel-world.cartoon-ui .profile-stage { --profile-scale: 5px; }
+@media (max-height: 800px) { .pixel-world.cartoon-ui .profile-stage { --profile-scale: 4px; } }
+@media (max-height: 800px) {
+  .pixel-world.cartoon-ui .modal:has(.card-inspector)>.modal-content { padding: 14px 18px; }
+  .pixel-world.cartoon-ui .inspection-visual { padding: 10px 12px; }
+  .pixel-world.cartoon-ui .inspection-toolbar { margin-bottom: 6px; }
+  .pixel-world.cartoon-ui .inspection-face-caption, .pixel-world.cartoon-ui .card-3d-hint { display: none; }
+  .pixel-world.cartoon-ui .inspection-zoom { margin-top: 7px; }
+  .pixel-world.cartoon-ui .inspection-zoom>div>button { min-height: 26px; }
+  .pixel-world.cartoon-ui .inspection-edge-nav { margin-top: 7px; gap: 4px; }
+  .pixel-world.cartoon-ui .inspection-edge-nav button { min-height: 24px; padding: 3px; }
+  .pixel-world.cartoon-ui .card-back-source { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .inspection-3d-projection { will-change: auto; } }

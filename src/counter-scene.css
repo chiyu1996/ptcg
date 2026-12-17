@@ -1,0 +1,196 @@
+/* Counter composition: scenery at the back, visitors on the floor, one working desk in front. */
+.counter-notices { position: absolute; top: 85px; left: 320px; z-index: 31; font-size: 11px; color: #775b39; }
+.counter-notices>summary { cursor: pointer; }
+.counter-notices>div { position: absolute; top: 26px; left: 0; width: 380px; padding: 12px; background: #fff0c9; border: 3px solid #7c7350; }
+.game-shell.at-counter .counter-notices .coverage-warning { padding: 8px 0; margin: 0; background: none; color: #6b553a; border: 0; font-size: 12px; line-height: 1.8; display: block; }
+.counter-notices .text-button { display: block; margin-top: 8px; color: #45654b; font-size: 12px; }
+.pixel-world .counter-scene {
+  --desk-height: clamp(264px, 30svh, 330px);
+  min-width: 1100px; min-height: 660px; height: 100svh;
+}
+.pixel-world .counter-scene .game-hud { inset: 18px 24px auto; align-items: start; gap: 16px; }
+.pixel-world .counter-scene .shop-sign { padding: 9px 12px; border-width: 3px; gap: 10px; outline: none; }
+.counter-scene .shop-sign :is(small,h1>span) { display: none; }
+.pixel-world .counter-scene .shop-sign h1 { font-size: 20px; letter-spacing: 2px; }
+.counter-scene .shop-sign:before,.counter-scene .shop-sign:after { display: none; }
+.pixel-world .counter-scene .shop-level { font-size: 12px; align-self: center; }
+.pixel-world .counter-scene .hud-wallet { min-width: 240px; padding: 6px 12px; border-width: 3px; gap: 10px; }
+.pixel-world .counter-scene .coin-seal { width: 35px; height: 35px; }
+.pixel-world .counter-scene .hud-wallet strong { font-size: 26px; }
+.pixel-world .counter-scene .hud-wallet small { font-size: 10px; }
+.pixel-world .counter-scene .day-ticket { padding: 8px 10px; border-width: 3px; gap: 8px; }
+.pixel-world .counter-scene .day-ticket strong { font-size: 16px; }
+.counter-scene .day-ticket:before,.counter-scene .day-ticket:after { display: none; }
+.counter-scene .day-ticket button { padding: 7px 10px; font-size: 12px; }
+
+/* A real shop window, never decorative cards that cannot actually be bought. */
+.counter-scene .back-display { position: absolute; z-index: 0; left: 32%; right: 3%; top: 15%; height: 28%; min-height: 145px; border: 4px solid #40534a; background: #b1805e; }
+.back-display>header { display: flex; justify-content: space-between; align-items: center; height: 28px; padding: 0 14px; color: #fff0c9; background: #526e64; border-bottom: 3px solid #384e48; font-size: 12px; letter-spacing: 2px; }
+.back-display>header button { color: #f8e4b9; background: none; padding: 3px 0; font-size: 11px; letter-spacing: 0; }
+.back-display-glass { position: relative; display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); align-items: end; gap: 12px; height: calc(100% - 57px); padding: 8px 18px 5px; border: 5px solid #c79a70; border-top: 0; border-bottom: 5px solid #f1cc92; background: repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#668780 calc(25% - 3px) 25%),#91aaa0; }
+.display-merchandise { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: end; width: 100%; height: 100%; padding: 0; background: none; color: #344e42; }
+.display-merchandise-art { display: block; height: min(13svh,134px); aspect-ratio: 5/7; max-width: 100%; }
+.display-merchandise-art :is(.condition-card,.product-art) { width: 100%; height: 100%; min-height: 0; padding: 0; background: none; }
+.display-merchandise-art .product-art img { width: 100%; height: 100%; object-fit: contain; }
+.counter-scene :is(.display-merchandise-art,.counter-card-object) .pack-icon { position: relative; display: grid; place-items: center; width: 86%; height: 100%; margin: auto; border: 2px solid #3d594f; background: #587d79; color: #f5d99a; }
+.counter-scene :is(.display-merchandise-art,.counter-card-object) .pack-icon:before,.counter-scene :is(.display-merchandise-art,.counter-card-object) .pack-icon:after { content: ''; position: absolute; left: 0; right: 0; height: 9%; background: repeating-linear-gradient(90deg,#e8c789 0 3px,#ab8f65 3px 4px); border-block: 1px solid #3d594f; }
+.counter-scene :is(.display-merchandise-art,.counter-card-object) .pack-icon:before { top: 0; }
+.counter-scene :is(.display-merchandise-art,.counter-card-object) .pack-icon:after { bottom: 0; }
+.counter-scene :is(.display-merchandise-art,.counter-card-object) .pack-icon svg { width: 25px; height: 30px; }
+.counter-scene :is(.display-merchandise-art,.counter-card-object) .pack-icon>span { display: none; }
+.display-merchandise:hover .display-price { background: #fff3ce; border-color: #3d6250; }
+.display-price { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 62px; padding: 2px 4px; margin-top: 4px; background: #f3e1b3; border: 1px solid #a38560; font: 700 12px/1.3 Consolas,'Microsoft YaHei',monospace; white-space: nowrap; }
+.display-price small { font-size: 9px; color: #78694f; }
+.back-display-base { position: relative; display: flex; justify-content: space-around; height: 29px; border-top: 4px solid #71584b; background: repeating-linear-gradient(90deg,#ae7a5e 0 calc(33.333% - 3px),#70594b calc(33.333% - 3px) 33.333%); }
+.back-display-base i { display: block; width: 16px; height: 4px; margin-top: 7px; background: #e7c587; border-bottom: 1px solid #6c5a49; }
+.display-empty { position: absolute; inset: 0; margin: auto; padding: 10px; background: none; color: #344f45; font-size: 15px; }
+
+/* Feet sit on the floor and stay above the foreground counter edge. */
+.pixel-world .counter-scene .counter-character { --trainer-scale: 5; left: 47%; bottom: calc(var(--desk-height) + 18px); top: auto; z-index: 3; padding: 0; border: 0; background: none; }
+.counter-scene .counter-character:before,.floor-waiting-guest:before { content: ''; position: absolute; left: 10%; right: 10%; bottom: -5px; height: 10px; background: #62726055; clip-path: polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%); z-index: -1; }
+.counter-scene .character-profile-hint { opacity: 0; top: -32px; bottom: auto; font-size: 11px; white-space: nowrap; }
+.counter-scene .counter-character:is(:hover,:focus-visible) .character-profile-hint { opacity: 1; }
+.counter-scene .character-arriving { animation: counter-visitor-arrive .8s steps(6,end) both; }
+@keyframes counter-visitor-arrive { from { transform: translateX(calc(-50% + 48px)); } to { transform: translateX(-50%); } }
+.floor-waiting-guests { position: absolute; right: 7%; bottom: calc(var(--desk-height) + 48px); display: flex; align-items: end; gap: 45px; z-index: 2; pointer-events: none; }
+.floor-waiting-guest { --trainer-scale: 3; position: relative; }
+.floor-waiting-guests>small { position: absolute; left: 50%; bottom: -25px; transform: translateX(-50%); font-size: 11px; color: #57644f; white-space: nowrap; }
+.pixel-world .counter-scene .customer-speech { top: 30%; left: 24px; width: 26%; max-width: 365px; padding: 22px 20px 13px; border-width: 3px; z-index: 4; }
+.pixel-world .counter-scene .speech-name { padding: 6px 10px; border-width: 2px; top: -17px; left: 12px; }
+.pixel-world .counter-scene .speech-name strong { font-size: 15px; }
+.pixel-world .counter-scene .speech-name>span { font-size: 11px; }
+.pixel-world .counter-scene .customer-speech .counter-dialogue { display: block; margin: 5px 0 7px; min-height: 0; max-height: 7.5em; overflow-y: auto; font-size: 18px; line-height: 1.8; }
+.counter-scene .speech-tail { bottom: 20px; }
+.pixel-world .counter-scene .empty-counter-sign { top: 52%; left: 48%; border: 0; background: none; padding: 0; outline: 0; }
+.counter-scene .empty-counter-sign strong { font-size: 24px; }
+.counter-scene .empty-counter-sign small { display: none; }
+.pixel-world .counter-scene .retail-counter-lane { top: auto; bottom: calc(var(--desk-height) + 14px); left: auto; right: 24px; width: 260px; max-width: none; padding: 7px 9px; z-index: 4; background: #f2e7c4; border: 2px solid #687d5d; }
+.counter-scene .retail-counter-lane strong { font-size: 12px; }
+.counter-scene .retail-counter-lane small { font-size: 10px; }
+.pixel-world .counter-scene .stock-alert { top: auto; bottom: calc(var(--desk-height) + 9px); left: 24px; right: auto; max-width: 330px; font-size: 11px; }
+
+/* Owner skills are a small fold-out, rather than a second sheet on the counter. */
+.pixel-world .counter-scene .owner-pocket { inset: 80px auto auto 24px; width: 280px; padding: 0; border: 0; background: none; outline: 0; z-index: 11; }
+.owner-pocket>summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; min-height: 28px; color: #3f5d47; font-size: 11px; }
+.owner-pocket>summary::-webkit-details-marker { display: none; }
+.owner-pocket>summary progress { width: 68px; height: 8px; accent-color: #5d8159; }
+.owner-pocket>summary b { font-family: Consolas,monospace; font-size: 13px; }
+.owner-pocket>summary:focus-visible,.trade-inspection-note>summary:focus-visible { outline: 2px solid #bd7e3d; outline-offset: 3px; }
+.owner-pocket[open] .owner-expand { transform: rotate(180deg); }
+.owner-pocket-content { padding: 14px; background: #fff0c9; border: 3px solid #44634d; }
+.pixel-world .counter-scene .pocket-skills { font-size: 11px; }
+.pixel-world .counter-scene .pocket-bottom { margin-top: 12px; justify-content: end; }
+.pixel-world .counter-scene .pocket-bottom>button { font-size: 12px; }
+
+/* One low foreground desk contains the card, the short quote and the decision. */
+.pixel-world .counter-scene .counter-furniture { height: var(--desk-height); min-height: 0; z-index: 4; pointer-events: none; }
+.pixel-world .counter-scene .counter-top { height: 100%; border-top: 5px solid #43534b; border-bottom: 0; background: repeating-linear-gradient(0deg,transparent 0 42px,#c0966e 42px 44px,#edc798 44px 46px,transparent 46px 70px),#d7ad7f; }
+.counter-scene .counter-front { display: none; }
+.pixel-world .counter-scene .counter-workmat { left: 24px; bottom: 83px; width: 25%; height: calc(var(--desk-height) - 105px); padding: 8px 10px; display: flex; align-items: center; gap: 16px; transform: none; border: 3px solid #5c7060; background: #879681; outline: 3px solid #d3b787; outline-offset: -7px; z-index: 5; }
+.pixel-world .counter-scene .counter-card-object { flex: 0 0 auto; width: auto; min-width: 0; height: calc(100% - 6px); aspect-ratio: 5/7; transform: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.counter-scene .counter-card-object>.product-art { min-height: 0; width: 100%; height: 100%; padding: 0; background: none; }
+.counter-scene .counter-card-object>.product-art img { width: 100%; height: 100%; object-fit: contain; }
+.pixel-world .counter-scene .counter-workmat .counter-tools { display: grid; gap: 6px; margin: 0; width: 100%; }
+.pixel-world .counter-scene .desk-tool { display: flex; justify-content: start; align-items: center; gap: 8px; padding: 6px 5px; min-height: 34px; font-size: 12px; background: #e4dfbb; border: 1px solid #667a5d; }
+.counter-scene .desk-tool>svg { width: 18px; height: 18px; }
+.counter-scene .desk-tool small { font-size: 10px; }
+.pixel-world .counter-scene .counter-basket { left: calc(25% + 40px); bottom: 86px; width: 82px; height: calc(var(--desk-height) - 112px); padding: 3px; border: 0; background: none; z-index: 5; transform: none; }
+.counter-scene .counter-basket>header { padding: 0 0 4px; font-size: 10px; justify-content: center; gap: 4px; }
+.counter-scene .counter-basket>header>strong { display: none; }
+.counter-scene .counter-basket-row { display: flex; flex-direction: column; gap: 6px; max-height: calc(100% - 18px); padding: 2px 3px; overflow: auto; }
+.counter-scene .basket-card { flex: 0 0 auto; width: 58px; padding: 2px; margin: 0 auto; }
+.counter-scene .basket-card-art { width: 46px; height: 64px; }
+.counter-scene .basket-card-caption { font-size: 9px; margin-top: 3px; }
+.counter-scene .basket-card-caption>b { font-size: 9px; }
+
+.pixel-world .counter-scene .trade-clipboard { top: auto; bottom: 83px; left: calc(25% + 136px); right: 24px; width: auto; height: calc(var(--desk-height) - 105px); padding: 12px 14px; transform: none; border: 3px solid #80694d; outline: none; background: #fff0c9; z-index: 6; display: grid; grid-template-columns: minmax(0,1fr) 156px; gap: 16px; align-items: center; }
+.counter-scene .trade-clipboard>.clipboard-content { max-height: 100%; padding: 0; display: grid; grid-template-columns: minmax(100px,.7fr) minmax(0,1.3fr); gap: 16px; align-items: center; overflow: visible; }
+.counter-scene .trade-summary { min-width: 0; position: relative; }
+.pixel-world .counter-scene .trade-item-name h2 { font-size: 17px; line-height: 1.5; margin: 4px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.counter-scene .trade-item-name>small { font-size: 11px; }
+.counter-scene .trade-item-name .chinese-name-note { font-size: 11px; }
+.trade-inspection-note { margin-top: 10px; font-size: 11px; }
+.trade-inspection-note>summary { cursor: pointer; color: #637254; }
+.trade-inspection-content { position: absolute; bottom: calc(100% + 12px); left: 0; width: 290px; padding: 14px; border: 3px solid #4f6b51; background: #fff0c9; z-index: 10; }
+.pixel-world .counter-scene .trade-facts { margin: 0; gap: 8px; }
+.pixel-world .counter-scene .trade-facts>div { font-size: 12px; }
+.counter-scene .trade-exchange { min-width: 0; display: grid; grid-template-columns: minmax(95px,.8fr) minmax(130px,1.2fr); align-items: center; gap: 10px; }
+.pixel-world .counter-scene .paper-price { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pixel-world .counter-scene .paper-price strong { font-size: 29px; line-height: 1.4; letter-spacing: -1px; overflow-wrap: anywhere; }
+.pixel-world .counter-scene .paper-price>span { font-size: 11px; }
+.pixel-world .counter-scene .paper-price i { display: block; font-size: 10px; line-height: 1.6; }
+.counter-scene .paper-offer { min-width: 0; }
+.pixel-world .counter-scene .paper-offer>label { font-size: 12px; }
+.pixel-world .counter-scene .handwritten-input { margin-top: 5px; gap: 4px; padding: 4px 5px; }
+.counter-scene .handwritten-input>span { font-size: 18px; }
+.counter-scene .handwritten-input input { width: 100%; min-width: 0; font-size: 22px; padding: 0; }
+.pixel-world .counter-scene .handwritten-input>button { flex: 0 0 44px; width: 44px; height: 32px; margin: 0; padding: 3px; display: grid; place-items: center; }
+.counter-scene .handwritten-input>button>svg { display: none; }
+.counter-scene .handwritten-input>button>span { display: block; font-size: 11px; white-space: nowrap; }
+.counter-scene .counter-quote-tools { gap: 3px; margin-top: 5px; grid-template-columns: 1fr 1fr 1.7fr; }
+.counter-scene .counter-quote-tools>button { min-height: 30px; padding: 3px 2px; font-size: 10px; border-width: 1px; }
+.counter-scene .counter-quote-tools>.recommended-quote { font-size: 9px; }
+.counter-scene .recommended-quote strong { font-size: 10px; }
+.counter-scene .paper-final-note { font-size: 10px; margin: 5px 0 0; padding: 4px; line-height: 1.6; }
+.counter-scene .trade-exchange>.paper-contract,.counter-scene .trade-exchange>.staff-counter-note { grid-column: 1/-1; margin: 0; padding: 0; border: 0; font-size: 10px; line-height: 1.6; }
+.counter-scene .paper-outcome { padding: 0; border: 0; margin: 0; }
+.counter-scene .paper-outcome>strong { font-size: 16px; }
+.counter-scene .paper-outcome>span { font-size: 13px; }
+.trade-decision-column { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pixel-world .counter-scene .paper-decisions { padding: 0; margin: 0; display: flex; gap: 6px; }
+.pixel-world .counter-scene .game-button { min-height: 45px; border-width: 2px; font-size: 13px; padding: 8px; gap: 5px; }
+.counter-scene .paper-decisions .accept-trade { flex: 1; }
+.counter-scene .paper-decisions .accept-trade>span { line-height: 1.5; }
+.counter-scene .paper-decisions small { font-size: 10px; }
+.pixel-world .counter-scene .decline-trade { flex: 0 0 34px; padding: 4px; }
+.counter-scene .dismiss-basket { font-size: 10px; margin: 0; padding: 3px 0; white-space: normal; line-height: 1.5; }
+.counter-scene .counterfeit-confront,.counter-scene .counterfeit-report { margin: 0; padding: 7px; font-size: 12px; line-height: 1.5; }
+.counter-scene .counterfeit-confront strong,.counter-scene .counterfeit-report small { display: none; }
+.counter-scene .counterfeit-report>span { font-size: 11px; white-space: nowrap; }
+.counter-scene .counterfeit-admission { margin: 0; padding: 0; font-size: 11px; line-height: 1.7; }
+.pixel-world .counter-scene .clipboard-empty { grid-template-columns: 1fr auto; padding: 20px; }
+.counter-scene .clipboard-empty>small,.counter-scene .clipboard-empty .paper-doodle { display: none; }
+.pixel-world .counter-scene .clipboard-empty h2 { grid-column: 1; font-size: 20px; margin: 0; }
+.counter-scene .clipboard-empty>p { grid-column: 1; max-width: 540px; font-size: 12px; line-height: 1.9; margin: 0; }
+.counter-scene .clipboard-empty>.accept-trade { grid-column: 2; grid-row: 1/3; }
+.counter-scene .stock-wait-note .stock-turn-away { font-size: 11px; grid-column: 2; }
+.pixel-world .counter-scene .resident-clipboard { left: 32%; grid-template-columns: minmax(0,1fr) 205px; }
+.counter-scene .resident-clipboard>.clipboard-content { display: block; max-height: 100%; overflow-y: auto; }
+.counter-scene .resident-clipboard .clipboard-heading { margin: 0 0 8px; padding: 0; border: 0; }
+.counter-scene .resident-seal { display: none; }
+.counter-scene .resident-clipboard h2 { font-size: 16px; margin: 0 0 6px; }
+.counter-scene .resident-clipboard p { font-size: 12px; line-height: 1.7; margin: 5px 0; }
+.counter-scene .resident-guide-progress { margin: 8px 0 0; padding: 6px 0 0; }
+.counter-scene .resident-read-more { margin: 5px 0 0; font-size: 11px; }
+.counter-scene .resident-decisions { padding: 0; }
+.counter-scene .resident-clipboard .paper-price strong { font-size: 24px; }
+
+.pixel-world .counter-scene .game-dock { bottom: 12px; left: 24px; right: 24px; transform: none; width: auto; max-width: none; padding: 7px 10px; height: 58px; justify-content: center; gap: 8px; border: 3px solid #465b49; background: #647d61; z-index: 7; }
+.pixel-world .counter-scene .game-dock>button { flex: 0 1 150px; min-width: 0; min-height: 37px; padding: 6px 10px; font-size: 12px; gap: 8px; border: 2px solid #485d46; background: #ede4bd; color: #344f40; }
+.pixel-world .counter-scene .game-dock>button:first-child { background: #486c51; color: #fff1c9; }
+.counter-scene .game-dock>button>svg { width: 20px; height: 20px; }
+.counter-scene .game-dock .dock-help { display: flex; }
+.pixel-world .counter-scene .shop-queue-control { top: 83px; bottom: auto; right: 26px; left: auto; transform: none; z-index: 5; font-size: 11px; gap: 15px; padding: 0; background: none; border: 0; }
+.counter-scene .shop-queue-control button { font-size: 11px; }
+.counter-scene .shop-queue-control>span,.counter-scene .shop-queue-control button { color: #3d5846; background: none; border: 0; }
+
+@media (max-height: 800px) {
+  .pixel-world .counter-scene .counter-character { --trainer-scale: 4; }
+  .floor-waiting-guest { --trainer-scale: 3; }
+  .pixel-world .counter-scene .back-display { top: 17%; height: 27%; }
+  .back-display-glass { gap: 10px; padding-inline: 13px; }
+  .display-merchandise-art { height: 11svh; }
+  .pixel-world .counter-scene .customer-speech { top: 30%; padding: 17px 15px 10px; }
+  .pixel-world .counter-scene .customer-speech .counter-dialogue { font-size: 16px; line-height: 1.7; max-height: 6.8em; }
+  .pixel-world .counter-scene .counter-workmat { gap: 10px; }
+  .pixel-world .counter-scene .desk-tool { font-size: 11px; min-height: 31px; padding: 5px; }
+  .pixel-world .counter-scene .trade-clipboard { left: calc(25% + 126px); padding: 10px; gap: 10px; grid-template-columns: minmax(0,1fr) 145px; }
+  .counter-scene .trade-clipboard>.clipboard-content { grid-template-columns: minmax(105px,.7fr) minmax(0,1.3fr); gap: 10px; }
+  .counter-scene .trade-exchange { grid-template-columns: minmax(83px,.75fr) minmax(126px,1.25fr); gap: 7px; }
+  .pixel-world .counter-scene .trade-item-name h2 { font-size: 15px; }
+  .pixel-world .counter-scene .paper-price strong { font-size: 26px; }
+  .pixel-world .counter-scene .resident-clipboard { left: 32%; grid-template-columns: minmax(0,1fr) 205px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .counter-scene .counter-character { animation: none; }
+}

@@ -1,0 +1,8 @@
+.counter-quote-tools{display:grid;grid-template-columns:1fr 1fr 1.8fr;gap:5px;margin-top:8px}
+.counter-quote-tools>button{min-width:0;min-height:36px;padding:6px 3px;border:2px solid #88986b;border-radius:0;background:#f2e7ba;color:#365846;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.counter-quote-tools>button:hover:not(:disabled){background:#e1d49c;border-color:#45654c}
+.counter-quote-tools>button:focus-visible{outline:2px solid #365846;outline-offset:2px}
+.counter-quote-tools>button:disabled{opacity:.45;cursor:default}
+.counter-quote-tools>.recommended-quote{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#dbe2bc;border-color:#718459;font-size:9px}
+.recommended-quote strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+@media(min-width:761px) and (max-height:800px){.counter-quote-tools{margin-top:6px}.counter-quote-tools>button{min-height:33px;padding:4px 2px;font-size:10px}.counter-quote-tools>.recommended-quote{font-size:8px}.recommended-quote strong{font-size:11px}}

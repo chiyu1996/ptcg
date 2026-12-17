@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="320" viewBox="0 0 420 320">
+ <path d="M84 58 116 22h188l32 36 32 59-18 92-56 70H126l-56-70-18-92z" fill="#294f56" stroke="#172f3c" stroke-width="9" stroke-linejoin="round"/>
+ <path d="m93 64 30-28h174l30 28 27 56-16 83-50 62H132l-50-62-16-83z" fill="none" stroke="#e9c783" stroke-width="4"/>
+ <path d="m79 64 8-19 8 19 19 8-19 8-8 19-8-19-19-8zm260 18 5-13 5 13 13 5-13 5-5 13-5-13-13-5z" fill="#fff1bb"/>
+ <g stroke="#182f3a" stroke-width="6" stroke-linejoin="round"><path d="m151 90 79-14 20 113-79 14z" fill="#85b2ad"/><path d="m177 61 77 14-20 114-77-14z" fill="#f3dda7"/><path d="m187 76 53 10-9 56-53-10z" fill="#638f87"/><path d="m206 88 6 13 14 4-11 10 1 15-13-7-13 6 3-15-10-11 15-1z" fill="#ffe5a5" stroke-width="3"/>
+ <path d="m240 113 18-17 58 59-18 17z" fill="#b57a50"/><path d="m251 91 16-15 61 60-16 16z" fill="#e6b77a"/><path d="m243 111 12-12 58 58-12 12z" fill="#ecc68c"/><path d="m245 134-53 51-10-10 53-51z" fill="#dcab6d"/>
+ <path d="M102 201h216v54H102l-27-27z" fill="#cf9e5e"/><path d="M102 201h216l27 27-27 27v-54" fill="#e9c38b"/>
+ </g><text x="210" y="236" text-anchor="middle" fill="#243e43" font-family="Microsoft YaHei,sans-serif" font-weight="900" font-size="28">星光拍卖会</text>
+ <path d="M144 282h132" stroke="#e5c17e" stroke-width="3"/><text x="210" y="303" text-anchor="middle" fill="#f2dca1" font-family="monospace" letter-spacing="4" font-size="12">AUCTION HOUSE</text>
+</svg>

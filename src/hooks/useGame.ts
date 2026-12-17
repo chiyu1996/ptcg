@@ -1,0 +1,43 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { gameReducer } from '../game/engine'
+import { readSave, SAVE_KEY } from '../game/storage'
+import type { GameAction } from '../game/types'
+import { transactionReceipts } from '../game/transaction-feedback'
+import type { TransactionReceipt } from '../game/transaction-feedback'
+import { persistSaveSlot } from '../game/save-slots'
+import type { GameState } from '../game/types'
+
+export function useGame(session?:{slotId:string;state:GameState;warning?:string}) {
+  const [initial] = useState(()=>session?{state:session.state,warning:session.warning,canSave:true}:readSave())
+  const [state, setState] = useState(initial.state)
+  const [saveWarning, setSaveWarning] = useState(initial.warning)
+  const [receipts, setReceipts] = useState<TransactionReceipt[]>([])
+  const ref = useRef(state)
+  const commit = useCallback((action: GameAction, onCommitted?: (hasReceipt: boolean) => void) => {
+    const before = ref.current
+    const next = gameReducer(before, action)
+    if (next === ref.current) return false
+    if(action.type==='NEXT_DAY'){
+      try{if(session)persistSaveSlot(session.slotId,next);else localStorage.setItem(SAVE_KEY,JSON.stringify(next));setSaveWarning(undefined)}
+      catch{setSaveWarning('每日结算未能保存，请检查本机存储空间后再次结算。');return false}
+    }
+    ref.current = next
+    setState(next)
+    const added = transactionReceipts(before, next, action)
+    if (added.length) setReceipts(pending => [
+      ...pending.filter(receipt => !receipt.continuesBasket || receipt.automatic || added.every(next => next.automatic)),
+      ...added,
+    ])
+    if (action.type === 'RESET') { setReceipts([]); setSaveWarning(undefined) }
+    onCommitted?.(added.length > 0)
+    return true
+  }, [])
+  useEffect(()=>{commit({type:'RETIRE_MERCHANDISE',id:'retire-merchandise-v1'})},[commit])
+  const dismissReceipt = useCallback((id: string) => setReceipts(pending => pending.filter(receipt => receipt.id !== id)), [])
+  return { state, commit, saveWarning, receipts, dismissReceipt }
+}
+
+export const newId = () => crypto.randomUUID()
+export function randomRoll() {
+  return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296
+}

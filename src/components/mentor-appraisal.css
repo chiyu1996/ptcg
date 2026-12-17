@@ -1,0 +1,36 @@
+.mentor-appraisal {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 8px;
+  order: 1;
+  padding: 7px 9px;
+  border-left: 3px solid #45755c;
+  background: #e5e6c5;
+  color: #304e3d;
+}
+.mentor-appraisal p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.mentor-appraisal button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 9px;
+  border: 1px solid #274431;
+  border-radius: 5px;
+  background: #365e49;
+  color: #fff6d9;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mentor-appraisal button:hover { background: #274431; }
+.mentor-appraisal[data-checked=true] {
+  border-left-color: #9a392a;
+  background: #f7d6b4;
+  color: #793126;
+}
+.authenticity-panel:has(.mentor-appraisal) { flex-wrap: wrap; }

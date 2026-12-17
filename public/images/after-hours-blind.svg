@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="320" viewBox="0 0 420 320">
+ <path d="M84 58 116 22h188l32 36 32 59-18 92-56 70H126l-56-70-18-92z" fill="#6e577c" stroke="#302f48" stroke-width="9" stroke-linejoin="round"/>
+ <path d="m93 64 30-28h174l30 28 27 56-16 83-50 62H132l-50-62-16-83z" fill="none" stroke="#dbc0df" stroke-width="4"/>
+ <path d="m105 78 7-16 7 16 16 7-16 7-7 16-7-16-16-7zm211 19 6-14 6 14 14 6-14 6-6 14-6-14-14-6zM191 37l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffdf8c"/>
+ <g stroke="#333249" stroke-width="6" stroke-linejoin="round"><path d="m162 80 54-23 36 66-54 23z" fill="#f2dfb3"/><path d="m218 63 43 18-24 68-43-18z" fill="#86c3c0"/><path d="m134 140 76-25 76 25v66l-76 26-76-26z" fill="#b985b2"/><path d="m210 141 76-25v90l-76 26z" fill="#866895"/><path d="m128 121 82-27 82 27v24l-82 27-82-27z" fill="#ecd0d7"/><path d="m210 148 82-27v24l-82 27z" fill="#b78db3"/><path d="m180 104 29-10 32 10-31 11z" fill="#fff0ba"/><path d="M198 156v71l24-8v-56" fill="#f4d38b"/></g>
+ <text x="212" y="202" text-anchor="middle" fill="#fff1be" font-family="sans-serif" font-weight="900" font-size="57" stroke="#6b507a" stroke-width="1">?</text>
+ <g stroke="#353148" stroke-width="6" stroke-linejoin="round"><path d="M102 222h216v52H102l-27-26z" fill="#edd1dc"/><path d="M318 222 345 248l-27 26z" fill="#c997bc"/></g>
+ <text x="210" y="256" text-anchor="middle" fill="#57435f" font-family="Microsoft YaHei,sans-serif" font-weight="900" font-size="28">秘宝盲盒</text><text x="210" y="303" text-anchor="middle" fill="#f6d9cb" font-family="monospace" letter-spacing="4" font-size="12">MYSTERY BOXES</text>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "name": "ptcg",
+  "version": "1.0.0",
+  "description": "PTCG：可能是假的 · 开包与卡店经营模拟器",
+  "main": "desktop/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"node --watch server/index.mjs\" \"vite --host 0.0.0.0\"",
+    "build": "tsc -b && vite build",
+    "start": "node server/index.mjs",
+    "test": "vitest run && node --test server/*.test.mjs desktop/*.test.cjs",
+    "test:game": "vitest run",
+    "typecheck": "tsc -b",
+    "prices:update": "node scripts/seed-market-prices.mjs",
+    "desktop:prepare": "node scripts/prepare-desktop.cjs",
+    "desktop": "npm run build && npm run desktop:prepare && electron .",
+    "desktop:pack": "npm run build && npm run desktop:prepare && electron-builder --win --x64 --dir --publish never",
+    "desktop:dist": "npm run build && npm run desktop:prepare && electron-builder --win --x64 --publish never",
+    "test:desktop": "node scripts/test-game-session.cjs",
+    "test:desktop:portable": "node scripts/test-game-session.cjs --portable"
+  },
+  "private": true,
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "cheerio": "^1.1.2",
+    "express": "^5.1.0",
+    "lucide-react": "^0.468.0",
+    "opencc-js": "^1.4.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.182.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.12",
+    "vitest": "^5.0.5"
+  }
+}

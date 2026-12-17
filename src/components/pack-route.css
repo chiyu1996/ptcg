@@ -1,0 +1,74 @@
+.opening-bench {
+  --bench-ink: #294739;
+  --bench-seam: #af955f;
+  --bench-paper: #fbf2d9;
+  display: grid;
+  grid-template-columns: clamp(165px, 18vw, 228px) minmax(0, 1fr);
+  gap: clamp(14px, 1.5vw, 24px);
+  max-width: 1400px;
+  margin-inline: auto;
+}
+.pack-series-rail { align-self: start; min-width: 0; }
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-route {
+  margin: 0; padding: 6px; background: var(--bench-ink);
+  border: 1px solid #304837; border-bottom: 4px solid #233b30; border-radius: 14px;
+}
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-route-track {
+  display: grid; grid-template-columns: 1fr; gap: 3px; list-style: none; margin: 0; padding: 0;
+}
+.opening-bench .pack-route-track li { min-width: 0; }
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-route-stop {
+  display: grid; grid-template-columns: 27px minmax(0, 1fr); grid-template-rows: auto auto;
+  align-content: center; align-items: center; justify-items: start; gap: 3px 7px; width: 100%; min-height: 52px;
+  padding: 8px 10px; border: 1px solid transparent; border-radius: 8px;
+  text-align: left; background: transparent; color: #f8efd5; opacity: 1;
+}
+.opening-bench .pack-route-icon { position: relative; grid-row: span 2; display: grid; place-items: center; width: 26px; height: 38px; }
+.opening-bench .pack-route-icon > i { position: absolute; right: -3px; bottom: -1px; width: 14px; height: 14px; display: grid; place-items: center; border-radius: 50%; background: #294739; color: #f4e4be; }
+.pixel-world.cartoon-ui .opening-bench .pack-route-stop strong { text-align: left; font-size: 12px; line-height: 1.45; }
+.pixel-world.cartoon-ui .opening-bench .pack-route-price {
+  margin: 0; color: #cee0cb; font: 11px/1.4 Consolas, monospace; white-space: nowrap;
+}
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-route-stop:hover { background: #385a46; }
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-route-stop.selected {
+  background: #f3d798; border-color: var(--bench-seam); color: #233c2e; outline: 0;
+}
+.pixel-world.cartoon-ui .opening-bench .pack-route-stop.selected :is(.pack-route-price, .pack-route-icon) { color: #615332; }
+.opening-bench .pack-legacy-stock { display: block; margin-top: 8px; }
+.opening-bench .pack-legacy-stock select { width: 100%; padding: 8px; background: var(--bench-paper); color: var(--bench-ink); border-radius: 6px; }
+.pixel-world.cartoon-ui .opening-bench .studio-grid {
+  grid-template-columns: minmax(0, 1.45fr) minmax(245px, .85fr); align-self: stretch; gap: 0;
+  border: 3px solid #715d40; border-bottom: 6px solid #645038; border-radius: 16px; overflow: hidden;
+  background: var(--bench-paper);
+}
+.pixel-world.cartoon-ui .game-panel .opening-bench .opening-studio {
+  position: relative; min-height: 358px; padding: clamp(15px, 2vw, 26px);
+  border: 0; border-radius: 0; outline: 0;
+  background: radial-gradient(ellipse at 48% 45%, #53765b, transparent 73%), #345741;
+}
+.opening-bench .opening-studio::before {
+  content: ''; position: absolute; inset: 10px; border: 1px dashed #c1bc8980; border-radius: 8px; pointer-events: none;
+}
+.pixel-world.cartoon-ui .opening-bench .opening-stage { margin: 0; min-height: 270px; }
+.pixel-world.cartoon-ui .opening-bench .opening-stage .stage-card {
+  top: 50%; width: clamp(84px, 9.2vw, 150px); box-shadow: none;
+}
+.pixel-world.cartoon-ui .opening-bench .opening-stage .stage-left { left: 15%; transform: translateY(-50%) rotate(-15deg); }
+.pixel-world.cartoon-ui .opening-bench .opening-stage .stage-right { right: 15%; transform: translateY(-54%) rotate(15deg); }
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-controls {
+  display: flex; flex-direction: column; justify-content: center; gap: 0; padding: clamp(15px, 2vw, 32px);
+  border: 0; border-left: 2px solid var(--bench-seam); border-radius: 0; background: var(--bench-paper); color: var(--bench-ink);
+}
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-controls::before { content: none; }
+.pack-spec { color: #675b3c; font: 600 12px/1.6 Consolas, monospace; }
+.opening-bench .pack-license { display: grid; gap: 8px; padding: 4px 0; border: 0; background: none; }
+.opening-bench .pack-license > span { font-size: 12px; color: #6c5c3e; }
+.pack-desk-tools {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px;
+  margin-top: 15px; border-top: 1px solid #cdbd96; padding-top: 10px;
+}
+.pack-desk-tools > button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 5px;
+  border: 0; border-radius: 6px; color: #435f48; background: transparent; font-size: 12px;
+}
+.pack-desk-tools > button:hover:enabled { background: #e5e6c7; }

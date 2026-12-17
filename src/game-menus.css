@@ -1,0 +1,409 @@
+/* The shop's paper, timber and sage palette continues through every menu. */
+.game-shell {
+  --bg: #d0bd94;
+  --surface: #fff3d6;
+  --surface-soft: #f1e4c2;
+  --border: #c5ba94;
+  --green: #55744d;
+  --text: #35483c;
+  --muted: #75765b;
+  --soft: #5e6f53;
+  --radius: 10px;
+  --menu-ink: #35483c;
+  --menu-muted: #737459;
+  --menu-line: #c5ba94;
+  --menu-green: #55744d;
+  --menu-red: #a35143;
+  --menu-paper: #fff3d6;
+  color: var(--menu-ink);
+}
+
+/* A timber desktop holds a tabbed, bound shop journal. */
+.game-shell.in-notebook {
+  background: repeating-linear-gradient(2deg, transparent 0 38px, #9b75451a 39px 40px),
+    repeating-linear-gradient(90deg, #c9ad7d 0 239px, #b2966b 240px 242px);
+  background-attachment: scroll;
+}
+.game-shell.in-notebook .topbar {
+  height: 76px;
+  background: #e1c490;
+  border-bottom: 4px solid #8c7953;
+  color: var(--menu-ink);
+}
+.game-shell.in-notebook .main-content {
+  max-width: 1440px;
+  padding: 30px 32px 40px;
+  border: 0;
+  background: none;
+}
+.game-shell .breadcrumb strong, .game-shell .day-counter b { color: #435a42; }
+.game-shell .breadcrumb svg, .game-shell .day-counter svg { color: #687955; }
+.game-shell :is(.save-indicator, .day-counter) { color: #687252; }
+.game-shell .day-counter { border-color: #ac9e72; }
+.game-shell .return-to-counter { background: #f9edc7; border-color: #7f8055; }
+.game-shell .live-dot { background: #648555; box-shadow: none; }
+.game-shell .toast { bottom: auto; }
+.game-notebook { min-width: 0; }
+.notebook-tabs { display: flex; gap: 7px; padding: 0 22px; align-items: stretch; }
+.notebook-tabs button {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  background: #c7c7a0; color: #53664c; border: 2px solid #7f835b;
+  border-bottom: 0; border-radius: 9px 9px 0 0; padding: 12px 15px 15px;
+  font-size: 12px; flex: 1; min-width: 0; position: relative;
+  transition: background .15s, color .15s;
+}
+.notebook-tabs button:nth-child(2n) { background: #e0c194; }
+.notebook-tabs button[aria-current="page"] { background: var(--menu-paper); color: #354e3a; z-index: 2; }
+.notebook-tabs button[aria-current="page"]:after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 6px; background: var(--menu-paper); }
+.notebook-tabs button:hover { background: #f4e4ba; }
+.notebook-tabs small { font-size: 9px; opacity: .65; margin-left: auto; }
+.notebook-paper {
+  position: relative; padding: 24px 32px 12px 43px;
+  border: 3px solid #7e815c; border-radius: 12px 10px 15px 8px;
+  background: linear-gradient(90deg, #d2c69e 0, #eee0b8 11px, transparent 12px),
+    repeating-linear-gradient(0deg, transparent 0 31px, #b5a8740a 32px), var(--menu-paper);
+  box-shadow: 0 5px 0 #b4a57c, 0 8px 0 #807959;
+  min-height: calc(100svh - 200px);
+}
+.notebook-paper:before { content: ''; position: absolute; top: 20px; bottom: 20px; left: 21px; border-left: 1px dashed #b9a97d; pointer-events: none; }
+.notebook-running-head { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #c8bd97; padding-bottom: 17px; margin-bottom: 26px; font-size: 10px; color: #7b805e; letter-spacing: 1px; }
+.notebook-running-head>span:first-child { font-weight: 650; color: #637657; }
+.notebook-running-head i { font-style: normal; color: #b1a37a; padding-inline: 7px; }
+.notebook-running-head>span:nth-child(2) { margin-left: auto; letter-spacing: .3px; }
+.notebook-running-head>svg { color: #909b73; }
+.notebook-page-end { display: flex; align-items: center; justify-content: center; gap: 16px; color: #a9a07b; margin: 30px 0 8px; font-size: 13px; }
+.notebook-page-end span { width: 46px; border-top: 1px solid #c4b993; }
+.game-shell .page-title-row { padding-bottom: 20px; border-bottom: 2px solid #b8b18b; margin-bottom: 24px; }
+.game-shell .page-title-row h1 { color: #405c43; font-size: 29px; letter-spacing: 2px; }
+.game-shell .page-title-row p { color: #72775c; }
+.game-shell .title-dot { color: #b68958; }
+.game-shell .section-heading h2, .game-shell .business-section-title h2 { color: #4c6548; }
+.game-shell :is(.store-status, .status-label, .status-label.unlocked) { background: #e3e8c9; border-color: #a3af80; color: #5c754d; }
+
+/* Shared controls are little wooden or painted shop signs. */
+.game-shell .button { border: 2px solid #7b855a; border-radius: 8px 7px 10px 7px; min-height: 41px; }
+.game-shell .button.primary { background: #587348; color: #fff8df; border-color: #47623e; }
+.game-shell .button.primary:hover:not(:disabled) { background: #4b663e; }
+.game-shell .button.secondary { background: #f2e4bc; color: #5a6e4b; border-color: #a3a077; }
+.game-shell .button.secondary:hover:not(:disabled) { background: #e6dbb0; }
+.game-shell .button.danger { background: #b16b58; border-color: #8f5a49; color: #fff4d8; }
+.game-shell .text-button { color: #57724c; }
+.game-shell .text-button:hover { color: #925d3c; }
+.game-shell .icon-button { color: #697c53; }
+.game-shell .icon-button:hover { color: #42583d; background: #ddd5ad; }
+.game-shell :is(button, input, select, a):focus-visible { outline: 3px solid #397e91; outline-offset: 3px; }
+.game-shell input::placeholder { color: #86866d; }
+.game-shell :is(.select-field, .search-field, .price-input, .number-input) { background: #fff9e8; color: #4c6248; border: 1px solid #b9b38c; border-radius: 7px; }
+.game-shell .price-input input { color: #405a40; }
+.game-shell :is(.select-field select, .restoration-select select, .select-field option) { background-color: #fff9e8; color: #425a42; }
+.game-shell .search-field input { color: #425a42; }
+.game-shell .search-field input::placeholder { color: #85836b; }
+.game-shell :is(.language-switch, .view-switch, .finance-range, .inspection-face-switch, .inspection-view-switch) { background: #e5dfbb; border: 1px solid #b5b48c; padding: 4px; }
+.game-shell :is(.language-switch, .view-switch, .finance-range, .inspection-face-switch, .inspection-view-switch) button { color: #73795a; }
+.game-shell :is(.language-switch .selected, .view-switch .selected, .finance-range button[aria-pressed=true], .inspection-face-switch button[aria-pressed=true], .inspection-view-switch button[aria-pressed=true]) { background: #587348; color: #fff5d4; box-shadow: none; }
+.game-shell :is(.inventory-toolbar, .business-tabs) { border-color: #c4b991; }
+.game-shell :is(.tabs, .business-tabs) { gap: 8px; }
+.game-shell :is(.tabs>button, .business-tabs>button) { padding: 11px 14px; border: 1px solid #c6bb91; border-radius: 8px 8px 0 0; background: #eadeb9; color: #747454; }
+.game-shell :is(.tabs>button.active, .business-tabs>button.active) { color: #3f5f3c; border-color: #8e9a6b; background: #d7dfb9; box-shadow: none; }
+.game-shell .tabs>button.active:after { background: #7b925f; }
+.game-shell .tabs span { color: #687b52; background: #d2d7ac; }
+.game-shell .panel { background: #fff7e1; border: 2px solid #b3b18a; border-radius: 11px 8px 12px 9px; }
+.game-shell :is(.data-state, .empty-state, .business-empty, .financial-empty, .finance-chart-empty) { color: #7d8261; background: #f2e8c9; border: 1px dashed #b9b38c; border-radius: 9px; }
+.game-shell :is(.data-state h3, .empty-state h3) { color: #617953; }
+.game-shell :is(.data-state p, .empty-state p) { color: #7c7d60; }
+.game-shell :is(.info-strip, .business-notice, .agency-active-notice, .grading-tip, .trade-info) { background: #e9e8c9; border-color: #b9bd93; color: #6d7958; }
+.game-shell :is(.business-notice strong, .grading-tip h3) { color: #4e6946; }
+.game-shell :is(.business-notice p, .grading-tip p) { color: #6e775a; }
+.game-shell .coverage-warning { background: #f2e0b7; border-color: #c0a277; color: #8b6243; }
+
+/* Opening mat: stitched felt, a paper pack slip, and real card art. */
+.game-shell .opening-studio { background: #d8dfc5; border: 4px solid #74886b; position: relative; }
+.game-shell .opening-studio:before { content: ''; position: absolute; inset: 8px; border: 1px dashed #8e9c79; border-radius: 5px; pointer-events: none; }
+.game-shell .studio-heading { color: #54734d; border-color: #a9b691; }
+.game-shell .studio-heading>span:last-child { color: #718566; }
+.game-shell .stage-ring { border-color: #8d9e703b; }
+.game-shell .stage-spark { color: #8fa16f; }
+.game-shell .studio-bottom { background: #b5c59e55; color: #617857; border-color: #a6b28a; }
+.game-shell .studio-bottom b { color: #486342; }
+.game-shell .pack-controls { background: repeating-linear-gradient(0deg, transparent 0 29px, #b6aa7810 30px), #fff5da; }
+.game-shell .set-code { background: #e5deba; color: #60734c; border-color: #b4b38a; }
+.game-shell .set-code span { color: #60734c; background: #d7deba; border-color: #acb487; }
+.game-shell .pack-controls h2 { color: #425e43; }
+.game-shell :is(.set-description, .opening-cost, .source-note, .field-label) { color: #74785b; }
+.game-shell .pack-stock { background: #eee6c7; border-color: #c9bd94; }
+.game-shell .pack-stock span, .game-shell .pack-stock small { color: #7a7c5d; }
+.game-shell .pack-stock strong { color: #536f48; }
+.game-shell .quantity-options button { background: #f1e6bf; color: #6a7653; border: 1px solid #b5b08a; }
+.game-shell .quantity-options button.selected { background: #d9e2bd; border: 2px solid #7d9463; color: #4c6842; box-shadow: none; }
+.game-shell .quantity-options button span { color: inherit; }
+.game-shell .preview-card-row>button { color: #51664a; }
+.game-shell .preview-card-row small { color: #7b7d5c; }
+.game-shell .preview-card-row img { filter: drop-shadow(2px 4px 1px #716b3f28); }
+
+/* Album pockets and catalogue plates share a paper stock. */
+.game-shell .collection-item { border: 1px solid #c5bd96; background: #f3e9ca; border-radius: 9px; padding: 11px; min-width: 0; }
+.game-shell .collection-image { background: #e4dfbf; border: 1px solid #b7b792; padding: 8px; border-radius: 6px; }
+.game-shell .collection-image:hover { background: #d9dfbe; }
+.game-shell .collection-image.graded { background: #cdd4c2; border-color: #9aa992; }
+.game-shell .collection-info h3 { color: #3f5941; }
+.game-shell .collection-info .authenticity-note { font-size: 10px; line-height: 1.7; }
+.game-shell :is(.card-meta, .product-info>small, .product-price small, .listing-name>span, .listing-price>span) { color: #7a7b5f; }
+.game-shell :is(.collection-info strong, .product-price b, .listing-price>strong) { color: #4d6b44; }
+.game-shell :is(.collection-info .text-button, .text-button.inspect-link) { color: #687d50; }
+.game-shell .collection-info .collection-price-trend { border-color: #c9c09b; color: #657b50; }
+.collection-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+.collection-sort { display: flex; align-items: center; gap: 9px; font-size: 11px; color: #707b56; margin-left: auto; }
+.collection-sort select, .collection-filter-grid select { background: #fff9e8; border: 1px solid #b9b38c; border-radius: 7px; padding: 10px; color: #425a42; min-height: 40px; font-size: 12px; }
+.collection-filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px; border: 1px dashed #b8b18a; border-radius: 9px; background: #eee6c5; margin: 0 0 23px; }
+.collection-filter-grid[hidden] { display: none; }
+.collection-filter-grid label { min-width: 0; color: #6f7854; font-size: 11px; }
+.collection-filter-grid select { display: block; width: 100%; margin-top: 8px; text-overflow: ellipsis; }
+.collection-filter-grid p { grid-column: 1 / -1; font-size: 10px; color: #7d7d5d; line-height: 1.9; }
+.game-shell .price-sparkline { color: #6c8954; }
+.game-shell .chinese-name-note, .game-shell .inspection-details>.chinese-name-note { color: #6c8053; }
+.game-shell .chinese-name-note.is-missing { color: #8a866c; }
+.game-shell :is(.consignment-label, .market-price-note) { color: #5b7b6b; }
+.game-shell .authenticity-note { color: #7a795c; }
+.game-shell .authenticity-note.is-fake { color: #a45b43; }
+.game-shell .inventory-product { background: #f8eed3; }
+.game-shell .inventory-product>.product-art { background: #e3dfba; border-radius: 8px; }
+.game-shell .product-info h3, .game-shell .listing-name h3 { color: #4d6246; }
+.game-shell .listing-row { border-color: #c7bd96; }
+.game-shell .catalog-card { background: #f1e6c5; border: 1px solid #c5ba91; border-radius: 7px; padding: 10px; }
+.game-shell .catalog-card>strong { color: #405c42; }
+.game-shell .catalog-card>span { color: #7d7d5e; }
+.game-shell .catalog-card>span i { color: #687e4c; }
+.game-shell .catalog-summary { border-color: #c5bb94; }
+.game-shell .catalog-summary>div>span { color: #7b7e5e; }
+.game-shell .catalog-summary b { color: #5f784d; }
+.game-shell .series-item { background: #f4e9c9; color: #586c49; border-color: #c4ba93; }
+.game-shell .series-item:hover, .game-shell .series-item.selected { background: #e0e7c5; border-color: #81956b; box-shadow: none; }
+.game-shell .series-item>small { color: #7d7d5e; }
+.game-shell .series-code { color: #78835c; }
+.game-shell .series-item>svg:last-child { color: #8e9b70; }
+.game-shell .missing-image { background: #d9dfc6; color: #6b7f5d; border: 1px dashed #abb28a; }
+.game-shell .missing-image small { color: #7d8468; }
+
+/* Auction table, restoration mat, and certification documents. */
+.game-shell :is(.business-section-title p, .business-section-title>span, .business-eyebrow, .business-footnote) { color: #797b5b; }
+.game-shell .auction-lot { background: radial-gradient(ellipse at 50% 20%, #c7cda9, transparent 65%), #e0dfbd; }
+.game-shell .auction-seal { background: repeating-linear-gradient(0deg, transparent 0 16px, #ad895f18 17px), #caa674; border: 3px solid #867651; color: #fff2cb; box-shadow: 5px 6px 0 #8a815928; }
+.game-shell .auction-seal>b { color: #92744366; }
+.game-shell .auction-lot h2, .game-shell .restoration-desk h2 { color: #465f43; }
+.game-shell :is(.auction-lot>p, .auction-rules, .auction-price>span, .auction-price>small, .offer-terms) { color: #747955!important; border-color: #b8b48b; }
+.game-shell .auction-price>strong { color: #5d774b; }
+.game-shell .auction-bidders>div { background: #f5ebcb; border-color: #c6ba91; }
+.game-shell .auction-bidders .is-leading { background: #dde5bd; border: 2px solid #81985e; box-shadow: none; }
+.game-shell .auction-bidders span { background: #b8c497; color: #4f6b46; }
+.game-shell .auction-bidders small { color: #777d5a; }
+.game-shell .auction-log { background: repeating-linear-gradient(0deg, transparent 0 28px, #b6a97b12 29px), #f1e7c6; border-color: #c4b790; }
+.game-shell .auction-log p { color: #79805c; }
+.game-shell .auction-log p:last-child { color: #4b6b43; }
+.game-shell .auction-result { background: #e0e5bf; border-color: #a2b280; color: #536d43; }
+.game-shell .auction-result p, .game-shell .auction-revealed span { color: #6e7954; }
+.game-shell .restoration-preview { background: repeating-linear-gradient(90deg, transparent 0 28px, #a8bc8e20 29px 30px), repeating-linear-gradient(0deg, transparent 0 28px, #a8bc8e20 29px 30px), #6e8973; color: #e0e8be; border-right: 3px solid #556f57; }
+.game-shell .restoration-preview>span { color: #f0ebc7; }
+.game-shell .restoration-select { color: #707b55; }
+.game-shell .restoration-select select { border-color: #b7b38a; }
+.game-shell .repair-odds span { background: #ede6c4; color: #757c57; border-color: #c1b992; }
+.game-shell .repair-odds b { color: #5d7b48; }
+.game-shell .repair-odds span:last-child b { color: #a65c48; }
+.game-shell :is(.repair-explanation, .repair-summary span, .repair-confirm p) { color: #727b59; }
+.game-shell .repair-summary { border-color: #bdb68e; }
+.game-shell .repair-summary b { color: #4f6e45; }
+.game-shell .repair-confirm>svg { color: #ad8055; }
+.game-shell .agency-card { position: relative; background: #f4e9c9; border: 2px solid #c0b68d; border-radius: 8px 8px 12px 8px; }
+.game-shell .agency-card[aria-pressed=true] { border-color: #748c5b; background: #dfe6c5; box-shadow: none; }
+.game-shell .agency-card>strong { color: #536f4b; letter-spacing: 1px; }
+.game-shell .agency-card>span { color: #718057; }
+.game-shell .agency-card>small { color: #7c7e5c; }
+.game-shell .grading-feature { background: repeating-linear-gradient(0deg, transparent 0 31px, #a9ad7e0c 32px), #eee9cb; border: 3px double #8b9c70; }
+.game-shell .grading-feature.is-open { background: #eef0d7; }
+.game-shell .grading-feature-icon { background: #dde3bc; color: #70865a; border-color: #b1b48a; }
+.game-shell .grading-feature-copy h2 { color: #496443; }
+.game-shell :is(.grading-feature-copy>p, .grading-terms>span, .unlock-checklist>div>span, .grading-open-note, .grading-job>div>span) { color: #75805a; }
+.game-shell .unlock-checklist b { color: #79805b; }
+.game-shell .unlock-checklist .done { color: #5c7b46; }
+.game-shell .progress-track { background: #d3d7b0; }
+.game-shell .progress-track>div { background: #859c66; }
+.game-shell .slab-preview { background: radial-gradient(ellipse, #d3d9b8, transparent 70%); }
+.game-shell .slab-case { background: #e9e7d1bb; border-color: #a2b29b; box-shadow: 4px 6px 0 #797e5d33; }
+.game-shell .slab-label { background: #fff5dd; color: #9e5b4a; border-color: #b77965; }
+.game-shell .slab-label :is(span, strong, b) { color: #8b5143; }
+.game-shell .slab-bottom { color: #738069; }
+.game-shell .slab-shadow { display: none; }
+.game-shell .grading-job { border-color: #c5bc93; }
+.game-shell .repair-history { background: #f4dfbb; border-color: #c7aa7a; color: #976846; }
+.game-shell .repair-history strong { color: #925f41; }
+
+/* Ledger: green and terracotta ink on ruled cream paper. */
+.game-shell .finance-page { --finance-gain: #527245; --finance-loss: #a35143; --finance-muted: #7a7d5e; --finance-grid: #c8c09e; }
+.game-shell .finance-page .page-title-row>div>p { color: #777d5c; }
+.game-shell :is(.asset-chart-panel, .revenue-calendar, .day-transactions) { background: #fff8e5; }
+.game-shell :is(.finance-panel-head p, .finance-eyebrow, .finance-live-caption, .chart-readout, .chart-caption, .asset-explanation, .calendar-period, .calendar-period>span, .calendar-key, .finance-method, .daily-totals>span, .transaction-filters>span, .daily-entry-list article span) { color: #787c5c; }
+.game-shell :is(.finance-total, .chart-readout strong, .asset-explanation b, .calendar-period strong) { color: #4e7044; }
+.game-shell .trend-chart { color: #748e5b; }
+.game-shell .chart-gridline { stroke: #c8c09e; }
+.game-shell .chart-tick { fill: #777e5f; }
+.game-shell .chart-data-line { stroke: #66864f; }
+.game-shell .chart-data-point { fill: #809660; }
+.game-shell .chart-selection { stroke: #939e6e; }
+.game-shell .chart-selected-point { fill: #e0ba6f; stroke: #688354; }
+.game-shell .chart-slider { accent-color: #7d965f; }
+.game-shell :is(.asset-explanation, .finance-method, .daily-totals, .daily-entry-list article) { border-color: #cbc19c; }
+.game-shell .asset-explanation summary { color: #6a7e50; }
+.game-shell .calendar-navigation button { background: #eee4bf; color: #708151; border-color: #b7b28a; }
+.game-shell .revenue-day { background: #f0e8c9; border-color: #c4ba92; color: #737c58; }
+.game-shell .revenue-day.gain { background: #e0e7bf; border-color: #a5b184; color: #526e42; }
+.game-shell .revenue-day.loss { background: #f0d7bf; border-color: #c49d7d; color: #9b5643; }
+.game-shell .revenue-day.unknown { background: #f2ecd8; color: #aca487; }
+.game-shell .revenue-day>span>i { color: #577c47; }
+.game-shell .revenue-day[aria-pressed=true] { outline: 2px solid #788e59; outline-offset: 1px; border-color: #788e59; box-shadow: none; }
+.game-shell :is(.calendar-key-gain, .finance-gain) { color: #527245; }
+.game-shell :is(.calendar-key-loss, .finance-loss) { color: #a35143; }
+.game-shell .transaction-filters button { color: #7c805f; }
+.game-shell .transaction-filters button[aria-pressed=true] { background: #dde4bd; border-color: #9fab7c; color: #536e44; }
+.game-shell .daily-entry-list article p { color: #5f7150; }
+.game-shell .finance-partial { background: #f3e2bd; color: #947349; border-color: #be9b64; }
+.game-shell :is(.card-price-heading span, .card-price-controls>span, .price-history-note, .card-market-influences p, .card-market-influences small) { color: #7a805d; }
+.game-shell .card-price-heading strong, .game-shell .card-market-influences>strong { color: #587849; }
+.game-shell .card-market-influences { border-color: #c7be95; }
+
+/* The guide drawer and every native dialog belong to the same shop. */
+.game-shell .sidebar { background: repeating-linear-gradient(0deg, transparent 0 31px, #b7a8730c 32px), #f6e8bf; border-right: 5px solid #8b8c60; color: #4a6245; }
+.game-shell .game-menu-close { background: #e5d8ad; color: #6d7b50; border-color: #a9a77a; }
+.game-shell .brand { padding-top: 12px; }
+.game-shell .brand-mark { background: #7b9665; color: #fff0c9; border: 2px solid #617c51; }
+.game-shell .brand small, .game-shell .sidebar-label, .game-shell .sidebar-divider { color: #838563; }
+.game-shell .nav-item { color: #747c58; }
+.game-shell .nav-item:hover { background: #e8dfb6; color: #536b48; }
+.game-shell .nav-item.active { background: #d9e0b8; border: 1px solid #a1ad7a; color: #4c6940; box-shadow: none; }
+.game-shell .nav-count, .game-shell .nav-item.active .nav-count { background: #c7d29f; color: #577144; }
+.game-shell .nav-lock { border-color: #b5b18a; color: #7b835e; }
+.game-shell .sidebar-tip { background: #e9e3bf; border: 1px dashed #b6b088; }
+.game-shell .sidebar-tip>div, .game-shell .sidebar-tip button { color: #647d4b; }
+.game-shell .sidebar-tip p, .game-shell .sidebar-utility { color: #7c815d; }
+.game-shell .profile-avatar { background: #d5dcb3; border-color: #a2ad7c; color: #627a4e; }
+.game-shell .modal { color: #40563e; background: repeating-linear-gradient(0deg, transparent 0 31px, #c5b7890a 32px), #fff3d6; border: 3px solid #81906a; border-radius: 13px 11px 17px 11px; box-shadow: 0 6px 0 #43503b55; }
+.game-shell .modal::backdrop { background: #354a37aa; backdrop-filter: blur(4px); }
+.game-shell .modal-heading { border-bottom: 2px solid #b9b88b; background: #e8e5c3; color: #4c6945; }
+.game-shell .modal-heading h2 { letter-spacing: 1px; }
+.game-shell .trade-icon { background: #e2e7bd; color: #688453; }
+.game-shell :is(.trade-product p, .form-field>span, .trade-total>span, .reveal-summary, .reveal-card-info small, .reveal-footer>div) { color: #79815d; }
+.game-shell .form-field { color: #667951; }
+.game-shell .number-input button { background: #e7dfb9; color: #728152; }
+.game-shell .trade-total { border-color: #bfb88f; }
+.game-shell .trade-total strong, .game-shell .reveal-summary b, .game-shell .reveal-card-info b, .game-shell .reveal-footer b { color: #567544; }
+.game-shell .reveal-footer { background: #fff3d6; border-color: #c6bc94; }
+.game-shell .reveal-card-info>strong { color: #4c6545; }
+.game-shell .card-detail h2, .game-shell .guide-grid h3 { color: #4d6845; }
+.game-shell :is(.card-detail p, .card-detail dt, .detail-hint, .guide-grid p, .guide-sources p, .guide-sources>small, .settings-save p, .settings-action span, .settings-warning p) { color: #78805b; }
+.game-shell .card-detail dd { color: #536e49; }
+.game-shell :is(.card-detail dl>div, .guide-sources, .report-stats, .report-stats>div, .settings-warning) { border-color: #c5ba91; }
+.game-shell .guide-grid>section>svg, .game-shell .guide-sources a { color: #698450; }
+.game-shell .settings-action { background: #f1e7c5; border-color: #bdb58a; color: #61794d; }
+.game-shell .settings-action strong { color: #61794d; }
+.game-shell .settings-guide { margin-top: 12px; }
+.game-shell .settings-save { color: #647e4e; }
+.game-shell .settings-save h3 { color: #567347; }
+.game-shell .settings-warning h3 { color: #a46548; }
+.game-shell .report-hero>div { background: #e0e6bb; color: #73874f; }
+.game-shell .report-hero p, .game-shell .report-stats span { color: #7f805c; }
+.game-shell .report-hero>strong, .game-shell .report-stats b { color: #587846; }
+.game-shell .game-shelf-list>article { border-color: #bdb78b; }
+.game-shell .game-shelf-list small { color: #7c835d; }
+.game-shell .game-shelf-list>article>div>span { color: #5e7b4a; }
+
+/* Inspector keeps actual card faces and defect rendering untouched. */
+.game-shell .inspection-visual { background: #e6e6c8; border: 2px solid #a6b18a; }
+.game-shell :is(.inspection-face-caption, .inspection-instruction, .inspection-set-name, .inspection-details>.card-meta, .condition-rule, .inspection-grading-hint, .card-3d-hint, .card-back-source) { color: #7b805f; }
+.game-shell .card-back-source a { color: #5e7c4c; }
+.game-shell .card-3d-scene { background: radial-gradient(ellipse at 50% 44%, #bccaa2, transparent 70%), #d7ddbf; }
+.game-shell .card-3d-badge { background: #f7edcc; color: #657a50; border-color: #a9b184; }
+.game-shell .card-3d-live-dot { background: #789b58; }
+.game-shell :is(.inspection-zoom>div>button, .inspection-edge-nav button) { background: #f0e8c7; color: #647b4f; border-color: #adb18a; }
+.game-shell .inspection-edge-nav button:hover { background: #d8e0b8; color: #4f7145; }
+.game-shell .inspection-edge-nav button>span { color: #66864e; }
+.game-shell :is(.inspection-zoom>div>button[aria-pressed=true], .inspection-toolbar .is-on) { background: #587348; border-color: #47623e; color: #fff7dc; box-shadow: none; }
+.game-shell .condition-verdict { background: #e1e7c1; border-color: #9cad7b; }
+.game-shell .condition-verdict>div, .game-shell .condition-verdict>strong { color: #5c7c47; }
+.game-shell .condition-verdict>strong>small, .game-shell .condition-verdict>p { color: #718159; }
+.game-shell .condition-scores>div { background: #f4edce; border-color: #beb88f; }
+.game-shell .condition-scores span { color: #7a815d; }
+.game-shell .condition-scores strong { color: #5c774a; }
+.game-shell .condition-scores>div>div { background: #d5d9b5; }
+.game-shell .condition-scores i { background: #8da26d; }
+.game-shell .inspection-defect-heading>span { color: #7b825d; }
+.game-shell .inspection-defect-list { border-color: #bcb68c; }
+.game-shell .inspection-defect-list>button { background: #f1e7c5; border-color: #c7bd94; }
+.game-shell .inspection-defect-list>button:hover, .game-shell .inspection-defect-list>button.selected { background: #dce3bb; box-shadow: none; }
+.game-shell .inspection-defect-list strong { color: #5d734a; }
+.game-shell .inspection-defect-list small, .game-shell .defect-number { color: #7f8161; }
+.game-shell .defect-deduction { color: #aa6e47; }
+.game-shell .pristine-note { background: #e5ebc7; color: #708453; border-color: #a8b68a; }
+.game-shell .inspection-value { border-color: #b9b68b; }
+.game-shell .inspection-value>span { color: #7b835b; }
+.game-shell .inspection-value>strong { color: #5b7a46; }
+.game-shell .authenticity-panel { background: #e8e9c9; border-color: #b1b58b; }
+.game-shell .authenticity-panel strong { color: #617c4b; }
+.game-shell .authenticity-panel p { color: #7c815b; }
+.game-shell .authenticity-panel.is-fake { background: #f0ddbd; border-color: #bc9772; }
+.game-shell .authenticity-panel.is-fake strong { color: #a55d43; }
+
+@media (max-width: 1100px) {
+  .game-shell.in-notebook .main-content { padding: 24px 20px 35px; }
+  .notebook-paper { padding: 22px 23px 12px 32px; }
+  .notebook-paper:before { left: 17px; }
+  .notebook-tabs { padding-inline: 12px; gap: 5px; }
+  .notebook-tabs button { font-size: 11px; padding-inline: 9px; gap: 6px; }
+  .notebook-tabs small { display: none; }
+  .game-shell .collection-grid { gap: 15px; }
+}
+@media (max-width: 760px) {
+  .game-shell.in-notebook .topbar { height: 65px; padding: 0 12px; }
+  .game-shell.in-notebook .main-content { padding: 17px 9px 28px; }
+  .game-shell.in-notebook .breadcrumb>strong { display: none; }
+  .notebook-tabs { padding: 0 5px; gap: 3px; }
+  .notebook-tabs button { flex-direction: column; gap: 5px; padding: 9px 2px 11px; font-size: 9px; border-radius: 7px 7px 0 0; line-height: 1.4; }
+  .notebook-tabs button svg { width: 17px; height: 17px; }
+  .notebook-paper { padding: 17px 13px 8px 20px; border-width: 2px; background: linear-gradient(90deg, #d2c69e 0, #eee0b8 6px, transparent 7px), #fff3d6; }
+  .notebook-paper:before { left: 11px; top: 17px; bottom: 17px; }
+  .notebook-running-head { font-size: 9px; margin-bottom: 20px; padding-bottom: 12px; letter-spacing: .5px; }
+  .notebook-running-head>span:nth-child(2) { display: none; }
+  .notebook-running-head>svg { margin-left: auto; width: 17px; }
+  .game-shell .page-title-row { gap: 10px; padding-bottom: 16px; margin-bottom: 19px; }
+  .game-shell .page-title-row h1 { font-size: 23px; letter-spacing: 1px; }
+  .game-shell .page-title-row p { font-size: 10px; line-height: 1.9; }
+  .game-shell .page-title-row>.button { padding: 8px 10px; }
+  .game-shell .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 10px; }
+  .game-shell .collection-item { padding: 7px; }
+  .collection-controls { gap: 10px; }
+  .collection-sort { gap: 6px; font-size: 10px; }
+  .collection-sort select { max-width: 160px; font-size: 11px; }
+  .collection-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; padding: 14px 10px; }
+  .collection-filter-grid select { font-size: 11px; padding-inline: 7px; }
+  .collection-reset { flex-basis: 100%; justify-content: flex-end; }
+  .game-shell .collection-image { padding: 5px; }
+  .game-shell .collection-info h3 { font-size: 12px; }
+  .game-shell .collection-info .card-meta { font-size: 9px; }
+  .game-shell .collection-info strong { font-size: 14px; }
+  .game-shell .collection-info .text-button { font-size: 10px; }
+  .game-shell .catalog-card { padding: 6px; }
+  .game-shell .catalog-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-shell .tabs { gap: 5px; margin-right: 0; padding-right: 0; }
+  .game-shell .tabs>button { padding: 10px 8px; font-size: 10px; }
+  .game-shell .business-tabs { gap: 5px; }
+  .game-shell .business-tabs>button { padding: 10px 8px; font-size: 10px; gap: 5px; }
+  .game-shell .business-tabs>button>svg { width: 14px; }
+  .game-shell .restoration-preview { border-right: 0; border-bottom: 3px solid #556f57; }
+  .game-shell .asset-chart-panel, .game-shell .revenue-calendar, .game-shell .day-transactions { padding: 15px 10px; }
+  .game-shell .revenue-calendar-grid { gap: 4px; }
+  .game-shell .revenue-day { padding: 7px 3px; min-height: 54px; }
+  .game-shell .revenue-day strong { font-size: 8px; }
+  .game-shell .modal { max-width: calc(100% - 18px); }
+  .game-shell .inspection-toolbar { gap: 5px; }
+  .game-shell .inspection-toolbar .button { padding-inline: 8px; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notebook-tabs button { transition: none; }
+}

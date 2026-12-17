@@ -1,0 +1,208 @@
+.holo-theater[data-light=blue] {
+  --pack-light: #62c5ff;
+  --pack-edge: #1660ff;
+  --room-dark: #102450;
+}
+.holo-theater[data-light=aqua] {
+  --pack-light: #61f6ff;
+  --pack-edge: #008be9;
+  --room-dark: #073451;
+}
+.holo-theater[data-light=violet] {
+  --pack-light: #df98ff;
+  --pack-edge: #8b33fb;
+  --room-dark: #321558;
+}
+.holo-theater[data-light=gold] {
+  --pack-light: #ffde63;
+  --pack-edge: #ff9000;
+  --room-dark: #472416;
+}
+.holo-theater[data-light=prism] {
+  --pack-light: #fff09c;
+  --pack-edge: #ff9b45;
+  --spectrum: linear-gradient(105deg, #ffb375, #fff582, #73ffdc, #94c7ff, #de8aff, #ff9cb5, #fff49a);
+}
+
+/* A single local light source follows the exposed edge of the moving foil. */
+.foil-leak {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 0;
+  top: var(--tip);
+  width: calc(var(--progress) * 100%);
+  height: 0;
+  opacity: min(1, calc(var(--progress) * 15));
+  color: var(--pack-light);
+}
+.foil-packet[data-direction=left] .foil-leak {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.foil-slit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: var(--flap, inset(100% 0 0));
+  background: var(--spectrum, linear-gradient(transparent 3%, var(--pack-edge) 9%, var(--pack-light) 14%, white 19%));
+}
+.foil-leak::before, .foil-hotspot, .foil-hotspot::before, .foil-hotspot::after {
+  content: "";
+  position: absolute;
+}
+.foil-leak::before {
+  left: -25%;
+  bottom: -10vh;
+  width: 150%;
+  height: 25vh;
+  background: radial-gradient(ellipse, currentColor 5%, var(--pack-edge) 24%, transparent 67%);
+  opacity: calc(.2 + .45 * var(--progress));
+  transform: scaleY(calc(.45 + var(--progress))) rotate(calc(var(--side) * var(--peel)));
+}
+.foil-shafts {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(5vh + var(--progress) * 21vh);
+}
+.foil-shafts i {
+  position: absolute;
+  bottom: 0;
+  height: var(--reach);
+  width: 16%;
+  transform-origin: center bottom;
+  translate: -50% 0;
+  rotate: var(--slant);
+  background: linear-gradient(transparent, currentColor 76%, #fff);
+  clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
+  animation: foil-shimmer .75s ease-in-out infinite alternate;
+}
+.foil-shafts i:nth-child(3n) { width: 4%; color: white; }
+.holo-theater[data-light=prism] .foil-shafts i:nth-child(3n+1) { color: #86fff1; }
+.holo-theater[data-light=prism] .foil-shafts i:nth-child(3n+2) { color: #ff92f0; }
+.foil-hotspot {
+  right: 0;
+  translate: 50% -50%;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  background: radial-gradient(circle, white 7%, currentColor 24%, transparent 68%);
+}
+.foil-hotspot::before, .foil-hotspot::after {
+  inset: 47% -25%;
+  background: linear-gradient(90deg, transparent, currentColor, white 47% 53%, currentColor, transparent);
+  border-radius: 100%;
+}
+.foil-hotspot::after { rotate: 82deg; scale: .66; }
+.foil-packet[data-open=true] :is(.foil-leak,.foil-slit) { visibility: hidden; }
+@keyframes foil-shimmer {
+  from { opacity: .4; transform: scaleY(.66); }
+  to { opacity: .95; transform: scaleY(1); }
+}
+
+/* The packet is centered. Its cut is at 14% of its height, 36% above center. */
+.foil-burst {
+  pointer-events: none;
+  position: absolute;
+  top: calc(50% - var(--packet-height) * .36);
+  left: 50%;
+  height: 0;
+  width: 0;
+  z-index: 2;
+  color: var(--pack-light);
+}
+.foil-burst > div {
+  position: absolute;
+  translate: -50% -50%;
+}
+.burst-core {
+  width: 144vmax;
+  height: 115vmax;
+  background: radial-gradient(ellipse, white 0 5%, currentColor 17%, var(--pack-edge) 34%, transparent 67%);
+  animation: foil-detonate .9s cubic-bezier(.18,.7,.23,1) both;
+}
+.burst-cross {
+  width: 130vw;
+  height: 10vh;
+  background: radial-gradient(ellipse, #fff 0 17%, currentColor 36%, transparent 70%);
+  animation: foil-flash .59s ease-out both;
+}
+.burst-corona {
+  width: 156vmax;
+  aspect-ratio: 1;
+  background:
+    repeating-conic-gradient(from 8deg, transparent 0 8deg, #fff9 8.6deg, transparent 9deg 18deg),
+    repeating-conic-gradient(transparent 0 6deg, currentColor 7deg, transparent 12deg 21deg);
+  mask-image: radial-gradient(circle, #000 5%, #000a 35%, transparent 69%);
+  animation: foil-corona .92s ease-out both;
+}
+.burst-wave {
+  width: 18vmax;
+  aspect-ratio: 1;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 12px 3px currentColor, inset 0 0 18px 6px currentColor;
+  animation: foil-wave .74s cubic-bezier(.19,.59,.41,1) both;
+}
+.burst-echo { animation-delay: .13s; border-color: currentColor; }
+.foil-burst > i {
+  position: absolute;
+  height: var(--length);
+  width: 4px;
+  background: linear-gradient(transparent, currentColor 38%, white);
+  transform-origin: 50% 0;
+  clip-path: polygon(46% 0, 100% 94%, 50% 100%, 0 94%);
+  animation: foil-streak .66s var(--lag) ease-out both;
+}
+.holo-theater[data-light=prism] .foil-burst > i:nth-child(3n) { color: #ff70ef; }
+.holo-theater[data-light=prism] .foil-burst > i:nth-child(3n+1) { color: #55ffea; }
+.holo-theater[data-light=prism] .burst-corona {
+  background: repeating-conic-gradient(transparent 0 5deg, #ffbd85 8deg, transparent 12deg, #ffade9 15deg, transparent 21deg, #8efffe 24deg, transparent 29deg);
+}
+@keyframes foil-detonate {
+  0% { transform: scale(.2,.018); opacity: .98; }
+  26% { transform: scale(.86,.43); opacity: .97; }
+  58% { transform: scale(1.1,.93); opacity: .58; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes foil-flash {
+  from { transform: scale(.1,.1); }
+  32% { opacity: 1; transform: scale(1.25,1); }
+  to { opacity: 0; transform: scale(1.6,2.7); }
+}
+@keyframes foil-corona {
+  from { transform: rotate(-9deg) scale(.1); opacity: 0; }
+  24% { opacity: 1; }
+  to { transform: rotate(7deg) scale(1.25); opacity: 0; }
+}
+@keyframes foil-wave {
+  from { transform: scale(.15); opacity: 1; }
+  to { transform: scale(7); opacity: 0; }
+}
+@keyframes foil-streak {
+  from { transform: rotate(var(--direction)) translateY(1vmax) scaleY(.15); opacity: 0; }
+  26% { opacity: 1; }
+  to { transform: rotate(var(--direction)) translateY(60vmax) scaleY(1.4); opacity: 0; }
+}
+
+/* All rarity tiers use the treasure pack's rays, expanding ring and star field. */
+.holo-theater:not([data-treasure=true]):not([data-phase=sealed]) .pack-theater-stage {
+  background: radial-gradient(ellipse at 50% 44%, color-mix(in srgb, var(--pack-light) 45%, var(--room-dark)), var(--room-dark) 68%, #10192a);
+}
+.holo-theater:not([data-treasure=true]) .treasure-rays {
+  background: repeating-conic-gradient(from 6deg, transparent 0 7deg, var(--pack-light) 9deg, #fff 10deg, transparent 14deg 23deg);
+}
+.holo-theater:not([data-treasure=true]) .treasure-shock {
+  border-color: white;
+  box-shadow: 0 0 24px var(--pack-light), inset 0 0 19px var(--pack-edge);
+}
+.holo-theater:not([data-treasure=true]) .treasure-sky b,
+.holo-theater:not([data-treasure=true]) .foil-ribbons i { background: var(--pack-light); }
+.holo-theater:not([data-treasure=true]) .treasure-sky b:nth-child(even) { background: white; }
+.holo-theater:not([data-treasure=true]) .foil-contents { filter: drop-shadow(0 0 20px var(--pack-light)); }
+@media (prefers-reduced-motion: reduce) {
+  .foil-burst, .foil-shafts { display: none; }
+  .holo-theater .foil-packet, .holo-theater .treasure-rays { animation: none; }
+}

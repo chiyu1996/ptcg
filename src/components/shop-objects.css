@@ -1,0 +1,92 @@
+/* The cabinet now meets the bottom of the window. Keep the middle of the
+   wooden counter available for customers, trade cards and recommendations. */
+.pixel-world.cartoon-ui .counter-scene {
+  --settlement-bottom:var(--sale-height);
+  --settlement-height:clamp(122px,16svh,166px);
+  --window-bottom:calc(var(--settlement-bottom) + var(--settlement-height));
+}
+.pixel-world.cartoon-ui .counter-scene .back-display.sale-cabinet { bottom:0 }
+.pixel-world.cartoon-ui .counter-scene .settlement-tray {
+  left:26%; width:46%; right:auto; padding-inline:14px; height:calc(var(--settlement-height) - 8px);
+  bottom:calc(var(--settlement-bottom) + 4px); border:3px solid var(--shop-frame);
+  clip-path:var(--cut-corners);
+}
+.pixel-world.cartoon-ui .counter-scene .counter-stock-actions {
+  left:49%; max-width:44%; gap:10px; bottom:calc(var(--settlement-bottom) + var(--settlement-height)/2);
+  transform:translate(-50%,50%);
+}
+.counter-scene .counter-stock-actions .recommend-pick { min-width:0 }
+.pixel-world.cartoon-ui .counter-scene .stock-alert {
+  bottom:calc(var(--window-bottom) + 7px); right:3%; padding:6px 12px;
+}
+.pixel-world.cartoon-ui .counter-scene .customer-speech { right:59%; width:18% }
+.pixel-world.cartoon-ui .counter-scene:is([data-shop-tier="2"],[data-shop-tier="3"]) .customer-speech {
+  right:58%; width:16%;
+}
+
+.shop-objects {
+  --object-ink:#2d242a;
+  --object-gold:#ffdb70;
+  position:absolute; inset:0; pointer-events:none; z-index:4;
+}
+.shop-objects button {
+  position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  padding:0; margin:0; border:0; background:transparent; box-shadow:none;
+  min-width:44px; min-height:44px; cursor:pointer; pointer-events:auto; touch-action:manipulation;
+}
+.shop-objects button:disabled { pointer-events:none }
+.shop-objects button:focus-visible { outline:3px dashed var(--object-gold); outline-offset:2px }
+.shop-objects button span {
+  font-size:clamp(12px,.93vw,16px); font-weight:bold; line-height:1.4; white-space:nowrap;
+  color:#fff6d4; text-shadow:0 2px var(--object-ink);
+  -webkit-text-stroke:3px var(--object-ink); paint-order:stroke fill;
+}
+.shop-objects button:is(:hover,:focus-visible) span { color:var(--object-gold) }
+.room-displays { position:absolute; inset:0 0 auto; height:calc(100% - var(--window-bottom) + 12px) }
+.room-displays button { border-radius:6px }
+.room-displays button:is(:hover,:focus-visible) {
+  backdrop-filter:brightness(1.2) saturate(1.14);
+  box-shadow:inset 0 0 0 3px #ffdf79,0 0 15px #ffca4a99;
+}
+.room-displays button span {
+  position:absolute; bottom:0; transform:translateY(25%);
+  background:#402a23; clip-path:var(--cut-corners); padding:3px 12px;
+  box-shadow:inset 0 0 0 2px #d5a859;
+}
+@media (max-height:800px) {
+  .room-displays button span { bottom:6px; transform:none }
+}
+@media (max-height:720px) {
+  .room-displays button span { bottom:12px }
+}
+.room-displays button span::before { content:'◆'; font-size:.75em; color:var(--object-gold); margin-right:6px }
+.desk-objects { position:absolute; left:0; right:0; bottom:var(--settlement-bottom); height:var(--settlement-height) }
+.desk-objects button {
+  width:min(8.35vw,calc(var(--settlement-height) * .94)); height:94%;
+  bottom:4%; transform:translateX(-50%); gap:2px;
+}
+.desk-objects img {
+  width:100%; height:calc(100% - 24px); object-fit:contain; object-position:center bottom;
+  image-rendering:pixelated; filter:drop-shadow(2px 4px 0 #39201a44);
+}
+.desk-objects .desk-album { left:7%; bottom:9% }
+.desk-objects .desk-grading { left:18.8% }
+.desk-objects .desk-workshop { left:77%; bottom:7% }
+.desk-objects .desk-ledger { left:86% }
+.desk-objects .desk-trophy { left:95%; bottom:8% }
+.desk-objects:not(:has(.desk-workshop)) .desk-ledger { left:81% }
+.desk-objects:not(:has(.desk-workshop)) .desk-trophy { left:93% }
+.desk-objects button:is(:hover,:focus-visible) img {
+  transform:translateY(-5px);
+  filter:drop-shadow(2px 0 #ffe381) drop-shadow(-2px 0 #ffe381) drop-shadow(0 2px #ffe381) drop-shadow(0 -2px #ffe381) drop-shadow(0 6px 0 #39201a55);
+}
+.desk-objects button:active img { transform:translateY(1px) }
+@media (prefers-reduced-motion:no-preference) {
+  .desk-objects img { transition:transform .14s ease-out }
+}
+@media (max-width:980px) {
+  .desk-objects button { height:84%; bottom:10% }
+  .desk-objects .desk-trophy { left:94.9% }
+  .desk-objects button span { font-size:11px }
+  .pixel-world.cartoon-ui .counter-scene .counter-stock-actions { flex-wrap:wrap; justify-content:center }
+}

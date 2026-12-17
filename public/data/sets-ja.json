@@ -1,0 +1,1295 @@
+{
+  "sets": [
+    {
+      "id": "PMCG1",
+      "name": "拡張パック",
+      "language": "ja",
+      "cardCount": 102,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PMCG2",
+      "name": "ポケモンジャングル",
+      "language": "ja",
+      "cardCount": 48,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PMCG3",
+      "name": "化石の秘密",
+      "language": "ja",
+      "cardCount": 48,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PMCG4",
+      "name": "ロケット団",
+      "language": "ja",
+      "cardCount": 65,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PMCG5",
+      "name": "リーダーズスタジアム",
+      "language": "ja",
+      "cardCount": 96,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PMCG6",
+      "name": "闇からの挑戦",
+      "language": "ja",
+      "cardCount": 98,
+      "source": "TCGdex"
+    },
+    {
+      "id": "neo1",
+      "name": "金、銀、新世界へ...",
+      "language": "ja",
+      "cardCount": 96,
+      "source": "TCGdex"
+    },
+    {
+      "id": "neo2",
+      "name": "遺跡をこえて...",
+      "language": "ja",
+      "cardCount": 57,
+      "source": "TCGdex"
+    },
+    {
+      "id": "neo3",
+      "name": "めざめる伝説",
+      "language": "ja",
+      "cardCount": 57,
+      "source": "TCGdex"
+    },
+    {
+      "id": "neo4",
+      "name": "闇、そして光へ...",
+      "language": "ja",
+      "cardCount": 113,
+      "source": "TCGdex"
+    },
+    {
+      "id": "VS1",
+      "name": "ポケモンカード★VS",
+      "language": "ja",
+      "cardCount": 143,
+      "source": "TCGdex"
+    },
+    {
+      "id": "web1",
+      "name": "ポケモンカード★web",
+      "language": "ja",
+      "cardCount": 48,
+      "source": "TCGdex"
+    },
+    {
+      "id": "E1",
+      "name": "基本拡張パック",
+      "language": "ja",
+      "cardCount": 128,
+      "source": "TCGdex"
+    },
+    {
+      "id": "E2",
+      "name": "地図にない町",
+      "language": "ja",
+      "cardCount": 92,
+      "source": "TCGdex"
+    },
+    {
+      "id": "E3",
+      "name": "海からの風",
+      "language": "ja",
+      "cardCount": 90,
+      "source": "TCGdex"
+    },
+    {
+      "id": "E4",
+      "name": "裂けた大地",
+      "language": "ja",
+      "cardCount": 91,
+      "source": "TCGdex"
+    },
+    {
+      "id": "E5",
+      "name": "神秘なる山",
+      "language": "ja",
+      "cardCount": 91,
+      "source": "TCGdex"
+    },
+    {
+      "id": "ADV1",
+      "name": "拡張パック",
+      "language": "ja",
+      "cardCount": 55,
+      "source": "TCGdex"
+    },
+    {
+      "id": "ADV2",
+      "name": "砂漠のきせき",
+      "language": "ja",
+      "cardCount": 53,
+      "source": "TCGdex"
+    },
+    {
+      "id": "ADV3",
+      "name": "天空の覇者",
+      "language": "ja",
+      "cardCount": 54,
+      "source": "TCGdex"
+    },
+    {
+      "id": "ADV4",
+      "name": "強化拡張パックex1マグマVSアクア ふたつの野望",
+      "language": "ja",
+      "cardCount": 80,
+      "source": "TCGdex"
+    },
+    {
+      "id": "ADV5",
+      "name": "とかれた封印",
+      "language": "ja",
+      "cardCount": 83,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG1",
+      "name": "伝説の飛翔",
+      "language": "ja",
+      "cardCount": 82,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG2",
+      "name": "蒼空の激突",
+      "language": "ja",
+      "cardCount": 82,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG3",
+      "name": "ロケット団の逆襲",
+      "language": "ja",
+      "cardCount": 85,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG4",
+      "name": "金の空、銀の海",
+      "language": "ja",
+      "cardCount": 106,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG5",
+      "name": "まぼろしの森",
+      "language": "ja",
+      "cardCount": 86,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG6",
+      "name": "ホロンの研究塔",
+      "language": "ja",
+      "cardCount": 86,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG7",
+      "name": "ホロンの幻影",
+      "language": "ja",
+      "cardCount": 52,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG8",
+      "name": "きせきの結晶",
+      "language": "ja",
+      "cardCount": 75,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG9",
+      "name": "さいはての攻防",
+      "language": "ja",
+      "cardCount": 68,
+      "source": "TCGdex"
+    },
+    {
+      "id": "PCG10",
+      "name": "ワールドチャンピオンズパック",
+      "language": "ja",
+      "cardCount": 108,
+      "source": "TCGdex"
+    },
+    {
+      "id": "L1a",
+      "name": "ハートゴールドコレクション",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "L1b",
+      "name": "ソウルシルバーコレクション",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "L2",
+      "name": "よみがえる伝説",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "LL",
+      "name": "強化パック ロストリンク",
+      "language": "ja",
+      "cardCount": 40,
+      "source": "TCGdex"
+    },
+    {
+      "id": "L3",
+      "name": "頂上大激突",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY1b",
+      "name": "コレクションY",
+      "language": "ja",
+      "cardCount": 60,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY1a",
+      "name": "コレクションX",
+      "language": "ja",
+      "cardCount": 60,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY2",
+      "name": "ワイルドブレイズ",
+      "language": "ja",
+      "cardCount": 80,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY3",
+      "name": "ライジングフィスト",
+      "language": "ja",
+      "cardCount": 96,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY4",
+      "name": "ファントムゲート",
+      "language": "ja",
+      "cardCount": 88,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY5a",
+      "name": "ガイアボルケーノ",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY5b",
+      "name": "タイダルストーム",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CP1",
+      "name": "マグマ団VSアクア団 ダブルクライシス",
+      "language": "ja",
+      "cardCount": 34,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY6",
+      "name": "エメラルドブレイク",
+      "language": "ja",
+      "cardCount": 78,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY7",
+      "name": "バンデットリング",
+      "language": "ja",
+      "cardCount": 81,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CP2",
+      "name": "伝説キラコレクション",
+      "language": "ja",
+      "cardCount": 27,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY8a",
+      "name": "青い衝撃",
+      "language": "ja",
+      "cardCount": 59,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY8b",
+      "name": "赤い閃光",
+      "language": "ja",
+      "cardCount": 59,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY9",
+      "name": "破天の怒り",
+      "language": "ja",
+      "cardCount": 80,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CP3",
+      "name": "ポケキュンコレクション",
+      "language": "ja",
+      "cardCount": 32,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY10",
+      "name": "めざめる超王",
+      "language": "ja",
+      "cardCount": 78,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CP4",
+      "name": "プレミアムチャンピオンパック EX×M×BREAK",
+      "language": "ja",
+      "cardCount": 131,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY11b",
+      "name": "冷酷の反逆者",
+      "language": "ja",
+      "cardCount": 54,
+      "source": "TCGdex"
+    },
+    {
+      "id": "XY11a",
+      "name": "爆熱の闘士",
+      "language": "ja",
+      "cardCount": 54,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CP5",
+      "name": "冷酷の反逆者",
+      "language": "ja",
+      "cardCount": 36,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CP6",
+      "name": "ポケットモンスターカードゲーム 拡張パック 20th Anniversary",
+      "language": "ja",
+      "cardCount": 87,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM0",
+      "name": "ピカチュウと新しい仲間たち",
+      "language": "ja",
+      "cardCount": 4,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM1S",
+      "name": "コレクションサン",
+      "language": "ja",
+      "cardCount": 73,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM1M",
+      "name": "コレクションムーン",
+      "language": "ja",
+      "cardCount": 73,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM1+",
+      "name": "サン＆ムーン",
+      "language": "ja",
+      "cardCount": 51,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM2L",
+      "name": "アローラの月光",
+      "language": "ja",
+      "cardCount": 62,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM2K",
+      "name": "キミを待つ島々",
+      "language": "ja",
+      "cardCount": 61,
+      "source": "TCGdex"
+    },
+    {
+      "id": "sm2+",
+      "name": "新たなる試練の向こう",
+      "language": "ja",
+      "cardCount": 49,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM3H",
+      "name": "闘う虹を見たか",
+      "language": "ja",
+      "cardCount": 64,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM3N",
+      "name": "光を喰らう闇",
+      "language": "ja",
+      "cardCount": 64,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM3+",
+      "name": "ひかる伝説",
+      "language": "ja",
+      "cardCount": 72,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM4S",
+      "name": "覚醒の勇者",
+      "language": "ja",
+      "cardCount": 62,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM4A",
+      "name": "超次元の暴獣",
+      "language": "ja",
+      "cardCount": 61,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM4+",
+      "name": "GXバトルブースト",
+      "language": "ja",
+      "cardCount": 114,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM5S",
+      "name": "ウルトラサン",
+      "language": "ja",
+      "cardCount": 78,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM5M",
+      "name": "ウルトラムーン",
+      "language": "ja",
+      "cardCount": 78,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM5+",
+      "name": "ウルトラフォース",
+      "language": "ja",
+      "cardCount": 50,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM6",
+      "name": "禁断の光",
+      "language": "ja",
+      "cardCount": 110,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM6a",
+      "name": "ドラゴンストーム",
+      "language": "ja",
+      "cardCount": 66,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM6b",
+      "name": "チャンピオンロード",
+      "language": "ja",
+      "cardCount": 86,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM7",
+      "name": "裂空のカリスマ",
+      "language": "ja",
+      "cardCount": 112,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM7b",
+      "name": "フェアリーライズ",
+      "language": "ja",
+      "cardCount": 63,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM7a",
+      "name": "迅雷スパーク",
+      "language": "ja",
+      "cardCount": 73,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM8",
+      "name": "超爆インパクト",
+      "language": "ja",
+      "cardCount": 111,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM8b",
+      "name": "GXウルトラシャイニー",
+      "language": "ja",
+      "cardCount": 250,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM8a",
+      "name": "ダークオーダー",
+      "language": "ja",
+      "cardCount": 65,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM9",
+      "name": "タッグボルト",
+      "language": "ja",
+      "cardCount": 118,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM9a",
+      "name": "ナイトユニゾン",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM9b",
+      "name": "フルメタルウォール",
+      "language": "ja",
+      "cardCount": 69,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM10",
+      "name": "ダブルブレイズ",
+      "language": "ja",
+      "cardCount": 116,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM10a",
+      "name": "ジージーエンド",
+      "language": "ja",
+      "cardCount": 69,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SMP2",
+      "name": "名探偵ピカチュウ",
+      "language": "ja",
+      "cardCount": 24,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM10b",
+      "name": "スカイレジェンド",
+      "language": "ja",
+      "cardCount": 69,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM11",
+      "name": "ミラクルツイン",
+      "language": "ja",
+      "cardCount": 115,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM11a",
+      "name": "リミックスバウト",
+      "language": "ja",
+      "cardCount": 80,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM11b",
+      "name": "ドリームリーグ",
+      "language": "ja",
+      "cardCount": 75,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM12",
+      "name": "オルタージェネシス",
+      "language": "ja",
+      "cardCount": 117,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM12a",
+      "name": "TAG TEAM GX タッグオールスターズ",
+      "language": "ja",
+      "cardCount": 226,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S1W",
+      "name": "ソード",
+      "language": "ja",
+      "cardCount": 60,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S1H",
+      "name": "シールド",
+      "language": "ja",
+      "cardCount": 60,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S1a",
+      "name": "VMAXライジング",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S2",
+      "name": "反逆クラッシュ",
+      "language": "ja",
+      "cardCount": 96,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S3",
+      "name": "ムゲンゾーン",
+      "language": "ja",
+      "cardCount": 100,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S3a",
+      "name": "伝説の鼓動",
+      "language": "ja",
+      "cardCount": 76,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS2b",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS2.5",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS4",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS1.5",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS3.5",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS3b",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS2a",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS3a",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS4a",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS1a",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS1b",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS4b",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CSA",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS3D",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "CS4Da",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 101,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S5a",
+      "name": "双璧のファイター",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S6K",
+      "name": "漆黒のガイスト",
+      "language": "ja",
+      "cardCount": 95,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S8b",
+      "name": "VMAXクライマックス",
+      "language": "ja",
+      "cardCount": 285,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S4a",
+      "name": "シャイニースターV",
+      "language": "ja",
+      "cardCount": 190,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S10b",
+      "name": "Pokémon GO",
+      "language": "ja",
+      "cardCount": 71,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S10D",
+      "name": "タイムゲイザー",
+      "language": "ja",
+      "cardCount": 67,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S12a",
+      "name": "VSTARユニバース",
+      "language": "ja",
+      "cardCount": 258,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S9a",
+      "name": "バトルリージョン",
+      "language": "ja",
+      "cardCount": 93,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S5I",
+      "name": "一撃マスター",
+      "language": "ja",
+      "cardCount": 91,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S10a",
+      "name": "ダークファンタズマ",
+      "language": "ja",
+      "cardCount": 99,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S8a",
+      "name": "25th アニバーサリーコレクション",
+      "language": "ja",
+      "cardCount": 28,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S6H",
+      "name": "白銀のランス",
+      "language": "ja",
+      "cardCount": 95,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S11",
+      "name": "ロストアビス",
+      "language": "ja",
+      "cardCount": 127,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S11a",
+      "name": "白熱のアルカナ",
+      "language": "ja",
+      "cardCount": 94,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S7R",
+      "name": "蒼空ストリーム",
+      "language": "ja",
+      "cardCount": 67,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S9",
+      "name": "スターバース",
+      "language": "ja",
+      "cardCount": 127,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S5R",
+      "name": "連撃マスター",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S2a",
+      "name": "爆炎ウォーカー",
+      "language": "ja",
+      "cardCount": 70,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S7D",
+      "name": "摩天パーフェクト",
+      "language": "ja",
+      "cardCount": 90,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S4",
+      "name": "仰天のボルテッカー",
+      "language": "ja",
+      "cardCount": 100,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S6a",
+      "name": "イーブイヒーローズ",
+      "language": "ja",
+      "cardCount": 69,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S8",
+      "name": "フュージョンアーツ",
+      "language": "ja",
+      "cardCount": 129,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S12",
+      "name": "パラダイムトリガー",
+      "language": "ja",
+      "cardCount": 125,
+      "source": "TCGdex"
+    },
+    {
+      "id": "S10P",
+      "name": "スペースジャグラー",
+      "language": "ja",
+      "cardCount": 88,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV1V",
+      "name": "バイオレットex",
+      "language": "ja",
+      "cardCount": 108,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV9",
+      "name": "バトルパートナーズ",
+      "language": "ja",
+      "cardCount": 132,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV11B",
+      "name": "ブラックボルト",
+      "language": "ja",
+      "cardCount": 174,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV4M",
+      "name": "未来の一閃",
+      "language": "ja",
+      "cardCount": 95,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV4a",
+      "name": "レイジングサーフ",
+      "language": "ja",
+      "cardCount": 320,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV-P",
+      "name": "スカーレット&バイオレット プロモカード",
+      "language": "ja",
+      "cardCount": 288,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV6",
+      "name": "変幻の仮面",
+      "language": "ja",
+      "cardCount": 133,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV3a",
+      "name": "レイジングサーフ",
+      "language": "ja",
+      "cardCount": 92,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV6a",
+      "name": "ナイトワンダラー",
+      "language": "ja",
+      "cardCount": 94,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV9a",
+      "name": "熱風のアリーナ",
+      "language": "ja",
+      "cardCount": 92,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV3",
+      "name": "黒炎の支配者",
+      "language": "ja",
+      "cardCount": 141,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV5a",
+      "name": "クリムゾンヘイズ",
+      "language": "ja",
+      "cardCount": 96,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV8a",
+      "name": "テラスタルフェスex",
+      "language": "ja",
+      "cardCount": 237,
+      "image": "https://www.pokemon-card.com/ex/sv8a/assets/images/hero-pack.png",
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV1a",
+      "name": "トリプレットビート",
+      "language": "ja",
+      "cardCount": 103,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SVLN",
+      "name": "スターターセット テラスタイプ：ステラ ニンフィアex",
+      "language": "ja",
+      "cardCount": 22,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SVLS",
+      "name": "スターターセット テラスタイプ：ステラ ソウブレイズex",
+      "language": "ja",
+      "cardCount": 22,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SVK",
+      "name": "デッキビルドBOX ステラミラクル",
+      "language": "ja",
+      "cardCount": 44,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV2P",
+      "name": "スノーハザード",
+      "language": "ja",
+      "cardCount": 99,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV7",
+      "name": "ステラミラクル",
+      "language": "ja",
+      "cardCount": 135,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV2a",
+      "name": "ポケモンカード151",
+      "language": "ja",
+      "cardCount": 210,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV5M",
+      "name": "サイバージャッジ",
+      "language": "ja",
+      "cardCount": 100,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV10",
+      "name": "ロケット団の栄光",
+      "language": "ja",
+      "cardCount": 132,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV8",
+      "name": "超電ブレイカー",
+      "language": "ja",
+      "cardCount": 138,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV7a",
+      "name": "楽園ドラゴーナ",
+      "language": "ja",
+      "cardCount": 94,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV1S",
+      "name": "スカーレットex",
+      "language": "ja",
+      "cardCount": 108,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV4K",
+      "name": "古代の咆哮",
+      "language": "ja",
+      "cardCount": 95,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV11W",
+      "name": "ホワイトフレア",
+      "language": "ja",
+      "cardCount": 174,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV2D",
+      "name": "クレイバースト",
+      "language": "ja",
+      "cardCount": 99,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SV5K",
+      "name": "ワイルドフォース",
+      "language": "ja",
+      "cardCount": 100,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM2p",
+      "name": "新たなる試練の向こう",
+      "language": "ja",
+      "cardCount": 65,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM3p",
+      "name": "ひかる伝説",
+      "language": "ja",
+      "cardCount": 82,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM1p",
+      "name": "サン＆ムーン",
+      "language": "ja",
+      "cardCount": 68,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM5p",
+      "name": "ウルトラフォース",
+      "language": "ja",
+      "cardCount": 63,
+      "source": "TCGdex"
+    },
+    {
+      "id": "SM4p",
+      "name": "GXバトルブースト",
+      "language": "ja",
+      "cardCount": 125,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M1L",
+      "name": "メガブレイブ",
+      "language": "ja",
+      "cardCount": 92,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M2a",
+      "name": "MEGAドリームex",
+      "language": "ja",
+      "cardCount": 250,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M3",
+      "name": "ムニキスゼロ",
+      "language": "ja",
+      "cardCount": 117,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M6",
+      "name": "ストームエメラルダ",
+      "language": "ja",
+      "cardCount": 113,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M5",
+      "name": "アビスアイ",
+      "language": "ja",
+      "cardCount": 118,
+      "source": "TCGdex"
+    },
+    {
+      "id": "MC",
+      "name": "スタートデッキ100 バトルコレクション",
+      "language": "ja",
+      "cardCount": 774,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M-P",
+      "name": "メガ プロモカード",
+      "language": "ja",
+      "cardCount": 132,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M2",
+      "name": "インフェルノX",
+      "language": "ja",
+      "cardCount": 116,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M1S",
+      "name": "メガシンフォニア",
+      "language": "ja",
+      "cardCount": 92,
+      "source": "TCGdex"
+    },
+    {
+      "id": "M4",
+      "name": "ニンジャスピナー",
+      "language": "ja",
+      "cardCount": 120,
+      "source": "TCGdex"
+    }
+  ],
+  "source": "TCGdex",
+  "generatedAt": "2026-10-21T12:36:21.885Z"
+}

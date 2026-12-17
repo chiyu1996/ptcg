@@ -1,0 +1,301 @@
+export type Language = 'ja' | 'zh-tw'
+export type Page = 'shop' | 'packs' | 'inventory' | 'shelves' | 'catalog' | 'grading' | 'business' | 'operations' | 'workshop' | 'skills' | 'journey'
+
+export interface Card {
+  id: string
+  localId: string
+  name: string
+  image: string
+  setId: string
+  setName: string
+  language: Language
+  rarity?: string
+  number?: string
+  source: string
+}
+
+export interface CatalogSet {
+  id: string
+  name: string
+  language: Language
+  cardCount: number
+  releaseDate?: string
+  image?: string
+  logo?: string
+  source: string
+}
+
+export interface SetResponse {
+  set: CatalogSet
+  cards: Card[]
+  source: string
+  partial?: boolean
+  warning?: string
+}
+
+export type ProductKind = 'pack' | 'sleeves' | 'box' | 'mat'
+export interface Product {
+  id: string
+  name: string
+  kind: ProductKind
+  cost: number
+  basePrice: number
+  image?: string
+  language?: Language
+  setId?: string
+}
+export interface Stock extends Product { freePacks?: number; quantity: number; unitCost?: number }
+export interface OwnedCard extends Card {
+  uid: string
+  value: number
+  pricingRevision?: string
+  grade?: number
+  acquiredDay: number
+  /** Actual acquisition cost plus paid improvements, in CNY. Missing on legacy stock. */
+  inspectedDefectIds?: string[]
+  costBasis?: number
+  condition?: CardCondition
+  gradingRule?: 'condition-v1'
+  gradingAgency?: AgencyId
+  certificateRevokesDay?: number
+  restoration?: RestorationRecord[]
+  gradingHistory?: GradingRecord[]
+  priceHistory?: PricePoint[]
+  authenticity?: CardAuthenticity
+}
+
+export interface CardAuthenticity { counterfeit: boolean; quality: 1 | 2 | 3; assessment: 'unverified' | 'uncertain' | 'genuine' | 'counterfeit'; checkedLevel?: number; forged?: boolean; certified?: boolean }
+export type OwnerCraft = 'repair' | 'forge'
+export interface ShopOwner {
+  appraisalXp: number; conversationXp: number; stamina: number; reputation: number; rests: number
+  repairXp?: number; forgeryXp?: number; charmXp?: number
+  craftDay?: { day: number; repair: number; forge: number }
+}
+export interface CounterItem { id: string; listingId?: string; offerId?: string; card?: OwnedCard; status: 'pending' | 'bought' | 'sold' | 'consigned' | 'declined' | 'exposed' | 'reported' | 'empty'; amount?: number }
+export interface CustomerPsychology { version: 1; greed: number; impatient: boolean; favorite?: string }
+export interface QueuedCustomer { taste?:number; requestsAdvice?:boolean; wish?:{kind:"rarity"|"set"|"score"|"pokemon"; key:string; label:string}; id: string; kind: 'buy' | 'sell' | 'consign'; customer: number; insight: number; scrutiny: number; offerId?: string; wallet?: number; items?: CounterItem[]; basketReady?: boolean; trainerSprite?: string; psychology?: CustomerPsychology }
+export interface CounterCustomer extends QueuedCustomer { stage: 'arriving' | 'negotiating' | 'resolved'; listingId?: string; attempts: number; rapport: number; chatted: boolean; offer: number; playerOffer?: number; finalOffer?: boolean; message: string; result?: 'bought' | 'sold' | 'consigned' | 'declined' | 'exposed' | 'reported' | 'empty'; amount?: number; itemIndex?: number; autoHandled?: boolean }
+export interface ReceptionState { day: number; queue: QueuedCustomer[]; active?: CounterCustomer; completed: CounterCustomer[]; retailQueue?: QueuedCustomer[]; retail?: CounterCustomer; retailCompleted?: CounterCustomer[] }
+export type StaffRole = 'guide' | 'cashier' | 'restorer' | 'forger' | 'appraiser'
+export interface StaffMember { role: StaffRole; name: string; hiredDay: number; paidDay: number; skillXp?: number }
+export interface ShelfAutomation { autoRestock: boolean; autoPrice: boolean; cardTarget: number; packTarget?: number }
+export interface StaffState { members: StaffMember[]; highPriceThreshold: number; day: number; uses: Partial<Record<StaffRole, number>>; shelves?: ShelfAutomation }
+
+export type CardFace = 'front' | 'back'
+export type DefectKind = 'corner' | 'edge' | 'scratch' | 'stain' | 'dent'
+export interface CardDefect {
+  id: string
+  kind: DefectKind
+  face: CardFace
+  severity: 1 | 2 | 3
+  x: number
+  y: number
+  size: number
+  angle: number
+}
+export interface CardCondition { version: 1; defects: CardDefect[] }
+export interface Listing {
+  id: string
+  kind: 'product' | 'card'
+  productId?: string
+  card?: OwnedCard
+  name: string
+  quantity: number
+  price: number
+  basePrice: number
+  unitCost?: number
+  image?: string
+  consignment?: { owner: string; commission: number; expiresDay: number; agreedPrice?: number }
+}
+export type AgencyId = 'CCIC' | 'PCG' | 'CGC' | 'BGS' | 'PSA'
+export interface RestorationRecord { id: string; day: number; fee: number; outcome: 'improved' | 'unchanged' | 'damaged'; beforeGrade: number; afterGrade: number }
+export type GradingAssessment = { method: 'manual'; inspectedFaces: CardFace[] } | { method: 'instrument' }
+export interface GradingRecord { agency: AgencyId; day: number; fee: number; status: 'graded' | 'rejected'; grade?: number; estimate?: number; reason?: 'restored' | 'counterfeit' }
+export interface GradingJob { id: string; card: OwnedCard; dueDay: number; grade: number; agency?: AgencyId; rejected?: boolean; fee?: number; estimate?: number }
+export interface MarketTarget { kind: 'set' | 'language' | 'rare' | 'graded' | 'name' | 'rarity' | 'pokemon'; key: string; label: string }
+export interface MarketEvent { id: string; title: string; description: string; target: MarketTarget; multiplier: number; startDay: number; endDay: number }
+export interface VisitorOffer { id: string; seller: string; kind: 'sell' | 'consign'; card: OwnedCard; asking: number; minimum: number; status: 'open' | 'accepted' | 'declined'; attempts: number; expiresDay: number; visitId?: string; counterfeitPrice?: number }
+export interface AuctionBidder { name: string; ceiling: number; tell: string }
+export interface BlindAuction { id: string; title: string; clue: string; cards: OwnedCard[]; bidders: AuctionBidder[]; currentBid: number; increment: number; leader: string; round: number; status: 'active' | 'won' | 'lost'; log: string[] }
+export interface BusinessState { day: number; events: MarketEvent[]; offers: VisitorOffer[]; auction: BlindAuction }
+export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
+export interface ShopPremises { tier:number; movedDay:number; completedDay?:number }
+export type ResidentVisit = {id:string;kind:'opening';day:number}|{id:string;kind:'finance';day:number}|{id:string;kind:'appraisal';day:number}|{id:string;kind:'rent';day:number}|{id:string;kind:'upgrade';day:number;fromLevel:number;level:number}
+export interface ResidentState { lastRentDay:number; introducedLevel:number; debt:number; visits:ResidentVisit[] }
+export interface DayReport { day: number; revenue: number; units: number; customers: number; graded: number; expenses: number; rejected?: number }
+export interface CustomerVisit { id: string; listingId: string; customer: number; name: string; purchased: boolean; amount: number; limit: number }
+export interface PricePoint { day: number; value: number }
+export interface FinanceDay { day: number; income: number; expenses: number; cash?: number; assets?: number; entries: LedgerEntry[]; partial: boolean }
+export interface FinanceArchive { throughDay: number; days: number; income: number; expenses: number; groups: Record<string, number>; partial: boolean }
+export interface FinanceState { days: FinanceDay[]; archive?: FinanceArchive }
+export interface PackProgression { unlocked: number; legacyStock?: string[] }
+export interface BlindPool {
+  id: string
+  cards: OwnedCard[]
+  drawn: string[]
+  layout?: 'nine'
+  openedSlots?: number[]
+  price: number
+  shopIndex?: number
+  pricingVersion?: 2
+  rarityVersion?: 2 | 3
+  tier?: import('./pull-rates').PullTierId
+  seed?: number
+  closed?: { day: number; reason: 'dismissed' | 'sold-out' }
+}
+export interface WeeklyLot {
+  card: OwnedCard
+  reserve: number
+  estimate: number
+  status: 'queued' | 'active' | 'sold' | 'unsold'
+  ceilings: number[]
+  currentBid: number
+  bidder?: number
+  bids: number
+  calls: number
+  cursor: number
+  gross?: number
+  fee?: number
+  net?: number
+}
+export interface WeeklyAuction {
+  week: number
+  day: number
+  phase: 'registering' | 'running' | 'finished'
+  lots: WeeklyLot[]
+  step: number
+  log: string[]
+}
+export interface GameState {
+  supply?: {introduced:boolean; ordered:number; orders:{setId:string;boxes:number;total:number}[]; peer?:import('./peer-supply').PeerOffer; delivered?:number}
+  collectorAccess?: boolean
+  discoveries?: string[]
+  pickup?: {card:OwnedCard; day:number; price:number; customer:number}
+  dailyBulkSales?:{units:number;revenue:number}
+  bank?:import('./banking').Banking
+  certificateArchive?: CertificateRecord[]
+  version: 1
+  cash: number
+  day: number
+  randomSeed?: string
+  appraisalLessonDay?: number
+  businessClosedDay?: number
+  xp: number
+  businessOpenedDay?: number
+  pendingDayReport?: number
+  revenue: number
+  packsOpened: number
+  achievements?: import('./achievements').Achievements
+  trainerCursor?: number
+  stock: Record<string, Stock>
+  cards: OwnedCard[]
+  listings: Listing[]
+  gradingJobs: GradingJob[]
+  gradingInstrument?: boolean
+  ledger: LedgerEntry[]
+  history: DayReport[]
+  processed: string[]
+  customerVisits?: CustomerVisit[]
+  business?: BusinessState
+  finance?: FinanceState
+  owner?: ShopOwner
+  reception?: ReceptionState
+  packProgression?: PackProgression
+  staff?: StaffState
+  blindPool?: BlindPool
+  afterHoursVisit?: { day: number; activity: 'auction' | 'blind' }
+  weeklyAuction?: WeeklyAuction
+  resident?: ResidentState
+  premises?: ShopPremises
+  confiscated?: { uid: string; name: string; agency: AgencyId; day: number }[]
+}
+
+export interface CertificateRecord {
+  serial: string
+  revokesDay?: number
+  soldDay?: number
+  reviewedDay?: number
+}
+
+export type ReceptionAction = { expectedTrade?: string } & (
+  | { type: 'PREPARE_RECEPTION'; id: string }
+  | { type:'RECOMMEND_CARD'; listingId:string; guestId:string; id:string }
+  | { type: 'NEXT_CUSTOMER'; id: string }
+  | { type: 'SEAT_CUSTOMER'; id: string }
+  | { type: 'CHAT_CUSTOMER'; id: string }
+  | { type: 'APPRAISE_CARD'; uid: string; id: string }
+  | { type: 'CONFRONT_SELLER'; id: string }
+  | { type: 'REPORT_SELLER'; id: string }
+  | { type: 'COUNTER_OFFER'; price: number; id: string }
+  | { type: 'COUNTER_ACCEPT'; id: string }
+  | { type: 'DISMISS_CUSTOMER'; id: string }
+  | { type: 'OWNER_REST'; id: string }
+  | { type: 'NEXT_CARD'; id: string }
+  | { type: 'DECLINE_CARD'; id: string }
+  | { type: 'STAFF_CHECKOUT'; id: string }
+  | { type: 'RETAIL_TICK'; id: string }
+)
+
+export type StaffAction =
+  | { type: 'HIRE_STAFF'; role: StaffRole; id: string }
+  | { type: 'FIRE_STAFF'; role: StaffRole; id: string }
+  | { type: 'SET_STAFF_THRESHOLD'; amount: number; id: string }
+  | { type: 'FORGE_CARD'; uid: string; operator?: 'owner' | 'staff'; id: string }
+  | { type: 'STAFF_APPRAISE'; uid: string; id: string }
+  | { type: 'SET_SHELF_AUTOMATION'; settings: ShelfAutomation; id: string }
+  | { type: 'STAFF_STOCK_SHELVES'; id: string }
+
+export type BusinessAction =
+  | { type: 'PREPARE_BUSINESS'; pool: Card[]; rolls: number[]; id: string }
+  | { type: 'BUY_VISITOR_CARD'; offerId: string; price: number; id: string }
+  | { type: 'ACCEPT_CONSIGNMENT'; offerId: string; id: string }
+  | { type: 'DECLINE_OFFER'; offerId: string; id: string }
+  | { type: 'AUCTION_BID'; auctionId?: string; round?: number; id: string }
+  | { type: 'AUCTION_FOLD'; auctionId?: string; round?: number; id: string }
+  | { type: 'RESTORE_CARD'; uid: string; operator?: 'owner' | 'staff'; roll: number; id: string }
+
+export type GameAction =
+  | {type:'UNLOCK_COLLECTORS';id:string}
+  | import('./peer-supply').PeerAction
+  | {type:'MEET_SUPPLIER';id:string}
+  | {type:'ORDER_BOXES';setId:string;boxes:number;id:string}
+  | { type:'CHECKOUT_BASKET'; expectedTrade:string; total:number; id:string }
+  | { type:'BOOK_PICKUP'; uid:string; price:number; id:string }
+  | { type:'CANCEL_PICKUP'; uid:string; id:string }
+  | { type:'STOCK_CARDS'; uids:string[]; id:string }
+  | { type:'SELL_LOW_CARDS'; limit:number; uids:string[]; includeUnchecked:boolean; total:number; id:string }
+  | { type:'INVEST'|'BORROW'; amount:number;id:string }
+  | { type:'REPAY';id:string }
+  | { type: 'RECORD_CARD_DEFECTS'; uid: string; ids: string[]; id: string }
+  | { type:'UPGRADE_PREMISES'; fromTier:number; id:string }
+  | { type:'SUBMIT_WEEKLY_CARD'; week:number; uid:string; reserve:number; id:string }
+  | { type:'WITHDRAW_WEEKLY_CARD'; week:number; uid:string; id:string }
+  | { type:'START_WEEKLY_AUCTION'; week:number; id:string }
+  | { type:'ADVANCE_WEEKLY_AUCTION'; week:number; step:number; id:string }
+  | { type:'DISMISS_DAY_REPORT'; day:number; id:string }
+  | { type:'START_BUSINESS'; id:string }
+  | { type:'CLOSE_BUSINESS'; id:string }
+  | { type:'PAY_RENT'; id:string }
+  | { type:'DEFER_RENT'; visitId:string; id:string }
+  | { type:'ACK_GUIDANCE'; visitId:string; id:string }
+  | BusinessAction
+  | ReceptionAction
+  | StaffAction
+  | { type: 'PREPARE_BLIND_POOL'; pool: Card[]; rolls: number[]; id: string }
+  | { type: 'SELECT_BLIND_TIER'; pool: Card[]; tier: import('./pull-rates').PullTierId; poolId: string; id: string }
+  | { type: 'ENTER_AFTER_HOURS'; activity: 'auction' | 'blind'; id: string }
+  | { type: 'DRAW_BLIND_BOX'; roll: number; slot?: number; poolId?: string; expectedDrawCount?: number; id: string }
+  | { type: 'DISMISS_BLIND_SHOP'; poolId: string; id: string }
+  | { type: 'RETIRE_MERCHANDISE'; id: string }
+  | { type: 'UNLOCK_PACK'; setId: string; id: string }
+  | { type: 'BUY'; product: Product; quantity: number; id: string }
+  | { type: 'OPEN'; productId: string; packs: number; cards: Card[]; pool?:Card[]; treasurePacks?: number[]; id: string }
+  | { type: 'LIST_PRODUCT'; productId: string; quantity: number; price: number; id: string }
+  | { type: 'LIST_CARD'; uid: string; price: number; id: string }
+  | { type: 'UNLIST'; listingId: string; id: string }
+  | { type: 'REPRICE'; listingId: string; price: number; id: string }
+  | { type: 'NEXT_DAY'; rolls: number[]; id: string }
+  | { type: 'CUSTOMER_VISIT'; listingId: string; customer: number; roll: number; id: string }
+  | { type: 'BUY_GRADING_INSTRUMENT'; id: string }
+  | { type: 'GRADE'; speed?:import('./agency-pricing').MailSpeed; uid: string; agency?: AgencyId; assessment: GradingAssessment; roll?: number; id: string }
+  | { type: 'RESET' }

@@ -1,0 +1,67 @@
+.pixel-world .modal:has(.game-encyclopedia) {
+  width: min(1120px, calc(100vw - 64px));
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+}
+.pixel-world .modal:has(.game-encyclopedia) > .modal-content { padding: 0; }
+.game-encyclopedia { color: #344c3c; background: #fff4d7; }
+.game-encyclopedia button, .game-encyclopedia input { border-radius: 0; box-shadow: none; }
+.encyclopedia-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 24px; }
+.encyclopedia-intro { display: flex; align-items: center; gap: 13px; }
+.encyclopedia-intro > svg { color: #6c8150; }
+.encyclopedia-intro strong { display: block; font-size: 15px; }
+.encyclopedia-intro span { display: block; margin-top: 6px; color: #6b795a; font-size: 11px; }
+.encyclopedia-search { display: flex; align-items: center; gap: 9px; width: 310px; padding: 10px 12px; border: 2px solid #9aa77a; background: #fffbed; }
+.encyclopedia-search:focus-within { border-color: #385a44; }
+.encyclopedia-search input { width: 100%; min-width: 0; font-size: 12px; outline: none; }
+.encyclopedia-search input::placeholder { color: #7d866a; }
+.encyclopedia-search input::-webkit-search-cancel-button { display: none; }
+.encyclopedia-search button { display: grid; place-items: center; padding: 3px; background: transparent; }
+.encyclopedia-categories { display: flex; gap: 4px; padding: 0 24px 12px; border-bottom: 3px solid #829468; }
+.encyclopedia-categories button { flex: 1; padding: 10px 5px; border: 2px solid transparent; background: #e8e7c7; color: #637353; font-size: 12px; white-space: nowrap; }
+.encyclopedia-categories button:hover { background: #d7dfb9; }
+.encyclopedia-categories button[aria-pressed=true] { background: #3e6046; color: #fff3cd; border-color: #2b4936; }
+.encyclopedia-book { display: grid; grid-template-columns: 244px minmax(0, 1fr); height: min(580px, calc(100dvh - 312px)); min-height: 260px; }
+.encyclopedia-index { display: flex; flex-direction: column; min-height: 0; background: #eae7c6; border-right: 3px solid #c4c99a; }
+.encyclopedia-index-heading { display: flex; justify-content: space-between; padding: 14px 17px; color: #6a7958; border-bottom: 1px solid #c8cdab; font-size: 11px; }
+.encyclopedia-index-list { overflow-y: auto; overscroll-behavior: contain; padding: 7px; scrollbar-color: #9aa67d #eae7c6; scrollbar-width: thin; }
+.encyclopedia-index-list button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 9px; text-align: left; background: transparent; border: 2px solid transparent; font-size: 12px; line-height: 1.65; }
+.encyclopedia-index-list button small { color: #87916c; font-size: 10px; font-variant-numeric: tabular-nums; }
+.encyclopedia-index-list button span { flex: 1; }
+.encyclopedia-index-list button > svg { opacity: 0; }
+.encyclopedia-index-list button:hover { background: #dce0ba; }
+.encyclopedia-index-list button[aria-current] { color: #2c5138; background: #fff5d4; border-color: #93a478; }
+.encyclopedia-index-list button[aria-current] > svg { opacity: 1; }
+.encyclopedia-reader { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 25px 30px 28px; scrollbar-color: #9aa67d #fff4d7; scrollbar-width: thin; }
+.encyclopedia-article-heading { padding-bottom: 19px; margin-bottom: 21px; border-bottom: 2px dashed #c9c9a0; }
+.encyclopedia-article-heading > span { color: #74845c; font-size: 10px; letter-spacing: 2px; }
+.encyclopedia-article-heading h3 { font-size: 23px; line-height: 1.5; color: #2f503a; margin: 8px 0; outline: none; }
+.encyclopedia-article-heading p { color: #74805c; font-size: 12px; line-height: 1.9; }
+.encyclopedia-section + .encyclopedia-section { margin-top: 25px; }
+.encyclopedia-section h4 { margin: 0 0 10px; font-size: 14px; color: #486444; display: flex; align-items: center; gap: 8px; }
+.encyclopedia-section h4::before { content: ''; width: 6px; height: 6px; background: #8e9e65; flex-shrink: 0; }
+.encyclopedia-section p, .encyclopedia-section li { font-size: 13px; line-height: 2; color: #53614a; }
+.encyclopedia-section p + p { margin-top: 10px; }
+.encyclopedia-section ol { margin: 0; padding-left: 24px; }
+.encyclopedia-section li { padding-left: 4px; margin-bottom: 7px; }
+.encyclopedia-section li::marker { font-weight: 700; color: #78905b; }
+.encyclopedia-section table { width: 100%; border-collapse: collapse; margin: 13px 0; font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.7; }
+.encyclopedia-section th, .encyclopedia-section td { border: 1px solid #cbd0a8; padding: 9px 10px; text-align: left; }
+.encyclopedia-section thead th { background: #e1e5bc; color: #45613e; font-size: 11px; white-space: nowrap; }
+.encyclopedia-section tbody th { font-weight: 500; }
+.encyclopedia-section tbody tr:nth-child(even) { background: #f2edce; }
+.encyclopedia-section td { white-space: nowrap; }
+.encyclopedia-note, .encyclopedia-context { border-left: 3px solid #b5a267; padding: 11px 14px; margin-top: 13px; color: #7b6f47; font-size: 12px; line-height: 1.9; background: #f2e7be; }
+.encyclopedia-context { margin: -3px 0 23px; border-color: #829c69; background: #e9eccb; color: #506b43; }
+.encyclopedia-links { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-top: 15px; }
+.encyclopedia-links a { display: inline-flex; align-items: center; gap: 6px; color: #527647; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.encyclopedia-related { display: flex; flex-wrap: wrap; gap: 8px; border-top: 2px dashed #c9c9a0; margin-top: 27px; padding-top: 18px; }
+.encyclopedia-related > span { flex-basis: 100%; font-size: 11px; color: #78815d; margin-bottom: 4px; }
+.encyclopedia-related button, .encyclopedia-empty button { display: inline-flex; align-items: center; gap: 9px; background: #e7e9c9; border: 1px solid #b6c29a; padding: 8px 11px; font-size: 11px; line-height: 1.6; }
+.encyclopedia-related button:hover, .encyclopedia-empty button:hover { background: #d5dfb4; }
+.encyclopedia-empty { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 17px; padding: 30px; text-align: center; }
+.encyclopedia-empty > svg { color: #a4ae83; }
+.encyclopedia-empty h3 { font-size: 18px; color: #486444; }
+.encyclopedia-empty p { font-size: 12px; color: #7a8262; line-height: 1.9; }
+.encyclopedia-footer { display: flex; align-items: center; justify-content: space-between; padding: 11px 23px; border-top: 2px solid #c4c99a; background: #e8e7c7; color: #74805e; font-size: 10px; }
+.encyclopedia-footer kbd { font: inherit; padding: 1px 5px; margin: 0 4px 0 11px; background: #fff4d7; border: 1px solid #b9c298; color: #4c6744; }

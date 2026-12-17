@@ -1,0 +1,83 @@
+.game-shell .opening-reveal { --reward-gold: #bc8633; }
+.game-shell .treasure-discovery {
+  position: relative; display: flex; align-items: center; gap: 18px; overflow: hidden;
+  margin-bottom: 20px; padding: 20px; border: 3px solid #a47a37;
+  background: repeating-linear-gradient(90deg, #f5df9b 0 4px, #f8e7af 4px 8px); color: #684a24;
+  animation: treasure-arrive 600ms cubic-bezier(.2,.7,.2,1) both;
+}
+.treasure-discovery::after {
+  content: ''; position: absolute; top: 0; left: -35%; width: 25%; height: 100%; pointer-events: none;
+  background: #fff8dc90; transform: skewX(-22deg); animation: treasure-banner-sweep 1s 200ms both;
+}
+.treasure-discovery>div { flex: 1; position: relative; z-index: 1; }
+.game-shell .treasure-discovery small { display: block; color: #8b6c37; font-size: 10px; letter-spacing: 2px; }
+.game-shell .treasure-discovery h3 { font-size: 24px; color: #684a24; line-height: 1.8; margin: 2px 0; font-weight: 800; }
+.game-shell .treasure-discovery p { font-size: 11px; color: #775d32; line-height: 1.8; }
+.treasure-emblem {
+  display: grid; place-items: center; flex: 0 0 62px; height: 62px; background: #fff3c8;
+  border: 3px solid #a7833c; outline: 3px solid #dbbc73; outline-offset: 3px;
+}
+.treasure-discovery-count { text-align: center; font-size: 30px; font-weight: 800; padding-left: 16px; border-left: 2px dashed #c9a562; }
+.game-shell .treasure-discovery-count small { letter-spacing: 0; margin-top: 4px; font-weight: 500; }
+.game-shell .opening-reveal .reveal-grid { gap: 22px 16px; }
+.opening-reveal .reveal-item { position: relative; }
+.opening-reveal .reveal-pack-label { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 9px; font-size: 10px; color: #7f805f; min-height: 18px; }
+.opening-reveal .reveal-pack-label b { display: flex; align-items: center; gap: 3px; font-size: 9px; background: #f2dfa1; color: #80602b; padding: 2px 5px; border: 1px solid #b8974a; }
+.opening-reveal .reveal-card-stage { position: relative; isolation: isolate; }
+.opening-reveal .card-front, .opening-reveal .card-back { transition-delay: var(--reveal-delay, 0ms); }
+.opening-reveal .card-front { border-radius: 5px; }
+.opening-reveal .flip-card:focus-visible { outline: 3px solid #a77b32; outline-offset: 4px; }
+.game-shell .opening-reveal .treasure-card .card-back {
+  border: 3px solid #b89240; border-radius: 2px; color: #e6c879;
+  background: repeating-linear-gradient(45deg, #4f542f 0 8px, #545a34 8px 16px);
+  box-shadow: inset 0 0 0 5px #4b4e2f, inset 0 0 0 7px #a68c49;
+}
+.game-shell .opening-reveal .treasure-card .card-back>span, .game-shell .opening-reveal .treasure-card .card-back>i { color: #d3bb80; }
+.opening-reveal .card-reveal-fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; color: var(--tier-color); }
+.opening-reveal .card-reveal-fx .reveal-halo {
+  position: absolute; inset: -5px; border: 3px solid currentColor; opacity: 0;
+  animation: card-reward-ring 900ms calc(var(--reveal-delay, 0ms) + 250ms) cubic-bezier(.2,.65,.2,1) both;
+}
+.opening-reveal .card-reveal-fx i {
+  display: block; position: absolute; width: 5px; height: 5px; left: 50%; top: 45%;
+  background: currentColor; opacity: 0;
+  animation: pixel-reward-burst 950ms calc(var(--reveal-delay, 0ms) + var(--spark-delay) + 230ms) cubic-bezier(.1,.65,.2,1) both;
+}
+.opening-reveal .revealed .card-front::after {
+  content: ''; position: absolute; inset: -25% -100%; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, #ffffff00 39%, #fff9dcaa 48%, #ffffffaa 51%, #fff9dc00 61%, transparent 65%);
+  opacity: 0; transform: translateX(-55%);
+  animation: card-reward-sweep 1100ms calc(var(--reveal-delay, 0ms) + 200ms) ease-out both;
+}
+.opening-reveal .revealed[data-tier="common"] .card-front::after, .opening-reveal .revealed[data-tier="rare"] .card-front::after { content: none; }
+.opening-reveal .revealed:is([data-tier="art"], [data-tier="super"], [data-tier="special"], [data-tier="gold"]) .card-front {
+  outline: 2px solid var(--tier-color); outline-offset: -1px;
+}
+.opening-reveal .revealed:is([data-tier="special"], [data-tier="gold"]) .reveal-halo {
+  border-width: 4px; box-shadow: 0 0 24px #d8b85d70;
+}
+.opening-reveal .revealed:is([data-tier="special"], [data-tier="gold"]) .card-reveal-fx i { width: 7px; height: 7px; }
+.game-shell .opening-reveal.has-treasure .reveal-footer { border-top-color: #bf9c53; }
+.opening-reveal .reveal-footer { z-index: 5; bottom: 0; padding-top: 14px; padding-bottom: 14px; }
+.pull-rates-content th:nth-child(4), .pull-rates-content td:nth-child(4) { text-align: right; padding-right: 12px; white-space: nowrap; }
+@keyframes treasure-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes treasure-banner-sweep { from { left: -35%; } to { left: 125%; } }
+@keyframes card-reward-ring {
+  0% { opacity: 0; transform: scale(.96); }
+  22% { opacity: .85; }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+@keyframes pixel-reward-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+  15% { opacity: .95; }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) rotate(var(--spark-turn)) scale(.4); }
+}
+@keyframes card-reward-sweep {
+  0% { opacity: 0; transform: translateX(-55%); }
+  25% { opacity: .75; }
+  100% { opacity: 0; transform: translateX(55%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-reveal *, .opening-reveal *::before, .opening-reveal *::after { animation: none !important; transition: none !important; }
+  .opening-reveal .card-reveal-fx, .opening-reveal .treasure-discovery::after, .opening-reveal .card-front::after { display: none; }
+}

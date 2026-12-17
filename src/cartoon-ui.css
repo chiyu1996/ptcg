@@ -1,0 +1,377 @@
+/* Rounded, tactile game UI. Scenery, trainer sprites and card textures keep their native art. */
+.pixel-world.cartoon-ui {
+  --ui-ink: #314f43;
+  --ui-outline: #425d4b;
+  --ui-paper: #fff8e6;
+  --ui-cream: #f5e8bf;
+  --ui-green: #527b5e;
+  --ui-mint: #dce9cd;
+  --ui-gold: #f4cc77;
+  --ui-rust: #bc7156;
+  --game-paper: var(--ui-paper);
+  --px-paper: var(--ui-paper);
+  --radius: 16px;
+  font-family: 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+/* Controls have a solid lower edge, with no glow on selection. */
+.pixel-world.cartoon-ui :is(button, select, .search-field, .number-input) { border-radius: 12px; }
+.pixel-world.cartoon-ui :is(input, progress, .progress-track) { border-radius: 8px; }
+.pixel-world.cartoon-ui :is(.button, .game-button, .night-action, .night-inspect, .night-fold, .journey-move) {
+  border: 2px solid var(--ui-outline);
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  box-shadow: inset 0 2px 0 #fff5;
+  font-weight: 700;
+  transition: background-color .12s, border-color .12s, translate .12s;
+}
+.pixel-world.cartoon-ui :is(.button, .game-button, .night-action, .night-inspect, .night-fold, .journey-move):active:enabled {
+  translate: 0 2px;
+}
+.pixel-world.cartoon-ui :is(.button.primary, .accept-trade, .night-action, .journey-move) {
+  background: var(--ui-green); border-color: #365840; color: #fff9e4;
+}
+.pixel-world.cartoon-ui :is(.button.secondary, .night-inspect) {
+  background: var(--ui-paper); border-color: #aaa981; color: var(--ui-ink);
+}
+.pixel-world.cartoon-ui :is(.button.primary, .accept-trade, .night-action):hover:enabled { background: #638d68; }
+.pixel-world.cartoon-ui .button.secondary:hover:enabled { background: #f5e8bf; }
+.pixel-world.cartoon-ui :is(button, input, select, summary):focus-visible {
+  outline: 3px solid #ba7a39; outline-offset: 3px; box-shadow: none;
+}
+.pixel-world.cartoon-ui :is(button[aria-pressed=true], button.selected, button.active, button[aria-current]) {
+  box-shadow: none;
+}
+.pixel-world.cartoon-ui :is(.status-label, .info-strip, .live-dot, .pull-tier-badge, .stock-alert, .game-pause-badge) { border-radius: 999px; }
+.pixel-world.cartoon-ui .toast { border: 2px solid #7d936c; border-radius: 18px; background: var(--ui-paper); padding: 12px 18px; }
+
+/* Three compact HUD charms. The centre of the shop stays clear. */
+.pixel-world.cartoon-ui .counter-scene .shop-sign {
+  border: 3px solid #354e3e; border-radius: 22px 16px 24px 16px;
+  background: #50745a; box-shadow: inset 0 3px 0 #a2bd7955, 0 4px 0 #354e3e;
+  padding: 8px 12px; gap: 10px;
+}
+.pixel-world.cartoon-ui .counter-scene .shop-sign h1 { font-size: 19px; letter-spacing: 1px; }
+.pixel-world.cartoon-ui .counter-scene .shop-sign button { border-radius: 11px; }
+.pixel-world.cartoon-ui .counter-scene .shop-sign .shop-location {
+  background: #3f6249; border: 1px solid #9bae7b; border-radius: 13px;
+}
+.pixel-world.cartoon-ui .counter-scene .hud-wallet {
+  border: 3px solid #647b4d; border-radius: 999px; min-width: 235px;
+  padding: 5px 16px 5px 6px; background: #fff5d4;
+  box-shadow: inset 0 2px 0 #fff9, 0 3px 0 #647b4d;
+}
+.pixel-world.cartoon-ui .counter-scene .coin-seal {
+  border: 2px solid #b88a41; border-radius: 50%; color: #9b6c2f;
+  background: #f4cc77; box-shadow: inset 0 0 0 3px #ffe7aa;
+}
+.pixel-world.cartoon-ui .counter-scene .hud-wallet strong { font-family: 'Trebuchet MS', 'Microsoft YaHei', sans-serif; }
+.pixel-world.cartoon-ui .counter-scene .day-ticket {
+  border: 3px solid #7a8055; border-radius: 18px 24px 18px 24px;
+  padding: 7px 10px 7px 14px; background: #fff3ce; box-shadow: 0 3px 0 #7a8055;
+}
+.pixel-world.cartoon-ui .counter-scene .day-ticket button {
+  border-radius: 12px; border: 2px solid #8c5944; border-bottom-width: 4px; background: #bf7b59;
+}
+.pixel-world.cartoon-ui .counter-scene .owner-pocket { top: 85px; }
+.pixel-world.cartoon-ui .counter-scene .owner-pocket>summary {
+  width: fit-content; padding: 3px 9px; border-radius: 999px; background: #fff5d9e8;
+}
+.pixel-world.cartoon-ui .owner-pocket>summary progress { appearance: none; border: 0; overflow: hidden; background: #d8dfbb; }
+.pixel-world.cartoon-ui .owner-pocket>summary progress::-webkit-progress-bar { border-radius: 999px; background: #d8dfbb; }
+.pixel-world.cartoon-ui .owner-pocket>summary progress::-webkit-progress-value { border-radius: 999px; background: #759963; }
+.pixel-world.cartoon-ui .owner-pocket>summary progress::-moz-progress-bar { border-radius: 999px; background: #759963; }
+.pixel-world.cartoon-ui .owner-pocket-content { border: 2px solid #708662; border-radius: 18px; background: var(--ui-paper); margin-top: 6px; }
+.pixel-world.cartoon-ui .counter-scene .shop-queue-control { top: 86px; }
+.pixel-world.cartoon-ui .counter-scene .shop-queue-control>span,
+.pixel-world.cartoon-ui .counter-scene .shop-queue-control button {
+  background: #fff5d9e8; border-radius: 999px; padding: 4px 9px;
+}
+.pixel-world.cartoon-ui .counter-notices>div { border-radius: 16px; border-width: 2px; background: var(--ui-paper); }
+
+/* Conversation bubbles, a felt workmat, and one rounded slip on the desk. */
+.pixel-world.cartoon-ui .counter-scene .customer-speech {
+  border: 3px solid #5b7251; border-radius: 26px 26px 26px 8px;
+  background: var(--ui-paper); box-shadow: 0 4px 0 #5b72512b;
+}
+.pixel-world.cartoon-ui .counter-scene .speech-name {
+  border: 2px solid #3b6048; border-radius: 999px; background: #598568; padding: 6px 13px;
+}
+.pixel-world.cartoon-ui .counter-scene .customer-speech .counter-dialogue { font-size: 17px; }
+.pixel-world.cartoon-ui .counter-scene .speech-tail {
+  right: -13px; bottom: 22px; width: 22px; height: 22px;
+  background: var(--ui-paper); clip-path: none;
+  border: 0; border-top: 3px solid #5b7251; border-right: 3px solid #5b7251;
+  border-radius: 0 5px 0 0; transform: rotate(45deg);
+}
+.pixel-world.cartoon-ui .counter-scene .speech-warning { border-color: #ad7055; }
+.pixel-world.cartoon-ui .counter-scene .speech-warning .speech-tail { border-color: #ad7055; }
+.pixel-world.cartoon-ui .counter-scene .speech-warning .speech-name { background: #ad7055; border-color: #84543f; }
+.pixel-world.cartoon-ui .counter-scene .counter-workmat {
+  border: 3px solid #4c6a50; border-radius: 22px; background: #7f9b7d;
+  outline: 1px dashed #d2d3a0; outline-offset: -8px; box-shadow: 0 3px 0 #4c6a50;
+}
+.pixel-world.cartoon-ui .counter-scene .desk-tool {
+  border: 1px solid #b6bd8d; border-bottom: 3px solid #b6bd8d;
+  border-radius: 11px; background: #f6efd2; padding-inline: 9px;
+}
+.pixel-world.cartoon-ui .counter-scene .trade-clipboard {
+  background: var(--ui-paper); border: 2px solid #a38b5e;
+  border-bottom: 5px solid #a38b5e; border-radius: 22px 22px 30px 12px;
+  box-shadow: inset 0 2px 0 #fff9;
+}
+.pixel-world.cartoon-ui .trade-clipboard:before {
+  content: ''; position: absolute; top: -7px; left: 30px; width: 45px; height: 13px;
+  background: #d5ddacb8; border-radius: 3px; transform: rotate(-5deg); pointer-events: none;
+}
+.pixel-world.cartoon-ui .counter-scene .handwritten-input {
+  border: 2px solid #afb98b; border-radius: 12px; background: #f3efd8;
+}
+.pixel-world.cartoon-ui .counter-scene .handwritten-input>button { border-radius: 9px; background: #dce7bf; border-width: 1px; }
+.pixel-world.cartoon-ui .counter-scene .counter-quote-tools>button { border-radius: 8px; background: #f5e9bd; }
+.pixel-world.cartoon-ui .counter-scene .counter-quote-tools>.recommended-quote { background: #dce8c4; }
+.pixel-world.cartoon-ui .counter-scene .decline-trade { background: #cd886d; border-color: #965d49; border-radius: 14px; }
+.pixel-world.cartoon-ui .counter-scene .trade-inspection-content { border: 2px solid #7b8d66; border-radius: 16px; background: var(--ui-paper); }
+.pixel-world.cartoon-ui .counter-scene .retail-counter-lane { border-radius: 16px; background: #eff2d7; }
+.pixel-world.cartoon-ui .counter-scene .basket-card { border-radius: 9px; }
+.pixel-world.cartoon-ui .counter-scene .counterfeit-confront,
+.pixel-world.cartoon-ui .counter-scene .counterfeit-report { border-radius: 12px; }
+.pixel-world.cartoon-ui .counter-scene .paper-final-note { border-radius: 8px; }
+
+/* Independent menu tokens replace the enclosing rectangular navigation bar. */
+.pixel-world.cartoon-ui .counter-scene .game-dock {
+  border: 0; background: none; padding: 5px 0; gap: 12px;
+  box-shadow: none; height: 58px;
+}
+.pixel-world.cartoon-ui .counter-scene .game-dock>button {
+  flex-basis: 136px; min-height: 45px; border: 2px solid #6c7753; border-bottom-width: 5px;
+  border-radius: 17px 17px 20px 20px; background: #fff1cd; font-weight: 700;
+  box-shadow: inset 0 2px 0 #fffa; transition: translate .12s, background-color .12s;
+}
+.pixel-world.cartoon-ui .counter-scene .game-dock>button:nth-child(3n+2) { background: #dce9cd; }
+.pixel-world.cartoon-ui .counter-scene .game-dock>button:nth-child(3n) { background: #f7ddaf; }
+.pixel-world.cartoon-ui .counter-scene .game-dock>button:first-child { background: #557f61; color: #fff7dc; border-color: #345540; }
+.pixel-world.cartoon-ui .counter-scene .game-dock>button:hover { background: #f7d994; }
+.pixel-world.cartoon-ui .counter-scene .game-dock>button:first-child:hover { background: #668d69; }
+.pixel-world.cartoon-ui .counter-scene .game-dock>button:active { translate: 0 2px; }
+
+/* Curved window shell with a paper lining, rather than an admin title bar. */
+.pixel-world.cartoon-ui .game-panel {
+  --scene-ink: var(--ui-ink); --scene-paper: var(--ui-paper);
+  border: 4px solid #425d4b; outline: 0; border-radius: 30px;
+  background: #e4e9cc; box-shadow: 0 7px 0 #2e493c; padding: 0;
+}
+.pixel-world.cartoon-ui :is(.game-panel, .modal, .closing-statistics)::backdrop { background: #1d342e80; }
+.pixel-world.cartoon-ui .game-panel-heading {
+  border: 0; background: #e4e9cc; color: var(--ui-ink); padding: 12px 18px 8px 24px;
+  min-height: 60px; gap: 16px;
+}
+.pixel-world.cartoon-ui .game-panel-heading h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; }
+.pixel-world.cartoon-ui .game-panel-heading h2:before {
+  content: '✦'; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: #f5d38b; color: #8b693d; font-size: 22px; flex-shrink: 0;
+}
+.pixel-world.cartoon-ui .game-panel-heading .scene-cash {
+  background: #fff5d8; border: 1px solid #c3b582; border-radius: 999px; padding: 6px 13px;
+  color: #586c42; font-family: 'Trebuchet MS', sans-serif; font-weight: 700;
+}
+.pixel-world.cartoon-ui :is(.panel-close, .modal-heading>.icon-button, .statistics-close) {
+  border: 2px solid #925e49; border-bottom-width: 4px; border-radius: 50%;
+  background: #c48064; color: #fff7e4; width: 34px; height: 34px; flex: 0 0 34px;
+}
+.pixel-world.cartoon-ui :is(.panel-close, .modal-heading>.icon-button, .statistics-close):hover { background: #b36f56; }
+.pixel-world.cartoon-ui .game-panel .game-scene { background: none; border-radius: 22px 22px 0 0; }
+.pixel-world.cartoon-ui .game-panel .scene-wall {
+  background: radial-gradient(circle at 1px 1px, #5b775f12 1px, transparent 1.5px) 0 0 / 18px 18px, #d8e1c4;
+  border: 0; border-radius: 22px 22px 0 0;
+}
+.pixel-world.cartoon-ui .game-panel .scene-wall:before {
+  inset: auto -10% -38% -10%; height: 65%; border: 0; border-radius: 50%; background: #c8d4b4;
+}
+.pixel-world.cartoon-ui .game-panel .scene-wall:after,
+.pixel-world.cartoon-ui .game-panel .scene-wall>i { display: none; }
+.pixel-world.cartoon-ui .game-panel .scene-workspace { padding-top: 14px; }
+.pixel-world.cartoon-ui .game-panel .room-tools { color: #486344; }
+.pixel-world.cartoon-ui .game-panel .room-tools>span { color: #6f7b54; }
+.pixel-world.cartoon-ui .game-panel .room-tools :is(select, .search-field) {
+  background: #fff8e6; border: 2px solid #a8b18a; border-radius: 999px;
+}
+.pixel-world.cartoon-ui .scene-speech { border: 2px solid #879779; border-radius: 22px 22px 22px 8px; background: var(--ui-paper); }
+.pixel-world.cartoon-ui .modal {
+  border: 3px solid #5e7457; outline: 0; border-radius: 26px; background: var(--ui-paper);
+  box-shadow: 0 6px 0 #3e5742; overflow-x: hidden;
+}
+.pixel-world.cartoon-ui .modal>.modal-heading {
+  border-bottom: 1px solid #dbd4af; background: #e7edcf; border-radius: 22px 22px 0 0; color: var(--ui-ink);
+}
+.pixel-world.cartoon-ui .modal>.modal-heading h2 { color: var(--ui-ink); }
+.pixel-world.cartoon-ui .modal :is(.settings-block, .info-strip, .supply-crate, .automation-locked) { border-radius: 16px; }
+.pixel-world.cartoon-ui .modal :is(.preview-card-row>button, .catalog-card, .night-prize-card) { border-radius: 12px; }
+
+/* Pack stops are small choice tokens; the table is a soft, stitched mat. */
+.pixel-world.cartoon-ui .game-panel .pack-route {
+  background: none; border: 0; padding: 0; margin-bottom: 20px; box-shadow: none;
+}
+.pixel-world.cartoon-ui .game-panel .pack-route-track { gap: 10px; }
+.pixel-world.cartoon-ui .game-panel .pack-route-stop {
+  background: #edf0d8; border: 2px solid #b0b696; border-bottom-width: 4px;
+  border-radius: 18px; padding: 11px 7px; color: #4e6749; box-shadow: none;
+}
+.pixel-world.cartoon-ui .game-panel .pack-route-stop.locked { background: #c8cfb1; color: #647254; opacity: 1; }
+.pixel-world.cartoon-ui .game-panel .pack-route-stop.selected {
+  background: #f8d993; border-color: #ae9155; outline: 0; box-shadow: none; color: #4f5b3d;
+}
+.pixel-world.cartoon-ui .game-panel .opening-studio {
+  background: radial-gradient(ellipse at 50% 40%, #94b78d66, transparent 65%), #668b6b;
+  border: 3px solid #4e7053; border-bottom-width: 6px; border-radius: 30px;
+  outline: 2px dashed #d5ddb1; outline-offset: -11px;
+}
+.pixel-world.cartoon-ui .game-panel .opening-stage { border: 0; border-radius: 50%; }
+.pixel-world.cartoon-ui .game-panel .studio-bottom { color: #fff0c6; padding: 3px 10px; }
+.pixel-world.cartoon-ui .game-panel .pack-controls {
+  border: 2px solid #c3b184; border-bottom: 5px solid #c3b184;
+  border-radius: 24px 24px 32px 12px; background: #fff7df;
+}
+.pixel-world.cartoon-ui .game-panel .pack-controls:before {
+  width: 62px; height: 15px; left: calc(50% - 31px); top: -8px;
+  border: 0; border-radius: 3px; background: #c5d4a4bc; transform: rotate(-4deg);
+}
+.pixel-world.cartoon-ui .game-panel .quantity-options button { border-radius: 12px; }
+.pixel-world.cartoon-ui .game-panel .quantity-options button.selected { background: #577c5d; border-color: #3d6248; box-shadow: none; }
+.pixel-world.cartoon-ui .game-panel .pack-controls .open-button {
+  background: #edbb62; color: #4b5236; border-color: #aa884e; border-radius: 14px;
+}
+.pixel-world.cartoon-ui .game-panel .pack-controls .open-button:hover:enabled { background: #f6cc7c; }
+
+/* Rounded album covers and transparent sleeves, not a grid of dashboard cards. */
+.pixel-world.cartoon-ui .game-panel .storage-labels { gap: 8px; margin-bottom: 0; }
+.pixel-world.cartoon-ui .game-panel .storage-labels button { border-radius: 14px 14px 0 0; border-width: 2px; }
+.pixel-world.cartoon-ui .game-panel .open-album {
+  border: 4px solid #8a6b4d; border-bottom-width: 8px; border-radius: 20px 26px 24px 20px;
+  box-shadow: inset 4px 0 #c4a677, inset -4px 0 #e5cba0;
+  background: linear-gradient(90deg, #fff6df 0 48%, #e1cfaa 49.8%, #fff8e8 51.6%);
+}
+.pixel-world.cartoon-ui .game-panel .open-album:has(.album-empty) { background: #fff6df; }
+.pixel-world.cartoon-ui .game-panel .album-pocket {
+  border: 1px solid #d4c9a588; border-radius: 14px; background: #fffdf050;
+}
+.pixel-world.cartoon-ui .game-panel .album-pocket.empty-pocket { border-style: dashed; background: none; }
+.pixel-world.cartoon-ui .game-panel .album-spine { border-radius: 9px; background: #cbb995; border-color: #c0ac87; }
+.pixel-world.cartoon-ui .game-panel .album-spine i { border-radius: 8px; border-width: 1px 1px 3px; background: #d6d7bd; }
+.pixel-world.cartoon-ui .game-panel .book-pager .button { border-radius: 999px; }
+.pixel-world.cartoon-ui .game-panel .sale-cabinet { border: 4px solid #806344; border-radius: 24px; overflow: hidden; background: #aa845a; }
+.pixel-world.cartoon-ui .game-panel .cabinet-heading { background: #64826a; border-bottom: 3px solid #806344; }
+.pixel-world.cartoon-ui .game-panel .cabinet-slot { border: 0; border-bottom: 3px solid #d3b27d; border-radius: 14px; background: #fff4d8; }
+.pixel-world.cartoon-ui .game-panel .cabinet-empty { border: 1px dashed #ead6aa; border-radius: 16px; }
+.pixel-world.cartoon-ui .game-panel .singles-cabinet { border-bottom-width: 5px; border-color: #806344; }
+.pixel-world.cartoon-ui .game-panel .cabinet-note { background: #896a48; }
+.pixel-world.cartoon-ui .modal .supply-crate { border: 2px solid #c8b187; background: #fbf0d3; }
+.pixel-world.cartoon-ui .pokedex-device { border-radius: 28px; background: #c78468; border-width: 4px; border-bottom-width: 8px; }
+.pixel-world.cartoon-ui .dex-screen { border-radius: 18px; border-width: 3px; }
+.pixel-world.cartoon-ui .dex-lights i { border-radius: 50%; }
+.pixel-world.cartoon-ui .dex-series-list button { border-radius: 12px; }
+
+/* Service booths, recruitment and the ledger share the same softer materials. */
+.pixel-world.cartoon-ui .game-panel .grading-window { border-radius: 24px; border-width: 4px; border-bottom-width: 8px; background: #b9cfa5; }
+.pixel-world.cartoon-ui .game-panel .service-window-sign { border-radius: 999px; border-width: 2px; }
+.pixel-world.cartoon-ui .game-panel .commission-ticket { border: 1px solid #c4b18b; border-radius: 14px 14px 24px 10px; background: var(--ui-paper); }
+.pixel-world.cartoon-ui .game-panel .agency-stamps { background: #aa8d61; border-width: 2px; border-radius: 0 0 18px 18px; }
+.pixel-world.cartoon-ui .game-panel .agency-stamps button { border: 2px solid #876f4b; border-radius: 16px; background: #f4e3ba; }
+.pixel-world.cartoon-ui .game-panel .agency-stamps button[aria-pressed=true] { background: #567a5e; border-color: #fff1b8; color: #fff7dd; box-shadow: none; }
+.pixel-world.cartoon-ui .game-panel .grading-mail-slot { border-radius: 14px; }
+.pixel-world.cartoon-ui .game-panel .grading-selection { border: 2px solid #b2aa7d; border-radius: 24px; background: #f8edcf; }
+.pixel-world.cartoon-ui .game-panel :is(.business-tabs, .staff-service-tabs) { gap: 12px; }
+.pixel-world.cartoon-ui .game-panel .business-tabs button { border: 2px solid #9c9c78; border-radius: 999px; background: #f7edcf; color: #4b6348; }
+.pixel-world.cartoon-ui .game-panel .business-tabs button.active { border-color: #a48c55; background: #f8d993; box-shadow: none; }
+.pixel-world.cartoon-ui .game-panel .staff-panel { border: 2px solid #a5976e; border-radius: 24px; background: #e7dbb5; }
+.pixel-world.cartoon-ui .game-panel .staff-service-tabs button[aria-pressed=true] { background: #587b5b; border-color: #3e6248; color: #fff7df; box-shadow: none; }
+.pixel-world.cartoon-ui .game-panel .staff-member { border: 1px solid #c7b68d; border-top: 5px solid #9cb18a; border-radius: 18px; background: #fff9e8; }
+.pixel-world.cartoon-ui .game-panel :is(.staff-service, .staff-workbench>.shelf-automation) { border: 2px solid #c4b48c; border-radius: 24px; background: var(--ui-paper); }
+.pixel-world.cartoon-ui .game-panel .restoration-layout { border: 2px solid #b3a079; border-radius: 26px; background: #f5e8c8; }
+.pixel-world.cartoon-ui .game-panel .restoration-card { border: 3px solid #8d9e76; border-radius: 22px; background: #648267; }
+.pixel-world.cartoon-ui .game-panel .backstreet-room[data-room=restore]>.scene-rule-details { color: #526b48; }
+.pixel-world.cartoon-ui .game-panel .finance-ledger-book { border-radius: 22px 28px 24px 18px; border-width: 4px; border-bottom-width: 8px; }
+.pixel-world.cartoon-ui .game-panel :is(.finance-range, .transaction-filters) { border-radius: 999px; }
+.pixel-world.cartoon-ui .game-panel .finance-range button { border-radius: 999px; }
+.pixel-world.cartoon-ui .game-panel .revenue-day { border-radius: 14px; }
+.pixel-world.cartoon-ui .game-panel .revenue-day[aria-pressed=true] { outline-width: 2px; box-shadow: none; }
+
+/* Night-market architecture stays pixel art; signs, speech and controls are rounded. */
+.pixel-world.cartoon-ui .game-panel .scene-operations .scene-wall { background-color: #c6cebe; }
+.pixel-world.cartoon-ui .night-locations>span { color: #50664b; }
+.pixel-world.cartoon-ui .night-locations button { border-radius: 999px; }
+.pixel-world.cartoon-ui :is(.warehouse-stage, .blind-booth-stage) { border-radius: 24px; outline: 0; border-width: 3px; }
+.pixel-world.cartoon-ui :is(.night-closed, .night-preparing, .warehouse-price-board, .warehouse-stage-sign, .auction-speech, .blind-host-dialog, .blind-buying-desk, .night-fold) { border-radius: 18px; }
+.pixel-world.cartoon-ui .warehouse-bay { border-radius: 14px; }
+.pixel-world.cartoon-ui .warehouse-door-handle { border-radius: 999px; }
+.pixel-world.cartoon-ui .blind-cabinet { border-radius: 14px 14px 6px 6px; }
+.pixel-world.cartoon-ui .blind-buy-button { border-radius: 13px; }
+.pixel-world.cartoon-ui .blind-box-slot-number { border-radius: 999px; }
+.pixel-world.cartoon-ui .blind-booth-awning { border-radius: 0 0 18px 18px; }
+.pixel-world.cartoon-ui .box-reveal-dialog { border-radius: 28px; }
+.pixel-world.cartoon-ui .night-drawn-stamp { border-radius: 999px; }
+.pixel-world.cartoon-ui .weekly-hall { border-radius: 24px; outline: 0; }
+.pixel-world.cartoon-ui .weekly-marquee { border-radius: 20px 20px 0 0; }
+.pixel-world.cartoon-ui :is(.weekly-date, .weekly-rack-lot, .weekly-picker>button, .weekly-host-speech, .weekly-empty-slot, .weekly-finished-stamp) { border-radius: 14px; }
+
+/* Morning newspaper and closing book are physical, playful objects. */
+.pixel-world.cartoon-ui .morning-paper { border-radius: 15px 26px 32px 13px; border: 2px solid #b6a079; background: #fff4d6; box-shadow: 4px 6px 0 #d4bd91, 7px 10px 0 #7f7555; }
+.pixel-world.cartoon-ui .morning-open-sign { border-radius: 24px; border-width: 3px; box-shadow: 0 5px 0 #263e31, inset 0 2px 0 #b5c69477; }
+.pixel-world.cartoon-ui .morning-open-sign:after { display: none; }
+.pixel-world.cartoon-ui .morning-stamp { border-radius: 50%; }
+.pixel-world.cartoon-ui :is(.morning-market-print, .morning-notice, .morning-shop-print, .morning-notice-tag) { border-radius: 13px; }
+.pixel-world.cartoon-ui .morning-cup { border-radius: 5px 5px 18px 18px; }
+.pixel-world.cartoon-ui .morning-cup:after { border-radius: 0 12px 12px 0; }
+.pixel-world.cartoon-ui .closing-statistics { border: 4px solid #6c754c; outline: 0; border-radius: 28px; animation: cartoon-window-open .2s ease-out both; }
+.pixel-world.cartoon-ui .statistics-heading { background: #607c58; border-bottom: 0; }
+.pixel-world.cartoon-ui .statistics-book { background: #e2cf9f; }
+.pixel-world.cartoon-ui :is(.statistics-day-ticket, .statistics-period-nav button) { border-radius: 999px; }
+.pixel-world.cartoon-ui .statistics-seal { border-radius: 20px; border-width: 2px; }
+.pixel-world.cartoon-ui .statistics-tabs button { border: 2px solid #ad905b; border-bottom-width: 4px; border-radius: 16px; box-shadow: none; }
+.pixel-world.cartoon-ui .statistics-tabs button[aria-pressed=true] { outline: 0; background: #6b8257; border-color: #536d45; box-shadow: none; }
+.pixel-world.cartoon-ui .statistics-paper { border: 2px solid #bba170; border-radius: 20px 20px 28px 12px; box-shadow: 3px 4px 0 #bba170; }
+.pixel-world.cartoon-ui .trade-profit-dialog {
+  border: 3px solid #5e7653; border-bottom-width: 7px; outline: 0; border-radius: 30px 30px 38px 20px;
+  background: var(--ui-paper); box-shadow: 0 5px 0 #304b3d55; animation: cartoon-window-open .2s ease-out both;
+}
+.pixel-world.cartoon-ui .trade-profit-ribbon { border: 2px solid #3e5a40; border-radius: 999px; background: #5b7e59; }
+.pixel-world.cartoon-ui .trade-profit-dialog:before,
+.pixel-world.cartoon-ui .trade-profit-dialog:after { border-radius: 50%; width: 7px; height: 7px; background: #e8c77f; border: 0; }
+.pixel-world.cartoon-ui .game-panel .see-pool { border-radius: 0; }
+.pixel-world.cartoon-ui .trade-profit-emblem { border-radius: 50%; background: #f5d58b; border-color: #c5a05e; }
+.pixel-world.cartoon-ui .trade-profit-confirm { border-radius: 14px; border-bottom-width: 5px; }
+.pixel-world.cartoon-ui .trade-profit-toast { border-radius: 18px; overflow: hidden; }
+.pixel-world.cartoon-ui .profile-stage-caption { border-radius: 16px; }
+.pixel-world.cartoon-ui :is(.profile-visitor-tag, .profile-identity>span, .profile-favorite[data-liked-current=true], .character-profile-hint) { border-radius: 999px; }
+.pixel-world.cartoon-ui .profile-trait-seal { border-radius: 50%; }
+.pixel-world.cartoon-ui .encyclopedia-modes button { border-radius: 999px; }
+.pixel-world.cartoon-ui .encyclopedia-book { border-radius: 20px; }
+.pixel-world.cartoon-ui .encyclopedia-search { border-radius: 999px; }
+.pixel-world.cartoon-ui .encyclopedia-categories { gap: 8px; border-bottom-width: 1px; }
+.pixel-world.cartoon-ui .encyclopedia-categories button { border-radius: 999px; }
+.pixel-world.cartoon-ui .encyclopedia-index button { border-radius: 12px; }
+
+/* Journey map: round route markers and a curved preview frame. */
+.pixel-world.cartoon-ui .scene-journey { background: #435f50; }
+.pixel-world.cartoon-ui .journey-route { border-radius: 22px; border-width: 2px; }
+.pixel-world.cartoon-ui .journey-route li>button { border-radius: 14px; }
+.pixel-world.cartoon-ui .journey-route li>button>b { border-radius: 50%; }
+.pixel-world.cartoon-ui .journey-preview { border-radius: 22px; outline: 0; }
+.pixel-world.cartoon-ui .destination-heading>strong { border-radius: 999px; }
+.pixel-world.cartoon-ui .destination-bottom { border: 2px solid #ad9d73; border-radius: 20px 20px 26px 10px; }
+.pixel-world.cartoon-ui .morning-journey-button { border-radius: 14px; }
+
+@keyframes cartoon-window-open { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@media (max-height: 800px) {
+  .pixel-world.cartoon-ui .game-panel-heading { min-height: 52px; padding-block: 7px; }
+  .pixel-world.cartoon-ui .game-panel-heading h2 { font-size: 17px; }
+  .pixel-world.cartoon-ui .game-panel .scene-workspace { padding-top: 10px; }
+  .pixel-world.cartoon-ui .game-panel .pack-route { margin-bottom: 14px; }
+  .pixel-world.cartoon-ui .game-panel .pack-route-stop { padding-block: 8px; }
+  .pixel-world.cartoon-ui .counter-scene .customer-speech .counter-dialogue { font-size: 16px; }
+  .pixel-world.cartoon-ui .counter-scene .game-dock { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-world.cartoon-ui :is(.button, .game-button, .night-action, .night-inspect, .night-fold, .journey-move, .game-dock>button) { transition: none; }
+  .pixel-world.cartoon-ui :is(.closing-statistics, .trade-profit-dialog) { animation: none; }
+}

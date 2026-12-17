@@ -1,0 +1,10 @@
+.price-basis { display: block; color: #687151; font-size: 10px; line-height: 1.6; }
+.price-reference { margin: 12px 0; border: 2px solid #aaa783; background: #edeacf; color: #4b573e; font-size: 11px; line-height: 1.65; }
+.price-reference summary { cursor: pointer; padding: 9px 10px; }
+.price-reference summary span { font-weight: 700; }
+.price-reference summary small { margin-left: 9px; color: #687151; font-size: 10px; }
+.price-reference-body { border-top: 1px solid #c2bea1; padding: 4px 12px 8px; overflow-wrap: anywhere; }
+.price-reference-body { margin: 0; }
+.price-reference-body > div { display: flex; justify-content: space-between; gap: 14px; padding-top: 6px; }
+.price-reference-body dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.price-reference-body a { color: #385f75; text-decoration: underline; text-underline-offset: 2px; }

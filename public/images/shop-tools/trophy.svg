@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 36" shape-rendering="crispEdges">
+  <path fill="#482632" opacity=".36" d="M10 29h27v1h4v3h-5v1H12v-1H7v-3h3z"/>
+  <path fill="#422536" d="M11 11h7v7h-1v4h-2v4h-2v3h-2v-2H9v-2H4v-2h2v-3h2v-3h2v-3h1zm26 0h-7v7h1v4h2v4h2v3h2v-2h2v-2h5v-2h-2v-3h-2v-3h-2v-3h-1z"/>
+  <path fill="#b43838" d="M12 13h5v5h-1v4h-2v3h-2v2h-1v-3H7v-2h2v-3h2v-3h1zm24 0h-5v5h1v4h2v3h2v2h1v-3h4v-2h-2v-3h-2v-3h-1z"/>
+  <path fill="#ef6e47" d="M11 17h2v3h-2v3H8v-1h1v-3h2zm24 0h2v2h2v3h1v1h-3v-3h-2z"/>
+  <path fill="#5d3025" fill-rule="evenodd" d="M6 5h36v2h2v5h-2v3h-3v2h-6v-3H15v3H9v-2H6v-3H4V7h2zm2 4v2h2v2h4V9zm32 0h-6v4h4v-2h2z"/>
+  <path fill="#db8129" fill-rule="evenodd" d="M7 6h34v1h2v5h-2v2h-3v2h-5v-2H15v2h-5v-2H7v-2H5V7h2zm0 2v4h2v2h6V8zm34 0h-8v6h6v-2h2z"/>
+  <path fill="#ffe379" d="M7 6h6v2H7V7H6v4H5V7h2zm28 0h6v1h2v4h-1V8h-7zM8 13h2v1H8zm30 0h2v1h-2z"/>
+  <path fill="#572a28" d="M11 2h26v5h-2v6h-1v3h-2v2h-3v2h-2v3h2v2h3v3H16v-3h3v-2h2v-3h-2v-2h-3v-2h-2v-3h-1V7h-2z"/>
+  <path fill="#d37625" d="M14 6h20v7h-1v2h-2v2h-3v2h-2v4h2v2h3v2H17v-2h3v-2h2v-4h-2v-2h-3v-2h-2v-2h-1z"/>
+  <path fill="#ffbb34" d="M15 6h17v6h-1v3h-2v1h-3v2h-5v-1h-2v-2h-2v-2h-2zm8 13h2v5h2v1h-6v-1h2zm-5 6h12v1H18z"/>
+  <path fill="#ffdf67" d="M16 7h3v6h2v2h-3v-2h-2zm12 0h2v5h-2zm-5 13h1v3h-1z"/>
+  <path fill="#9d4722" d="M23 6h2v2h1v1h4v2h-2v1h-1v2h1v2h-3v-1h-2v1h-3v-2h1v-2h-1v-1h-2V9h4V8h1z"/>
+  <path fill="#fff4a9" d="M23 7h2v2h1v1h3v1h-2v1h-1v2h1v1h-2v-1h-2v1h-2v-1h1v-2h-1v-1h-2v-1h3V9h1z"/>
+  <path fill="#e68c23" d="M12 3h24v3H12z"/>
+  <path fill="#ffda55" d="M12 3h24v2H12z"/>
+  <path fill="#fff7bc" d="M13 3h17v1H13zm2 4h2v4h-2zm8 14h1v2h-1zm-4 4h6v1h-6z"/>
+  <path fill="#36243b" d="M14 26h20v2h2v5H12v-5h2z"/>
+  <path fill="#774042" d="M15 27h18v2h2v3H13v-3h2z"/>
+  <path fill="#b05d3e" d="M15 27h18v1H15zm-1 2h3v2h-3z"/>
+  <path fill="#4b2831" d="M17 28h14v4H17z"/>
+  <path fill="#f4b446" d="M18 29h12v2H18z"/>
+  <path fill="#fff4ad" d="M19 29h6v1h-6zM6 1h1v1h1v1H7v1H6V3H5V2h1zm34 15h2v2h2v1h-2v2h-2v-2h-2v-1h2zM7 16h1v1h1v1H8v1H7v-1H6v-1h1z"/>
+</svg>

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "SV8a-200",
+    "localId": "200",
+    "name": "リーフィアex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/200/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "200",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-212",
+    "localId": "212",
+    "name": "ニンフィアex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/212/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "212",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-217",
+    "localId": "217",
+    "name": "ブラッキーex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/217/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "217",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-223",
+    "localId": "223",
+    "name": "イーブイex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/223/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "223",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-233",
+    "localId": "233",
+    "name": "テツノイサハex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/233/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "233",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-234",
+    "localId": "234",
+    "name": "オーガポン みどりのめんex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/234/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "234",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-235",
+    "localId": "235",
+    "name": "ウネルミナモex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/235/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "235",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-236",
+    "localId": "236",
+    "name": "ピカチュウex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/236/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "236",
+    "source": "TCGdex"
+  },
+  {
+    "id": "SV8a-237",
+    "localId": "237",
+    "name": "テラパゴスex",
+    "image": "https://assets.tcgdex.net/ja/SV/SV8a/237/high.webp",
+    "setId": "SV8a",
+    "setName": "テラスタルフェスex",
+    "language": "ja",
+    "number": "237",
+    "source": "TCGdex"
+  }
+]

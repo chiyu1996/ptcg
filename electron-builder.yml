@@ -1,0 +1,40 @@
+appId: com.pokemart.ptcg
+productName: PTCG：可能是假的
+copyright: 非官方爱好者模拟器。相关卡牌与角色权利归各自权利人所有。
+asar: true
+electronDist: node_modules/electron/dist
+directories:
+  output: release
+  buildResources: desktop
+files:
+  - dist/**/*
+  - desktop/main.cjs
+  - desktop/preload.cjs
+  - desktop/urls.cjs
+  - desktop/icon.png
+  - server/*.mjs
+  - '!server/*.test.mjs'
+  - public/data/**/*
+  - package.json
+win:
+  executableName: PTCG
+  icon: desktop/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  artifactName: PTCG-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PTCG：可能是假的
+  deleteAppDataOnUninstall: false
+  installerLanguages: [zh_CN]
+portable:
+  artifactName: PTCG-Portable-${version}-${arch}.${ext}
+  requestExecutionLevel: user

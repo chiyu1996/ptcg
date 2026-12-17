@@ -1,0 +1,41 @@
+.collector-note,.print-progress,.next-collector {
+  color:#345442; background:#f8edcb; border:1px solid #bea375; border-radius:5px;
+  padding:10px 14px; font-size:13px; line-height:1.55;
+}
+.collector-note,.print-progress {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px;
+}
+.collector-note button { color:#873e29; text-decoration:underline; font-weight:bold }
+.collector-upgrade button {
+  padding:9px 12px; color:#fff4d5; background:#315946; border:1px solid #264532;
+  border-radius:4px; text-decoration:none; box-shadow:0 2px #172b21;
+}
+.collector-upgrade button:enabled:hover { background:#416e58 }
+.collector-upgrade button:disabled { color:#66583e; background:#e0d6b5; border-color:#b5a881; box-shadow:none }
+.order-book {
+  padding:8px 12px; font-size:14px; font-weight:700; line-height:1.25;
+  border:1px solid #fff1b4; border-radius:5px; color:#243f34; background:#efda9f; box-shadow:0 2px #8d733f;
+}
+.stock-book .order-book {
+  border-color:#a5c293; background:#315946; color:#fff4d5; box-shadow:0 2px #172b21;
+}
+.stock-book .order-book:hover { filter:brightness(1.14) }
+.stock-desk { display:grid; gap:8px; color:#3b4b38 }
+.stock-desk h3,.stock-desk p { margin:0 }
+.stock-desk h3 { margin-top:10px }
+.stock-desk p { font-size:13px }
+.stock-desk label,.stock-book { display:flex; align-items:center; gap:10px; font-size:14px; min-width:0 }
+.stock-desk label { padding:6px 0; border-bottom:1px dashed #beac87; cursor:pointer }
+.stock-desk label b { margin-left:auto }
+.stock-book select { flex:1; min-width:0; padding:8px; border:1px solid #b9a276; background:#fffae9; color:#334939 }
+.stock-desk input,.print-progress input,.print-progress progress { accent-color:#42634f }
+.print-progress { margin-bottom:12px }
+.print-progress progress { flex:1; min-width:60px; max-width:180px }
+.print-progress label { cursor:pointer }
+.next-collector { margin:10px 0 }
+.basket-accept {
+  width:100%; padding:7px 10px; margin-bottom:6px; border:1px solid #a68447;
+  background:#f5dfaa; color:#533e21; border-radius:4px; font-size:13px; font-weight:700;
+}
+.basket-accept:hover { background:#ffeab3 }
+

@@ -1,0 +1,56 @@
+.multi-counter-shop{--basket-paper:#ede2bc;--basket-ink:#405d49;--basket-border:#78815b;--basket-current:#e4bd59}
+.counter-basket{position:absolute;z-index:5;left:50%;bottom:309px;transform:translateX(-50%) rotate(-1deg);width:390px;padding:10px 12px 9px;background:var(--basket-paper);border:3px solid var(--basket-border);border-radius:9px;color:var(--basket-ink)}
+.counter-basket>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 6px;font-size:9px}
+.counter-basket>header>strong{font-size:10px;font-weight:650;letter-spacing:1px}
+.counter-basket-row{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#a59c74 transparent;padding:3px 1px 5px}
+.basket-card{flex:0 0 61px;min-width:0;padding:3px 3px 4px;background:transparent;border:2px solid transparent;border-radius:5px;color:var(--basket-ink);box-shadow:none!important;outline-offset:2px}
+.basket-card.is-current{border-color:#886328;background:#e4bd5940}
+.basket-card:focus-visible{outline:2px solid var(--basket-ink)}
+.basket-card:disabled{opacity:1;cursor:default}
+.basket-card-art{display:block;width:51px;height:71px;overflow:hidden;border-radius:3px}
+.basket-card-art>.condition-card{width:100%;height:100%}
+.basket-card-art>.product-art{width:100%;height:100%;min-height:0;padding:0;margin:0;background:none}
+.basket-card-art>.product-art img{width:100%;height:100%;object-fit:contain}
+.basket-card-caption{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;white-space:nowrap;font-size:7px}
+.basket-card-caption>b{font-size:8px;opacity:.65}
+.basket-card[data-status=sold],.basket-card[data-status=bought],.basket-card[data-status=consigned]{background:#6e8b6430}
+.basket-card[data-status=declined] .basket-card-art,.basket-card[data-status=empty] .basket-card-art{opacity:.45;filter:grayscale(.6)}
+.basket-card[data-status=exposed]{border-color:#a0644a}
+.basket-progress{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0 9px;border-bottom:1px dashed #b1a57a;margin-bottom:10px;color:#6a7953;font-size:9px}
+.basket-progress>strong{white-space:nowrap;font-size:10px}
+.basket-progress>span{text-align:right}
+.basket-progress b{display:inline-block;color:#526a45;font-variant-numeric:tabular-nums}
+.dismiss-basket{display:block;margin:11px auto -3px;padding:4px 0;background:transparent;color:#8b765b;font-size:9px;border-bottom:1px dotted #b5a27f}
+.dismiss-basket:disabled{opacity:.5}
+.staff-counter-note{font-size:9px;line-height:1.6;color:#657953;margin:8px 0 0}
+.retail-counter-lane{position:absolute;left:3.2%;top:calc(22% + 235px);z-index:4;display:flex;align-items:center;gap:9px;width:25%;max-width:355px;padding:9px 12px;background:#e5d8addf;border:2px solid #79825d;border-radius:6px;color:#556b4e;transform:rotate(-1deg)}
+.retail-counter-lane>.trainer-sprite{flex:0 0 28px;width:28px;height:36px}
+.retail-counter-lane .customer-avatar{width:28px;height:36px}
+.retail-counter-lane>svg{flex:none}
+.retail-counter-lane>div:last-child{min-width:0;flex:1}
+.retail-counter-lane strong,.retail-counter-lane small{display:flex;justify-content:space-between;align-items:center;gap:6px;line-height:1.6;font-size:10px}
+.retail-counter-lane strong>span{font-size:8px;font-weight:500;white-space:nowrap}
+.retail-counter-lane small{font-size:8px;margin-top:2px;flex-wrap:wrap;color:#7b805d}
+.retail-counter-lane small>span{white-space:nowrap}
+.game-shop.multi-counter-shop .counter-card-object{box-shadow:none}
+@media(min-width:1600px){.counter-basket{width:430px;bottom:330px}.retail-counter-lane{left:5%;top:calc(24% + 250px);max-width:390px}}
+@media(min-width:761px) and (max-width:1150px){.counter-basket{left:48%;width:335px}.retail-counter-lane{left:2.5%;padding:7px 9px;gap:6px;top:calc(24% + 218px)}.retail-counter-lane strong{font-size:9px}.retail-counter-lane strong>span{font-size:7px}.retail-counter-lane small{font-size:7px}}
+@media(min-width:761px) and (max-width:1000px){.counter-basket{left:44%;width:250px}.basket-card{flex-basis:56px}.basket-card-art{width:46px;height:64px}.basket-card-caption{font-size:6px}.retail-counter-lane{width:25%}}
+@media(min-width:761px) and (max-height:800px){.counter-basket{bottom:288px;padding-top:7px;padding-bottom:5px}.basket-card-art{height:63px;width:45px}.basket-card{flex-basis:55px}.counter-basket-row{padding-bottom:2px}.game-shop.multi-counter-shop .clipboard-content{max-height:calc(100svh - 370px)}}
+@media(max-width:760px){
+  .game-shop.multi-counter-shop{grid-template-rows:410px 145px minmax(500px,auto) 90px}
+  .counter-basket{position:relative;left:auto;bottom:auto;transform:rotate(-.5deg);grid-row:2;grid-column:1 / -1;align-self:center;width:calc(100% - 24px);margin:0 12px;padding:8px 10px 6px;border-width:2px}
+  .counter-basket>header{font-size:8px;padding-bottom:4px}.counter-basket>header>strong{font-size:9px}
+  .counter-basket-row{gap:7px;padding-bottom:4px}.basket-card{flex-basis:58px;padding:3px}.basket-card-art{width:48px;height:67px}.basket-card-caption{font-size:7px}
+  .game-shop.multi-counter-shop .trade-clipboard{grid-row:3;margin-top:17px}
+  .game-shop.multi-counter-shop .counter-workmat{position:relative;top:auto;bottom:auto;left:auto;grid-row:3;grid-column:1;align-self:start;width:calc(100% - 20px);height:220px;margin:23px 9px 0 11px}
+  .game-shop.multi-counter-shop .owner-pocket{position:relative;top:auto;bottom:auto;left:auto;grid-row:3;grid-column:1;align-self:end;width:calc(100% - 22px);margin:0 10px 59px 12px}
+  .game-shop.multi-counter-shop .shop-environment{height:650px}
+  .game-shop.multi-counter-shop .room-vignette{bottom:45%}
+  .game-shop.multi-counter-shop .counter-furniture{height:calc(100% - 410px)}
+  .retail-counter-lane{top:343px;left:12px;width:calc(100% - 24px);max-width:none;min-height:53px;padding:6px 10px;transform:rotate(-.5deg);gap:8px}
+  .retail-counter-lane strong{font-size:10px}.retail-counter-lane strong>span{font-size:9px}.retail-counter-lane small{font-size:8px;flex-wrap:nowrap}
+  .basket-progress{font-size:7px;gap:5px;padding:3px 0 7px;margin-bottom:8px;flex-wrap:wrap}.basket-progress>strong{font-size:9px}.basket-progress>span{text-align:left}
+  .staff-counter-note{font-size:7px;line-height:1.7}.dismiss-basket{font-size:8px;margin-top:8px;line-height:1.7}
+  .game-shop.multi-counter-shop .customer-speech .counter-dialogue{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+}

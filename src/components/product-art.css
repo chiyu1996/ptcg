@@ -1,0 +1,23 @@
+.product-art.retail-pack-art {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.product-art.retail-pack-art > img,
+.opening-bench .pack-route-icon > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  margin: 0;
+  transform: none;
+  image-rendering: auto;
+}
+.trade-product > .trade-pack-preview { width: 48px; height: 66px; flex: none; }
+.trade-pack-preview > .product-art { width: 100%; height: 100%; }

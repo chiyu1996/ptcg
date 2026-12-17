@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp,mkdir,readFile,writeFile,rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createApp } from './index.mjs';
+
+test('desktop serves bundled files and catalog backups while writing images to the supplied user directory',async t=>{
+ const base=await mkdtemp(path.join(tmpdir(),'pokemart-desktop-'));
+ t.after(()=>{
+   assert.equal(path.dirname(path.resolve(base)),path.resolve(tmpdir()));
+   assert.ok(path.basename(base).startsWith('pokemart-desktop-'));
+   return rm(base,{recursive:true,force:true});
+ });
+ const root=path.join(base,'bundled-app'),cacheDir=path.join(base,'user-data','cache');
+ await mkdir(path.join(root,'public/data'),{recursive:true});await mkdir(path.join(root,'dist/assets'),{recursive:true});
+ await writeFile(path.join(root,'dist/index.html'),'<html>packaged game</html>');
+ await writeFile(path.join(root,'dist/assets/game.js'),'window.game=true');
+ const seed={set:{id:'SV8a',name:'Bundled',language:'ja'},cards:[],source:'bundled'};
+ await writeFile(path.join(root,'public/data/ja-SV8a.json'),JSON.stringify(seed));
+ const {createHash}=await import('node:crypto'),imageUrl='https://assets.tcgdex.net/ja/SV/SV8a/223/high.webp';
+ const key=createHash('sha256').update(imageUrl).digest('hex');
+ await mkdir(path.join(cacheDir,'images'),{recursive:true});
+ const sample=Buffer.from('524946460400000057454250','hex');
+ await writeFile(path.join(cacheDir,'images',key+'.bin'),sample);
+ await writeFile(path.join(cacheDir,'images',key+'.json'),JSON.stringify({storedAt:Date.now(),bytes:sample.length,contentType:'image/webp'}));
+ const server=createApp({rootDir:root,cacheDir}).listen(0,'127.0.0.1');
+ t.after(()=>{server.closeAllConnections();server.close();});
+ await new Promise(r=>server.once('listening',r));const origin=`http://127.0.0.1:${server.address().port}`;
+ assert.match(await(await fetch(origin+'/')).text(),/packaged game/);
+ const missing=await fetch(origin+'/guides/missing/');
+ assert.equal(missing.status,404);
+ assert.doesNotMatch(await missing.text(),/packaged game/);
+ assert.equal(await(await fetch(origin+'/assets/game.js')).text(),'window.game=true');
+ assert.deepEqual(await(await fetch(origin+'/data/ja-SV8a.json')).json(),seed);
+ const image=await fetch(origin+'/api/image?url='+encodeURIComponent(imageUrl));
+ assert.equal(image.headers.get('x-image-cache'),'disk');assert.deepEqual(Buffer.from(await image.arrayBuffer()),sample);
+ assert.equal((await fetch(origin+'/data/absent.json')).status,404);
+ assert.equal((await(await fetch(origin+'/api/health')).json()).ok,true);
+ assert.match(await readFile(path.join(root,'dist/index.html'),'utf8'),/packaged game/);
+});

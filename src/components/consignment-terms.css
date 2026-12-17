@@ -1,0 +1,6 @@
+.consignment-terms { margin: 10px 0; padding: 10px; border: 1px dashed #98876b; color: #65513a; font-size: 11px; background: #e9ddbc66; }
+.consignment-terms > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.consignment-terms b { white-space: nowrap; font-size: 11px; }
+.consignment-terms .consignment-profit { padding-top: 6px; border-top: 1px solid #b6a27c66; color: #33604a; }
+.consignment-terms strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.consignment-terms > small { display: block; font-size: 10px; line-height: 1.6; }

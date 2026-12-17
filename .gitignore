@@ -1,0 +1,21 @@
+node_modules/
+dist/
+release/
+.cache/
+.superpowers/
+*.local
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/
+/.idea/
+__pycache__/
+*.pyc
+/inspect-edges-local-*.html
+
+# Local development plans, playtests and verification logs
+/docs/plans/
+/docs/superpowers/
+/docs/playtests/
+/docs/workflow/
+/docs/verification.md

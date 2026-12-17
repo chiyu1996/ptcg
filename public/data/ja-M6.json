@@ -1,0 +1,409 @@
+{
+  "set": {
+    "id": "M6",
+    "name": "ストームエメラルダ",
+    "language": "ja",
+    "cardCount": 113,
+    "releaseDate": "2026-07-31",
+    "source": "TCGdex + Pokémon Japan official"
+  },
+  "cards": [
+    {
+      "id": "M6-001",
+      "localId": "001",
+      "name": "ヘラクロス",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050339_P_HERAKUROSU.jpg",
+      "setId": "M6",
+      "number": "001/076",
+      "rarity": "C",
+      "source": "Pokémon Japan official",
+      "stale": true,
+      "setName": "ストームエメラルダ",
+      "language": "ja"
+    },
+    {
+      "id": "official-ja-50340",
+      "localId": "50340",
+      "name": "アメタマ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050340_P_AMETAMA.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50341",
+      "localId": "50341",
+      "name": "アメモース",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050341_P_AMEMOSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50342",
+      "localId": "50342",
+      "name": "サボネア",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050342_P_SABONEA.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50343",
+      "localId": "50343",
+      "name": "ノクタス",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050343_P_NOKUTASU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50344",
+      "localId": "50344",
+      "name": "ミツハニー",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050344_P_MITSUHANI.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50345",
+      "localId": "50345",
+      "name": "ビークイン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050345_P_BIKUIN.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50346",
+      "localId": "50346",
+      "name": "コソクムシ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050346_P_KOSOKUMUSHI.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50347",
+      "localId": "50347",
+      "name": "メガグソクムシャex",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050347_P_MGUSOKUMUSHIXYAIEKKUSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50348",
+      "localId": "50348",
+      "name": "ガーディ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050348_P_GADEI.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50349",
+      "localId": "50349",
+      "name": "ウインディ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050349_P_UINDEI.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50350",
+      "localId": "50350",
+      "name": "ブーバー",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050350_P_BUBA.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50351",
+      "localId": "50351",
+      "name": "ブーバーン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050351_P_BUBAN.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50352",
+      "localId": "50352",
+      "name": "コータス",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050352_P_KOTASU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50353",
+      "localId": "50353",
+      "name": "ヒートロトムex",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050353_P_HITOROTOMUIEKKUSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50354",
+      "localId": "50354",
+      "name": "クイタラン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050354_P_KUITARAN.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50355",
+      "localId": "50355",
+      "name": "マンタイン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050355_P_MANTAIN.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50356",
+      "localId": "50356",
+      "name": "カイオーガ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050356_P_KAIOGA.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50357",
+      "localId": "50357",
+      "name": "プルリル",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050357_P_PURURIRU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50358",
+      "localId": "50358",
+      "name": "ブルンゲル",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050358_P_BURUNGERU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50359",
+      "localId": "50359",
+      "name": "ヨワシex",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050359_P_YOWASHIIEKKUSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50360",
+      "localId": "50360",
+      "name": "エレブー",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050360_P_EREBU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50361",
+      "localId": "50361",
+      "name": "エレキブル",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050361_P_EREKIBURU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50362",
+      "localId": "50362",
+      "name": "ライコウex",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050362_P_RAIKOUIEKKUSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50363",
+      "localId": "50363",
+      "name": "ボルトロス",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050363_P_BORUTOROSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50364",
+      "localId": "50364",
+      "name": "バチンウニ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050364_P_BACHINUNI.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50365",
+      "localId": "50365",
+      "name": "カイデン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050365_P_KAIDEN.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50366",
+      "localId": "50366",
+      "name": "タイカイデン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050366_P_TAIKAIDEN.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50367",
+      "localId": "50367",
+      "name": "スリープ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050367_P_SURIPU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50368",
+      "localId": "50368",
+      "name": "スリーパー",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050368_P_SURIPA.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50369",
+      "localId": "50369",
+      "name": "ギラティナ",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050369_P_GIRATEINA.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50370",
+      "localId": "50370",
+      "name": "ゴビット",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050370_P_GOBITTO.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50371",
+      "localId": "50371",
+      "name": "メガゴルーグex",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050371_P_MGORUGUIEKKUSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50372",
+      "localId": "50372",
+      "name": "ラブトロス",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050372_P_RABUTOROSU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50373",
+      "localId": "50373",
+      "name": "サンド",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050373_P_SANDO.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50374",
+      "localId": "50374",
+      "name": "サンドパン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050374_P_SANDOPAN.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50375",
+      "localId": "50375",
+      "name": "イワーク",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050375_P_IWAKU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50376",
+      "localId": "50376",
+      "name": "ハガネール",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050376_P_HAGANERU.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    },
+    {
+      "id": "official-ja-50377",
+      "localId": "50377",
+      "name": "グラードン",
+      "image": "https://www.pokemon-card.com/assets/images/card_images/large/M6/050377_P_GURADON.jpg",
+      "setId": "M6",
+      "setName": "ストームエメラルダ",
+      "language": "ja",
+      "source": "Pokémon Japan official"
+    }
+  ],
+  "source": "TCGdex + Pokémon Japan official",
+  "partial": true,
+  "warning": "官方目前可確認 39 張圖像，TCGdex 目錄另有 74 張尚未對應。 38 張官方卡牌詳情暫缺，保留官方 ID。 目前卡池為已取得並確認同系列的卡牌。 官方資料僅提供卡牌內容；模擬抽取不代表官方封入率。",
+  "generatedAt": "2026-10-21T12:36:34.187Z"
+}

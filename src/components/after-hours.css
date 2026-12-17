@@ -1,0 +1,83 @@
+.after-hours-market { --ah-ink: #405b42; --ah-muted: #737858; --ah-line: #c4ba91; color: var(--ah-ink); min-width: 0; }
+.after-hours-heading { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 22px; }
+.after-hours-heading h2 { font-size: 25px; letter-spacing: 2px; margin: 7px 0 9px; }
+.after-hours-heading p, .after-hours-section-title p { color: var(--ah-muted); font-size: 12px; line-height: 1.85; margin: 0; }
+.after-hours-open-label { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; border: 1px dashed #b4a379; border-radius: 5px; padding: 10px 12px; font-size: 11px; color: #88714a; background: #f3e7c6; }
+.after-hours-open-label.is-open { color: #567149; background: #e0e7c4; border-color: #98a77b; }
+.after-hours-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--ah-line); margin-bottom: 20px; }
+.after-hours-tabs button { display: flex; align-items: center; gap: 9px; padding: 12px 17px; border: 1px solid var(--ah-line); border-bottom: 0; border-radius: 8px 8px 0 0; background: #ebdfba; color: #727857; font-size: 12px; min-height: 44px; }
+.after-hours-tabs button[aria-pressed=true] { background: #dbe3bd; border-color: #8d9b6b; color: #3f5d3d; box-shadow: none; }
+.after-hours-tabs small { font-size: 10px; background: #f3e9cb; border-radius: 4px; padding: 3px 5px; }
+.after-hours-lock { display: flex; align-items: start; gap: 13px; padding: 17px 19px; background: #f0e6c3; border: 1px dashed #b4a57b; border-radius: 8px; margin-bottom: 20px; }
+.after-hours-lock>svg { flex-shrink: 0; margin-top: 2px; color: #927346; }
+.after-hours-lock strong { font-size: 13px; color: #806239; }
+.after-hours-lock p { font-size: 12px; color: #7b7552; line-height: 1.8; margin: 6px 0; }
+.after-hours-lock small, .after-hours-level { font-size: 11px; line-height: 1.8; color: #827855; }
+.after-hours-level { margin: 0 0 18px; }
+.after-hours-section-title { display: flex; align-items: start; justify-content: space-between; gap: 18px; margin: 0 0 18px; }
+.after-hours-section-title h3 { font-size: 18px; margin: 0 0 8px; color: var(--ah-ink); }
+.after-hours-section-title>span { flex-shrink: 0; font-size: 10px; color: #7b805b; padding-top: 4px; }
+.after-hours-auction { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .65fr); border: 2px solid #b0ad83; border-radius: 10px; overflow: hidden; background: #faf0d4; }
+.after-hours-lot { background: repeating-linear-gradient(0deg, transparent 0 31px, #aaa5780a 32px), #eee7c6; padding: 23px; min-width: 0; }
+.after-hours-bidding { padding: 24px; border-left: 1px solid #b8b18b; min-width: 0; }
+.after-hours-gallery { display: grid; gap: 13px; align-items: start; min-width: 0; }
+.auction-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.blind-gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 22px 0 16px; }
+.after-hours-card { display: flex; flex-direction: column; width: 100%; min-width: 0; text-align: left; padding: 9px; border: 1px solid #bdb793; border-radius: 7px; color: var(--ah-ink); background: #fbf3db; box-shadow: none; }
+.after-hours-card:hover { background: #f3edcf; border-color: #8a9d6c; }
+.after-hours-card-art { position: relative; width: 100%; aspect-ratio: 5/7; border-radius: 5px; overflow: hidden; margin-bottom: 10px; background: #d4d9bc; }
+.after-hours-card-art .condition-card { width: 100%; height: 100%; }
+.after-hours-card>strong { font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.after-hours-card>small { font-size: 9px; line-height: 1.8; color: #7e7e62; overflow-wrap: anywhere; }
+.after-hours-card .chinese-name-note { font-size: 9px; line-height: 1.6; margin: 2px 0; }
+.after-hours-card-value { display: flex; justify-content: space-between; gap: 4px; font-size: 10px; color: #647b50; margin-top: 8px; width: 100%; align-items: center; }
+.after-hours-card-value svg { flex-shrink: 0; }
+.after-hours-card.is-slab { border: 2px solid #adb6a3; padding: 7px; background: #eeefdb; }
+.after-hours-slab-label { display: flex; align-items: center; gap: 5px; width: 100%; color: #915a4d; padding: 5px 4px; margin-bottom: 7px; background: #fff7df; border: 1px solid #bc8772; font-size: 10px; }
+.after-hours-slab-label>span { font-size: 8px; color: #947462; }
+.after-hours-slab-label>strong { margin-left: auto; font-size: 15px; }
+.after-hours-card.is-drawn .condition-card { opacity: .43; filter: saturate(.5); }
+.after-hours-drawn-stamp { position: absolute; inset: auto 6px 12px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 4px; border: 2px solid #728462; background: #f6efdbe8; color: #556d48; border-radius: 5px; font-size: 11px; transform: rotate(-7deg); }
+.after-hours-price { display: flex; flex-direction: column; gap: 10px; padding-bottom: 18px; border-bottom: 1px dashed #bdb18a; }
+.after-hours-price>span, .after-hours-price>small { font-size: 11px; color: var(--ah-muted); }
+.after-hours-price>strong { font-size: 37px; font-weight: 650; color: #536f45; letter-spacing: -1px; }
+.after-hours-rivals { display: flex; gap: 7px; margin: 18px 0; }
+.after-hours-rivals>div { flex: 1; display: flex; align-items: center; gap: 7px; border: 1px solid #c0b58c; border-radius: 5px; padding: 8px; background: #f1e6c4; min-width: 0; }
+.after-hours-rivals>div.is-leading { background: #dee7bd; border-color: #8ba06a; }
+.after-hours-rivals>div>span { border: 1px solid #98a57b; background: #c7d2a8; border-radius: 50%; width: 27px; height: 27px; display: grid; place-items: center; font-size: 12px; flex-shrink: 0; }
+.after-hours-rivals strong { font-size: 11px; display: block; }
+.after-hours-rivals small { font-size: 9px; color: #7b805c; display: block; margin-top: 4px; white-space: nowrap; }
+.after-hours-auction-log { max-height: 200px; overflow-y: auto; padding: 12px; border: 1px solid #c1b58d; border-radius: 6px; background: repeating-linear-gradient(0deg, transparent 0 27px, #aaa57415 28px), #efe5c2; margin-bottom: 17px; }
+.after-hours-auction-log p { margin: 0 0 8px; font-size: 11px; color: #767d58; line-height: 1.85; overflow-wrap: anywhere; }
+.after-hours-auction-log p:last-child { color: #4c6c43; margin-bottom: 0; }
+.after-hours-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.after-hours-market .button { font-size: 12px; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+.after-hours-market .button:disabled { opacity: .48; cursor: not-allowed; }
+.after-hours-note, .after-hours-disclaimer { color: #7b7b5d; font-size: 10px; line-height: 1.9; margin: 16px 0 0; }
+.after-hours-disclaimer { border-top: 1px dashed #c0b58d; padding-top: 15px; margin-top: 24px; }
+.after-hours-result, .after-hours-last-card { display: flex; align-items: start; gap: 10px; padding: 14px; border: 1px solid #a8b28a; background: #e4e9cb; border-radius: 7px; color: #536d45; font-size: 12px; }
+.after-hours-result>svg, .after-hours-last-card>svg { flex-shrink: 0; }
+.after-hours-result p { font-size: 11px; line-height: 1.8; color: #707c56; margin: 6px 0 0; }
+.after-hours-last-card { margin: 17px 0 0; align-items: center; line-height: 1.8; flex-wrap: wrap; }
+.after-hours-last-card .text-button { font-size: 11px; margin-left: auto; min-height: 32px; }
+.after-hours-blind-desk { display: flex; align-items: center; justify-content: space-between; gap: 22px; border: 2px solid #b5b18a; border-radius: 9px; padding: 20px 22px; background: repeating-linear-gradient(0deg, transparent 0 30px, #a6a16e0d 31px), #f3e9c9; }
+.after-hours-pool-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 26px; }
+.after-hours-pool-stats>span { display: flex; flex-direction: column; gap: 11px; color: #7a7e5d; font-size: 10px; }
+.after-hours-pool-stats strong { font-size: 21px; color: #567349; white-space: nowrap; }
+.after-hours-pool-stats strong small { font-size: 12px; color: #838364; }
+.after-hours-blind-desk>.button { flex-shrink: 0; }
+.after-hours-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; border: 1px dashed #b8b38c; border-radius: 9px; background: #f0e7c7; color: #7b815c; padding: 40px 20px; }
+.after-hours-empty strong { font-size: 15px; color: #587049; }
+.after-hours-empty p { margin: 0; font-size: 12px; line-height: 1.9; }
+.after-hours-market button:focus-visible { outline: 3px solid #397e91; outline-offset: 3px; }
+.blind-shop-tools { display:flex; align-items:center; gap:14px; }
+.blind-shop-tools>span { font-size:10px; color:#d2c7ac; }
+.blind-shop-farewell { display:flex; flex-direction:column; align-items:center; gap:9px; padding:12px 0; text-align:center; color:#3d4e37; }
+.blind-shop-farewell strong { font-size:16px; }.blind-shop-farewell p { font-size:12px; line-height:1.8; margin:0; }.blind-shop-farewell small { font-size:11px; }
+.after-hours-card.is-departed .condition-card { opacity:.4; filter:saturate(.5); }.after-hours-card .departed-stamp { color:#755447; border-color:#9a7962; background:#f3dfbb; border-radius:0; }
+.after-hours-card .after-hours-drawn-stamp { inset:auto -7px 10px; white-space:nowrap; gap:3px; font-size:10px; padding:4px 2px; }
+.blind-dismiss-confirm { font-size:14px; color:#40563e; }.blind-dismiss-confirm h3 { margin:12px 0; font-size:20px; }.blind-dismiss-confirm p,.blind-dismiss-confirm li { line-height:1.9; }.blind-dismiss-confirm ul { padding-left:20px; margin:15px 0; }.blind-dismiss-confirm>small { color:#7c7958; font-size:12px; }
+@media(max-height:800px) { .blind-shop-tools { gap:10px; }.blind-shop-farewell { gap:7px; padding-block:5px; }.blind-shop-farewell p { font-size:11px; } }
+@media (max-width: 1150px) { .blind-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } .after-hours-auction { grid-template-columns: minmax(0, 1fr) minmax(260px, .9fr); } .after-hours-rivals>div { flex-direction: column; text-align: center; } .after-hours-pool-stats { gap: 18px; } }
+@media (max-width: 800px) { .after-hours-auction { grid-template-columns: minmax(0, 1fr); } .after-hours-bidding { border-left: 0; border-top: 1px solid #b8b18b; } .after-hours-rivals>div { flex-direction: row; text-align: left; } .after-hours-heading { flex-direction: column; gap: 14px; } .after-hours-blind-desk { align-items: stretch; flex-direction: column; gap: 20px; } .after-hours-pool-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .after-hours-pool-stats strong { font-size: 19px; } }
+@media (max-width: 520px) { .blind-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; } .auction-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .after-hours-lot, .after-hours-bidding { padding: 17px; } .after-hours-section-title { flex-direction: column; gap: 7px; } .after-hours-section-title h3 { font-size: 17px; } .after-hours-lock { padding: 14px; gap: 9px; } .after-hours-tabs { gap: 6px; } .after-hours-tabs button { flex: 1; justify-content: center; padding: 11px 9px; font-size: 11px; } .after-hours-pool-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .after-hours-blind-desk { padding: 17px; } .after-hours-rivals>div { padding: 7px 5px; gap: 4px; } .after-hours-rivals>div>span { width: 22px; height: 22px; font-size: 10px; } .after-hours-card>strong { font-size: 12px; } .after-hours-actions>.button { flex: 1; } }
