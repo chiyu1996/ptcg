@@ -1,45 +1,26 @@
-import { classifyPullCard, TREASURE_TIERS, type PullTierId } from './pull-rates'
+import pricing from '../data/balance/pricing.json'
+import { classifyPullCard, type PullTierId } from './pull-rates'
+import { printSubject, subjectFactors, type SubjectCard } from './card-subject'
 import type { Card } from './types'
 
 // Retain the import path for save compatibility. Prices no longer read market data.
-export const PRICING_REVISION = 'collector-series-v4'
-export const RARITY_PRICES: Readonly<Record<PullTierId, number>> = {
-  common: 1, rare: 3, double: 8, art: 25, super: 80, special: 250, gold: 500,
+export const PRICING_REVISION = pricing.pricingRevision
+export const RARITY_PRICES: Readonly<Record<PullTierId, number>> = pricing.rarityPrices
+
+// Use the complete playable catalog for calibration, never a draw or inventory subset.
+const seriesBases: Record<string, Partial<Record<PullTierId, number>>> = pricing.seriesBasePrices
+export function rarityBasePrice(setId: string, tier: PullTierId) {
+  return seriesBases[setId.toUpperCase()]?.[tier] ?? RARITY_PRICES[tier]
 }
 
-// Calibrated against each series' 200-card opening, including missing print tiers.
-// Only collectible pulls carry the premium. Ordinary duplicates keep their price.
-const SERIES_PREMIUM: Readonly<Record<string, number>> = {
-  S12A: 1.5, S8B: 3, SV2A: 2, S6A: 5, SM11B: 14, SM12A: 35,
-}
+// All tiers share the series premium. Grading starts from this same raw price.
+const SERIES_PREMIUM: Readonly<Record<string, number>> = pricing.seriesPremium
 export function seriesPremium(setId:string) {
   return SERIES_PREMIUM[setId.toUpperCase()] ?? 1
 }
 
 interface PopularPokemon { name: string; multiplier: number; aliases: readonly string[] }
-export const POPULAR_POKEMON: readonly PopularPokemon[] = [
-  { name:'伊布', multiplier:2.5, aliases:['イーブイ','伊布','Eevee'] },
-  { name:'水伊布', multiplier:2.5, aliases:['シャワーズ','水伊布','Vaporeon'] },
-  { name:'雷伊布', multiplier:2.5, aliases:['サンダース','雷伊布','Jolteon'] },
-  { name:'火伊布', multiplier:2.5, aliases:['ブースター','火伊布','Flareon'] },
-  { name:'太阳伊布', multiplier:2.5, aliases:['エーフィ','太阳伊布','太陽伊布','Espeon'] },
-  { name:'月亮伊布', multiplier:2.5, aliases:['ブラッキー','月亮伊布','Umbreon'] },
-  { name:'叶伊布', multiplier:2.5, aliases:['リーフィア','叶伊布','葉伊布','Leafeon'] },
-  { name:'冰伊布', multiplier:2.5, aliases:['グレイシア','冰伊布','Glaceon'] },
-  { name:'仙子伊布', multiplier:2.5, aliases:['ニンフィア','仙子伊布','Sylveon'] },
-  { name:'皮卡丘', multiplier:2.5, aliases:['ピカチュウ','皮卡丘','Pikachu'] },
-  { name:'喷火龙', multiplier:3, aliases:['リザードン','喷火龙','噴火龍','Charizard'] },
-  { name:'烈空坐', multiplier:3, aliases:['レックウザ','烈空坐','Rayquaza'] },
-  { name:'梦幻', multiplier:2.5, aliases:['ミュウ','梦幻','夢幻','Mew'] },
-  { name:'超梦', multiplier:2.5, aliases:['ミュウツー','超梦','超夢','Mewtwo'] },
-  { name:'耿鬼', multiplier:2.5, aliases:['ゲンガー','耿鬼','Gengar'] },
-  { name:'洛奇亚', multiplier:2.5, aliases:['ルギア','洛奇亚','洛奇亞','Lugia'] },
-  { name:'快龙', multiplier:2.5, aliases:['カイリュー','快龙','快龍','Dragonite'] },
-  { name:'甲贺忍蛙', multiplier:2, aliases:['ゲッコウガ','甲贺忍蛙','甲賀忍蛙','Greninja'] },
-  { name:'路卡利欧', multiplier:2, aliases:['ルカリオ','路卡利欧','路卡利歐','Lucario'] },
-  { name:'沙奈朵', multiplier:2, aliases:['サーナイト','沙奈朵','Gardevoir'] },
-  { name:'卡比兽', multiplier:2, aliases:['カビゴン','卡比兽','卡比獸','Snorlax'] },
-]
+export const POPULAR_POKEMON: readonly PopularPokemon[] = pricing.popularPokemon
 
 const normalize = (name: string) => name.normalize('NFKC')
   .replace(/\([^()]*\)/g, '')
@@ -49,14 +30,24 @@ const popularNames = POPULAR_POKEMON.map(pokemon => ({ ...pokemon, aliases:pokem
 const prefix = /^(?:.*(?:の|的|'s))?(?:(?:mega|m|メガ|超级|超級|radiant|かがやく|光辉|光輝|shining|ひかる|闪耀|閃耀|dark|わるい|light|やさしい|surfing|flying|なみのり|そらをとぶ|冲浪|衝浪|飞翔|飛翔))*$/u
 const suffix = /^(?:(?:ex|gx|vmax|vstar|vunion|v|break|lv\.?x|[xyδ◇☆★]))*$/u
 
-export function popularityOf(card: Pick<Card, 'name'>) {
-  const parts = card.name.normalize('NFKC').split(/&|\s+and\s+|と/i).map(normalize)
-  const matched = popularNames.filter(pokemon => pokemon.aliases.some(alias => parts.some(part => {
+function subjectsOf(card: SubjectCard) {
+  const print = printSubject(card)
+  const parts = card.name.normalize('NFKC').replace(/\([^()]*\)/g,'')
+    .split(/[&+与與]|(?<=[ァ-ヿー])と(?=[ァ-ヿ])|\s+and\s+/i).map(normalize).filter(Boolean)
+  const matched = popularNames.filter(pokemon => pokemon.name === print.star || pokemon.aliases.some(alias => parts.some(part => {
     const index = part.lastIndexOf(alias)
     return index >= 0 && prefix.test(part.slice(0,index)) && suffix.test(part.slice(index + alias.length))
   })))
-  // A TAG TEAM takes the highest matching bonus, never a product of bonuses.
-  return { multiplier:Math.max(1,...matched.map(pokemon => pokemon.multiplier)), pokemon:matched.map(pokemon => pokemon.name) }
+  // Each species contributes once. Keep the strongest premium in full and
+  // add a share of the excess over 1 for each other star, independent of order.
+  const best = Math.max(1,...matched.map(pokemon => pokemon.multiplier))
+  const totalPremium = matched.reduce((sum,pokemon) => sum + pokemon.multiplier - 1, 0)
+  const multiplier = best + (totalPremium - (best - 1)) * pricing.additionalStarPremiumShare
+  return { print, parts, popularity:{ multiplier, pokemon:matched.map(pokemon => pokemon.name) } }
+}
+
+export function popularityOf(card: SubjectCard) {
+  return subjectsOf(card).popularity
 }
 
 export interface PriceReference {
@@ -66,22 +57,27 @@ export interface PriceReference {
   tierBasis: ReturnType<typeof classifyPullCard>['basis']
   basePrice: number
   seriesMultiplier: number
+  subjectFactors: ReturnType<typeof subjectFactors>
   popularityMultiplier: number
   popularPokemon: string[]
 }
 
 export function priceReference(card: Card): PriceReference {
-  const classification = classifyPullCard(card), popularity = popularityOf(card)
-  const basePrice = RARITY_PRICES[classification.tier]
-  const seriesMultiplier=TREASURE_TIERS.includes(classification.tier)?seriesPremium(card.setId):1
+  const classification = classifyPullCard(card)
+  const { print, parts, popularity } = subjectsOf(card)
+  const factors = subjectFactors(card, print, parts, popularity.pokemon)
+  const basePrice = rarityBasePrice(card.setId, classification.tier)
+  const seriesMultiplier = seriesPremium(card.setId)
+  const cny = factors.reduce((price, factor) => price * factor.multiplier, basePrice * seriesMultiplier * popularity.multiplier)
   return { basis:'rarity', tier:classification.tier, tierBasis:classification.basis, basePrice, seriesMultiplier,
-    cny:basePrice * seriesMultiplier * popularity.multiplier, popularityMultiplier:popularity.multiplier, popularPokemon:popularity.pokemon }
+    cny, subjectFactors:factors, popularityMultiplier:popularity.multiplier, popularPokemon:popularity.pokemon }
 }
 
 export const priceBasisLabel = (card: Card) => {
-  const {seriesMultiplier,popularityMultiplier} = priceReference(card)
+  const {seriesMultiplier,subjectFactors,popularityMultiplier} = priceReference(card)
   const labels = []
   if(seriesMultiplier>1)labels.push(`系列加成 ×${seriesMultiplier}`)
+  for(const factor of subjectFactors)labels.push(`${factor.label} ×${factor.multiplier}`)
   if(popularityMultiplier>1)labels.push(`人气加成 ×${popularityMultiplier}`)
   return labels.join(' · ') || '稀有度定价'
 }

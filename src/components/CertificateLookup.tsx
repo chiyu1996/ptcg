@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { queryCertificate, certificateNumber } from '../game/industry'
 import type { GameState, OwnedCard } from '../game/types'
-import './certificate-lookup.css'
+import '../styles/components/certificate-lookup.css'
 
 export function CertificateLookup({state,card}:{state:GameState;card?:OwnedCard}){
   const id=useId()

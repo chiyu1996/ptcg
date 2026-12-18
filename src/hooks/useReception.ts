@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { newId } from './useGame'
+import { newId } from '../lib/crypto-random'
 import { tradeRevision, cashierPrice, exposedSellerOffer, hasMoreCards, isAppraisalLessonTrade } from '../game/reception'
 import { activeStaff, staffOf } from '../game/staff'
 import { buyerNeedsStock } from '../game/shopping'

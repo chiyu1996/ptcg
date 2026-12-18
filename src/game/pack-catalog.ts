@@ -1,3 +1,5 @@
+import { supply } from '../data/balance/history.json'
+import packs from '../data/balance/packs.json'
 import type { CatalogSet, GameState, Language, PackProgression, Product } from './types'
 
 export interface CuratedPack {
@@ -13,14 +15,18 @@ export interface CuratedPack {
 }
 
 // Procurement is a game estimate. See pack-price-reference.ts for retail anchors.
-export const CURATED_PACKS: readonly CuratedPack[] = [
-  { id: 'SV8a', name: '太晶庆典 ex', theme: '伊布家族', highlight: '以太晶伊布家族开启收藏之旅。', cost: 18, retail: 24, unlockCost: 0, size: 10, languages: ['ja'] },
-  { id: 'S12a', name: 'VSTAR 宇宙', theme: '艺术典藏', highlight: '特别插画与传说宝可梦的人气高端包。', cost: 22, retail: 30, unlockCost: 800, size: 10, languages: ['ja'] },
-  { id: 'S8b', name: 'VMAX 巅峰', theme: '训练家羁绊', highlight: '宝可梦与训练家同框的经典收藏系列。', cost: 28, retail: 38, unlockCost: 1800, size: 10, languages: ['ja'] },
-  { id: 'SV2a', name: '宝可梦 151', theme: '初代回忆', highlight: '重温关都初代 151 只宝可梦。', cost: 35, retail: 48, unlockCost: 3600, size: 7, languages: ['ja'] },
-  { id: 'S6a', name: '伊布英雄', theme: '人气珍藏', highlight: '围绕伊布进化家族展开的热门老包。', cost: 80, retail: 110, unlockCost: 7500, size: 5, languages: ['ja'] },
-  { id: 'SM11b', name: '梦之联盟', theme: '经典插画', highlight: '太阳与月亮时代的训练家插画名作。', cost: 195, retail: 260, unlockCost: 15000, size: 5, languages: ['ja'] },
-  { id: 'SM12a', name: 'TAG TEAM GX 全明星', theme: '压轴收藏', highlight: '宝可梦搭档齐聚的高价经典补充包。', cost: 600, retail: 800, unlockCost: 28000, size: 10, languages: ['ja'] },
+export const CURATED_PACKS: readonly CuratedPack[] = packs.catalog.map(pack => ({
+  ...pack, languages: ['ja'] as const,
+}))
+
+// Prices on paid orders and same-day peer offers must match a published catalog.
+interface SupplyTerms {
+  costs: Record<string, number>
+  peer: Pick<typeof packs.peer, 'firstDay' | 'maxBoxes' | 'minPricePercent' | 'maxPricePercent'>
+}
+export const supplyTerms: readonly SupplyTerms[] = [
+  { costs: Object.fromEntries(CURATED_PACKS.map(pack=>[pack.id, pack.cost])), peer: packs.peer },
+  ...supply,
 ]
 
 export const curatedPack = (id?: string) => CURATED_PACKS.find(p => p.id.toUpperCase() === id?.toUpperCase())

@@ -1,0 +1,87 @@
+/* Only the light moves. The printed pattern stays registered to the face. */
+.card-3d-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  --glint: calc(var(--face-light-x, var(--light-x)) + var(--light-y) - 50%);
+  --leading: #d9f4ff19;
+  --peak: #fffff65c;
+  --trailing: #fff6da20;
+  --echo: #fff9ec20;
+  background: linear-gradient(124deg,
+    transparent calc(var(--glint) - 10%),
+    var(--leading) calc(var(--glint) - 4%),
+    var(--peak) var(--glint),
+    var(--trailing) calc(var(--glint) + 3%),
+    transparent calc(var(--glint) + 7%),
+    var(--echo) calc(var(--glint) + 9%),
+    transparent calc(var(--glint) + 11%));
+  box-shadow: inset 1px 1px 2px #fff9;
+}
+.card-3d-back .card-3d-sheen {
+  --face-light-x: calc(100% - var(--light-x));
+  --leading: #b6eaff21;
+  --peak: #fffff27a;
+  --trailing: #fff0bc33;
+  --echo: #fff6df33;
+}
+.box-face .card-3d-sheen { --glint: 34%; opacity: .72; }
+.box-hover:hover .card-3d-sheen {
+  --glint: calc((var(--glint-x, 38%) + var(--glint-y, 30%)) / 2);
+  opacity: 1;
+}
+
+.card-3d-sheen::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: .36;
+  mask-image: linear-gradient(124deg,
+    transparent calc(var(--glint) - 20%), #000 calc(var(--glint) - 4%),
+    #000 calc(var(--glint) + 4%), transparent calc(var(--glint) + 20%));
+}
+
+.card-3d-sheen:is([data-finish="gold"], [data-finish="mega-gold"]) {
+  --leading: #ffd37640;
+  --peak: #fff9d375;
+  --trailing: #ffde8248;
+  --echo: #ffe7a139;
+  box-shadow: inset 1px 1px 3px #fff7ce88;
+}
+.card-3d-sheen:is([data-finish="gold"], [data-finish="mega-gold"])::before {
+  content: "";
+  background:
+    radial-gradient(circle, #fffde8 0 .75px, transparent 1.2px) 0 0 / 9px 13px,
+    radial-gradient(circle, #fff09f 0 .9px, transparent 1.4px) 4px 6px / 13px 17px,
+    var(--engraving, repeating-linear-gradient(55deg, #fff9b545 0 1px, #bd6c0026 1px 2px, transparent 2px 4px));
+}
+.card-3d-sheen[data-finish="mega-gold"] {
+  --leading: #ffc35956;
+  --echo: #fff2b349;
+  --engraving: repeating-radial-gradient(ellipse at 50% 40%, #fff9cd88 0 1px, #ae570029 1px 2px, transparent 2px 4px);
+}
+
+.card-3d-sheen[data-finish="silver"] { --leading: #cce9ff29; --peak: #fff7; --echo: #e6fbff35; }
+.card-3d-sheen[data-finish="magenta"] { --leading: #ff97d63e; --peak: #fff5fc6a; --trailing: #e2aafe3a; }
+.card-3d-sheen[data-finish="satin"] { --leading: #b3fbe52c; --trailing: #ffcaee2b; --echo: #ffeabd24; }
+.card-3d-sheen[data-finish="shiny"]::before {
+  content: "";
+  background:
+    radial-gradient(ellipse 1px 6px, #fffee4, transparent) 0 0 / 28px 22px,
+    radial-gradient(ellipse 6px 1px, #fffee4, transparent) 0 0 / 28px 22px,
+    radial-gradient(circle, #fff7a9 0 1px, transparent 1.6px) 8px 9px / 17px 13px;
+}
+.card-3d-sheen:is([data-finish="etched"], [data-finish="prismatic"])::before {
+  content: "";
+  background: repeating-radial-gradient(ellipse at 48% 35%, #fff9 0 .7px, transparent 1px 3px);
+  opacity: .19;
+}
+.card-3d-sheen:is([data-finish="prismatic"], [data-finish="rainbow"]) {
+  background: linear-gradient(124deg,
+    transparent calc(var(--glint) - 17%), #ffabd32d calc(var(--glint) - 10%),
+    #ffe89a3d calc(var(--glint) - 5%), #ffffff55 var(--glint),
+    #94f5df3a calc(var(--glint) + 4%), #aec8ff32 calc(var(--glint) + 8%),
+    #f1acff25 calc(var(--glint) + 12%), transparent calc(var(--glint) + 17%));
+}

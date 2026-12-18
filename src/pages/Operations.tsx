@@ -4,14 +4,14 @@ import { AGENCIES, repairChances, restorationFee } from '../game/business'
 import { conditionOf } from '../game/condition'
 import { money } from '../game/catalog'
 import { activeStaff, repairRemaining } from '../game/staff'
-import { newId, randomRoll } from '../hooks/useGame'
+import { newId, randomRoll } from '../lib/crypto-random'
 import { displayName } from '../lib/locale'
 import { ConditionCard } from '../components/ConditionCard'
 import { StaffPanel } from '../components/StaffPanel'
 import { Modal } from '../components/Modal'
 import type { ViewProps } from '../ui-types'
 import { featureUnlocked } from '../game/unlocks'
-import { levelOf } from '../game/progression'
+import { unlockLevel } from '../game/progression'
 import { ownerCraftCapacity, ownerCraftRemaining, ownerOf } from '../game/owner'
 
 export default function Operations(p: ViewProps) {
@@ -37,6 +37,6 @@ export default function Operations(p: ViewProps) {
         <button className="button primary" disabled={!selected||remaining<=0||p.state.cash<restorationFee(selected)} onClick={()=>setConfirm(true)}><Wrench size={16}/>{!remaining?'今日次数已用完':'修复卡牌'}</button>
       </div></section>
     </>:null}
-    {confirm&&selected?<Modal title="确认承担修复风险" onClose={()=>setConfirm(false)}><div className="repair-confirm"><ShieldAlert size={28}/><h3>{displayName(selected.name,selected.language)}</h3><p>消耗 1 次{manual?'店长':'修复员'}额度，{chance.damage}% 可能新增压痕。修复痕迹永久保留，送评被拒时评级费不退。</p><details><summary>各机构首次识别率</summary><p>{AGENCIES.filter(a=>a.level<=levelOf(p.state.xp)).map(a=>`${a.id} ${Math.round(a.detection*100)}%`).join(' / ')}</p><p>每次追加修复 +5 个百分点，上限 98%。</p></details><button className="button primary modal-action" onClick={()=>{if(p.act({type:'RESTORE_CARD',operator:manual?'owner':'staff',uid:selected.uid,roll:randomRoll(),id:newId()},'修复完成，瑕疵与今日次数已保存。'))setConfirm(false)}}>支付 {money(restorationFee(selected))} 并修复</button></div></Modal>:null}
+    {confirm&&selected?<Modal title="确认承担修复风险" onClose={()=>setConfirm(false)}><div className="repair-confirm"><ShieldAlert size={28}/><h3>{displayName(selected.name,selected.language)}</h3><p>消耗 1 次{manual?'店长':'修复员'}额度，{chance.damage}% 可能新增压痕。修复痕迹永久保留，送评被拒时评级费不退。</p><details><summary>各机构首次识别率</summary><p>{AGENCIES.filter(a=>a.level<=unlockLevel(p.state)).map(a=>`${a.id} ${Math.round(a.detection*100)}%`).join(' / ')}</p><p>每次追加修复 +5 个百分点，上限 98%。</p></details><button className="button primary modal-action" onClick={()=>{if(p.act({type:'RESTORE_CARD',operator:manual?'owner':'staff',uid:selected.uid,roll:randomRoll(),id:newId()},'修复完成，瑕疵与今日次数已保存。'))setConfirm(false)}}>支付 {money(restorationFee(selected))} 并修复</button></div></Modal>:null}
   </div>
 }

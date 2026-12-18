@@ -1,4 +1,4 @@
-import { CURATED_PACKS, packProgressionOf, packUnlocked } from './pack-catalog'
+import { CURATED_PACKS, packProgressionOf, packUnlocked, supplyTerms } from './pack-catalog'
 import { createPeerOffer, receiveBoxes, validPeer } from './peer-supply'
 import { BOX_PACKS } from './random'
 import type { GameState } from './types'
@@ -43,6 +43,6 @@ export function validSupply(s:GameState) {
   if(x.peer!==undefined&&!validPeer(x.peer,s.day))return false
   return x.orders.every(order=>{
     const pack=CURATED_PACKS.find(p=>p.id===order?.setId)
-    return !!pack&&packUnlocked(s,pack.id)&&Number.isSafeInteger(order.boxes)&&order.boxes>=1&&order.total===pack.cost*BOX_PACKS*order.boxes
+    return !!pack&&packUnlocked(s,pack.id)&&Number.isSafeInteger(order.boxes)&&order.boxes>=1&&supplyTerms.some(({costs})=>order.total===costs[pack.id]*BOX_PACKS*order.boxes)
   })&&x.orders.reduce((sum,o)=>sum+o.boxes,0)===x.ordered
 }

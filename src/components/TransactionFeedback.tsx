@@ -4,7 +4,7 @@ import { Coins, X } from './PixelIcons'
 import { displayName } from '../lib/locale'
 import { chineseCardName } from '../lib/card-names'
 import type { TransactionReceipt } from '../game/transaction-feedback'
-import './transaction-feedback.css'
+import '../styles/components/transaction-feedback.css'
 
 const money=(n:number)=>'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2})
 

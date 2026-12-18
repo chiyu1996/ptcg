@@ -12,7 +12,7 @@ export interface ViewProps {
   retry: () => void
   navigate: (page: Page) => void
   buy: (product: Product) => void
-  list: (item: OwnedCard) => void
+  list: (item: OwnedCard) => boolean
   detail: (card: Card | OwnedCard) => void
   inspectCustomer: (guest: CounterCustomer, opener: HTMLElement) => void
   unlist: (id: string) => void

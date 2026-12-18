@@ -1,0 +1,21 @@
+{
+  "auctioneer": "拍卖师",
+  "weekly": {
+    "debut": "拍品登台！",
+    "bid": "{number}号，{name}出价 {price}！",
+    "firstCall": "一次",
+    "secondCall": "两次",
+    "noBids": "还有藏家感兴趣吗？询价{call}……",
+    "going": "{price}，{call}！还有更高的吗？",
+    "paused": "拍卖暂停。",
+    "finished": "本场结束！{sold} 件成交，{unsold} 件流拍，店长共到账 {net}。"
+  },
+  "warehouse": {
+    "player": "你",
+    "opening": "今晚共 {count} 张真品，整批起拍 {price}。",
+    "bid": "出价 {price}",
+    "won": "成交！恭喜店长以 {price} 拍下整批卡牌。",
+    "lost": "08 号已退拍，本场未扣款。",
+    "folded": "你放下了号牌，本场未扣款。"
+  }
+}

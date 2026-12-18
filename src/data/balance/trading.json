@@ -1,0 +1,37 @@
+{
+  "appraisalLesson": { "askingSpread": 0.2, "minimumRate": 0.8 },
+  "appraisalRange": { "minSpread": 0.03, "baseSpread": 0.36, "reductionPerLevel": 0.065 },
+  "openingCollector": {
+    "minValue": 10, "maxValue": 1600, "preferredMax": 125, "walletLimit": 1600, "premium": 1.25
+  },
+  "buyerWallet": {
+    "base": 125, "perTierSquared": 45, "tierVariation": 26,
+    "basketBase": 0.7, "basketVariationPercent": 110, "multiplier": 1.25, "tierBonus": 0.16
+  },
+  "sellerWallet": { "base": 100, "variation": 1901, "multiplier": 1.25, "tierBonus": 0.3 },
+  "buyer": {
+    "initialOffer": 0.82, "ceilingBase": 0.94, "perInsight": 0.025,
+    "neutralReputation": 70, "perReputation": 0.002, "favoriteMultiplier": 1.6,
+    "greedAdjustments": [0.5, 0.18, 0, -0.055, -0.11],
+    "adviceChance": 0.3
+  },
+  "negotiation": {
+    "rapportBase": 0.04, "rapportPerLevel": 0.025, "rapportLimit": 0.2,
+    "excessiveRatio": 1.5, "excessiveStep": 0.2, "greedThreshold": 0.15,
+    "greedyStep": 0.86, "normalStep": 0.5
+  },
+  "counterfeit": {
+    "surrenderRate": 0.1, "minDetection": 0.08, "maxDetection": 0.9,
+    "baseDetection": 0.2, "perInsight": 0.12, "perQuality": 0.1
+  },
+  "consignment": { "commission": 0.2, "previousCommissions": [0.2] },
+  "bulk": {
+    "rate": 0.5, "minPrice": 1, "revenuePerXp": 5,
+    "dailyBudgets": [600, 900, 1200, 1800, 2400, 3600, 6000]
+  },
+  "pickup": {
+    "accessFee": 3000, "basePercent": 20, "perTierPercent": 5,
+    "milestones": [0.5, 0.8, 1], "perMilestonePercent": 5
+  },
+  "directSale": { "min": 0.01, "max": 0.96, "base": 0.82, "priceSensitivity": 0.7, "perLevel": 0.025 }
+}

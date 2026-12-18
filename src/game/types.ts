@@ -97,6 +97,10 @@ export interface CardCondition { version: 1; defects: CardDefect[] }
 export interface Listing {
   id: string
   kind: 'product' | 'card'
+  /** Owned graded cards only. Older saves have no explicit pricing choice. */
+  priceMode?: 'auto' | 'manual'
+  /** Explicit owner relisting only. A buyer exposing the card clears this consent. */
+  counterfeitRiskAccepted?: true
   productId?: string
   card?: OwnedCard
   name: string
@@ -111,12 +115,31 @@ export type AgencyId = 'CCIC' | 'PCG' | 'CGC' | 'BGS' | 'PSA'
 export interface RestorationRecord { id: string; day: number; fee: number; outcome: 'improved' | 'unchanged' | 'damaged'; beforeGrade: number; afterGrade: number }
 export type GradingAssessment = { method: 'manual'; inspectedFaces: CardFace[] } | { method: 'instrument' }
 export interface GradingRecord { agency: AgencyId; day: number; fee: number; status: 'graded' | 'rejected'; grade?: number; estimate?: number; reason?: 'restored' | 'counterfeit' }
-export interface GradingJob { id: string; card: OwnedCard; dueDay: number; grade: number; agency?: AgencyId; rejected?: boolean; fee?: number; estimate?: number }
-export interface MarketTarget { kind: 'set' | 'language' | 'rare' | 'graded' | 'name' | 'rarity' | 'pokemon'; key: string; label: string }
+export interface GradingJob {
+  id: string; card: OwnedCard; dueDay: number; grade: number; agency?: AgencyId; rejected?: boolean
+  fee?: number; estimate?: number; missedDefectIds?: string[]
+  /** Old commissions were sold at an all-inclusive price. */
+  tieredFee?: true
+  /** Present only while a completed card is held for payment. */
+  balanceDue?: number
+  returnValue?: number
+}
+export interface MarketTarget { kind: 'set' | 'language' | 'rare' | 'graded' | 'name' | 'rarity' | 'pokemon' | 'cardName'; key: string; label: string }
 export interface MarketEvent { id: string; title: string; description: string; target: MarketTarget; multiplier: number; startDay: number; endDay: number }
 export interface VisitorOffer { id: string; seller: string; kind: 'sell' | 'consign'; card: OwnedCard; asking: number; minimum: number; status: 'open' | 'accepted' | 'declined'; attempts: number; expiresDay: number; visitId?: string; counterfeitPrice?: number }
 export interface AuctionBidder { name: string; ceiling: number; tell: string }
-export interface BlindAuction { id: string; title: string; clue: string; cards: OwnedCard[]; bidders: AuctionBidder[]; currentBid: number; increment: number; leader: string; round: number; status: 'active' | 'won' | 'lost'; log: string[] }
+export interface AuctionLot {
+  uid: string; estimate: number; opening: number; increment: number; limits: number[]
+  status: 'active' | 'queued' | 'sold' | 'unsold'; price?: number; winner?: string
+}
+export interface AuctionEvent {
+  kind: 'bid' | 'call' | 'sold' | 'unsold' | 'fold'; name: string; price: number; call?: number
+}
+export interface AuctionSession {
+  lots: AuctionLot[]; index: number; step: number; calls: number
+  remaining: number[]; folded: boolean; history: AuctionEvent[]
+}
+export interface BlindAuction { id: string; title: string; clue: string; cards: OwnedCard[]; bidders: AuctionBidder[]; currentBid: number; increment: number; leader: string; round: number; status: 'active' | 'won' | 'lost'; log: string[]; session?: AuctionSession }
 export interface BusinessState { day: number; events: MarketEvent[]; offers: VisitorOffer[]; auction: BlindAuction }
 export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
 export interface ShopPremises { tier:number; movedDay:number; completedDay?:number }
@@ -129,16 +152,27 @@ export interface FinanceDay { day: number; income: number; expenses: number; cas
 export interface FinanceArchive { throughDay: number; days: number; income: number; expenses: number; groups: Record<string, number>; partial: boolean }
 export interface FinanceState { days: FinanceDay[]; archive?: FinanceArchive }
 export interface PackProgression { unlocked: number; legacyStock?: string[] }
+export type BlindRank = 1 | 2 | 3 | 4 | 5 | 6 | 7
+export interface BlindDraw { card:OwnedCard; day?:number; price?:number; jackpot:boolean; rank:BlindRank }
 export interface BlindPool {
   id: string
   cards: OwnedCard[]
   drawn: string[]
-  layout?: 'nine'
+  layout?: 'nine' | 'agency'
+  /** Absent in pre-value pools. Version 1 preserves the issue price for the batch. */
+  rankVersion?: 1
+  restockRequestedDay?: number
+  /** Current batch references cards by drawn UID. Only past batches need snapshots. */
+  drawLog?: { day:number; price:number }[]
+  previousDraws?: BlindDraw[]
   openedSlots?: number[]
   price: number
   shopIndex?: number
   pricingVersion?: 2
   rarityVersion?: 2 | 3
+  agency?: AgencyId
+  /** Draws made before a mixed-agency stall was upgraded. Their certificates stay valid. */
+  legacyDrawCount?: number
   tier?: import('./pull-rates').PullTierId
   seed?: number
   closed?: { day: number; reason: 'dismissed' | 'sold-out' }
@@ -181,6 +215,8 @@ export interface GameState {
   appraisalLessonDay?: number
   businessClosedDay?: number
   xp: number
+  /** Preserves previously earned feature access when importing a pre-relocation-level save. */
+  legacyUnlockLevel?: number
   businessOpenedDay?: number
   pendingDayReport?: number
   revenue: number
@@ -192,6 +228,7 @@ export interface GameState {
   listings: Listing[]
   gradingJobs: GradingJob[]
   gradingInstrument?: boolean
+  gradingReview?: 'seen' | {uid:string; missedDefectIds:string[]}
   ledger: LedgerEntry[]
   history: DayReport[]
   processed: string[]
@@ -203,7 +240,9 @@ export interface GameState {
   packProgression?: PackProgression
   staff?: StaffState
   blindPool?: BlindPool
-  afterHoursVisit?: { day: number; activity: 'auction' | 'blind' }
+  /** Previously visited stalls, excluding the active blindPool. */
+  blindPools?: Partial<Record<AgencyId,BlindPool>>
+  afterHoursVisit?: { day: number; activity: 'auction' | 'weekly' | 'blind'; closed?: boolean }
   weeklyAuction?: WeeklyAuction
   resident?: ResidentState
   premises?: ShopPremises
@@ -250,8 +289,8 @@ export type BusinessAction =
   | { type: 'BUY_VISITOR_CARD'; offerId: string; price: number; id: string }
   | { type: 'ACCEPT_CONSIGNMENT'; offerId: string; id: string }
   | { type: 'DECLINE_OFFER'; offerId: string; id: string }
-  | { type: 'AUCTION_BID'; auctionId?: string; round?: number; id: string }
-  | { type: 'AUCTION_FOLD'; auctionId?: string; round?: number; id: string }
+  | { type: 'AUCTION_BID' | 'AUCTION_FOLD'; auctionId?: string; round?: number; step?: number; id: string }
+  | { type: 'AUCTION_TICK' | 'AUCTION_NEXT'; auctionId: string; step: number; id: string }
   | { type: 'RESTORE_CARD'; uid: string; operator?: 'owner' | 'staff'; roll: number; id: string }
 
 export type GameAction =
@@ -282,10 +321,11 @@ export type GameAction =
   | ReceptionAction
   | StaffAction
   | { type: 'PREPARE_BLIND_POOL'; pool: Card[]; rolls: number[]; id: string }
-  | { type: 'SELECT_BLIND_TIER'; pool: Card[]; tier: import('./pull-rates').PullTierId; poolId: string; id: string }
-  | { type: 'ENTER_AFTER_HOURS'; activity: 'auction' | 'blind'; id: string }
+  | { type: 'SELECT_BLIND_AGENCY'; pool: Card[]; agency: AgencyId; poolId: string; id: string }
+  | { type: 'ENTER_AFTER_HOURS'; activity: NonNullable<GameState['afterHoursVisit']>['activity']; id: string }
+  | { type: 'EXIT_AFTER_HOURS'; id: string }
   | { type: 'DRAW_BLIND_BOX'; roll: number; slot?: number; poolId?: string; expectedDrawCount?: number; id: string }
-  | { type: 'DISMISS_BLIND_SHOP'; poolId: string; id: string }
+  | { type: 'REMIND_BLIND_RESTOCK'; poolId: string; id: string }
   | { type: 'RETIRE_MERCHANDISE'; id: string }
   | { type: 'UNLOCK_PACK'; setId: string; id: string }
   | { type: 'BUY'; product: Product; quantity: number; id: string }
@@ -296,6 +336,8 @@ export type GameAction =
   | { type: 'REPRICE'; listingId: string; price: number; id: string }
   | { type: 'NEXT_DAY'; rolls: number[]; id: string }
   | { type: 'CUSTOMER_VISIT'; listingId: string; customer: number; roll: number; id: string }
+  | { type: 'CLAIM_GRADE'; uid: string; id: string }
   | { type: 'BUY_GRADING_INSTRUMENT'; id: string }
+  | { type: 'ACK_GRADING_REVIEW'; uid:string; id:string }
   | { type: 'GRADE'; speed?:import('./agency-pricing').MailSpeed; uid: string; agency?: AgencyId; assessment: GradingAssessment; roll?: number; id: string }
   | { type: 'RESET' }

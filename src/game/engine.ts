@@ -1,16 +1,18 @@
+import { counterStory } from './story/counter'
+import { directSaleChance } from './trading'
 import {dailyTradeTotals} from './statistics'
 import {sellBulk} from './bulk-sale'
 import {displayName} from '../lib/locale'
 import { bankingAction,settleBank } from './banking'
-import { postalRate } from './agency-pricing'
+import { GRADING_FEES, gradingSurcharge, postalRate } from './agency-pricing'
 import { packProduct, packSize, STARTER_SET } from './catalog'
-import type { GameAction, GameState, LedgerEntry, Listing, OwnedCard } from './types'
+import type { GameAction, GameState, GradingJob, LedgerEntry, Listing, OwnedCard } from './types'
 import { recordInspection } from './inspection-record'
 import { conditionOf } from './condition'
 import { GRADING_INSTRUMENT, instrumentUnlocked } from './grading-instrument'
 import { CUSTOMERS } from './customers'
-import { levelOf, gradingUnlocked } from './progression'
-import { canPlaceInCabinet } from './sale-cabinet'
+import { levelOf, unlockLevel, gradingUnlocked } from './progression'
+import { canPlaceInCabinet, isSalePaused } from './sale-cabinet'
 import { gradingPause, syncCertificates } from './industry'
 import { ownPackCard, gradedCardValue } from './valuation'
 import { PRICING_REVISION } from './market-prices'
@@ -23,13 +25,15 @@ import { peerReducer } from './peer-supply'
 import { deliverOrders, orderBoxes, preparePeer, supplyOf } from './supply'
 import { retireMerchandise } from './retire-merchandise'
 import { newOwner, ownerOf } from './owner'
-import { receptionReducer, tradeRevision } from './reception'
+import { receptionReducer, refreshShoppingReception, tradeRevision } from './reception'
 import { canBuyPack, canOpenPack, CURATED_PACKS, packProgressionOf } from './pack-catalog'
 import { staffReducer } from './staff'
 import { afterHoursReducer } from './after-hours'
-import { openingSupport } from './pack-support'
+import { nightActivity, nightFinished } from './after-hours-visit'
+import { openingSupport, STARTER_VALUE_FLOOR } from './pack-support'
 import { validTreasurePacks } from './pull-rates'
-import { reservedShoppingUnits } from './shopping'
+import { reservedShoppingUnits, syncGradedListings } from './shopping'
+import { priceGradedListing, recommendedCardQuote } from './counter-pricing'
 import { merchandisingReducer } from './merchandising'
 import { consignmentBasePrice, consignmentReceipt, consignmentSettlement } from './consignment'
 import { residentReducer, syncResidentVisits } from './resident'
@@ -37,11 +41,12 @@ import { addCardCost, allocateCardCosts, blendedCost } from './cost-basis'
 import { closeWeeklyDay, weeklyAuctionReducer } from './weekly-auction'
 import { premisesReducer } from './premises'
 import { BOX_PACKS, BOX_SIZE, seededAction, seedHash } from './random'
-export { LEVEL_NAMES, LEVEL_THRESHOLDS, levelOf, shelfCapacity, gradingUnlocked } from './progression'
+export { LEVEL_NAMES, LEVEL_THRESHOLDS, levelOf, unlockLevel, shelfCapacity, gradingUnlocked } from './progression'
 export { cardValue, ownCard, ownPackCard } from './valuation'
 export { drawPack, drawSealedPack, drawPackOpening } from './pull-rates'
 
-export const GRADING_FEE = 180
+export const GRADING_FEE = GRADING_FEES.CCIC
+const LEGACY_GRADING_FEE = 180
 const validQty = (n: number) => Number.isSafeInteger(n) && n > 0 && n <= 999
 const validPrice = (n: number) => Number.isSafeInteger(n) && n > 0 && n <= 1_000_000
 const clampRoll = (n: number) => Number.isFinite(n) ? Math.max(0, Math.min(.999999, n)) : .5
@@ -49,14 +54,14 @@ const clampRoll = (n: number) => Number.isFinite(n) ? Math.max(0, Math.min(.9999
 export function visitsRemaining(state: GameState, listing: Listing) {
   if ((state.customerVisits?.length ?? 0) >= 1000) return 0
   const visits = (state.customerVisits ?? []).filter(v => v.listingId === listing.id)
-  const limit = visits[0]?.limit ?? Math.min(listing.quantity, 2 + levelOf(state.xp) * 2)
+  const limit = visits[0]?.limit ?? Math.min(listing.quantity, 2 + levelOf(state) * 2)
   return Math.max(0, limit - visits.length)
 }
 
 export function createGame(): GameState {
   const pack = packProduct(STARTER_SET)
   return syncFinance({
-    version: 1, cash: 5000, day: 1, businessOpenedDay:0, xp: 0, revenue: 0, packsOpened: 0, packProgression: { unlocked: 1 }, premises:{tier:1,movedDay:1},
+    version: 1, cash: 5000, day: 1, businessOpenedDay:0, xp: 0, legacyUnlockLevel: 1, revenue: 0, packsOpened: 0, packProgression: { unlocked: 1 }, premises:{tier:1,movedDay:1},
     supply:{introduced:false,ordered:0,orders:[]},
     stock: Object.fromEntries([
       { ...pack, quantity: 2*BOX_PACKS, freePacks:2*BOX_PACKS, unitCost: 0 },
@@ -77,16 +82,27 @@ function record(state: GameState, actionId: string, entries: Omit<LedgerEntry, '
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
+  if (nightFinished(state) && action.type !== 'NEXT_DAY' && action.type !== 'RESET') return state
   if(action.type==='CHECKOUT_BASKET'){
     const guest=state.reception?.active
     if(!guest||!action.id||state.processed.includes(action.id)||action.expectedTrade!==tradeRevision(guest))return state
     const basket=quickBasket(state,action.id)
     return basket&&basket.total===action.total?basket.next:state
   }
-  const result = reduceGame(state, action)
+  const reduced = reduceGame(state, action)
+  // A leading bid is binding even if the player leaves the hall to shop.
+  const auction = reduced.business?.auction
+  if (auction?.session && auction.leader === 'player' && auction.session.calls < 3 &&
+      reduced.cash < auction.currentBid && reduced.cash < state.cash) return state
+  const result = (action.type==='APPRAISE_CARD'||action.type==='STAFF_APPRAISE') && reduced!==state &&
+    reduced.listings.some(l=>l.card?.uid===action.uid&&isSalePaused(l)) ? refreshShoppingReception(reduced) : reduced
   const settled = result.day>state.day?settleBank(deliverOrders(result)):
     action.type==='PREPARE_BUSINESS'&&result.business?.day===state.day&&state.business?.day!==state.day?preparePeer(result):result
-  const next = settled.cards!==state.cards ? registerPrints(settled,settled.cards) : settled
+  // A card held during a price update keeps its ticket until the customer releases it.
+  const syncPrices = settled.day !== state.day || (settled.reception !== state.reception &&
+    settled.listings.some(l => l.priceMode === 'auto' && l.price !== l.basePrice))
+  const priced = syncPrices ? syncGradedListings(settled) : settled
+  const next = priced.cards!==state.cards ? registerPrints(priced,priced.cards) : priced
   return next === state ? state : syncFinance(syncResidentVisits(state,action.type==='RESET'?next:syncCertificates(state,recordMilestones(state,next,action.type))))
 }
 
@@ -111,10 +127,26 @@ export function quickBasket(state:GameState,id='preview-basket'){
   return {next,count:items.length,total:next.cash-state.cash}
 }
 
+// Leaving the room cannot cancel a leading offer. An unstarted consignment
+// returns to the album, while a live sale finishes with the same bidder limits.
+function settleNight(state:GameState,id:string) {
+  let closing = state
+  for(let i=0;i<3;i++){
+    const a=closing.business?.auction
+    if(!a?.session || a.session.calls===3 || a.leader!=='player')break
+    closing=businessReducer(closing,{type:'AUCTION_TICK',auctionId:a.id,step:a.session.step,id:`${id}-hammer-${i}`}) ?? closing
+  }
+  return closeWeeklyDay(closing)
+}
+
 function reduceGame(state: GameState, requested: GameAction): GameState {
   const action=seededAction(state,requested)
   if (action.type === 'RESET') return createGame()
   if (!action.id || state.processed.includes(action.id)) return state
+  if(action.type==='EXIT_AFTER_HOURS'){
+    if(!nightActivity(state))return state
+    return afterHoursReducer(settleNight(state,action.id),action) ?? state
+  }
   const peer=peerReducer(state,action)
   if(peer!==undefined)return peer
   if (action.type === 'RECORD_CARD_DEFECTS') return recordInspection(state,action.uid,action.ids)
@@ -137,6 +169,10 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
   const expanded = businessReducer(state, action)
   if (expanded !== undefined) return expanded
   switch (action.type) {
+    case 'ACK_GRADING_REVIEW': {
+      if (state.pendingDayReport !== undefined || typeof state.gradingReview !== 'object' || state.gradingReview.uid !== action.uid) return state
+      return {...state, gradingReview:'seen'}
+    }
     case 'DISMISS_DAY_REPORT': {
       if(state.pendingDayReport!==action.day)return state
       return {...state,pendingDayReport:undefined,...record(state,action.id,[])}
@@ -179,7 +215,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     case 'CLOSE_BUSINESS': {
       if(state.businessClosedDay===state.day||state.reception?.day!==state.day)return state
       const r=state.reception
-      const closeGuest=(g:NonNullable<typeof r.active>)=>({...g,stage:'resolved' as const,result:g.stage==='resolved'?g.result:'declined' as const,message:'小店已打烊。',items:g.items?.map(i=>i.status==='pending'?{...i,status:'declined' as const}:i)})
+      const closeGuest=(g:NonNullable<typeof r.active>)=>({...g,stage:'resolved' as const,result:g.stage==='resolved'?g.result:'declined' as const,message:counterStory.leave.closed,items:g.items?.map(i=>i.status==='pending'?{...i,status:'declined' as const}:i)})
       return {...state,businessClosedDay:state.day,reception:{...r,active:undefined,retail:undefined,queue:[],retailQueue:[],completed:[...r.completed,...(r.active?[closeGuest(r.active)]:[])],retailCompleted:[...(r.retailCompleted??[]),...(r.retail?[closeGuest(r.retail)]:[])]},business:state.business?{...state.business,offers:state.business.offers.map(o=>o.status==='open'?{...o,status:'declined' as const}:o)}:undefined,...record(state,action.id,[])}
     }
     case 'RETIRE_MERCHANDISE': return retireMerchandise(state)
@@ -229,7 +265,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       const cost=p.unitCost===undefined?undefined:Math.max(0,p.unitCost*(action.packs-free)-support.amount)
       const treasureCount = action.treasurePacks?.length ?? 0
       const entries:Omit<LedgerEntry,'id'|'day'>[]=[{text:`拆开 ${p.name} ×${action.packs}，获得 ${cards.length} 张卡牌${treasureCount ? ` · 发现 ${treasureCount} 个宝藏包` : ''}`,amount:0,kind:'open'}]
-      if(support.amount)entries.push({text:`新手开包补贴 · ${support.coveredPacks} 包太晶庆典 ex · 基础估值不足进货价 80% 的差额`,amount:support.amount,kind:'support'})
+      if(support.amount)entries.push({text:`新手开包补贴 · ${support.coveredPacks} 包${p.name} · 基础估值不足进货价 ${STARTER_VALUE_FLOOR*100}% 的差额`,amount:support.amount,kind:'support'})
       return { ...state, cash:state.cash+support.amount, packsOpened: state.packsOpened + action.packs,
         stock: { ...state.stock, [p.id]: { ...p, freePacks:Math.max(0,(p.freePacks??0)-free), quantity: p.quantity - action.packs } },
         cards: [...state.cards, ...(box?cards.map(c=>({...c,costBasis:cost===undefined?undefined:cost/cards.length})):allocateCardCosts(cards,cost))],
@@ -247,8 +283,14 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     case 'LIST_CARD': {
       const c = state.cards.find(c => c.uid === action.uid)
       if (!c || !validPrice(action.price) || !canPlaceInCabinet(state,!!c.grade)) return state
+      const listing: Listing = {
+        id: action.id, kind: 'card', card: c, name: c.name, quantity: 1, price: action.price, image: c.image,
+        basePrice: marketValue(c,state),
+        ...(c.grade ? { priceMode:'auto' as const } : {}),
+        ...(c.authenticity?.assessment==='counterfeit'?{counterfeitRiskAccepted:true as const}:{})
+      }
       return { ...state, cards: state.cards.filter(card => card.uid !== c.uid),
-        listings: [...state.listings, { id: action.id, kind: 'card', card: c, name: c.name, quantity: 1, price: action.price, basePrice: marketValue(c,state), image: c.image }],
+        listings: [...state.listings, priceGradedListing(listing,state)],
         ...record(state, action.id, []),
       }
     }
@@ -265,8 +307,25 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     }
     case 'REPRICE': {
       const listing=state.listings.find(l=>l.id===action.listingId)
-      if (!validPrice(action.price) || !listing?.card || reservedShoppingUnits(state,listing.id)>0 || listing.consignment&&action.price<consignmentBasePrice(listing)) return state
-      return { ...state, listings: state.listings.map(l => l.id === action.listingId ? { ...l, price: action.price, ...(l.consignment?{consignment:{...l.consignment,agreedPrice:consignmentBasePrice(l)}}:{}) } : l), ...record(state, action.id, []) }
+      if (!listing?.card || isSalePaused(listing) || reservedShoppingUnits(state,listing.id)>0) return state
+      if (!validPrice(action.price) || listing.consignment && action.price < consignmentBasePrice(listing)) return state
+      const updated = { ...listing, price: action.price }
+      if (listing.consignment) updated.consignment = { ...listing.consignment, agreedPrice:consignmentBasePrice(listing) }
+      else if (listing.card.grade) {
+        updated.basePrice = recommendedCardQuote(listing.card,state)
+        updated.priceMode = action.price === updated.basePrice ? 'auto' : 'manual'
+      }
+      return { ...state, listings: state.listings.map(l => l === listing ? updated : l), ...record(state, action.id, []) }
+    }
+    case 'CLAIM_GRADE': {
+      const job = state.gradingJobs.find(j => j.card.uid === action.uid)
+      if (!job?.balanceDue || job.dueDay > state.day || !job.card.grade || job.rejected || state.cash < job.balanceDue) return state
+      const balance = job.balanceDue
+      const history = job.card.gradingHistory!
+      const last = history.at(-1)!
+      const card = addCardCost({...job.card, gradingHistory:[...history.slice(0,-1), {...last, fee:last.fee + balance}]}, balance)
+      return { ...state, cash:state.cash - balance, gradingJobs:state.gradingJobs.filter(j=>j!==job), cards:[...state.cards,card],
+        ...record(state,action.id,[{kind:'grading',amount:-balance,text:`${job.agency} 评级补差 · 领取 ${displayName(card.name)} ${card.grade} 分`}]) }
     }
     case 'BUY_GRADING_INSTRUMENT': {
       if (state.gradingInstrument || !instrumentUnlocked(state) || state.cash < GRADING_INSTRUMENT.price) return state
@@ -277,24 +336,28 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       const provider=agencyFor(action.agency)
       const agency=provider&&{...provider,...postalRate(provider.id,action.speed)}
       if(agency&&action.speed!=='fast'&&gradingPause(state,agency.id))return state
-      if (!agency || action.roll!==undefined&&!Number.isFinite(action.roll) || !gradingUnlocked(state) || levelOf(state.xp)<agency.level || state.cash < agency.fee || state.gradingJobs.length >= 3) return state
+      if (!agency || action.roll!==undefined&&!Number.isFinite(action.roll) || !gradingUnlocked(state) || unlockLevel(state)<agency.level || state.cash < agency.fee || state.gradingJobs.length >= 3) return state
       const card = state.cards.find(c => c.uid === action.uid && !c.grade)
       if (!card) return state
       const assessment = action.assessment
       let estimate: number | undefined
       if (assessment?.method === 'manual' && Array.isArray(assessment.inspectedFaces) && assessment.inspectedFaces.includes('front') && assessment.inspectedFaces.includes('back')) {
-        estimate = estimatedAgencyGrade(card,agency.id)
+        estimate = estimatedAgencyGrade(card)
       } else if (assessment?.method !== 'instrument' || !state.gradingInstrument || !instrumentUnlocked(state)) {
         return state
       }
       const condition = conditionOf(card)
-      const grade = agencyGrade(card,agency.id)
+      const grade = agencyGrade(card,agency.id,state)
+      // Freeze discoveries at mailing time, even if a card is inspected in transit.
+      const missed = estimate !== undefined && !state.gradingReview
+        ? condition.defects.filter(mark=>!card.inspectedDefectIds?.includes(mark.id)).map(mark=>mark.id)
+        : []
       const submittedCard = assessment.method==='instrument'
         ? {...card,inspectedDefectIds:condition.defects.map(mark=>mark.id)}
         : card
       const rejected=(action.roll===undefined ? .5 : clampRoll(action.roll))<Math.max(counterfeitDetectionChance(card),detectionChance(card,agency.id))
       return { ...state, cash: state.cash - agency.fee, cards: state.cards.filter(c => c.uid !== card.uid),
-        gradingJobs: [...state.gradingJobs, { id: action.id, card: { ...addCardCost(submittedCard,agency.fee), condition }, dueDay: state.day + agency.days, grade,agency:agency.id,rejected,fee:agency.fee,...(estimate!==undefined?{estimate}:{}) }],
+        gradingJobs: [...state.gradingJobs, { id: action.id, card: { ...addCardCost(submittedCard,agency.fee), condition }, dueDay: state.day + agency.days, grade,agency:agency.id,rejected,fee:agency.fee,tieredFee:true,...(estimate!==undefined?{estimate}:{}),...(missed.length?{missedDefectIds:missed}:{}) }],
         ...record(state, action.id, [{ text: `送评 ${displayName(card.name)} · ${agency.id} · 第 ${state.day+agency.days} 天返回`, amount: -agency.fee, kind: 'grading' }]),
       }
     }
@@ -302,11 +365,11 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       if(state.reception)return state
       const listing = state.listings.find(l => l.id === action.listingId)
       const visits = state.customerVisits ?? []
-      if (!listing || listing.kind!=='card'||!listing.card || listing.consignment && listing.consignment.expiresDay<state.day || !Number.isInteger(action.customer) || !CUSTOMERS[action.customer] || visits.some(v => v.id === action.id) || !visitsRemaining(state, listing)) return state
+      if (!listing || listing.kind!=='card'||!listing.card || isSalePaused(listing) || listing.consignment && listing.consignment.expiresDay<state.day || !Number.isInteger(action.customer) || !CUSTOMERS[action.customer] || visits.some(v => v.id === action.id) || !visitsRemaining(state, listing)) return state
       const earlier = visits.find(v => v.listingId === listing.id)
-      const limit = earlier?.limit ?? Math.min(listing.quantity, 2 + levelOf(state.xp) * 2)
+      const limit = earlier?.limit ?? Math.min(listing.quantity, 2 + levelOf(state) * 2)
       const ratio = listing.price / listingValue(listing,state)
-      const chance = Math.max(.01, Math.min(.96, .82 - (ratio - 1) * .7 + (levelOf(state.xp) - 1) * .025))
+      const chance = directSaleChance(ratio,levelOf(state))
       const purchased = !listing.card?.authenticity?.counterfeit && clampRoll(action.roll) < chance
       const amount = purchased ? listing.consignment ? consignmentSettlement(listing).shopIncome : listing.price : 0
       return { ...state, cash: state.cash + amount, revenue: state.revenue + amount, xp: state.xp + amount,
@@ -318,19 +381,38 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     case 'NEXT_DAY': {
       if(state.pickup&&state.pickup.day<=state.day)return state
       if(state.randomSeed&&state.businessClosedDay!==state.day)return state
-      let settled = closeWeeklyDay(state)
+      let settled = settleNight(state,action.id)
       const totals = dailyTradeTotals(settled)
       const sold: Omit<LedgerEntry, 'id' | 'day'>[] = []
-      const returned = state.gradingJobs.filter(j => j.dueDay <= state.day + 1)
+      const returned = state.gradingJobs.filter(j => !j.balanceDue && j.dueDay <= state.day + 1)
+      const gradingJobs: GradingJob[] = state.gradingJobs.filter(j => j.balanceDue || j.dueDay > state.day + 1)
+      const firstMiss = returned.find(job=>!job.rejected && job.missedDefectIds?.length)
+      const gradingReview = state.gradingReview ?? (firstMiss?.missedDefectIds
+        ? {uid:firstMiss.card.uid, missedDefectIds:firstMiss.missedDefectIds}
+        : undefined)
       const confiscated=returned.filter(j=>j.rejected&&j.card.authenticity?.counterfeit)
-      const graded: OwnedCard[] = returned.filter(j=>!confiscated.includes(j)).map(j => {
+      const graded: OwnedCard[] = []
+      for (const j of returned) {
+        if (confiscated.includes(j)) continue
         const condition = conditionOf(j.card)
-        const agency=agencyFor(j.agency)!,grade=j.grade,fee=j.fee??GRADING_FEE
+        const agency=agencyFor(j.agency)!,grade=j.grade,fee=j.fee??LEGACY_GRADING_FEE
         const fake=!!j.card.authenticity?.counterfeit
         const gradingHistory=[...(j.card.gradingHistory??[]),{agency:agency.id,day:state.day+1,fee,status:j.rejected?'rejected' as const:'graded' as const,...(j.estimate!==undefined?{estimate:j.estimate}:{}),...(j.rejected?{reason:fake?'counterfeit' as const:'restored' as const}:{grade})}].slice(-30)
-        if(j.rejected)return {...j.card,condition,gradingHistory,...(fake?{authenticity:{...j.card.authenticity!,assessment:'counterfeit' as const}}:{})}
-        return { ...j.card, condition, grade, gradingAgency:agency.id,gradingHistory,gradingRule: 'condition-v1', value: gradedCardValue(j.card,grade,agency.id),pricingRevision:PRICING_REVISION,...(fake?{authenticity:{...j.card.authenticity!,certified:true,assessment:'genuine' as const}}:{}) }
-      })
+        if (j.rejected) {
+          graded.push({...j.card,condition,gradingHistory})
+          continue
+        }
+        // Freeze the quote at return, without temporary market events or a second express premium.
+        const value = gradedCardValue(j.card,grade,agency.id)
+        const balanceDue = j.tieredFee ? gradingSurcharge(agency.id,value) : 0
+        const card: OwnedCard = { ...j.card, condition, grade, gradingAgency:agency.id, gradingHistory,
+          gradingRule:'condition-v1', value, pricingRevision:PRICING_REVISION,
+          ...(fake?{authenticity:{...j.card.authenticity!,certified:true,assessment:'genuine' as const}}:{}) }
+        if (balanceDue) {
+          gradingJobs.push({...j,card,balanceDue,returnValue:value})
+          sold.push({text:`${displayName(card.name)} · ${agency.id} ${grade} 分 · 待补 ¥${balanceDue} 领取`,amount:0,kind:'grading'})
+        } else graded.push(card)
+      }
       for (const c of graded) sold.push({ text: c.grade ? `${displayName(c.name)} · ${c.gradingAgency} 评级完成 · ${c.grade} 分` : `${displayName(c.name)} 被识别${c.authenticity?.counterfeit?'为假卡':'有修复痕迹'}，拒绝评级，原卡退回；评级费不退`, amount: 0, kind: 'grading' })
       for(const j of confiscated)sold.push({text:`${displayName(j.card.name)} · ${j.agency??'CCIC'} 识别为假卡，卡片和评级费均被没收`,amount:0,kind:'grading'})
       const expired=settled.listings.filter(l=>l.consignment&&l.consignment.expiresDay<state.day+1)
@@ -338,9 +420,9 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       for(const l of expired)sold.push({text:`${displayName(l.name)} 寄售到期，已归还 ${l.consignment!.owner}`,amount:0,kind:'consignment'})
       return { ...settled, day: state.day + 1, businessOpenedDay:state.day, businessClosedDay:undefined, pendingDayReport:state.day, dailyBulkSales:undefined, customerVisits: [], reception:undefined,owner:{...ownerOf(settled),stamina:100,rests:0},
         listings:settled.listings.filter(l=>!expired.some(e=>e.id===l.id)),
-        cards: [...settled.cards, ...graded], gradingJobs: state.gradingJobs.filter(j => j.dueDay > state.day + 1),
+        gradingReview, cards: [...settled.cards, ...graded], gradingJobs,
         confiscated:[...(state.confiscated??[]),...confiscated.map(j=>({uid:j.card.uid,name:j.card.name,agency:j.agency??'CCIC' as const,day:state.day+1}))].slice(-100),
-        history: [...state.history, { day: state.day, ...totals, graded: graded.filter(c=>c.grade).length, rejected: graded.filter(c=>!c.grade).length+confiscated.length, expenses: getFinanceDays(settled).find(d=>d.day===state.day)!.expenses }].slice(-60),
+        history: [...state.history, { day: state.day, ...totals, graded: returned.filter(j=>!j.rejected).length, rejected: returned.filter(j=>j.rejected).length, expenses: getFinanceDays(settled).find(d=>d.day===state.day)!.expenses }].slice(-60),
         ...record(settled, action.id, sold),
       }
     }

@@ -1,5 +1,5 @@
 import { TrainerSpriteImage } from './TrainerSpriteImage'
-import './trainer-sprites.css'
+import '../styles/components/trainer-sprites.css'
 
 export function CustomerAvatar({visitorId,spriteId,bag=false}:{visitorId:string;spriteId?:string;bag?:boolean}) {
   return <div className="trainer-sprite local-trainer-avatar" title="像素训练家来客" data-carrying-cards={bag||undefined}>

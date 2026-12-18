@@ -1,0 +1,137 @@
+:root {
+  /* Matching radii on a 63 × 88 card, including the straight edges of the 3D model. */
+  --card-radius-x: 5.6%;
+  --card-radius-y: 4%;
+  --card-face-radius: var(--card-radius-x) / var(--card-radius-y);
+}
+
+/* Standalone previews have no frame to crop the white scan margin. */
+.preview-card-row .card-image,
+.pool-dex-grid .card-image,
+.stage-card {
+  clip-path: inset(0.5% round var(--card-face-radius));
+  object-fit: fill;
+}
+
+.condition-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 734 / 1024;
+  overflow: hidden;
+  border-radius: var(--card-face-radius);
+  background: #20271e;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.condition-card > .card-image,
+.condition-card > .missing-image,
+.condition-card > .inspection-hires {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  border-radius: inherit;
+}
+/* Some scans (SM11b, SM12a) also have white pixels along straight edges. */
+.condition-front > img {
+  scale: 1.01;
+}
+.inspection-hires { opacity: 0; pointer-events: none; }
+.inspection-hires.is-loaded { opacity: 1; }
+.condition-overlay { z-index: 2; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.defect-pin { fill:none;stroke:#ff252d;stroke-width:.42;pointer-events:none }
+.defect-pin[data-focused=true]{stroke-width:.68}
+.defect-pin circle:last-child{display:none}
+.simulated-card-back { position: absolute; inset: 0; padding: 5%; color: #c6d4ad; background: repeating-radial-gradient(ellipse at 50% 50%, #42615322 0 2%, transparent 2% 5%), linear-gradient(140deg, #1e3333, #355247 50%, #172e31); border: 3px solid #d5cda9; border-radius: inherit; }
+.back-inner { height: 100%; border: 1px solid #a9ba8a77; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9%; }
+.back-inner > span { font-size: 5.8cqw; font-weight: 800; letter-spacing: .8cqw; }
+.back-inner > svg { width: 72%; }
+.back-inner > small { font-size: 2cqw; letter-spacing: .5cqw; }
+.shelf-visual > .condition-card { width: 76px; margin: 8px auto; }
+.listing-thumb > .condition-card { width: 47px; }
+.grading-job > .condition-card { width: 45px; flex: 0 0 45px; }
+.grading-job > .condition-card + div { min-width: 0; }
+.text-button.inspect-link { display: flex; gap: 5px; margin: 5px 0 9px; color: #c2d99d; font-size: 10px; }
+.reveal-card-info .text-button.inspect-link { margin-top: 9px; font-size: 8px; }
+.card-inspector { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; }
+.inspection-visual { min-width: 0; padding: 16px; background: #141c12; border: 1px solid #303c28; border-radius: 10px; align-self: start; }
+.inspection-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.inspection-face-caption { color: #8fa47b; font-size: 9px; line-height: 1.8; margin: 0 0 14px; }
+.inspection-face-switch { display: flex; gap: 3px; padding: 3px; background: #1d2917; border: 1px solid #34442a; border-radius: 6px; }
+.inspection-face-switch button { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 4px; background: transparent; color: #8da577; font-size: 11px; }
+.inspection-face-switch button[aria-pressed="true"] { background: #364a27; color: #d2e7b7; }
+.inspection-toolbar .is-on { background: #314923; color: #d3eea7; }
+.inspection-card-area { position: relative; width: min(100%, 310px); aspect-ratio: 734 / 1024; margin: 0 auto; }
+.inspection-hit-area { position: absolute; inset: -12px; z-index: 1; }
+.inspection-card-area.lens-enabled { cursor: crosshair; touch-action: none; }
+.inspection-card-area:focus-visible { outline: 2px solid #b8d68e; outline-offset: 5px; }
+.inspection-lens { position: absolute; left: 0; top: 0; z-index: 5; width: 154px; height: 154px; border: 2px solid #e0efb9; border-radius: 6px; overflow: hidden; pointer-events: none; background: repeating-conic-gradient(#83927b 0% 25%, #72836a 0% 50%) 0 0 / 12px 12px; box-shadow: 0 0 0 4px #11190fb3, 0 8px 20px #0008; contain: layout paint; will-change: transform; transition: none; }
+.inspection-lens[hidden] { display: none; }
+.inspection-lens-content { position: absolute; left: 0; top: 0; will-change: transform; transition: none; }
+.inspection-lens-content > .condition-card { box-shadow: 0 0 0 1px #e0e5ce; }
+.lens-crosshair { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border: 1px solid #f5f8dc99; border-radius: 50%; box-shadow: 0 0 0 1px #1a251955; }
+.lens-magnification { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); padding: 2px 7px; border-radius: 8px; background: #182312dd; color: #d6ecbb; font-size: 9px; line-height: 1.4; }
+.inspection-zoom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 19px; }
+.inspection-zoom > .text-button { font-size: 11px; }
+.inspection-zoom > div { display: flex; gap: 4px; }
+.inspection-zoom > div > button { background: #202d19; color: #8ea778; border: 1px solid #36472b; border-radius: 5px; font-size: 11px; min-width: 35px; min-height: 30px; }
+.inspection-zoom > div > button[aria-pressed="true"] { background: #d4f681; border-color: #d4f681; color: #25351b; }
+.inspection-instruction { font-size: 10px; color: #91a67e; line-height: 1.9; margin-top: 14px; text-align: center; }
+.inspection-edge-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
+.inspection-edge-nav button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 31px; padding: 5px; border: 1px solid #36472b; border-radius: 4px; color: #b2c79b; background: #1e2c17; font-size: 10px; }
+.inspection-edge-nav button:hover { color: #e2f5c4; background: #304326; }
+.inspection-edge-nav button > span { color: #d4f681; font-size: 13px; }
+.inspection-details { min-width: 0; padding: 4px 0 0; }
+.inspection-details > .card-meta { font-size: 10px; color: #9eaf8f; }
+.inspection-details > h2 { font-size: 22px; font-weight: 600; line-height: 1.5; margin: 8px 0 5px; overflow-wrap: anywhere; }
+.inspection-set-name { font-size: 11px; color: #94a480; line-height: 1.8; }
+.condition-verdict { position: relative; margin: 20px 0; padding: 17px 16px; border: 1px solid #445935; border-radius: 8px; background: linear-gradient(110deg, #2c3b23, #202b1a); }
+.condition-verdict > div { display: flex; align-items: center; gap: 7px; color: #c9dda9; font-size: 11px; padding-right: 80px; }
+.condition-verdict > strong { position: absolute; top: 12px; right: 16px; color: #d4f681; font-size: 35px; font-weight: 550; line-height: 1; }
+.condition-verdict > strong > small { font-size: 12px; font-weight: 400; color: #96ab7b; margin-left: 7px; }
+.condition-verdict > p { font-size: 10px; color: #a7bb91; line-height: 1.8; margin-top: 13px; }
+.condition-scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-bottom: 24px; }
+.condition-scores > div { padding: 10px; border: 1px solid #35462a; border-radius: 6px; background: #1c2716; }
+.condition-scores span { display: block; color: #97b080; font-size: 10px; }
+.condition-scores strong { display: block; color: #d0e1b8; font-size: 20px; font-weight: 500; margin: 7px 0 9px; }
+.condition-scores > div > div { height: 3px; border-radius: 3px; background: #37472c; overflow: hidden; }
+.condition-scores i { display: block; height: 100%; background: #aecf7d; }
+.inspection-defect-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.inspection-defect-heading h3 { font-size: 12px; font-weight: 550; }
+.inspection-defect-heading > span { color: #90a47c; font-size: 9px; }
+.inspection-defect-list { border: 1px solid #34442b; border-radius: 7px; overflow: auto; max-height: 184px; }
+.inspection-defect-list > button { display: flex; align-items: center; gap: 11px; width: 100%; background: #192214; padding: 11px 12px; text-align: left; border-bottom: 1px solid #34442b; }
+.inspection-defect-list > button:last-child { border-bottom: 0; }
+.inspection-defect-list > button:hover, .inspection-defect-list > button.selected { background: #2a3b1e; }
+.defect-number { color: #859b6f; font-size: 10px; }
+.inspection-defect-list > button > div { flex: 1; }
+.inspection-defect-list strong { color: #ceddc0; font-size: 11px; font-weight: 500; display: block; }
+.inspection-defect-list small { color: #8fa17b; font-size: 9px; display: block; margin-top: 5px; }
+.defect-deduction { color: #d6c48f; font-size: 11px; font-variant-numeric: tabular-nums; }
+.inspection-defect-list > button > svg { color: #99b778; }
+.pristine-note { display: flex; gap: 9px; align-items: center; padding: 18px 12px; color: #c9e3aa; font-size: 11px; background: #23331b; border-radius: 7px; border: 1px solid #425932; }
+.condition-rule { color: #839a6e; font-size: 9px; line-height: 1.95; margin-top: 13px; }
+.inspection-value { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #3b4c2f; padding-top: 16px; margin-top: 17px; }
+.inspection-value > span { font-size: 11px; color: #9eb787; }
+.inspection-value > strong { font-size: 21px; font-weight: 500; color: #cde4ad; }
+.inspection-actions { display: flex; gap: 9px; margin-top: 17px; }
+.inspection-actions > .button { flex: 1; padding: 10px; }
+.inspection-grading-hint { font-size: 9px; line-height: 1.9; color: #89a071; margin-top: 10px; }
+@media (max-width: 760px) {
+  .card-inspector { grid-template-columns: 1fr; gap: 23px; }
+  .inspection-visual { padding: 13px; }
+  .inspection-card-area { width: min(100%, 280px); }
+  .inspection-details > h2 { font-size: 21px; }
+  .inspection-details > .card-meta { font-size: 9px; }
+  .inspection-defect-list { max-height: 220px; }
+  .inspection-actions > .button { font-size: 10px; }
+  .inspection-grading-hint { font-size: 10px; }
+  .inspection-rule { font-size: 10px; }
+  .text-button.inspect-link { font-size: 8px; margin-top: 2px; }
+  .grading-job > .condition-card { width: 38px; flex-basis: 38px; }
+  .listing-thumb > .condition-card { width: 38px; }
+}
+.authenticity-panel{border:1px solid #465638;background:#202b1c;padding:13px;border-radius:7px;margin:14px 0}.authenticity-panel strong{font-size:13px;color:#cde3ac;font-weight:500}.authenticity-panel p{font-size:11px;color:#9fb188;line-height:1.8;margin:7px 0 10px}.authenticity-panel .button{font-size:11px;padding:9px 12px}.authenticity-panel.is-fake{border-color:#75533b}.authenticity-panel.is-fake strong{color:#edb08e}

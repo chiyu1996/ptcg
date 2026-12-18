@@ -1,5 +1,5 @@
 import { recordFinance } from './accounting'
-import { levelOf } from './progression'
+import { unlockLevel } from './progression'
 import { shopTier,weeklyRent } from './shop-tiers'
 import type { GameAction, GameState, LedgerEntry, ResidentState, ResidentVisit } from './types'
 
@@ -7,7 +7,7 @@ export const RESIDENT = { name:'周叔', sprite:'gentleman', visitorId:'resident
 export const SUPPLIER = { name:'林经理', sprite:'larry', visitorId:'official-supplier' } as const
 const peerPortraits:Record<string,string> = {季姐:'juniper',阿宽:'owner',老秦:'mrstone',阿桃:'lana',顾老板:'darach',林哥:'cheren'}
 const OPENING_ID='opening-day-zhou'
-export const residentOf = (state:GameState):ResidentState => state.resident??{lastRentDay:Math.floor((state.day-1)/RESIDENT.interval)*RESIDENT.interval,introducedLevel:levelOf(state.xp),debt:0,visits:[]}
+export const residentOf = (state:GameState):ResidentState => state.resident??{lastRentDay:Math.floor((state.day-1)/RESIDENT.interval)*RESIDENT.interval,introducedLevel:unlockLevel(state),debt:0,visits:[]}
 
 /** Schedule once at the actual day/level transition; loading never replays old upgrades. */
 export function syncResidentVisits(before:GameState,next:GameState):GameState {
@@ -23,7 +23,7 @@ export function syncResidentVisits(before:GameState,next:GameState):GameState {
     lastRentDay+=periods*RESIDENT.interval;debt+=periods*weeklyRent(before)
     if(!visits.some(v=>v.kind==='rent'))visits.push({id:`rent-${lastRentDay}`,kind:'rent',day:lastRentDay})
   }
-  const fromLevel=levelOf(before.xp),level=levelOf(next.xp)
+  const fromLevel=unlockLevel(before),level=unlockLevel(next)
   const scheduled=Math.max(r.introducedLevel,...visits.flatMap(v=>v.kind==='upgrade'?[v.level]:[]))
   if(level>fromLevel&&level>scheduled)visits.push({id:`guide-level-${level}`,kind:'upgrade',day:next.day,fromLevel:Math.max(fromLevel,scheduled),level})
   if(original&&debt===r.debt&&lastRentDay===r.lastRentDay&&visits.length===r.visits.length)return next

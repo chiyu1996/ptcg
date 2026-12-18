@@ -1,3 +1,4 @@
+import { pickup } from '../data/balance/trading.json'
 import { marketValue } from './business'
 import { recommendedCardQuote } from './counter-pricing'
 import { CUSTOMERS } from './customers'
@@ -7,7 +8,8 @@ import { shopTier } from './shop-tiers'
 import type { Card, GameState, Listing, OwnedCard } from './types'
 
 export const printKey = (c:Card) => c.language + ':' + c.setId + ':' + c.id
-export const COLLECTOR_FEE=3000
+export const COLLECTOR_FEE=pickup.accessFee
+export const COLLECTOR_BASE_PERCENT=pickup.basePercent
 
 /** A discovered print stays in the book after sale. Do not reveal hidden authenticity. */
 export function registerPrints(state:GameState, cards:OwnedCard[]) {
@@ -23,11 +25,11 @@ export function registerPrints(state:GameState, cards:OwnedCard[]) {
 const printCounts:Record<string,number>={SV8a:237,S12a:255,S8b:270,SV2a:210,S6a:86,SM11b:65,SM12a:210}
 export function seriesMilestones(setId:string) {
   const total=printCounts[setId]
-  return total?[Math.ceil(total*.5),Math.ceil(total*.8),total]:[]
+  return total?pickup.milestones.map(rate=>Math.ceil(total*rate)):[]
 }
 export function seriesBonus(state:GameState,setId:string) {
   const count=state.discoveries?.filter(key=>key.startsWith('ja:'+setId+':')).length??0
-  return 5*seriesMilestones(setId).filter(goal=>count>=goal).length
+  return pickup.perMilestonePercent*seriesMilestones(setId).filter(goal=>count>=goal).length
 }
 
 const requests: {customer:number; target:string; tiers:PullTierId[]}[] = [
@@ -39,7 +41,7 @@ const requests: {customer:number; target:string; tiers:PullTierId[]}[] = [
 export function collectorRequest(s:GameState) {
   const tier=shopTier(s).tier
   const request=requests[(s.day-1)%requests.length]
-  return {...request,name:CUSTOMERS[request.customer].name, premium:20+5*(tier-1)}
+  return {...request,name:CUSTOMERS[request.customer].name, premium:pickup.basePercent+pickup.perTierPercent*(tier-1)}
 }
 
 export function pickupQuote(s:GameState,card:OwnedCard) {

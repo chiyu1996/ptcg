@@ -1,6 +1,6 @@
 import { listingValue, marketValue } from './business'
-import { levelOf } from './progression'
-import { canPlaceInCabinet } from './sale-cabinet'
+import { unlockLevel } from './progression'
+import { canPlaceInCabinet, isSalePaused } from './sale-cabinet'
 import { reservedShoppingUnits } from './shopping'
 import { activeStaff, staffOf, validShelfAutomation } from './staff'
 import type { GameAction, GameState, OwnedCard, ShelfAutomation } from './types'
@@ -8,7 +8,7 @@ import type { GameAction, GameState, OwnedCard, ShelfAutomation } from './types'
 export const SHELF_STAFF_LEVEL=4
 const DEFAULTS: ShelfAutomation={autoRestock:false,autoPrice:false,cardTarget:4}
 export const shelfAutomationOf=(state:GameState):ShelfAutomation=>state.staff?.shelves??DEFAULTS
-export const canStaffShelves=(state:GameState)=>levelOf(state.xp)>=SHELF_STAFF_LEVEL&&!!activeStaff(state,'cashier')
+export const canStaffShelves=(state:GameState)=>unlockLevel(state)>=SHELF_STAFF_LEVEL&&!!activeStaff(state,'cashier')
 const safeCard=(card:OwnedCard,state:GameState)=>card.grade===undefined&&card.authenticity?.assessment==='genuine'
   &&card.authenticity.counterfeit===false&&marketValue(card,state)<staffOf(state).highPriceThreshold
 
@@ -26,7 +26,7 @@ export function planShelfWork(state:GameState,id='preview'):GameState {
     })
   }
   if(settings.autoRestock){
-    let needed=settings.cardTarget-listings.filter(l=>l.kind==='card').length
+    let needed=settings.cardTarget-listings.filter(l=>l.kind==='card'&&!isSalePaused(l)).length
     const moved=new Set<string>()
     for(const card of cards){
       if(needed<=0)break

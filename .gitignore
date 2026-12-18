@@ -12,7 +12,7 @@ test-results/
 __pycache__/
 *.pyc
 /inspect-edges-local-*.html
-
+/test
 # Local development plans, playtests and verification logs
 /docs/plans/
 /docs/superpowers/

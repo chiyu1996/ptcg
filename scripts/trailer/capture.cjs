@@ -3,6 +3,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path')
 const wait=ms=>new Promise(done=>setTimeout(done,ms))
 const root=path.resolve('.cache/trailer')
+fs.mkdirSync(root,{recursive:true})
 async function capture(part,url){
   if(!['counter','montage','opening'].includes(part)) throw Error('Choose opening, counter or montage')
   const scale=part==='counter'?2:1.5

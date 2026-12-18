@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { validShelfAutomation } from '../game/staff'
 import { canStaffShelves, SHELF_STAFF_LEVEL, shelfAutomationOf } from '../game/merchandising'
 import { money } from '../game/catalog'
-import { newId } from '../hooks/useGame'
+import { newId } from '../lib/crypto-random'
 import type { GameAction, GameState } from '../game/types'
 import { LockKeyhole, UsersRound } from './PixelIcons'
 

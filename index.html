@@ -5,8 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111411" />
-    <!--site-head-->
-    <link rel="stylesheet" href="/src/components/title-screen.css" />
+    <title>PTCG：可能是假的</title>
+    <link rel="stylesheet" href="/src/styles/components/title-screen.css" />
     <link rel="preconnect" href="https://assets.tcgdex.net" />
     <link rel="preconnect" href="https://asia.pokemon-card.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,7 +14,12 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700;750;800&family=Noto+Sans+SC:wght@400;450;500;550;600;650;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   </head>
   <body>
-    <div id="root"><!--title-intro--></div>
+    <div id="root">
+      <main class="title-screen pixel-world" aria-busy="true">
+        <img class="title-world" src="/images/shop-rooms/title-street.png" alt="" fetchpriority="high" />
+        <noscript class="title-menu title-intro">游玩需要开启 JavaScript。</noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

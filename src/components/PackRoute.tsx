@@ -3,7 +3,7 @@ import { PackArt } from './PackArt'
 import { money } from '../game/catalog'
 import { CURATED_PACKS, packProgressionOf } from '../game/pack-catalog'
 import type { ViewProps } from '../ui-types'
-import './pack-route.css'
+import '../styles/components/pack-route.css'
 
 export function PackRoute({ p }: { p: ViewProps }) {
   const progress = packProgressionOf(p.state)

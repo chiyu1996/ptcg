@@ -11,8 +11,10 @@ export function assetBreakdown(state: GameState) {
     + state.listings.filter(l => l.kind === 'product').reduce((n,l) => n + l.quantity * (state.stock[l.productId!]?.basePrice ?? l.basePrice),0)
   const owned = [...state.cards, ...state.listings.flatMap(l => l.card && !l.consignment ? [l.card] : []), ...state.gradingJobs.map(j=>j.card)]
   owned.push(...(state.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[]))
+  // A held slab only contributes its net realizable value until its fee is paid.
+  const unpaid = state.gradingJobs.reduce((sum,job)=>sum+(job.balanceDue??0),0)
   const cards = owned.reduce((n,c) => n + marketValue(c,state),0)
-    + (state.pickup?marketValue(state.pickup.card,state):0)
+    + (state.pickup?marketValue(state.pickup.card,state):0) - unpaid
   const investment=state.bank?.investment?.principal??0
   const loan=state.bank?.loan?.remaining??0
   const rent=state.resident?.debt??0

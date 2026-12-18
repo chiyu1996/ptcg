@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ConditionCard } from './ConditionCard'
 import { ProductArt } from './ProductArt'
 import { paginateCounterGrid, type CabinetSize } from '../lib/counter-grid'
-import { cabinetItems } from '../game/sale-cabinet'
+import { cabinetItems, isSalePaused } from '../game/sale-cabinet'
 import { displayName } from '../lib/locale'
 import { money } from '../game/catalog'
 import type { Listing, OwnedCard } from '../game/types'
@@ -27,14 +27,16 @@ export function CounterGrid({ listings, cabinet, blocked, detail, shelves }: {
     <div className="counter-storage-grid" role="group" aria-label="店主摆放出售的卡牌与卡包" style={{ '--counter-cell':`${cell}px`,'--grid-columns': layout.columns, '--grid-rows':rows } as CSSProperties}>
       {layout.placements.map(position => {
         const listing=byId.get(position.id)!,name = displayName(listing.name, listing.card?.language)
+        const paused=isSalePaused(listing)
         return <button key={listing.id} className={`counter-grid-item display-merchandise${listing.card?.grade ? ' is-slab' : ''}`}
+          data-paused={paused}
           data-listing-id={listing.id} data-grid-width={position.width} data-grid-height={position.height}
           style={{ gridColumn: `${position.column + 1} / span ${position.width}`, gridRow: `${position.row + 1} / span ${position.height}` }}
-          aria-label={`在售 ${name}，${money(listing.price)}，${listing.quantity} 件`}
-          title={`${name} · ${money(listing.price)} · ${position.width}×${position.height} 格`}
-          disabled={blocked} onClick={() => listing.card ? detail(listing.card) : shelves()}>
+          aria-label={paused?`假卡停售 ${name}，打开理货`:`在售 ${name}，${money(listing.price)}，${listing.quantity} 件`}
+          title={paused?`${name} · 假卡停售，点击理货`:`${name} · ${money(listing.price)} · ${position.width}×${position.height} 格`}
+          disabled={blocked} onClick={() => listing.card&&!paused ? detail(listing.card) : shelves()}>
           <span className="counter-grid-card-surface">{listing.card ? <ConditionCard card={listing.card}/> : <ProductArt kind="pack" productId={listing.productId} image={listing.image}/>}</span>
-          <span className="display-price">{money(listing.price)}{listing.quantity > 1 ? <small>×{listing.quantity}</small> : null}</span>
+          <span className="display-price">{paused?'停售':money(listing.price)}{listing.quantity > 1 ? <small>×{listing.quantity}</small> : null}</span>
         </button>
       })}
       {!stocked.length ? <button className="display-empty" disabled={blocked} onClick={shelves}>＋ 补货</button> : null}

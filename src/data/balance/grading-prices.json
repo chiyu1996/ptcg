@@ -1,0 +1,26 @@
+{
+  "condition": {
+    "onePointWeight": 8,
+    "stepWeight": 19,
+    "rawPerfectMultiplier": 2
+  },
+  "gemCurve": [
+    [1, 15], [5, 60], [10, 110], [20, 200], [50, 260], [100, 350],
+    [200, 550], [500, 1100], [1000, 1900], [2000, 3500], [5000, 8000], [10000, 15000]
+  ],
+  "aboveCurveMultiplier": 1.5,
+  "gemPremium": { "CCIC": 0.35, "PCG": 0.45, "CGC": 0.9, "PSA": 1.2, "BGS": 2 },
+  "fixedFees": { "CCIC": 40, "PCG": 50 },
+  "feeTiers": [
+    { "limit": 1000,  "CGC": 90,  "PSA": 120,  "BGS": 160 },
+    { "limit": 3000,  "CGC": 120, "PSA": 180,  "BGS": 220 },
+    { "limit": 5000,  "CGC": 180, "PSA": 260,  "BGS": 320 },
+    { "limit": 10000, "CGC": 260, "PSA": 400,  "BGS": 480 },
+    { "limit": 30000, "CGC": 400, "PSA": 650,  "BGS": 800 },
+    { "limit": null,  "CGC": 650, "PSA": 1000, "BGS": 1200 }
+  ],
+  "postage": {
+    "slow": { "days": 7 },
+    "fast": { "days": 3, "feeMultiplier": 1.5 }
+  }
+}

@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import './counter-art.css'
+import '../styles/components/counter-art.css'
 
 export const ShopEnvironment = memo(function ShopEnvironment({tier=1}:{tier?:number}) {
   return <img className="shop-environment pixel-shop-environment counter-painting" data-art-style="pixel-shop" data-architecture={tier}

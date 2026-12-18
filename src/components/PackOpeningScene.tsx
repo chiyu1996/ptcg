@@ -1,68 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { CanvasTexture, DoubleSide, Group, Mesh, PMREMGenerator, SRGBColorSpace, Texture } from 'three'
+import { DoubleSide, Group, Mesh, PMREMGenerator } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { cardImageUrl } from './CardImage'
-import { cardBackFor } from '../lib/card-back'
+import { useCardBack } from '../hooks/useCardBack'
+import { useWrapperArt } from '../hooks/useWrapperArt'
 import { openingPose } from '../lib/pack-opening'
-import { deformFoil, foilGeometry, wrapperTexture } from './pack-foil'
-import type { OpeningSession } from './PackReveal'
+import { deformFoil, foilGeometry } from '../lib/pack-foil'
+import type { OpeningSession } from '../lib/pack-reveal'
 
 export interface PackPlayback { progress: number; reducedMotion: boolean }
 interface SceneProps { session: OpeningSession; playback: RefObject<PackPlayback>; onUnavailable: () => void }
-
-function useWrapperArt(session: OpeningSession) {
-  const base = useMemo(() => wrapperTexture(session.name), [session.name])
-  const back = useMemo(() => wrapperTexture(session.name, true), [session.name])
-  const [loaded, setLoaded] = useState<Texture>()
-  useEffect(() => {
-    let active = true, generated: Texture | undefined
-    const product = session.image?.includes('tw_SV8aF_pkg.png') ? '/images/tw-sv8a-pack.png' : session.image
-    const productUsable = product && !product.includes('www.pokemon-card.com/ex/sv8a/')
-    const image = new Image(); image.crossOrigin = 'anonymous'
-    const load = (src: string, isProduct: boolean) => {
-      image.onload = () => {
-        if (!active) return
-        generated = wrapperTexture(session.name, false, image, isProduct); setLoaded(generated)
-      }
-      image.onerror = () => { if (active && isProduct && session.cover) load(session.cover, false) }
-      image.src = cardImageUrl(src, true) || '/images/eevee.webp'
-    }
-    const source = productUsable ? product : session.cover
-    if (source) load(source, !!productUsable)
-    return () => { active = false; image.onload = null; image.onerror = null; image.src = ''; generated?.dispose() }
-  }, [session])
-  useEffect(() => () => { base.dispose(); back.dispose() }, [base, back])
-  return { front: loaded || base, back }
-}
-
-function useCardBack(session: OpeningSession) {
-  const src = cardBackFor(session.cards[0]).image
-  const [loaded, setLoaded] = useState<{ src: string; map: Texture }>()
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 358
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#e2bd69'; ctx.fillRect(0, 0, 256, 358); ctx.fillStyle = '#21465d'; ctx.fillRect(10, 10, 236, 338)
-    ctx.textAlign = 'center'; ctx.fillStyle = '#fff0bd'; ctx.font = 'bold 24px Georgia'; ctx.fillText('POKÉ MART', 128, 170)
-    const map: Texture = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace; return map
-  }, [])
-  useEffect(() => {
-    let active = true, generated: Texture | undefined
-    const image = new Image()
-    if (src) {
-      image.onload = () => {
-        if (!active) return
-        generated = new Texture(image); generated.colorSpace = SRGBColorSpace; generated.needsUpdate = true
-        setLoaded({ src, map: generated })
-      }
-      image.src = src
-    }
-    return () => { active = false; image.onload = null; generated?.dispose() }
-  }, [src])
-  useEffect(() => () => texture.dispose(), [texture])
-  return loaded && loaded.src === src ? loaded.map : texture
-}
 
 function StudioEnvironment() {
   const { gl, scene } = useThree()

@@ -1,0 +1,130 @@
+/* Illustrated pixel locations. Card art stays at its original resolution. */
+.backstreet-room[data-room=market]>.room-tools { display:none; }
+.night-market { color:#f5e8c6; }
+.night-locations { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin:0 0 12px; }
+.night-locations>span { margin-right:auto; display:flex; align-items:center; gap:8px; color:#dfcfb0; font-size:11px; }
+.night-locations button { display:flex; align-items:center; gap:8px; padding:9px 17px; border:2px solid #2c3938; background:#485b57; color:#f0dfbc; font-size:12px; }
+.night-locations button[aria-pressed=true] { background:#dbb66e; color:#3c493c; border-color:#f3d99a; }
+.night-closed { display:flex; align-items:center; gap:10px; background:#433d3be8; border:2px solid #a17f55; padding:9px 14px; margin-bottom:10px; font-size:11px; line-height:1.6; }
+.night-preparing { display:flex; align-items:center; justify-content:center; flex-direction:column; min-height:420px; background:#384944; border:5px solid #9d7c52; gap:13px; }.night-preparing h2 { color:#f1ddb4; font-size:19px; }.night-preparing p { color:#d0c2a5; font-size:12px; }
+.night-stage-caption { margin:9px 0 0; text-align:center; font-size:11px; color:#e4d6b3; line-height:1.6; }
+.night-market button:focus-visible,.box-reveal-dialog button:focus-visible { outline:3px dashed #ffe09c; outline-offset:4px; }
+.night-action { display:inline-flex; align-items:center; justify-content:center; gap:12px; color:#fff1c8; padding:12px 19px; border:3px solid #2d4937; background:#507252; font-size:13px; font-weight:700; box-shadow:0 4px 0 #263c2f; }
+.night-action:hover:not(:disabled) { background:#65885d; }.night-action:active:not(:disabled) { transform:translateY(3px); box-shadow:none; }
+.night-text { display:inline-flex; align-items:center; gap:6px; background:none; border:0; color:#576b50; font-size:11px; padding:8px 0; text-decoration:underline; text-underline-offset:4px; }
+.night-inspect,.night-fold { display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 15px; border:2px solid #a48d60; background:#ecddb6; color:#384c3b; font-size:12px; }
+.night-fold { color:#ded1b7; border-color:#807765; background:#3e4a41; }
+.blind-booth-stage { position:relative; height:clamp(360px,calc(100dvh - 285px),610px); min-height:360px; isolation:isolate; overflow:hidden; border:5px solid #283a35; outline:2px solid #99835e; background:#5a6860; }
+.night-modal-note { font-size:12px; line-height:1.8; color:#647253; margin:0 0 15px; }.night-prize-gallery { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px; }.night-prize-card { min-width:0; display:flex; flex-direction:column; text-align:left; border:0; padding:0; background:none; color:#3d523d; }.night-prize-art { position:relative; display:block; width:100%; margin-bottom:10px; }.night-prize-art .condition-card { width:100%; }.night-prize-card>strong { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }.night-prize-card .chinese-name-note { font-size:10px; margin-top:4px; }.night-prize-card>small { font-size:9px; color:#7b7e5b; line-height:1.6; margin:5px 0; }.night-prize-value { font:700 15px Consolas,monospace; color:#57724b; margin-top:4px; }.night-prize-card:hover .night-prize-art { transform:translateY(-3px); }.night-prize-card.is-slab { background:#e0dfcb; border:3px solid #adb6a3; padding:7px; }.night-slab-tag { width:100%; display:flex; align-items:center; gap:6px; font-family:Consolas,monospace; background:#f8f3dd; color:#713d35; border-top:4px solid #a25242; padding:5px 6px; margin-bottom:7px; }.night-slab-tag>b { font-size:12px; }.night-slab-tag>span { font-size:8px; }.night-slab-tag>strong { margin-left:auto; font-size:16px; color:#423d30; }.night-prize-card.is-drawn .night-prize-art .condition-card { filter:saturate(.4); opacity:.45; }.night-drawn-stamp { position:absolute; bottom:15px; left:10px; right:10px; text-align:center; font-size:12px; padding:6px; border:2px solid #557453; color:#4a6547; background:#e2e1ba; transform:rotate(-8deg); }.night-auction-record { font-size:11px; color:#627151; margin-top:20px; border-top:1px dashed #a4ad87; padding-top:12px; }.night-auction-record p { line-height:1.7; }
+/* A shopfront full of physical boxes, with saved vacant cubbies. */
+.blind-booth-stage { background:#53664e; }.blind-booth-wall { position:absolute; inset:0; z-index:-3; background:repeating-linear-gradient(90deg,#536854 0 38px,#425e4a 38px 42px); }.blind-booth-wall:after { content:''; position:absolute; inset:32px 20px 50px; border:5px solid #8c9062; box-shadow:inset 0 0 0 5px #2e4b3b; background:#3c5a44; }
+.blind-booth-awning { position:absolute; left:0; right:0; height:44px; top:0; background:repeating-linear-gradient(90deg,#bc825c 0 48px,#eddbac 48px 96px); border-bottom:6px solid #4a4f36; box-shadow:0 8px 0 #182f2944; z-index:2; animation:night-awning .65s steps(8,end); }
+.blind-shop-sign { position:absolute; top:57px; left:8%; width:52%; text-align:center; color:#f7df9f; }.blind-shop-sign span { font-size:10px; letter-spacing:3px; color:#d9d6ab; }.blind-shop-sign h2 { font:900 29px/1.2 'SimSun',serif; letter-spacing:7px; color:#f6df9e; margin:7px 0; text-shadow:3px 3px #20392b; }.blind-shop-sign>b { font-size:10px; letter-spacing:4px; display:block; color:#bdd0a1; }
+.blind-cabinet { position:absolute; left:5%; top:151px; bottom:62px; width:61%; padding:9px 13px 0; border:7px solid #533e2d; outline:3px solid #bc995d; background:#856640; box-shadow:7px 7px 0 #142c2677,inset 0 0 0 3px #c2a16d; display:flex; flex-direction:column; }.blind-cabinet-label { display:flex; align-items:center; justify-content:space-between; padding:0 4px 9px; color:#fae5b1; gap:10px; }.blind-cabinet-label b { font-size:11px; letter-spacing:2px; }.blind-cabinet-label>span { font:11px Consolas,monospace; padding:3px 8px; background:#46583b; border:1px solid #b19f67; }
+.blind-shop-counter { position:absolute; top:60px; right:4%; bottom:60px; width:25%; display:flex; align-items:center; justify-content:flex-end; flex-direction:column; }.blind-host-dialog { width:100%; background:#efe3bd; border:3px solid #798361; color:#45543c; padding:13px 16px; position:relative; box-shadow:3px 4px 0 #213c2e; }.blind-host-dialog:after { content:''; position:absolute; bottom:-12px; left:46%; width:16px; height:14px; background:#efe3bd; border-bottom:3px solid #798361; border-right:3px solid #798361; transform:skewY(30deg); }.blind-host-dialog>b { font-size:11px; color:#947a54; }.blind-host-dialog p { font-size:12px; line-height:1.8; margin:6px 0 0; }.blind-host-dialog button { padding-bottom:0; }
+.blind-host-sprite { width:110px; height:clamp(75px,12vh,145px); min-height:55px; flex:1; margin-top:15px; image-rendering:pixelated; }
+.blind-buying-desk { width:calc(100% + 15px); padding:13px 16px 10px; border:5px solid #523f2d; background:repeating-linear-gradient(0deg,#85663e 0 27px,#715334 27px 30px); box-shadow:inset 0 4px #bb965c,4px 5px 0 #18362b77; color:#f5deb0; }.blind-price-tag { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }.blind-price-tag span { font-size:11px; }.blind-price-tag strong { font:800 29px/1.2 Consolas,monospace; color:#ffe3a3; }.blind-buy-button { width:100%; background:#daba7b; color:#394b34; border:3px solid #f0d9a1; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 5px; font-weight:800; font-size:13px; box-shadow:0 4px 0 #50422c; }.blind-buy-button:hover:not(:disabled) { background:#f0d195; }.blind-buying-desk>small { display:block; font-size:9px; margin-top:11px; text-align:center; color:#d3c49d; }
+.blind-booth-floor { position:absolute; bottom:0; height:95px; left:0; right:0; z-index:-2; border-top:4px solid #8c8a59; background:repeating-linear-gradient(90deg,#697659 0 76px,#50664f 76px 80px); }.blind-booth-toolbar { position:absolute; left:0; right:0; bottom:0; height:43px; display:flex; align-items:center; gap:15px; padding:8px 22px; background:#263f32ef; color:#d7d8af; border-top:2px solid #918656; }.blind-booth-toolbar>span { margin-right:auto; font-size:10px; }.blind-booth-toolbar>button { display:inline-flex; align-items:center; gap:5px; color:#ead7a0; background:none; border:0; border-bottom:1px solid #9b935f; padding:4px 0; font-size:10px; }
+.blind-prize-ledger { display:flex; align-items:center; flex-wrap:wrap; gap:10px 20px; color:#637553; border-bottom:2px solid #a2aa80; padding-bottom:14px; margin-bottom:20px; font-size:11px; }.blind-prize-ledger b { color:#38573c; font-size:14px; }.blind-prize-gallery { row-gap:24px; }
+/* The purchase is already committed before this skippable presentation opens. */
+.box-reveal-dialog { position:fixed; width:min(760px,92vw); height:min(820px,94vh); max-width:none; max-height:none; margin:auto; padding:0 22px 22px; overflow:hidden; border:3px solid #8d9266; outline:3px solid #d7b96f; background:radial-gradient(ellipse at 50% 38%,#526d54,#243f34 60%,#1d342e); color:#f8e7bc; font-family:inherit; }
+.box-reveal-dialog::backdrop { background:#122c27d9; backdrop-filter:blur(3px); }.box-reveal-close { position:absolute; top:13px; right:14px; border:2px solid #9d9c6b; background:#344f3f; color:#efdfb3; width:36px; height:34px; display:grid; place-items:center; z-index:9; }
+.box-reveal-heading { text-align:center; padding-top:28px; position:relative; z-index:4; }.box-reveal-heading>span { font-size:11px; letter-spacing:3px; color:#cfc98f; }.box-reveal-heading h2 { font:800 27px/1.4 'SimSun',serif; letter-spacing:4px; margin:13px 0 0; color:#ffe4a2; }
+.box-reveal-theater { position:relative; width:100%; height:calc(100% - 330px); min-height:220px; margin-top:8px; }
+.box-reveal-prize { position:absolute; left:50%; top:50%; width:210px; z-index:5; transform:translate(-50%,70%) scale(.3) rotate(14deg); opacity:0; transition:transform .85s cubic-bezier(.16,1,.3,1),opacity .2s; }.is-revealed .box-reveal-prize { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); }
+.box-reveal-rays { position:absolute; width:420px; height:420px; top:50%; left:50%; opacity:0; background:repeating-conic-gradient(from 0deg,transparent 0deg 19deg,#e6d38425 19deg 30deg); mask-image:radial-gradient(circle,#0008,transparent 70%); transform:translate(-50%,-50%); transition:opacity .7s; }.is-revealed .box-reveal-rays { opacity:1; animation:prize-rays 24s linear infinite; }
+.box-reveal-spark { position:absolute; left:50%; top:50%; width:7px; height:7px; background:#ffe6a5; opacity:0; box-shadow:0 -6px #ffe6a5,0 6px #ffe6a5,6px 0 #ffe6a5,-6px 0 #ffe6a5; }.is-revealed .box-reveal-spark { animation:prize-spark 2.5s ease-in-out infinite; }.box-reveal-spark.spark-0 { left:21%;top:17%; }.box-reveal-spark.spark-1 { left:71%;top:33%;animation-delay:.4s; }.box-reveal-spark.spark-2 { left:28%;top:76%;animation-delay:.8s; }.box-reveal-spark.spark-3 { left:79%;top:70%;animation-delay:1.2s; }.box-reveal-spark.spark-4 { left:42%;top:4%;animation-delay:.5s; }.box-reveal-spark.spark-5 { left:68%;top:88%;animation-delay:1.6s; }.box-reveal-spark.spark-6 { left:17%;top:52%;animation-delay:1.8s; }.box-reveal-spark.spark-7 { left:84%;top:16%;animation-delay:1s; }.box-reveal-spark.spark-8 { left:25%;top:39%;animation-delay:1.4s; }.box-reveal-spark.spark-9 { left:65%;top:9%;animation-delay:2s; }.box-reveal-spark.spark-10 { left:40%;top:91%;animation-delay:.2s; }.box-reveal-spark.spark-11 { left:80%;top:48%;animation-delay:2.2s; }
+.box-reveal-result { min-height:180px; text-align:center; position:relative; z-index:5; padding-top:6px; }.box-reveal-result h3 { color:#f7e9b8; font-size:19px; margin:9px 0; }.box-reveal-result .chinese-name-note { color:#d6d5b2; font-size:12px; margin:6px auto; }.box-reveal-result>p { font-size:11px; color:#c6cba8; margin:7px 0 11px; }.box-reveal-price { display:block; font:800 35px/1.2 Consolas,monospace; color:#ffe49b; text-shadow:2px 3px #172e27; }.box-reveal-saved { display:flex; align-items:center; justify-content:center; gap:7px; color:#b7cf9e; font-size:10px; margin-top:11px; }.box-reveal-actions { display:flex; justify-content:center; gap:13px; margin-top:19px; }.box-reveal-result>.night-text { color:#ecdc9e; }
+.pixel-world .box-reveal-result .chinese-name-note { color:#d6d5b2; }
+@keyframes night-awning { from{transform:translateY(-100%)}to{transform:none} }
+@keyframes prize-rays { from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)} }
+@keyframes prize-spark { 0%,100%{opacity:0;transform:scale(.2)}45%{opacity:.9;transform:scale(.65) rotate(90deg)} }
+@media(max-height:820px) {
+  .night-locations { margin-bottom:9px; }.night-locations button { padding:7px 15px; }.blind-booth-stage { height:calc(100dvh - 265px); }
+  .blind-booth-awning { height:30px; }.blind-shop-sign { top:41px; }.blind-shop-sign h2 { font-size:24px; margin:6px 0; }.blind-shop-sign span { font-size:9px; }.blind-cabinet { top:121px; bottom:54px; padding:7px 10px 0; border-width:5px; }.blind-cabinet-label { padding-bottom:6px; }.blind-cabinet-label b { font-size:10px; }
+  .blind-shop-counter { top:43px; bottom:54px; }.blind-host-dialog { padding:9px 11px; }.blind-host-dialog p { font-size:11px; line-height:1.7; }.blind-host-dialog .night-text { font-size:10px; padding-top:5px; }.blind-host-sprite { height:80px; width:83px; margin-top:10px; }.blind-buying-desk { padding:10px 12px 7px; border-width:4px; }.blind-price-tag strong { font-size:24px; }.blind-buy-button { padding:8px 4px; font-size:12px; }.blind-buying-desk>small { font-size:8px; margin-top:8px; }.blind-booth-toolbar { height:37px; padding-inline:17px; }
+  .box-reveal-dialog { height:calc(100vh - 45px); }.box-reveal-heading { padding-top:18px; }.box-reveal-heading h2 { font-size:23px; margin-top:10px; }.box-reveal-theater { height:calc(100% - 285px); min-height:190px; }.box-reveal-prize { width:160px; }.box-reveal-result h3 { font-size:16px; margin:7px 0; }.box-reveal-price { font-size:28px; }.box-reveal-result>p { margin:5px 0 8px; font-size:10px; }.box-reveal-actions { margin-top:13px; }.box-reveal-saved { margin-top:8px; }.box-reveal-actions button { font-size:11px; padding:9px 14px; }
+}
+@media(prefers-reduced-motion:reduce) { .box-reveal-prize { transition:none; }.blind-booth-awning,.box-reveal-rays,.box-reveal-spark { animation:none!important; }.is-revealed .box-reveal-spark { opacity:.65; }.box-reveal-rays { transform:translate(-50%,-50%); } }
+.night-market .night-locations {
+  padding: 9px 15px;
+  border-radius: 10px 10px 4px 4px;
+  background: #243f3a;
+}
+.night-market .night-locations > span { color: #f7e9c9; font-size: 13px; }
+.night-market .night-locations > small { color: #e3c98e; font-weight: 600; }
+.night-market .night-locations button { border: 1px solid #839a83; border-radius: 6px; }
+.night-market .night-activities {
+  min-height: clamp(345px, 55vh, 540px);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 280px));
+  align-content: center;
+  justify-content: center;
+  gap: clamp(36px, 8vw, 100px);
+  padding: 38px 28px 70px;
+  border: 3px solid #314b43;
+  background:
+    linear-gradient(0deg, #223d36 0 12%, #ae986c 12% 12.6%, transparent 12.6%),
+    repeating-linear-gradient(90deg, #283f3c33 0 2px, transparent 2px 36px),
+    linear-gradient(155deg, #485f58, #304c48 68%, #253d39);
+}
+.night-market .night-activities::before {
+  content: "";
+  position: absolute;
+  inset: 12px 14px auto;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #d4b478 0 7px, transparent 7px 11px);
+  pointer-events: none;
+}
+.night-market .night-activity-logo {
+  border-block: 1px solid #cbb4808a;
+  background: linear-gradient(180deg, #faf0ce11, #152e2966);
+  border-radius: 44% 44% 12px 12px;
+  padding: 14px 10px 18px;
+  gap: 4px;
+}
+.night-market .night-activity-logo strong {
+  display: inline-block;
+  border: 1px solid #ada37b;
+  border-radius: 5px;
+  padding: 5px 16px;
+  font-size: 12px;
+  color: #f7e8be;
+  background: #264236;
+}
+.night-market .night-activity-logo img { width: min(100%, 236px); }
+.night-market .night-weekly-registration {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #a18a59;
+  bottom: 11px;
+  left: 16px;
+  padding: 7px 12px;
+}
+.auction-ticket-facts {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  border-block: 1px dashed #ada17e;
+  padding-block: 12px;
+}
+.auction-ticket-facts span { display: grid; gap: 4px; font-size: 11px; color: #64705a; }
+.auction-ticket-facts b { font-size: 18px; color: #314f40; }
+
+.pixel-world .night-market[data-market-view=street] .night-activity-logo {
+  position:relative;
+  padding-top:36px;
+}
+#night-theme {
+  position:absolute;
+  top:10px;
+  color:#ffe197;
+  font-size:clamp(12px,1.7cqw,16px);
+  font-weight:bold;
+  text-shadow:1px 2px #2a202c;
+}
+@container street (max-width:560px) {
+  .pixel-world .night-market[data-market-view=street] .night-activity-logo { padding:6px; }
+  .pixel-world .night-market[data-market-view=street] .night-activity-logo[data-night-target=weekly] { padding-top:29px; }
+  #night-theme { top:7px; }
+}

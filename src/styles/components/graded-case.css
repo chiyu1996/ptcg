@@ -1,0 +1,138 @@
+.condition-card.case-thumbnail {
+  background:transparent; border-radius:0; overflow:visible;
+}
+.case-thumbnail .holder-print {
+  position:absolute; width:76%; aspect-ratio:734/1024; left:12%; top:20%;
+}
+.condition-card.case-thumbnail .holder-print>.condition-card {
+  position:absolute; inset:0; width:100%; height:100%;
+}
+.card-3d-scene .card-3d-solid.in-holder { width:50%; margin-top:15%; }
+.graded-holder {
+  display:block; position:absolute; inset:-25% -8.8% -4.5%; pointer-events:none;
+  border-radius:4% / 2.6%; container:slab / inline-size;
+  background:linear-gradient(118deg,#ecfaffb0,#b2c6cc55 25%,#effcff82 59%,#99adb764 93%,#fff9);
+  box-shadow:inset 0 0 0 1px #46596591,inset 0 0 0 2px #ffffffe0,
+    inset 0 0 0 3px #6c838e66,inset 0 0 7px 3px #e8f9ff99,1px 2px 2px #15293861;
+}
+/* Recess around the print. Leave ::before available for the jackpot glow. */
+.graded-holder::after {
+  content:''; position:absolute; inset:18.35% 6.1% 2.45%; border-radius:6% / 4.3%;
+  box-shadow:0 0 0 .55cqw #637783aa,0 0 0 1cqw #fffd,inset 0 0 1.2cqw .3cqw #203b4566;
+}
+.graded-holder .holder-label {
+  position:absolute; inset:2.6% 5.2% 83.15%; display:grid; align-items:center;
+  grid-template-columns:19% minmax(0,1fr) 25%; gap:2cqw; padding:1.4cqw 2.2cqw;
+  box-shadow:0 0 0 .5cqw #54626a91,0 0 0 1cqw #ffffffb3,0 1cqw 1cqw #14293655;
+  color:#152333; font:600 3.65cqw/1.12 Arial,sans-serif; text-align:left; letter-spacing:0;
+  white-space:nowrap; text-shadow:none; overflow:hidden;
+}
+.holder-label .holder-brand { text-align:center; font:italic 900 7cqw/1 Arial,sans-serif; letter-spacing:-.45cqw; }
+.holder-info { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:.55cqw; }
+.holder-info > span { overflow:hidden; text-overflow:ellipsis; }
+.holder-name { font-size:4.5cqw; }
+.holder-number { font:600 3.9cqw/1 Consolas,monospace; }
+.holder-rating { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.holder-rating .holder-grade { font:700 12.5cqw/.96 Arial,sans-serif; letter-spacing:-.6cqw; }
+.holder-caption { font-size:3.2cqw; line-height:1.2; }
+.holder-bars, .holder-number::before {
+  background:repeating-linear-gradient(90deg,currentColor 0 .6cqw,transparent .6cqw 1.2cqw,
+    currentColor 1.2cqw 2.45cqw,transparent 2.45cqw 3.1cqw,currentColor 3.1cqw 3.5cqw,transparent 3.5cqw 4.5cqw);
+}
+.holder-bars { height:70%; }
+
+/* PSA — red keyline, white stock, split-colour foil tab. */
+[data-agency="PSA"] .holder-label {
+  grid-template-columns:minmax(0,1fr) 25%; padding:.6cqw 2cqw;
+  color:#152026; background:#fffefa; border:1.8cqw solid #dc3539;
+}
+[data-agency="PSA"] .holder-brand {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%); padding:.35cqw 1cqw; overflow:hidden;
+  font-size:4.8cqw; color:#1a427a; background:linear-gradient(115deg,#a6b5c2,#fff 45%,#b6bdcc 73%,#d1eee3);
+}
+[data-agency="PSA"] .holder-brand::first-letter { color:#c72a35; }
+[data-agency="PSA"] .holder-info { gap:.4cqw; }
+[data-agency="PSA"] .holder-line { letter-spacing:.15cqw; }
+:is([data-agency="PSA"],[data-agency="CGC"]) .holder-label:has(.holder-rating) .holder-number::before {
+  content:''; display:inline-block; width:18cqw; margin-right:1.5cqw; height:3.8cqw; vertical-align:bottom;
+}
+[data-agency="PSA"] .holder-label:has(.holder-rating) .holder-number { display:flex; justify-content:space-between; width:81cqw; }
+[data-agency="PSA"] .holder-rating { align-self:start; flex-direction:column-reverse; align-items:flex-end; }
+[data-agency="PSA"] .holder-grade { font-size:8.5cqw; }
+[data-agency="PSA"] .holder-bars { align-self:start; height:60%; }
+
+/* BGS — brushed foil. Only a recorded perfect 10 earns black foil. */
+[data-agency="BGS"] .holder-label {
+  background:repeating-linear-gradient(0deg,transparent 0 .65cqw,#ffffff1f .65cqw .85cqw),
+    linear-gradient(110deg,#bbc1c7,#f1f2f2 43%,#b0b3b8);
+  color:#16171c;
+}
+[data-finish="gold"] .holder-label {
+  background:repeating-linear-gradient(0deg,transparent 0 .65cqw,#fffae431 .65cqw .85cqw),
+    linear-gradient(110deg,#c3a371,#f6e7c9 43%,#d1b584);
+}
+[data-finish="black"] .holder-label {
+  background:linear-gradient(115deg,#121113,#29272b 38%,#0c0c0f 74%,#272226); color:#f7dc8c;
+}
+[data-agency="BGS"] .holder-brand { border-block:.65cqw solid; padding-block:.7cqw; }
+[data-agency="BGS"] .holder-info { gap:.25cqw; }
+.holder-scores { font-size:3.5cqw; }
+
+/* CGC — dark header and an inset score plaque. */
+[data-agency="CGC"] .holder-label {
+  grid-template-columns:minmax(0,1fr) 27%; border:.85cqw solid #0c0c0d;
+  padding:0 1.1cqw 0 2cqw; background:linear-gradient(#0c0c0d 29%,transparent 29%),
+    linear-gradient(112deg,#ecce8b,#fff4da 40%,#d2ab5e);
+}
+[data-agency="CGC"] .holder-brand {
+  position:absolute; top:0; left:0; padding:0 2cqw; color:white; font-size:5.5cqw;
+  background:linear-gradient(115deg,#135681,#4d4087 46%,#165853 70%,transparent);
+}
+[data-agency="CGC"] .holder-info { padding-top:5.6cqw; gap:1cqw; color:#191618; }
+[data-agency="CGC"] .holder-line { position:absolute; top:.6cqw; left:19cqw; right:25cqw; color:white; }
+[data-agency="CGC"] .holder-rating {
+  flex-direction:column-reverse; height:94%; color:#ffdb64; background:#090909;
+  border:.55cqw solid #efc353; border-radius:4cqw;
+}
+[data-agency="CGC"] .holder-bars { align-self:end; height:48%; margin-bottom:2cqw; }
+
+/* CCIC — silver surround, blue seal and guilloche paper. */
+[data-agency="CCIC"] .holder-label {
+  border:1.25cqw solid #bbcad2; border-radius:2.8cqw; color:#244465;
+  box-shadow:inset 0 0 0 .78cqw #486393,0 0 0 .65cqw #e9f3fb,0 .6cqw 1.3cqw #243d556e;
+  background:repeating-linear-gradient(60deg,transparent 0 1.6cqw,#7c8d9d16 1.6cqw 1.87cqw),
+    repeating-linear-gradient(-60deg,transparent 0 1.6cqw,#7c8d9d16 1.6cqw 1.87cqw),#faf8eb;
+}
+[data-agency="CCIC"] .holder-brand {
+  display:grid; place-items:center; aspect-ratio:1; border-radius:50%; border:.8cqw solid;
+  box-shadow:inset 0 0 0 1cqw #fff9,inset 0 0 0 1.4cqw #2e527d; font-size:4.9cqw;
+}
+[data-agency="CCIC"] .holder-number { order:-1; }
+[data-agency="CCIC"] .holder-rating { height:88%; border-left:.65cqw solid #679cca; }
+[data-agency="CCIC"] .holder-grade { font-size:10.8cqw; }
+
+/* PCG — clear acrylic with dark etched lettering and a light rim. */
+.graded-holder[data-agency="PCG"] { background:transparent; }
+[data-agency="PCG"] .holder-label {
+  border-radius:2cqw; color:#102532; text-shadow:0 0 .65cqw white,0 0 1.4cqw white;
+  box-shadow:inset 0 0 0 .5cqw #fffc,0 0 0 .4cqw #38556866;
+}
+[data-agency="PCG"] .holder-label span { -webkit-text-stroke:.75cqw #ffffffe6; paint-order:stroke fill; }
+[data-agency="PCG"] .holder-bars { filter:drop-shadow(0 0 .35cqw white); }
+[data-agency="PCG"] .holder-rating { border-left:.45cqw solid #ffffffbf; }
+
+/* Keep the grade legible in the album, at the counter and in prize grids. */
+@container slab (max-width: 150px) {
+  .graded-holder .holder-label { grid-template-columns:1fr 35%; padding:1cqw 3cqw; }
+  .holder-label .holder-info, .holder-label .holder-caption { display:none; }
+  .graded-holder .holder-brand {
+    position:static; transform:none; background:none; border:0; box-shadow:none; aspect-ratio:auto;
+    font-size:11cqw; text-align:left; display:block; padding:0;
+  }
+  .graded-holder .holder-rating, .graded-holder .holder-bars { align-self:center; align-items:center; }
+  .graded-holder .holder-grade { font-size:14cqw; }
+  [data-agency="CGC"] .holder-label { background:linear-gradient(115deg,#fff1c9,#d8b466); }
+  [data-agency="CGC"] .holder-rating { border:0; box-shadow:inset 0 0 0 .55cqw #efc353; }
+  [data-agency="CGC"] .holder-brand { color:#111; }
+  [data-agency="CGC"] .holder-bars { margin-bottom:0; }
+}

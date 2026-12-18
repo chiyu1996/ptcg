@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { cardRarityLabel, classifyPullCard, sealedPackRates, treasurePackRates, PULL_TIERS } from '../game/pull-rates'
 import type { Card } from '../game/types'
-import './pack-pull-rates.css'
+import '../styles/components/pack-pull-rates.css'
 
 const percent = (probability: number) => `${Number((probability * 100).toFixed(3))}%`
 

@@ -1,8 +1,10 @@
 import { displayName } from '../lib/locale'
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { conditionOf } from '../game/condition'
 import type { Card, CardAuthenticity, CardCondition, CardDefect, CardFace, OwnedCard } from '../game/types'
-import { CardImage, cardImageUrl } from './CardImage'
+import { CardImage } from './CardImage'
+import { useCardImageRequest } from '../hooks/useCardImageRequest'
+import { cardImageSources, cardImageUrl } from '../lib/card-image'
 import { GradedCase } from './GradedCase'
 import { CardBackArtwork } from './CardBackArtwork'
 
@@ -12,7 +14,7 @@ function DamageMark({ defect: d }: { defect: CardDefect }) {
   const opacity = .63 + d.severity * .11
   // Corner wear starts on the rounded cut, just inside the saved square corner.
   const inset = d.kind === 'corner' ? 'translate(1.35 1.35)' : ''
-  return <g data-defect-id={d.id} data-kind={d.kind} transform={`translate(${d.x} ${d.y * 1.4}) rotate(${d.angle}) ${inset} scale(${scale})`}>
+  return <g data-defect-id={d.id} data-kind={d.kind} data-severity={d.severity} transform={`translate(${d.x} ${d.y * 1.4}) rotate(${d.angle}) ${inset} scale(${scale})`}>
     {d.kind === 'scratch' ? <g opacity={opacity} fill="none" strokeLinecap="round">
       <path d={`M ${-s / 2} .18 Q 0 -.3 ${s / 2} .15`} stroke="#15202b" strokeWidth={d.id==='factory-line'?.63:.18+d.severity*.09} />
       <path d={`M ${-s / 2} 0 Q 0 -.45 ${s / 2} 0`} stroke="#fffce8" strokeWidth={d.id==='factory-line'?.33:.13+d.severity*.075} />
@@ -35,18 +37,14 @@ function DamageMark({ defect: d }: { defect: CardDefect }) {
 
 function HighResolutionArt({ card, onReady }: { card: Card; onReady: (source:string)=>void }) {
   const [loaded, setLoaded] = useState('')
-  const [degraded,setDegraded]=useState(false),[retry,setRetry]=useState(0)
-  const src = cardImageUrl(card.image, true)
+  // CardImage already displays the preview below this layer while HD retries.
+  const {url, fail} = useCardImageRequest(cardImageSources(card.image, true, false))
   const preview = cardImageUrl(card.image)
-  useEffect(()=>{
-    if(!degraded)return
-    const recover=()=>setRetry(value=>value+1)
-    window.addEventListener('online',recover)
-    return ()=>window.removeEventListener('online',recover)
-  },[degraded])
-  if (!src || !preview || src === preview) return null
-  return <img className={`inspection-hires ${loaded === src ? 'is-loaded' : ''}`} src={retry?`${src}&retry=${retry}`:src} alt="" aria-hidden="true" decoding="async" fetchPriority="high" onError={()=>setDegraded(true)} onLoad={e=>{
-    setLoaded(src);setDegraded(e.currentTarget.naturalWidth<480);onReady(preview)
+  if (!url || !preview || url === preview) return null
+  return <img key={url} className={`inspection-hires ${loaded === url ? 'is-loaded' : ''}`} src={url} alt="" aria-hidden="true" decoding="async" fetchPriority="high" onError={fail} onLoad={e=>{
+    setLoaded(url)
+    if (e.currentTarget.naturalWidth < 480) fail()
+    onReady(preview)
   }}/>
 }
 
@@ -57,7 +55,7 @@ export const CardSurface = memo(function CardSurface({ card, condition, face = '
   const image=cardImageUrl(card.image),loading=face==='front'&&!!image&&settled!==image
   const visible = condition.defects.filter(d => d.face === face)
   return <div className={`condition-card condition-${face}`} data-card-uid={card.uid}>
-    {face === 'front' ? <><CardImage src={card.image} name={displayName(card.name, card.language)} eager={eager||highResolution} onSettled={src=>setSettled(src)}/>{loading?<span className="card-art-loading" role="status" aria-label="卡图加载中"><i aria-hidden="true"/><span>卡图加载中</span></span>:null}{highResolution ? <HighResolutionArt card={card} onReady={setSettled} /> : null}</> : <CardBackArtwork card={card} />}
+    {face === 'front' ? <><CardImage src={card.image} name={displayName(card.name, card.language)} eager={eager||highResolution} onSettled={src=>setSettled(src)}/>{loading?<span className="card-art-loading" role="status" aria-label="卡图加载中"><i aria-hidden="true"/><span>卡图加载中</span></span>:null}{highResolution ? <HighResolutionArt key={card.image} card={card} onReady={setSettled} /> : null}</> : <CardBackArtwork card={card} />}
     <svg className="condition-overlay" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
       {visible.map(d => <DamageMark key={d.id} defect={d} />)}
       {visible.filter(d => markers===true || Array.isArray(markers)&&markers.includes(d.id) || d.id === selectedDefect).map(d => <g key={`pin-${d.id}`} className="defect-pin" data-focused={d.id===selectedDefect}><circle cx={Math.max(2, Math.min(98, d.x))} cy={Math.max(2, Math.min(138, d.y * 1.4))} r="2.2" /><circle cx={d.x} cy={d.y * 1.4} r=".4" /></g>)}
@@ -65,11 +63,11 @@ export const CardSurface = memo(function CardSurface({ card, condition, face = '
   </div>
 })
 
-export const ConditionCard = memo(function ConditionCard({ card, eager = false, highResolution = false }: { card: OwnedCard; eager?: boolean; highResolution?: boolean }) {
+export const ConditionCard = memo(function ConditionCard({ card, face = 'front', eager = false, highResolution = false }: { card: OwnedCard; face?: CardFace; eager?: boolean; highResolution?: boolean }) {
   const condition = useMemo(() => conditionOf(card), [card])
-  const surface=<CardSurface card={card} condition={condition} eager={eager} highResolution={highResolution}/>
+  const surface=<CardSurface card={card} condition={condition} face={face} eager={eager} highResolution={highResolution}/>
   if(!card.grade)return surface
   return <div className="condition-card case-thumbnail">
-    <div className="holder-print"><GradedCase card={card}/>{surface}</div>
+    <div className="holder-print"><GradedCase card={card} back={face==='back'}/>{surface}</div>
   </div>
 })

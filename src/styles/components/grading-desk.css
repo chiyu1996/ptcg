@@ -1,0 +1,45 @@
+.grading-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(230px, .8fr);
+  gap: clamp(14px, 2vw, 28px);
+  align-items: center;
+}
+.grading-desk-art { position: relative; min-width: 0; padding: 8px; border-radius: 10px; background: #253e34; }
+.grading-desk-art .card-3d-scene { height: clamp(225px, 42vh, 370px); }
+.grading-sheet { display: grid; gap: 12px; color: #324a3c; background: #fff5da; border: 1px solid #bbab82; border-top: 5px solid #b39b62; padding: clamp(14px, 2vw, 24px); border-radius: 5px; }
+.grading-sheet header span, .grading-sheet-fee { font-size: 11px; color: #536454; }
+.grading-sheet h3 { margin: 4px 0 0; color: #2b493a; }
+.grading-sheet-faces { display: flex; gap: 12px; }
+.grading-sheet-faces span { display: flex; gap: 4px; align-items: center; font-size: 11px; color: #43684c; }
+.grading-sheet-faces [data-seen=false] { color: #8d5e29; }
+.grading-sheet-marks, .grading-usage { font-size: 12px; }
+.grading-sheet-marks ul { list-style: none; padding: 0; max-height: 110px; overflow: auto; }
+.grading-sheet-marks li { display:flex; justify-content: space-between; padding: 4px 0; }
+.grading-usage summary { cursor:pointer; }
+.grading-usage p { line-height: 1.6; margin: 6px 0 0; }
+.grading-sheet-result { display: flex; align-items: center; justify-content: space-between; font-size: 13px; gap: 12px; }
+.grading-sheet-result { border-block: 1px dashed #afad8a; padding: 8px 0; }
+.grading-sheet-result strong { color: #365e43; font-size: 24px; }
+.grading-sheet-fee, .grading-sheet-risk { margin: 0; }
+.grading-sheet-risk { color: #8c512a; font-size: 11px; }
+.grading-sheet .button { justify-content: center; }
+.grading-sheet .grade-submit { flex-wrap: wrap; gap: 3px 10px; min-width: 0; padding-inline: 8px; }
+.grading-sheet .grade-submit > span { display: inline-flex; align-items: center; gap: 5px; }
+.grade-preview { font-variant-numeric: tabular-nums; }
+.grading-room .grading-tray-card .button.grade-submit { flex-direction: column; gap: 2px; padding: 5px 2px; line-height: 1.35; }
+.grading-tray-card .grade-preview { font-size: 10px; }
+.grading-room .grading-equipment { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 14px; margin: 9px 0; border: 1px solid #9fa381; border-inline-start: 4px solid #b69a63; border-radius: 6px; color: #2e4c38; background: #f4e8c8; font-size: 13px; }
+.grading-room .grading-equipment strong, .grading-room .grading-equipment button { display: inline-flex; align-items: center; gap: 7px; }
+.grading-equipment button { padding: 6px 12px; }
+.grading-claim { display: grid; gap: 14px; color: #3f4a34; font-size: 14px; }
+.grading-claim header { display: flex; align-items: center; gap: 14px; overflow-wrap: anywhere; }
+.grading-claim header > .condition-card { width: 78px; flex: none; }
+.grading-claim h3 { margin: 4px 0; }
+.grading-claim header strong { color: #396042; font-size: 20px; }
+.grading-claim dl { margin: 0; background: #fff7df; padding: 10px 16px; border: 1px solid #cbb386; }
+.grading-claim dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+.grading-claim dd { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; }
+.grading-claim dl > div:last-child { margin-top: 6px; padding-top: 10px; border-top: 1px dashed #ad9972; color: #31613d; font-size: 16px; font-weight: bold; }
+.grading-claim dd[data-loss=true], .grading-claim p strong { color: #9b3927; }
+.grading-claim p { font-size: 13px; margin: 0; line-height: 1.6; }
+.grading-claim footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }

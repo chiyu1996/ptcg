@@ -1,0 +1,28 @@
+{
+  "warehouse": {
+    "openingShare": 0.3,
+    "incrementShare": 0.05,
+    "budget": { "base": 0.31, "spread": 0.18 },
+    "interest": [0.81, 0.68, 0.75],
+    "interestSpread": 0.55
+  },
+  "weekly": {
+    "suggestedReserveShare": 0.7,
+    "commission": 0.08,
+    "previousCommissions": [0.08],
+    "previousBudgetCap": 1.55,
+    "incrementShare": 0.06,
+    "skipChance": 0.4,
+    "budget": { "base": 0.55, "spread": 1 }
+  },
+  "blindPool": {
+    "returnRate": 0.7,
+    "priceStep": 10,
+    "rankMinimums": [10000, 3000, 1200, 600, 350, 200],
+    "minimumRawPrice": 50,
+    "rankGapPercent": 30,
+    "previousPrices": [
+      { "returnRate": 0.7, "priceStep": 10, "rankMinimums": [5000, 2500, 1000, 500, 350, 100] }
+    ]
+  }
+}

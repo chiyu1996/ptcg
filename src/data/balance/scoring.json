@@ -1,0 +1,42 @@
+{
+  "condition": {
+    "penalties": {
+      "corner": [0.35, 1.1, 2.2],
+      "edge": [0.25, 0.8, 1.6],
+      "scratch": [0.3, 0.9, 1.7],
+      "stain": [0.35, 1, 1.9],
+      "dent": [0.75, 1.7, 4]
+    },
+    "sizeThresholds": {
+      "scratch": [11, 14],
+      "other": [2.5, 3.6]
+    },
+    "repairSizeFactor": 0.65,
+    "generation": {
+      "pristineCutoff": 0.16,
+      "lightCutoff": 0.57,
+      "mediumCutoff": 0.88,
+      "lightCount": [1, 2],
+      "mediumCount": [2, 4],
+      "heavyCount": [4, 6],
+      "mediumMinorChance": 0.55,
+      "heavyNoticeableChance": 0.45,
+      "frontChance": 0.55,
+      "factoryLinePercent": 12,
+      "kindPool": ["edge", "scratch", "corner", "stain", "scratch", "edge", "dent"],
+      "scratchSize": { "base": 6, "perSeverity": 2, "variation": 3 },
+      "otherSize": { "base": 1, "perSeverity": 0.8, "variation": 1.1 }
+    }
+  },
+  "instrument": { "level": 5, "price": 3200 },
+  "highGradeChance": { "min": 0.1, "max": 0.95 },
+  "agencies": {
+    "CCIC": { "floor": 8, "step": 0.5, "tolerance": 1.5, "severityDeductions": [0, 1, 2] },
+    "PCG":  { "floor": 8, "step": 1,   "tolerance": 1.25, "severityDeductions": [0, 1, 2] },
+    "CGC":  { "floor": 5, "step": 0.5, "tolerance": 1, "gemTolerance": 0.35, "wearFactor": 1.12 },
+    "PSA":  { "floor": 1, "step": 1,   "tolerance": 0.8, "gemTolerance": 0.25, "wearFactor": 1.4 },
+    "BGS":  { "floor": 1, "step": 0.5, "tolerance": 0.7, "gemTolerance": 0, "wearFactor": 1.5 }
+  },
+  "rawCardAgency": "PSA",
+  "customer": { "missChancePerMissingLevel": 0.16 }
+}

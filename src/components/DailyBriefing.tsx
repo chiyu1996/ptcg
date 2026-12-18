@@ -1,57 +1,117 @@
-import { useEffect, useId, useRef } from 'react'
-import { ArrowRight, Sun } from './PixelIcons'
-import { dailyBriefing } from '../game/daily-briefing'
-import { collectorRequest, pickupText } from '../game/collectors'
-import { weeklyRent } from '../game/shop-tiers'
-import { featureUnlocked } from '../game/unlocks'
+import { useId, useMemo, useState } from 'react'
+import { WindowView } from './WindowHost'
+import { ArrowRight, ChevronLeft, ChevronRight, Coins, Gavel, Heart, Package, Sparkles, Store, Sun, TrendingUp, Wallet, X } from './PixelIcons'
+import { briefingSchedule, PAGE_DAYS, type AgendaItem } from '../game/briefing-schedule'
 import { money } from '../game/catalog'
-import { displayName, simplifiedChinese } from '../lib/locale'
+import { relocationRequirements } from '../game/premises'
+import { shopTier } from '../game/shop-tiers'
 import type { GameState } from '../game/types'
-import './daily-briefing.css'
+import { simplifiedChinese } from '../lib/locale'
+import '../styles/components/daily-briefing.css'
 
-export function DailyBriefing({state,start,journey}:{state:GameState;start:()=>void;journey:()=>void}) {
-  const dialog=useRef<HTMLDialogElement>(null),title=useId(),summary=dailyBriefing(state)
-  useEffect(()=>{
-    const panel=dialog.current!,previous=document.activeElement instanceof HTMLElement?document.activeElement:null
-    panel.showModal()
-    const overflow=document.body.style.overflow;document.body.style.overflow='hidden'
-    return ()=>{panel.close();document.body.style.overflow=overflow;if(previous?.isConnected)previous.focus({preventScroll:true})}
-  },[])
-  useEffect(()=>{if(summary.ready&&document.activeElement===dialog.current)dialog.current?.querySelector<HTMLButtonElement>('.morning-open-sign')?.focus({preventScroll:true})},[summary.ready])
-  const event=summary.events[0],previous=summary.yesterday
-  const request=collectorRequest(state)
-  return <dialog ref={dialog} className="morning-dialog" aria-labelledby={title} onCancel={e=>{e.preventDefault();e.stopPropagation()}}>
-    <div className="morning-table">
-      <aside className="morning-opening">
-        <span className="morning-sun"><Sun size={34}/></span><span className="morning-time">08:30</span>
-        <button className="morning-open-sign" disabled={!summary.ready} onClick={start} autoFocus><strong>{summary.ready?'开始营业':'准备开门'}</strong><span><ArrowRight size={18}/></span></button>
-        <button className="morning-journey-button" aria-label="店铺与登顶主线 ↗" onClick={journey}>店铺搬迁 ↗</button><div className="morning-cup" aria-hidden="true"><i/><span/></div>
-      </aside>
-      <article className="morning-paper">
-        <header className="morning-masthead"><span className="morning-emblem" aria-hidden="true">✦</span><h1 id={title}>今日简报</h1><span className="morning-stamp"><b>第 {state.day} 天</b></span></header>
-        <div className="morning-ribbon"><span>资金 <b>{money(state.cash)}</b></span><span>声望 <b>{summary.reputation}</b></span><span>体力 <b>{summary.stamina} / 100</b></span></div>
-        <div className="morning-columns">
-          <section className="morning-lead"><h2>{event?simplifiedChinese(event.title):'暂无行情变动'}</h2>{event?<><div className={`morning-market-print ${event.multiplier<1?'is-down':''}`}><strong>{event.multiplier>=1?'↗':'↘'} {Math.round(Math.abs(event.multiplier-1)*100)}%</strong><span>{simplifiedChinese(event.target.label)}</span></div><small>第 {event.startDay}–{event.endDay} 天</small></>:<div className="morning-shop-print" aria-hidden="true"><i/><b>PTCG：可能是假的</b></div>}
-            {summary.events.slice(1).map(item=><div className="morning-short" key={item.id}><h3>{simplifiedChinese(item.title)}</h3><p>{simplifiedChinese(item.target.label)} · {item.multiplier>=1?'上涨':'下跌'} {Math.round(Math.abs(item.multiplier-1)*100)}%，持续至第 {item.endDay} 天。</p></div>)}
-          </section>
-          <section className="morning-town"><h2>今日来客</h2><div className="morning-guest-count"><b>{summary.ready?summary.guests:'—'}</b></div><p>{summary.ready?`${summary.buyers} 选购 · ${summary.sellers} 售卡 · ${summary.consignors} 寄售`:'准备中…'}</p>
-            {previous?<div className="morning-short"><h3>昨日经营</h3><p>收入 <b>{money(previous.revenue)}</b><br/>{previous.customers} 位客人 · {previous.units} 件售出</p></div>:null}
-            {state.pickup&&<div className="morning-short"><h3>开门取卡</h3><p>{pickupText(state)}<br/>{displayName(state.pickup.card.name,state.pickup.card.language)} · {money(state.pickup.price)}</p></div>}
-            {state.collectorAccess&&<div className="morning-short"><h3>{request.name}的求购单</h3><p>{request.target} · 加价 {request.premium}% 起<br/>在卡册预约，明早取卡。</p></div>}
-          </section>
-          <section className="morning-notices"><h2>今日事项</h2>
-            {!!state.supply?.delivered&&<div className="morning-short"><h3>林经理送货到店</h3><p>预订的 {state.supply.delivered} 盒卡包已入库。</p></div>}
-            {state.day===1&&<div className="morning-notice"><h3>今天的第一单</h3><p>周叔教你开店。拆一盒赠品，去卡册上架一张卡。接待结束后，记得收下供货商的名片。</p></div>}
-            {summary.industry?<div className="morning-notice"><h3>{summary.industry.title}</h3><p>{summary.industry.bulletin}</p></div>:null}
-            {summary.complaints.map(entry=><div className="morning-short morning-rent-due" key={entry.id}><h3>交易投诉</h3><p>{entry.text}</p></div>)}
-            {summary.auction?<div className="morning-notice"><h3>仓库拍卖</h3><p>{summary.auction.cards.length} 张真卡 · 闭店后</p></div>:null}
-            {summary.weekly?<div className="morning-short"><h3>{summary.weekly.day===state.day?'今晚主题拍卖开场！':'本周主题拍卖预告'}</h3><p>{summary.weekly.theme.title} · 第 {summary.weekly.day} 天<br/>{summary.weekly.theme.condition}</p></div>:null}
-            {featureUnlocked(state,'staff')&&summary.staff.length?<div className="morning-short"><h3>员工</h3><p>{summary.staff.map(member=>`${member.label}${member.working?'到岗':'待补薪'}`).join('、')}</p>{summary.wages>0?<small>工资 −{money(summary.wages)}</small>:null}</div>:null}
-            {featureUnlocked(state,'grading')&&(summary.grading||summary.returned)?<div className="morning-short"><h3>评级委托</h3><p>{[summary.returned && `已返件 ${summary.returned} 张`, summary.grading && `评级中 ${summary.grading} 张`].filter(Boolean).join(' · ')}</p></div>:null}
-            <div className={`morning-short ${summary.debt?'morning-rent-due':''}`}><h3>{summary.rentDue?'今日收租':'下次房租'}</h3><p>{summary.debt?`待付 ${money(summary.debt)}`:`第 ${Math.ceil((state.day+1)/7)*7} 天 · ${money(weeklyRent(state))}`}</p></div>
-          </section>
+type BriefingProps = { state: GameState } & (
+  | { start: () => void; journey: () => void; onClose?: never }
+  | { start?: never; journey?: never; onClose: () => void }
+)
+
+const categories = {
+  shop: { label: '店务', Icon: Package },
+  bill: { label: '账款', Icon: Coins },
+  auction: { label: '拍卖', Icon: Gavel },
+  market: { label: '行情', Icon: TrendingUp },
+}
+const weekdays = ['一', '二', '三', '四', '五', '六', '日']
+
+function Mark({ kind }: { kind: AgendaItem['kind'] }) {
+  const { Icon } = categories[kind]
+  return <i className="diary-mark" data-kind={kind} aria-hidden="true"><Icon size={14}/></i>
+}
+
+export function DailyBriefing({ state, start, journey, onClose }: BriefingProps) {
+  const title = useId()
+  const { summary, page, dateInfo, upcoming } = useMemo(() => briefingSchedule(state), [state])
+  const [selected, select] = useState(state.day)
+  const first = Math.floor((selected - 1) / PAGE_DAYS) * PAGE_DAYS + 1
+  const days = Array.from({ length: PAGE_DAYS }, (_, i) => dateInfo(first + i))
+  const { notes, markets } = days[selected - first]
+  const today = selected === state.day
+  const premises = shopTier(state)
+  const requirements = journey ? relocationRequirements(state) : []
+  const canMove = requirements.length > 0 && requirements.every(item => item.met)
+
+  return <WindowView className="morning-dialog shop-diary" labelledBy={title} onBack={onClose}>
+    <header className="diary-header">
+      <Sun size={26}/>
+      <h1 id={title}>{onClose ? '经营日历' : '今日简报'}</h1>
+      <span className="diary-today">第 {state.day} 天</span>
+      <div className="diary-finances">
+        <span><Wallet size={16}/>资金 <b>{money(state.cash)}</b></span>
+        <span><Sparkles size={16}/>声望 <b>{summary.reputation}</b></span>
+        <span><Heart size={16}/>体力 <b>{summary.stamina}</b></span>
+      </div>
+      {onClose && <button className="diary-close" aria-label="关闭日历" autoFocus onClick={onClose}><X size={16}/></button>}
+    </header>
+    <div className="diary-spread">
+      <section className="diary-calendar" aria-label="经营日历">
+        <div className="diary-nav">
+          <button aria-label="上四周" disabled={first === 1} onClick={() => select(first - PAGE_DAYS)}><ChevronLeft size={14}/></button>
+          <h2>第 {first}–{first + PAGE_DAYS - 1} 天</h2>
+          <button aria-label="下四周" disabled={first > (page + 1) * PAGE_DAYS} onClick={() => select(first + PAGE_DAYS)}><ChevronRight size={14}/></button>
+          <button className="diary-return" disabled={today} onClick={() => select(state.day)}>回到今天</button>
         </div>
+        <div className="diary-weekdays" aria-hidden="true">{weekdays.map(label => <span key={label}>{label}</span>)}</div>
+        <div className="diary-grid">
+          {days.map(({ date, notes, markets, kinds }) => {
+            const hint = [...notes.map(item => item.title), ...markets.map(event => simplifiedChinese(event.target.label))].join('、')
+            return <button key={date} className="diary-day" data-past={date < state.day}
+              aria-current={date === state.day ? 'date' : undefined} aria-pressed={date === selected}
+              aria-label={`第 ${date} 天`} title={hint || undefined} onClick={() => select(date)}>
+              <b>{date}</b>
+              <span>{kinds.map(kind => <Mark key={kind} kind={kind}/>)}</span>
+            </button>
+          })}
+        </div>
+        <div className="diary-key">
+          {(['shop', 'market', 'bill', 'auction'] as const).filter(kind => kind !== 'auction' || summary.weekly)
+            .map(kind => <span key={kind}><Mark kind={kind}/>{categories[kind].label}</span>)}
+        </div>
+      </section>
+      <div className="diary-binding" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+      <article className="diary-page" key={selected} aria-live="polite" aria-label={`第 ${selected} 天事项`}>
+        <header><h2>{today ? '今日事项' : '当日事项'}</h2><strong>第 {selected} 天</strong></header>
+        {notes.length ? <ul className="diary-notes">
+          {notes.map((item, i) => <li key={i}>
+            <Mark kind={item.kind}/>
+            <div><h3>{item.title}</h3><p>{item.detail}</p></div>
+          </li>)}
+        </ul> : <p className="diary-empty">{selected < state.day ? '没有留存的事项。' : '暂无已安排的事项。'}</p>}
+        <section className="diary-market">
+          <h2><TrendingUp size={17}/>{today ? '今日行情' : '已知行情'}</h2>
+          {markets.length ? markets.map(event => <div key={event.id} className="diary-quote">
+            <div><h3>{simplifiedChinese(event.target.label)}</h3>
+              <p>{simplifiedChinese(event.title)} · 第 {event.startDay}–{event.endDay} 天</p>
+              <p>{simplifiedChinese(event.description)}</p>
+            </div>
+            <b data-fall={event.multiplier < 1}>{event.multiplier < 1 ? '−' : '+'}{Math.round(Math.abs(event.multiplier - 1) * 100)}%</b>
+          </div>) : <p className="diary-empty">{today ? '暂无行情变动。' : '暂无已知行情。'}</p>}
+        </section>
+        {today && upcoming.length > 0 && <section className="diary-next">
+          <h2>接下来七天</h2>
+          {upcoming.map((item, i) => <button key={i} onClick={() => select(item.day)}>
+            <time>第 {item.day} 天</time><Mark kind={item.kind}/>
+            <span>{item.title}{item.kind === 'market' && ` · ${item.detail}`}</span><ChevronRight size={12}/>
+          </button>)}
+        </section>}
       </article>
     </div>
-  </dialog>
+    <footer className="diary-footer">
+      <Store size={21}/><div><b>Lv.{premises.level} · {premises.name}</b><small>{premises.area}</small></div>
+      {onClose ? <button className="diary-primary" onClick={onClose}>返回店铺 <ArrowRight size={16}/></button> : <>
+        <button className="diary-move" aria-label="店铺与登顶主线 ↗" onClick={journey}>{canMove ? `搬迁升至 Lv.${premises.level+1}` : '店铺搬迁'} ↗</button>
+        <button className="diary-primary morning-open-sign" disabled={!summary.ready} onClick={start} data-window-focus>
+          {summary.ready ? '开始营业' : '准备开门'}<ArrowRight size={17}/>
+        </button>
+      </>}
+    </footer>
+  </WindowView>
 }

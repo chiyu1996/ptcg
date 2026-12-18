@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { badges, newAchievements } from '../game/achievements'
-import './ledger-tabs.css'
+import '../styles/components/ledger-tabs.css'
 import { APPRAISAL_COST, ownerOf, SKILL_THRESHOLDS, skillLevel } from '../game/owner'
 import { activeStaff, APPRAISER_MAX_STAMINA, appraiserStamina, STAFF_ROLES, staffOf } from '../game/staff'
 import { featureUnlocked } from '../game/unlocks'
 import type { GameState } from '../game/types'
+import { BadgeCheck, ChevronRight, Heart } from './PixelIcons'
 
 type Entry = { name:string; xp:number; text:string; initial?:number }
 
@@ -21,6 +22,8 @@ export function SkillLedger({state}:{state:GameState}) {
   const [tab,setTab]=useState('技能')
   const progress=state.achievements??newAchievements()
   const total=Object.keys(progress.unlocked).length
+  const targets=['生意','评级'].map(category=>badges.filter(b=>b.category===category&&!progress.unlocked[b.id])
+    .sort((a,b)=>progress[b.metric]/b.target-progress[a.metric]/a.target)[0]).filter(Boolean)
   const owner=ownerOf(state),employees=staffOf(state).members
   const ownerSkills:Entry[]=[
     {name:'鉴定',xp:owner.appraisalXp,text:'首鉴 +8 XP，复核 +2 XP。等级决定可鉴定的稀有度与可识别的仿制质量。'},
@@ -39,9 +42,27 @@ export function SkillLedger({state}:{state:GameState}) {
         <small>{earned?'第 '+earned+' 天':b.metric==='bestSale'||b.metric==='turnover'?'¥'+current.toLocaleString('zh-CN'):current+' / '+b.target}</small>
       </article>
     })}</div>:<div className="skill-ledger">
-    <section><header><h3>店长技能</h3><span>体力 {owner.stamina} / 100</span></header>
+    <section><header><h3>店长技能</h3><span><Heart size={15}/> 体力 {owner.stamina} / 100</span></header>
       {ownerSkills.map(entry=><SkillRow key={entry.name} entry={entry}/>)}
-      <dl className="skill-rarity-scale">{['C / U / R / K','RR / RRR / AR / CHR / S','SR / SSR / CSR','SAR / HR','UR / MUR'].map((codes,i)=><div key={codes}><dt>鉴定 Lv.{i+1}</dt><dd>{codes}</dd></div>)}</dl>
+      <dl className="skill-rarity-scale">{['C / U / R / K','RR / RRR / AR / CHR / S','SR / SSR / CSR','SAR / HR','UR / MUR'].map((codes,i)=><div key={codes} data-current={i+1===skillLevel(owner.appraisalXp)}><dt>鉴定 Lv.{i+1}</dt><dd>{codes}</dd></div>)}</dl>
+    </section>
+    <section className="trophy-shelf">
+      <header><h3><BadgeCheck size={19}/> 荣誉陈列架</h3><span>已获 {total} 枚</span></header>
+      <div className="trophy-display">
+        <img src="/images/shop-tools/trophy.svg" alt=""/>
+        <div>{['生意','评级','暗线'].map(category=>{
+          const group=badges.filter(b=>b.category===category)
+          return <button key={category} onClick={()=>setTab(category)}>{category}
+            <span>{group.map(b=><i key={b.id} title={b.name} data-earned={!!progress.unlocked[b.id]}>{progress.unlocked[b.id]?'★':'☆'}</i>)}</span>
+            <b>{group.filter(b=>progress.unlocked[b.id]).length}/{group.length}</b>
+          </button>
+        })}</div>
+      </div>
+      <h3>{targets.length?'下一枚徽章':'经营与评级徽章已集齐'}</h3>
+      {targets.map(b=><button key={b.id} className="badge-target" onClick={()=>setTab(b.category)}>
+        <strong>{b.name}</strong><span>{b.hint}</span><ChevronRight size={14}/>
+        <progress aria-label={b.name} value={progress[b.metric]} max={b.target}/>
+      </button>)}
     </section>
     {employees.length>0?<section><header><h3>员工技能</h3></header>
       {employees.map(member=>{

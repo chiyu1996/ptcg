@@ -1,0 +1,21 @@
+/* Preserve cascade order: later scene and window rules override the base theme. */
+@import './global/styles.css';
+@import './global/condition.css';
+@import './global/inspection-3d.css';
+@import './global/business.css';
+@import './global/finance.css';
+@import './global/game-ui.css';
+@import './global/game-menus.css';
+@import './global/pixel-world.css';
+@import './global/game-scenes.css';
+@import './global/game-panels.css';
+@import './global/counter-scene.css';
+@import './global/shop-journey.css';
+@import './global/cartoon-ui.css';
+@import './components/counter-grid.css';
+@import './components/inspection-unified.css';
+@import './global/pixel-refresh.css';
+@import './global/pixel-rooms.css';
+@import './global/pixel-windows.css';
+@import './components/shop-objects.css';
+@import './global/shop-design.css';

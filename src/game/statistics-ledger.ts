@@ -11,7 +11,7 @@ export const STAT_GROUPS = [
   {id:'bank-expenses',label:'贷款利息与投资亏损',direction:'expense'},
   {id:'other-income',label:'其他与未分类收入',direction:'income'},
   {id:'purchases',label:'卡包进货与单卡收购',direction:'expense'},
-  {id:'market',label:'拍卖与盲盒购入',direction:'expense'},
+  {id:'market',label:'拍卖与福袋购入',direction:'expense'},
   {id:'auction-fees',label:'送拍成交佣金',direction:'expense'},
   {id:'grading',label:'卡片评级',direction:'expense'},
   {id:'restoration',label:'卡片修复',direction:'expense'},
@@ -21,7 +21,7 @@ export const STAT_GROUPS = [
   {id:'unlock',label:'供货升级与服务开通',direction:'expense'},
   {id:'disguise',label:'卡片伪装',direction:'expense'},
   {id:'rest',label:'店主休息补给',direction:'expense'},
-  {id:'dismissal',label:'盲盒换店',direction:'expense'},
+  {id:'dismissal',label:'福袋换店',direction:'expense'},
   {id:'other-expense',label:'其他与未分类支出',direction:'expense'},
 ] as const
 export type StatGroupId = typeof STAT_GROUPS[number]['id']
@@ -32,7 +32,7 @@ export function ledgerGroup(entry:LedgerEntry):StatGroupId {
   if(entry.kind==='bank')return entry.amount>0?'investment-gain':'bank-expenses'
   if(entry.amount>0)return entry.kind==='auction-sale'?'auction-sales':entry.kind==='sale'?'sales':entry.kind==='consignment'?'consignments':entry.kind==='support'||entry.kind==='refund'?'support':'other-income'
   if(entry.kind==='auction-fee')return 'auction-fees'
-  if(entry.kind==='purchase')return /盲盒/.test(entry.text)?'market':'purchases'
+  if(entry.kind==='purchase')return /盲盒|福袋/.test(entry.text)?'market':'purchases'
   if(entry.kind==='auction')return 'market'
   if(entry.kind==='rest')return /工资|招募|雇佣/.test(entry.text)?'staff':/制假员|伪装/.test(entry.text)?'disguise':'rest'
   if(['grading','restoration','rent','unlock','dismissal','relocation'].includes(entry.kind))return entry.kind as StatGroupId

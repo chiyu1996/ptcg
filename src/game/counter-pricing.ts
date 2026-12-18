@@ -1,6 +1,7 @@
 import { estimatedAgencyGrade, marketValue } from './business'
 import { cardValue, gradedCardValue } from './valuation'
 import type { GameState, Listing, OwnedCard } from './types'
+import { PRICING_REVISION } from './market-prices'
 import { consignmentBasePrice } from './consignment'
 
 export const MAX_COUNTER_QUOTE = 1_000_000
@@ -10,15 +11,33 @@ export function adjustCounterQuote(current: number, percent: 10 | -10) {
   return wholePrice(wholePrice(current) * (1 + percent / 100))
 }
 
+function currentQuote(card: OwnedCard, value: number, state: GameState) {
+  return wholePrice(marketValue({ ...card, value, authenticity: undefined }, state))
+}
+
 export function recommendedCardQuote(card: OwnedCard, state: GameState) {
-  let value = cardValue(card)
-  if (card.grade) value = gradedCardValue(card, card.grade, card.gradingAgency)
-  else if (card.inspectedDefectIds?.length) {
+  let value = card.grade ? gradedCardValue(card, card.grade, card.gradingAgency) : cardValue(card)
+  if (!card.grade && card.inspectedDefectIds?.length) {
     // The slab premium belongs to an official grade. A visual inspection can
     // discount a raw card using only the wear the player has already found.
     value = gradedCardValue(card, Math.min(9, estimatedAgencyGrade(card)))
   }
-  return wholePrice(marketValue({ ...card, value, authenticity: undefined }, state))
+  return currentQuote(card,value,state)
+}
+
+/** Keep the buyer's base value separate from the market-adjusted price on the shelf. */
+export function priceGradedListing(listing: Listing, state: GameState, reserved = false): Listing {
+  const card = listing.card
+  if (!card?.grade || listing.consignment) return listing
+  // Infer legacy intent before replacing the historical reference. Never guess from a discount.
+  const priceMode = listing.priceMode ?? (listing.price === listing.basePrice ? 'auto' : 'manual')
+  const value = gradedCardValue(card, card.grade, card.gradingAgency)
+  const basePrice = currentQuote(card, value, state)
+  const price = priceMode === 'auto' && !reserved ? basePrice : listing.price
+  const updated = card.value === value && card.pricingRevision === PRICING_REVISION
+    ? card : { ...card, value, pricingRevision: PRICING_REVISION }
+  if (updated === card && priceMode === listing.priceMode && price === listing.price && basePrice === listing.basePrice) return listing
+  return { ...listing, card: updated, priceMode, basePrice, price }
 }
 
 export function recommendedSaleQuote(listing: Listing, state: GameState) {

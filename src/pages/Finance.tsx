@@ -10,9 +10,9 @@ import { DayStatistics } from '../components/DayStatistics'
 import type { FinanceDay, LedgerEntry, PricePoint } from '../game/types'
 import type { ViewProps } from '../ui-types'
 import { residentOf, RESIDENT } from '../game/resident'
-import { newId } from '../hooks/useGame'
+import { newId } from '../lib/crypto-random'
 
-const KIND_LABEL: Record<LedgerEntry['kind'],string>={bank:'投资和贷款',sale:'销售收入',purchase:'进货收卡',grading:'评级费用',open:'开包',restoration:'修复费用',auction:'拍卖支出','auction-sale':'送拍成交','auction-fee':'拍卖佣金',consignment:'寄售结算',refund:'库存退回',rest:'店主补给',incident:'交易纠纷',unlock:'卡包解锁',support:'新手开包补贴',dismissal:'盲盒换店费',rent:'店铺房租',relocation:'搬迁装修'}
+const KIND_LABEL: Record<LedgerEntry['kind'],string>={bank:'投资和贷款',sale:'销售收入',purchase:'进货收卡',grading:'评级费用',open:'开包',restoration:'修复费用',auction:'拍卖支出','auction-sale':'送拍成交','auction-fee':'拍卖佣金',consignment:'寄售结算',refund:'库存退回',rest:'店主补给',incident:'交易纠纷',unlock:'卡包解锁',support:'新手开包补贴',dismissal:'福袋换店费',rent:'店铺房租',relocation:'搬迁装修'}
 const signed=(value:number)=>`${value>0?'+':value<0?'−':''}${money(Math.abs(value))}`
 
 export default function Finance(p: ViewProps) {
@@ -30,6 +30,8 @@ export default function Finance(p: ViewProps) {
   const [statisticsOpen,setStatisticsOpen]=useState(false)
   const lastPeriod=Math.floor((p.state.day-1)/28),start=period*28+1
   const net=selected?selected.income-selected.expenses:0
+  const today=dayMap.get(p.state.day)
+  const todayNet=(today?.income??0)-(today?.expenses??0)
   useEffect(()=>{setSelectedDay(p.state.day);setPeriod(Math.floor((p.state.day-1)/28))},[p.state.day])
   useEffect(()=>setEntryLimit(30),[selectedDay,expensesOnly])
   const select=(day:number)=>{setSelectedDay(day);setPeriod(Math.floor((day-1)/28));if(range&&day<=p.state.day-range)setRange(0)}
@@ -41,7 +43,13 @@ export default function Finance(p: ViewProps) {
   }
   return <div className="finance-page page-enter">
     {residentOf(p.state).debt>0?<div className="rent-ledger-note"><span>{RESIDENT.name}的租金账 · 待付房租 <b>{money(residentOf(p.state).debt)}</b></span><button className="button secondary" disabled={p.state.cash<residentOf(p.state).debt} onClick={()=>p.act({type:'PAY_RENT',id:newId()},'欠租已补缴，记入今日开销。')}>补缴房租</button></div>:null}
-    <header className="room-tools">{bankOpen(p.state)&&<button className="button secondary" onClick={()=>showBank(true)}>投资和贷款{loan&&loan.due<=p.state.day?' · 待还款':''}</button>}<button className="button secondary" onClick={()=>setStatisticsOpen(true)}>营业统计 <ArrowUpRight size={15}/></button><button className="button secondary" onClick={()=>{select(p.state.day);setReceiptOpen(true)}}>今日收支票据 <ArrowUpRight size={15}/></button></header>
+    <header className="room-tools">
+      <button className="ledger-slip" onClick={()=>{select(p.state.day);setReceiptOpen(true)}}>
+        <ReceiptText size={20}/>今日收支票据 <strong>净收益 {signed(todayNet)}</strong><ArrowUpRight size={15}/>
+      </button>
+      {bankOpen(p.state)&&<button className="button secondary" onClick={()=>showBank(true)}>投资和贷款{loan&&loan.due<=p.state.day?' · 待还款':''}</button>}
+      <button className="button secondary" onClick={()=>setStatisticsOpen(true)}>营业统计 <ArrowUpRight size={15}/></button>
+    </header>
     <div className="finance-ledger-book">
     <section className="panel asset-chart-panel" aria-label="净资产走势图">
       <div className="finance-panel-head"><div><span className="finance-eyebrow">净资产</span><strong className="finance-total">{money(assets.total)}</strong></div><div className="finance-range" aria-label="资产记录范围">{[{n:7,label:'近 7 天'},{n:30,label:'近 30 天'},{n:0,label:'全部'}].map(r=><button key={r.n} aria-pressed={range===r.n} onClick={()=>changeRange(r.n)}>{r.label}</button>)}</div></div>

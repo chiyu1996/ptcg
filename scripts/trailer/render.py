@@ -138,7 +138,7 @@ def compose(t):
         place(pic,badge('加价 10% 试试？',56),454,820+44*(1-pop(u)),angle=3)
     elif t<19:
         u=t-17.52
-        pic=camera('sell',2.18+u,1.18+.2*u,475,397)
+        pic=camera('sell',2.18+u,1.12+.106*u,475,360)
         if u>.31:
             place(pic,text('成交！',135,GOLD),1348,710,.8+.2*pop(u-.31),5)
     elif t<21.33:
@@ -152,11 +152,11 @@ def compose(t):
     elif t<26.33:
         u=t-23
         z=ease((u-1)/1.5)
-        pic=camera('inspect',u,1.57+1.25*z,550-89*z,350-55*z)
+        pic=camera('inspect',u,1.57+1.25*z,550-89*z,350-38*z)
         caption(pic,'等等，右上角……',u,PAPER)
     elif t<28:
         u=t-26.33
-        pic=camera('inspect',u+3.33,1.76+.22*u,795,306)
+        pic=camera('inspect',u+3.45,1.76+.22*u,795,306)
         caption(pic,'请周叔核对印刷',u,PAPER)
     elif t<29.44:
         u=t-28
@@ -164,14 +164,14 @@ def compose(t):
         place(pic,stamp('果然是假的！'),717,726,1+.48*(1-pop(u)))
     elif t<31:
         u=t-29.44
-        pic=camera('bust',u+1.44,1.44+.24*u,619,233)
+        pic=camera('bust',u*.81+1.44,1.44+.24*u,619,233)
         caption(pic,'报警！',u)
     elif t<34:
         step=int(t-31)
         u=t-31-step
         name,x,y,z=[('grading',640,360,1.24),('auction',624,363,1.12),('blind',597,428,1.16)][step]
         pic=camera(name,u,z+.13*u,x,y)
-        place(pic,badge(['送评拿满分','后街竞拍','夜市盲盒'][step],55),960,910+45*(1-pop(u)))
+        place(pic,badge(['送评拿满分','后街竞拍','夜市福袋'][step],55),960,910+45*(1-pop(u)))
     elif t<36:
         u=t-34
         pic=camera('tier'+str(1+2*int(u*2)),u%.5,1.24+.11*u,640,281)

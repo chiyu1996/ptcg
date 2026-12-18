@@ -1,0 +1,210 @@
+/* Keep the counter on screen. Only the active window's work surface can scroll. */
+body:has(.game-shell) { overflow:hidden; }
+.pixel-world.cartoon-ui .counter-scene { min-height:0; min-width:0; }
+.pixel-world.cartoon-ui {
+  --cut-corners:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
+}
+.pixel-world.cartoon-ui dialog.game-panel {
+  position:fixed; inset:0; margin:auto; width:min(1390px,91vw); height:min(900px,86dvh);
+  border:4px solid var(--shop-trim); border-bottom-color:var(--shop-joinery); border-radius:0;
+  box-shadow:0 0 0 3px #232434,0 6px 0 3px #1d1b29; background:#243b3c;
+}
+.pixel-world.cartoon-ui dialog.game-panel::backdrop { background:#1217299c; }
+.pixel-world.cartoon-ui .game-panel .scene-workspace {
+  width:calc(100% - 26px); min-width:0; padding:18px 8px 22px; overscroll-behavior:contain;
+  overflow:auto;
+}
+.pixel-world.cartoon-ui .game-panel .scene-workspace > * { min-width:0; max-width:100%; }
+.pixel-world.cartoon-ui .game-panel .room-tools { flex-wrap:wrap; }
+.pixel-world.cartoon-ui .game-panel .collection-room .album-toolbar { gap:12px; margin-bottom:14px; }
+.pixel-world.cartoon-ui .game-panel .asset-explanation summary { padding-block:6px; }
+.pixel-world.cartoon-ui .game-panel .asset-explanation > div { display:flex; flex-wrap:wrap; gap:6px 18px; }
+.pixel-world.cartoon-ui .game-panel .scene-workspace:has(>.opening-bench) {
+  grid-template-columns:minmax(0,1fr);
+}
+.pixel-world.cartoon-ui .game-panel .scene-wall { box-shadow:inset 0 0 0 3px #241f2a88; }
+.pixel-world.cartoon-ui :is(dialog.modal,dialog.closing-statistics,dialog.morning-dialog) {
+  max-height:90dvh; max-width:94vw; border-radius:0;
+  border-color:#344940; box-shadow:0 0 0 3px var(--shop-trim,#bf935d),0 6px 0 3px #2e2431;
+}
+.pixel-world.cartoon-ui :is(.game-scene,.scene-wall,.staff-panel,.staff-member,.staff-heading,
+  .staff-service,.staff-work-portrait,.owner-training,.modal-heading,.modal-content,.open-album,
+  .room-tools,.album-pocket,.grading-selection,.agency-stamps,.restoration-layout,.restoration-card,
+  .panel,.pack-table,.sales-ledger,.finance-range,.night-activities,.calendar-panel,
+  .counter-trade-window,.trade-window-titlebar,.sale-cabinet,.revenue-day,.search-field,select,input,button) {
+  border-radius:0;
+}
+.pixel-world.cartoon-ui :is(.game-panel,.modal,.counter-scene,.title-menu) :is(.button,.game-button,
+  .panel-close,.game-dock>button,.game-hud button,.business-tabs button,.icon-button,.pack-route-stop,
+  .agency-stamps button,.night-weekly-registration,.book-pager button) {
+  border-radius:0; clip-path:var(--cut-corners);
+}
+.pixel-world.cartoon-ui :is(.panel-close,.statistics-close,.pack-theater-close,.modal-heading>.icon-button) {
+  padding:0; border:3px solid #723d36; background:#b85d43; color:#fff7d6; border-radius:0;
+  box-shadow:inset 0 3px #efaa6e,inset 0 -3px #8a463a;
+}
+/* Fixed-size icon buttons need the entire inner box for their SVG. */
+.pixel-world :is(.shop-sign > button:first-child,.statistics-period-nav button,.box-reveal-close) {
+  padding:0; flex-shrink:0; place-content:center;
+}
+.pixel-world .statistics-period-nav { gap:10px; }
+.pixel-world .statistics-period-nav button { width:30px; height:30px; }
+.pixel-world .trade-profit-toast > button { display:grid; place-items:center; flex:none; width:28px; height:28px; }
+.pixel-world .modal-content > .settings-action + .settings-action { margin-top:12px; }
+.pixel-world .settings-action strong:only-child { margin-bottom:0; }
+.pixel-world .settings-action.music-volume strong { margin:0; white-space:nowrap; }
+.pixel-world .music-volume input { flex:1; min-width:0; margin:0; accent-color:#61794d; cursor:pointer; }
+.pixel-world .music-volume output { width:3em; text-align:right; font-size:12px; font-weight:bold; }
+.pixel-world .scene-rule-copy > p + p { margin-top:10px; }
+.pixel-world.cartoon-ui :is(.game-panel,.modal) button:focus-visible { outline:2px dashed #df994e; outline-offset:-5px; }
+.pixel-world.cartoon-ui .counter-scene :is(.shop-sign,.day-ticket,.hud-wallet,.owner-pocket summary,
+  .shop-queue-control>*,.customer-speech,.speech-name,.game-dock button,.trade-window-titlebar,.counter-trade-window) {
+  border-radius:0;
+}
+.pixel-world.cartoon-ui .counter-scene :is(.shop-sign,.hud-wallet,.day-ticket,.owner-pocket summary,
+  .shop-queue-control>*,.speech-name,.game-dock button) { clip-path:var(--cut-corners); }
+.pixel-world.cartoon-ui .counter-scene .retail-counter-lane {
+  left:130px; bottom:calc(var(--window-bottom) + 12px); width:min(24%,330px);
+}
+.pixel-world.cartoon-ui .counter-scene .backstreet-door {
+  width:104px;
+  position:absolute; z-index:7; left:14px; bottom:calc(var(--window-bottom) + 12px);
+  display:grid; grid-template-columns:auto auto; gap:4px 7px; align-items:center;
+  padding:8px 12px; border:3px solid #382a30; background:#3c4752; color:#ffda81;
+  box-shadow:inset 0 0 0 2px #c08d51,inset 0 -6px #2c323f; font-size:15px;
+  clip-path:var(--cut-corners); font-weight:700;
+}
+.pixel-world.cartoon-ui .counter-scene .backstreet-door:disabled { opacity:1; cursor:default; }
+.counter-scene .backstreet-door small { grid-column:1/-1; font-size:11px; color:#ffeecc; }
+.pixel-world.cartoon-ui .counter-scene .backstreet-door[data-open=true] { background:#6e4057; }
+.pixel-world.cartoon-ui .counter-scene .backstreet-door:hover:enabled { background:#386358; }
+.pixel-world.cartoon-ui .counter-scene .back-display.sale-cabinet {
+  border-color:var(--counter-edge,#5b3b33); background:var(--counter-wood,#936143);
+  border-radius:0; box-shadow:inset 0 3px var(--shop-trim),inset 0 -3px #261e2b4d;
+}
+.pixel-world.cartoon-ui .counter-scene .back-display header { flex-basis:28px; }
+.pixel-world.cartoon-ui .counter-scene .back-display header button { color:#fff1c6; background:#293f3c; padding:4px 12px; }
+.pixel-world.cartoon-ui .counter-scene .shop-queue-control > :is(span,button) { padding:6px 12px; }
+.pixel-world.cartoon-ui .counter-scene .game-dock button { border-color:#423534; }
+.pixel-world.cartoon-ui .counter-scene .customer-speech {
+  left:auto; right:60%; width:20%; max-width:320px; padding:20px 16px 10px;
+}
+.pixel-world.cartoon-ui .counter-trade-window .trade-clipboard { padding:16px 18px 12px; gap:14px; }
+.counter-trade-window .trade-inspection-tools { gap:10px; margin-top:12px; }
+.counter-trade-window .trade-inspection-tools > button { gap:7px; padding:9px 6px; }
+.pixel-world .counter-trade-window .counter-quote-tools { gap:7px; margin-top:8px; }
+.pixel-world .counter-trade-window .counter-quote-tools > button { padding:5px 4px; }
+.pixel-world .counter-trade-window .paper-decisions { gap:10px; }
+.pixel-world .counter-trade-window .decline-trade { flex-basis:44px; padding:0; border-block-width:3px; }
+.counter-trade-window .trade-decision-column .dismiss-basket { padding:6px 10px; }
+.pixel-world.cartoon-ui .counter-scene .shop-sign .shop-location {
+  flex-direction:row; align-items:center; justify-content:center; gap:8px; border-radius:0;
+}
+.pixel-world.cartoon-ui .counter-scene .counter-furniture { height:calc(var(--window-bottom) + 4px); }
+.pixel-world.cartoon-ui .counter-scene .counter-top {
+  border-radius:0; background:repeating-linear-gradient(0deg,var(--shop-desk) 0 30px,var(--shop-grain) 30px 32px,var(--shop-grain-light) 32px 34px);
+}
+.pixel-world.cartoon-ui .counter-scene .settlement-tray {
+  border-top-color:var(--shop-light); border-bottom-color:var(--shop-frame);
+  background:linear-gradient(90deg,#17152836,transparent 14% 86%,#17152836),var(--counter-wood,#a86d49);
+  box-shadow:inset 0 0 0 5px var(--shop-grain),inset 0 0 0 7px var(--shop-trim);
+}
+.pixel-world.cartoon-ui .counter-scene .counter-idle-note {
+  bottom:calc(var(--settlement-bottom) + var(--settlement-height)/2);
+  transform:translate(-50%,50%); color:#ffe9b6; background:#293e3b; border:3px solid var(--shop-trim);
+  padding:7px 16px; font-size:13px; clip-path:var(--cut-corners);
+}
+.pixel-world.cartoon-ui .game-panel .game-scene :is(.night-locations,.night-locations button,
+  .night-closed,.night-activities,.warehouse-stage,.blind-booth-stage,.weekly-hall,.scene-wall,
+  .grading-selection,
+  .agency-stamps,.staff-heading,.staff-service,.studio-grid,.pack-route,.open-album,.album-pocket,
+  .restoration-layout,.room-tools select,.room-tools .search-field,.book-pager .button) { border-radius:0; }
+.pixel-world.cartoon-ui .game-panel .scene-operations .scene-wall { background:#263745; }
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-route-stop.locked:not(.selected) {
+  background:#334e45; color:#e8e2c8; opacity:1;
+}
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-route-stop.locked:not(.selected):hover { background:#4a6553; }
+.pixel-world.cartoon-ui .game-panel .scene-workspace:has(>.opening-bench) {
+  display:grid; align-items:center;
+}
+.pixel-world.cartoon-ui .game-panel .opening-bench { width:100%; }
+.opening-bench .pack-stock > .text-button { padding:7px 8px; gap:7px; }
+.opening-bench .pack-desk-tools > button { justify-content:center; padding:7px 8px; gap:8px; }
+.opening-bench .pack-desk-tools > button:last-child:nth-child(odd) { grid-column:1/-1; }
+.grading-window + .grading-selection { margin-top:12px; }
+.grading-window .agency-stamps button { align-items:center; justify-content:center; min-height:36px; }
+.grading-window .commission-ticket > .mail-options { display:grid; gap:10px; }
+.grading-window .mail-options label { padding:8px 10px; line-height:1.45; }
+.grading-window .mail-options input { margin:0; flex:none; }
+.pixel-world.cartoon-ui .game-panel .night-market[data-market-view=street] { display:flex; flex-direction:column; min-height:100%; }
+.pixel-world.cartoon-ui .game-panel .night-market[data-market-view=street] .night-activities { flex:1; }
+
+/* Keep the fee and the action together, even on small desktop windows. */
+.pixel-world.cartoon-ui dialog[data-room-art=workshop] { width:min(1230px,90vw); height:min(730px,86dvh); }
+.pixel-world.cartoon-ui .game-panel .backstreet-room .staff-panel {
+  border-radius:0; padding:12px; border:3px solid #624837; background:#d6b581;
+}
+.pixel-world.cartoon-ui .backstreet-room .staff-panel .staff-member {
+  padding:10px; border:3px solid #77533a; border-radius:0; background:#fff0cb; gap:6px;
+}
+.pixel-world.cartoon-ui .staff-roster .staff-member[data-guided=true] {
+  border-color:#92401c; background:#ffedaf; box-shadow:inset 0 0 0 3px #eca94e;
+}
+.pixel-world .staff-panel .staff-member .staff-member-top { justify-content:center; margin:0; }
+.pixel-world .staff-panel .staff-member .staff-status { font-size:11px; }
+.pixel-world .staff-panel .staff-member .staff-costs { padding:6px 0; gap:4px; }
+.pixel-world .staff-panel .staff-member .staff-capacity { font-size:12px; }
+.pixel-world .staff-panel .staff-member .staff-member-actions .button { font-size:12px; padding:7px 5px; }
+.pixel-world .staff-panel .staff-member .staff-member-actions { margin-top:auto; }
+.pixel-world .staff-panel .staff-member .staff-hire:disabled,
+.pixel-world .staff-work-hire .staff-hire:disabled { opacity:1; background:#e2d1b4; color:#843f2d; border-color:#a58863; }
+.pixel-world .staff-panel .staff-workbench .staff-work-portrait { grid-column:1; grid-row:1 / span 2; }
+.pixel-world .staff-panel .staff-workbench > :not(.staff-work-portrait) { grid-column:2; }
+.pixel-world .staff-panel .staff-work-hire { display:flex; justify-content:flex-start; }
+.pixel-world .staff-panel .staff-work-hire .button { font-size:13px; }
+.pixel-world .night-market[data-market-view=street] { container:street / inline-size; }
+.pixel-world .night-market[data-market-view=street] .night-activities {
+  grid-template-columns:repeat(3,minmax(0,280px)); gap:clamp(10px,3cqw,42px); padding:24px 3%;
+}
+.pixel-world .night-market[data-market-view=street] .night-activity-logo {
+  min-width:0; border-radius:0; padding:15px 6px 18px;
+}
+.pixel-world .night-market[data-market-view=street] .night-activity-logo img { image-rendering:pixelated; width:min(100%,268px); }
+@container street (max-width:560px) {
+  .pixel-world .night-market[data-market-view=street] .night-activities {
+    grid-template-columns:1fr; padding:12px; gap:10px;
+  }
+  .pixel-world .night-market[data-market-view=street] .night-activity-logo {
+    flex-direction:row; justify-content:space-evenly; padding:4px;
+  }
+  .pixel-world .night-market[data-market-view=street] .night-activity-logo img { width:min(52%,158px); }
+  .pixel-world .night-market[data-market-view=street] .night-activity-logo strong { padding:6px; }
+}
+@media (max-height:800px) {
+  .pixel-world.cartoon-ui .game-panel .scene-workspace { padding-block:13px 16px; }
+  .scene-journey .shop-journey { min-height:520px; }
+  .pixel-world.cartoon-ui .backstreet-room .staff-roster .staff-trainer-portrait { height:74px; padding-top:2px; }
+  .pixel-world .backstreet-room .staff-panel .staff-heading { min-height:38px; padding:6px 12px; margin-bottom:10px; }
+  .pixel-world .backstreet-room .staff-service-tabs { margin-bottom:10px; }
+  .pixel-world .night-market[data-market-view=street] .night-activities { min-height:330px; padding-block:18px; }
+}
+
+.pool-dex-tools { display:flex; align-items:center; gap:12px; margin-bottom:12px; font-size:13px; }
+.pool-dex-tools :is(input,select) { border:2px solid #998157; color:#314f41; background:#fff9dd; padding:6px 10px; min-width:0; }
+.pool-dex-tools input { flex:1; }
+.pool-dex-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
+.pool-dex-grid button { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:6px; color:#395442; background:#efe7c6; padding:10px; border:2px solid #c6bc90; }
+.pool-dex-grid button:hover { border-color:#55855c; }
+.pool-dex-grid button :is(.card-image,.missing-image) { grid-column:1/-1; justify-self:center; width:min(100%,calc(clamp(110px,16vh,175px) * 63 / 88)); aspect-ratio:63/88; }
+.pool-dex-grid button strong { grid-column:1/-1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:13px; }
+.pool-dex-grid button>span { font:11px/1.4 Consolas,monospace; }
+.pool-dex-grid button>b { font-size:12px; color:#844914; }
+.pool-dex .book-pager { padding-block:16px 4px; }
+.scene-skills .skill-ledger { grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr)); align-items:start; }
+.scene-skills .skill-row summary { grid-template-columns:minmax(70px,1fr) 44px minmax(60px,1fr) 100px; gap:8px; }
+.scene-skills .skill-rarity-scale { display:grid; grid-template-columns:1fr; gap:5px; }
+.scene-skills .skill-rarity-scale>div { display:flex; justify-content:space-between; }
+
+.pixel-world .modal-content>.sale-cabinet:has(.singles-cabinet) { display:block; height:auto; }
+.pixel-world .modal-content>.sale-cabinet .singles-cabinet { width:100%; }
+.pixel-world .automation-targets { grid-template-columns:1fr; }

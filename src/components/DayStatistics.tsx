@@ -1,5 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Coins, ReceiptText, X } from './PixelIcons'
+import { useEffect, useId, useMemo, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Coins, ReceiptText, X } from './PixelIcons'
+import { WindowView } from './WindowHost'
+import { useWindowNavigation } from '../hooks/useWindow'
 import { gameStatistics, STAT_PERIODS } from '../game/statistics'
 import type { StatisticsPeriod } from '../game/statistics'
 import { getFinanceDays } from '../game/finance'
@@ -9,34 +11,35 @@ import { displayName } from '../lib/locale'
 import { money } from '../game/catalog'
 import { simplifiedChinese } from '../lib/locale'
 import type { GameState } from '../game/types'
-import './day-statistics.css'
+import '../styles/components/day-statistics.css'
 
 const signed=(n:number)=>`${n>0?'+':n<0?'−':''}${money(Math.abs(n))}`
 
 export function DayStatistics({state,day,closing=false,onClose}:{state:GameState;day:number;closing?:boolean;onClose:()=>void}) {
-  const dialog=useRef<HTMLDialogElement>(null),title=useId(),panel=useId()
+  const title=useId(),panel=useId()
+  const {canBack,closeAll}=useWindowNavigation()
   const [period,setPeriod]=useState<StatisticsPeriod>('day'),[anchor,setAnchor]=useState(day)
   const summary=useMemo(()=>gameStatistics(state,period,anchor,day),[state,period,anchor,day])
   const [expanded,setExpanded]=useState<string>(),[entryLimit,setEntryLimit]=useState(20)
   const firstDay=getFinanceDays(state)[0]?.day??day
   const cash=getFinanceDays(state).find(record=>record.day===day)?.cash
-  useEffect(()=>{
-    const d=dialog.current!,opener=document.activeElement instanceof HTMLElement?document.activeElement:null
-    const overflow=document.body.style.overflow;document.body.style.overflow='hidden';d.showModal()
-    return()=>{d.close();document.body.style.overflow=overflow;requestAnimationFrame(()=>{if(opener?.isConnected)opener.focus({preventScroll:true})})}
-  },[])
   useEffect(()=>{setExpanded(undefined);setEntryLimit(20)},[period,anchor])
   const label=STAT_PERIODS.find(p=>p.id===period)!.label
   const range=summary.start===summary.end?`第 ${summary.start} 天`:`第 ${summary.start}–${summary.end} 天`
   const periodLabel=period==='week'?`第 ${Math.floor((summary.start-1)/7)+1} 周 · ${range}`:period==='month'?`第 ${Math.floor((summary.start-1)/28)+1} 月 · ${range}`:range
   const pick=(next:StatisticsPeriod)=>{setPeriod(next);setAnchor(day)}
-  return <dialog ref={dialog} className="closing-statistics" aria-labelledby={title} data-statistics-period={period} data-through-day={day} onCancel={e=>{e.preventDefault();e.stopPropagation();onClose()}}>
-    <header className="statistics-heading"><div><ReceiptText size={22}/><span>PTCG：可能是假的 <i>/</i> {closing?'打烊结算':'营业统计'}</span></div><span className="statistics-day-ticket">第 {day} 天 {closing?'· 营业终了':''}</span><button className="statistics-close" aria-label="关闭营业统计" onClick={onClose}><X size={23}/></button></header>
+  return <WindowView className="closing-statistics" labelledBy={title} data={{statisticsPeriod:period,throughDay:day}} onBack={onClose}>
+    <header className="statistics-heading">
+      {canBack&&!closing&&<button className="window-back" onClick={onClose}><ArrowLeft size={15}/>返回</button>}
+      <div><ReceiptText size={22}/><span>PTCG：可能是假的 <i>/</i> {closing?'打烊结算':'营业统计'}</span></div>
+      <span className="statistics-day-ticket">第 {day} 天 {closing?'· 营业终了':''}</span>
+      <button className="statistics-close" aria-label="关闭营业统计" onClick={canBack&&!closing?closeAll:onClose}><X size={23}/></button>
+    </header>
     <div className="statistics-book">
       <aside className="statistics-bookmarks">
         <div className="statistics-seal" aria-hidden="true"><Coins size={44}/><i/><i/><i/></div>
         <nav className="statistics-tabs" aria-label="统计周期">{STAT_PERIODS.map(p=><button key={p.id} aria-pressed={period===p.id} aria-controls={panel} onClick={()=>pick(p.id)}><span>{p.label}</span><ChevronRight size={17}/></button>)}</nav>
-        <div className="statistics-shop-stamp"><span>店铺 Lv.{levelOf(state.xp)}</span>{period==='all'?<span>已累计开包 {state.packsOpened.toLocaleString('zh-CN')} 次</span>:null}</div>
+        <div className="statistics-shop-stamp"><span>店铺 Lv.{levelOf(state)}</span>{period==='all'?<span>已累计开包 {state.packsOpened.toLocaleString('zh-CN')} 次</span>:null}</div>
       </aside>
       <section className="statistics-paper" id={panel} aria-label={label}>
         <div className="statistics-paper-top"><div><h2 id={title}>{label}</h2></div><div className="statistics-period-nav"><button aria-label="上一统计周期" disabled={period==='all'||summary.start<=firstDay} onClick={()=>setAnchor(summary.start-1)}><ChevronLeft size={18}/></button><span>{periodLabel}</span><button aria-label="下一统计周期" disabled={period==='all'||summary.end>=day} onClick={()=>setAnchor(summary.start+summary.size)}><ChevronRight size={18}/></button></div></div>
@@ -66,6 +69,6 @@ export function DayStatistics({state,day,closing=false,onClose}:{state:GameState
         </div>
       </section>
     </div>
-    <footer className="statistics-footer"><span><Check size={16}/>{cash!==undefined?`当日现金 ${money(cash)} · `:''}{closing?'进度已自动保存':'每日结算时保存'}</span><button className="statistics-continue" onClick={onClose} autoFocus>{closing?`迎接第 ${state.day} 天`:'收好账册'}<ArrowRight size={18}/></button></footer>
-  </dialog>
+    <footer className="statistics-footer"><span><Check size={16}/>{cash!==undefined?`当日现金 ${money(cash)} · `:''}{closing?'进度已自动保存':'每日结算时保存'}</span><button className="statistics-continue" onClick={onClose} data-window-focus>{closing?`迎接第 ${state.day} 天`:'收好账册'}<ArrowRight size={18}/></button></footer>
+  </WindowView>
 }

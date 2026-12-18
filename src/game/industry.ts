@@ -1,35 +1,69 @@
 import { gameRandom, seedHash } from './random'
 import { ownerOf } from './owner'
-import type { AgencyId, CertificateRecord, GameState, LedgerEntry, OwnedCard } from './types'
+import { market } from '../data/balance/market.json'
+import { curatedPack } from './pack-catalog'
+import { PULL_TIERS } from './pull-rates'
+import { backlogNews, gradedLabel, gradingPauseNotice, museumMarketTitle, museumNews, pokemonLabel, rarityLabel, specialReports, theftNews } from './story/news'
+import type { AgencyId, CertificateRecord, GameState, LedgerEntry, MarketEvent, MarketTarget, OwnedCard } from './types'
 
 const TOPICS = ['theft', 'backlog', 'museum'] as const
-type Topic = typeof TOPICS[number]
-type IndustryStory = { topic:Topic; start:number; end:number; title:string; bulletin:string; agency?:AgencyId }
+type Topic = typeof TOPICS[number] | 'special'
+type IndustryStory = { topic:Topic; start:number; end:number; title:string; bulletin:string; agency?:AgencyId; event?:MarketEvent }
+type Report = keyof typeof market.specials
+const reports = Object.keys(market.specials) as Report[]
 
-/** A save shuffles three headlines per 18 days. Reading the newspaper consumes no rolls. */
-export function industryStory(state:GameState):IndustryStory|undefined {
-  const week = Math.floor((state.day-1)/6)
-  const cycle = Math.floor(week/3)
-  const random = gameRandom(state,`industry:cycle:${cycle}`)
-  const topics = [...TOPICS]
+function weeklyPick<T>(state: GameState, week: number, domain: string, choices: readonly T[]) {
+  const random = gameRandom(state, `industry:${domain}:${Math.floor(week / choices.length)}`)
+  const topics = [...choices]
   for(let i=topics.length-1;i>0;i--){
     const j=Math.floor(random()*(i+1))
     ;[topics[i],topics[j]]=[topics[j],topics[i]]
   }
+  return topics[week % topics.length]
+}
+
+function reportTarget({ kind, key }: typeof market.specials[Report]): MarketTarget {
+  if (kind === 'pokemon') return { kind, key, label: pokemonLabel(key) }
+  if (kind === 'graded') return { kind, key, label: gradedLabel }
+  if (kind === 'set') {
+    const pack = curatedPack(key)
+    if (pack) return { kind, key, label: pack.name }
+  }
+  if (kind === 'rarity') {
+    const tier = PULL_TIERS.find(item => item.id === key)
+    if (tier) return { kind, key, label: rarityLabel(tier.codes, tier.label) }
+  }
+  throw new Error(`未知行情对象 ${kind} / ${key}`)
+}
+
+/** Specials occupy the two free days before the original three-day story. */
+export function industryStory(state:GameState):IndustryStory|undefined {
+  const week = Math.floor((state.day-1)/6)
+  if (state.day <= week * 6 + 2) {
+    const start = week * 6 + 1, end = start + 1
+    const key = weeklyPick(state, week, 'special', reports)
+    const rule = market.specials[key]
+    const { title, description } = specialReports[key]
+    const event = { id: `special-${start}`, title, description, target: reportTarget(rule), multiplier: rule.multiplier, startDay: start, endDay: end }
+    return { topic: 'special', start, end, title, bulletin: description, event }
+  }
   const timing=gameRandom(state,`industry:week:${week}`)
   const start=week*6+3+Math.floor(timing()*2),end=start+2
   if(state.day<start||state.day>end)return
-  const topic=topics[week%3]
-  if(topic==='theft')return {topic,start,end,title:'运送评级卡的货箱失窃',bulletin:state.day===end?'PSA 已注销核实失窃的评级卡编号。':'一批 PSA 封装卡在途中失窃。机构正在核对编号。'}
-  if(topic==='museum')return {topic,start,end,title:'灰毡帽又排起长队',bulletin:'美术馆联名引发抢购，皮卡丘单卡需求上涨 30%。'}
+  const topic=weeklyPick(state, week, 'cycle', TOPICS)
+  if(topic==='theft')return {topic,start,end,...theftNews(state.day===end)}
+  if(topic==='museum')return {topic,start,end,...museumNews,event:{
+    id:`museum-${start}`,title:museumMarketTitle,description:museumNews.bulletin,target:{kind:'pokemon',key:'皮卡丘',label:'皮卡丘'},
+    multiplier:market.museumMultiplier,startDay:start,endDay:end,
+  }}
   const agencies:AgencyId[]=['CCIC','PCG','PSA']
   const agency=agencies[Math.floor(timing()*agencies.length)]
-  return {topic,start,end,agency,title:`${agency} 经济批次暂停收件`,bulletin:`积压订单挤满库房。第 ${end+1} 天恢复收件，已受理的委托照常返件。`}
+  return {topic,start,end,agency,...backlogNews(agency,end+1)}
 }
 
 export function gradingPause(state:GameState,agency:AgencyId) {
   const story=industryStory(state)
-  return story?.topic==='backlog'&&story.agency===agency?`经济批次停收 · 第 ${story.end+1} 天恢复`:undefined
+  return story?.topic==='backlog'&&story.agency===agency?gradingPauseNotice(story.end+1):undefined
 }
 
 export function certificateNumber(card:OwnedCard) {
@@ -45,8 +79,9 @@ export function queryCertificate(state:GameState,input:string):'有效'|'已注�
   if(!normalized)return '无记录'
   const record=state.certificateArchive?.find(r=>r.serial===normalized)
   if(record)return record.revokesDay!==undefined&&record.revokesDay<=state.day?'已注销':'有效'
-  const cards=[...state.cards,...state.listings.flatMap(l=>l.card?[l.card]:[]),...(state.business?.offers.map(o=>o.card)??[]),...(state.weeklyAuction?.lots.map(l=>l.card)??[]),
-    ...(state.business?.auction.cards??[]),...(state.blindPool?.cards.filter(c=>!state.blindPool!.drawn.includes(c.uid))??[])]
+  const cards=[...state.cards,...state.gradingJobs.filter(j=>j.balanceDue).map(j=>j.card),...state.listings.flatMap(l=>l.card?[l.card]:[]),...(state.business?.offers.map(o=>o.card)??[]),...(state.weeklyAuction?.lots.map(l=>l.card)??[]),
+    ...(state.business?.auction.cards??[]),...(state.blindPool?.cards.filter(c=>!state.blindPool!.drawn.includes(c.uid))??[]),
+    ...Object.values(state.blindPools??{}).flatMap(pool=>pool.cards.filter(c=>!pool.drawn.includes(c.uid)))]
   const card=cards.find(c=>certificateNumber(c)===normalized)
   if(!card)return '无记录'
   return card.certificateRevokesDay!==undefined&&card.certificateRevokesDay<=state.day?'已注销':'有效'

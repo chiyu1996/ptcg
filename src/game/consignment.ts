@@ -1,4 +1,11 @@
+import { consignment } from '../data/balance/trading.json'
 import type { Listing } from './types'
+
+export const CONSIGNMENT_COMMISSION = consignment.commission
+export const commissionPercent = Number((CONSIGNMENT_COMMISSION * 100).toFixed(6))
+// Existing contracts settle at the signed rate, even after a balance change.
+export const validCommission = (rate: number) =>
+  rate === CONSIGNMENT_COMMISSION || consignment.previousCommissions.includes(rate)
 
 // Older contracts stored the agreed price only in the shelf price.
 export const consignmentBasePrice = (listing: Listing) => listing.consignment?.agreedPrice ?? listing.price

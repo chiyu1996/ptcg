@@ -23,7 +23,7 @@ export function SettlementTray({state, guest, card, blocked, detail,trade}: {
           aria-label={tradable?`与顾客交易第 ${index+1} 张：${name}`:`第 ${index+1} 张 ${name}，${STATUS[item.status]}`}
           title={`${name} · ${tradable?'谈价':STATUS[item.status]}`} disabled={blocked||(!tradable&&!shown)||(item.status==='pending'&&!tradable)} onClick={()=>tradable?trade(index):shown&&detail(shown)}>
           <span className="settlement-card-art">{shown?<ConditionCard card={shown}/>:<ProductArt kind="pack" productId={listing?.productId} image={listing?.image}/>}</span>
-          <small>{shown?.grade?`${shown.gradingAgency??''} ${shown.grade} · `:''}{item.status==='pending'?active?'本张':index+1:STATUS[item.status]}</small>
+          <small>{shown?.grade?`${shown.gradingAgency??''} ${shown.grade} · `:''}{tradable?'谈价':item.status==='pending'?index+1:STATUS[item.status]}</small>
         </button>
       })}
     </div>

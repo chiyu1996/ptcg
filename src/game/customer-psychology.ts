@@ -1,8 +1,9 @@
+import { buyer, counterfeit } from '../data/balance/trading.json'
 import { POPULAR_POKEMON, popularityOf } from './market-prices'
 import type { Card, CounterCustomer, CustomerPsychology, GameState, QueuedCustomer } from './types'
 import { randomStream } from './random'
 
-export const COLLECTOR_PREMIUM = 1.6
+export const COLLECTOR_PREMIUM = buyer.favoriteMultiplier
 const legacyPsychology: CustomerPsychology = { version: 1, greed: 3, impatient: false }
 const favoriteNames = new Set(POPULAR_POKEMON.map(p => p.name))
 export const psychologyOf = (guest: QueuedCustomer): CustomerPsychology => guest.psychology ?? legacyPsychology
@@ -20,11 +21,13 @@ export function newCustomerPsychology(guest: QueuedCustomer, cards: readonly Pic
     ...(collector ? { favorite: favorites[Math.floor(draw('favorite') * favorites.length)] } : {}) }
 }
 
-export const greedAdjustment = (guest: QueuedCustomer) => ([0,.50,.18,0,-.055,-.11][psychologyOf(guest).greed] ?? 0)
+export const greedAdjustment = (guest: QueuedCustomer) => (buyer.greedAdjustments[psychologyOf(guest).greed - 1] ?? 0)
 export const collectorLikes = (guest: QueuedCustomer, card?: Pick<Card, 'name'>) => !!card && !!psychologyOf(guest).favorite && popularityOf(card).pokemon.includes(psychologyOf(guest).favorite!)
 export const collectorMultiplier = (guest: QueuedCustomer, card?: Pick<Card, 'name'>) => collectorLikes(guest, card) ? COLLECTOR_PREMIUM : 1
 export const negotiationLimit = (guest: QueuedCustomer, conversationLevel: number) => psychologyOf(guest).impatient ? 2 : 3 + Math.floor(conversationLevel / 2)
-export const customerDetectionChance = (guest: QueuedCustomer, quality: number) => Math.max(.08, Math.min(.9, .2 + guest.insight * .12 - quality * .1))
+export const customerDetectionChance = (guest: QueuedCustomer, quality: number) =>
+  Math.max(counterfeit.minDetection, Math.min(counterfeit.maxDetection,
+    counterfeit.baseDetection + guest.insight * counterfeit.perInsight - quality * counterfeit.perQuality))
 
 export function validCustomerPsychology(value: unknown): value is CustomerPsychology | undefined {
   if (value === undefined) return true

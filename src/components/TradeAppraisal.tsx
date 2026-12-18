@@ -1,10 +1,11 @@
+import { mentorAppraisalHint, visits } from '../game/story/visits'
 import { featureUnlocked } from '../game/unlocks'
 import { useState } from 'react'
 import { activeStaff, appraisalOption, isMentorAppraisal } from '../game/staff'
 import type { GameState, GameAction, OwnedCard } from '../game/types'
-import { newId } from '../hooks/useGame'
+import { newId } from '../lib/crypto-random'
 import { Eye } from './PixelIcons'
-import './mentor-appraisal.css'
+import '../styles/components/mentor-appraisal.css'
 
 export function TradeAppraisal({state,card,ready,act,inline=false}:{inline?:boolean;state:GameState;card:OwnedCard;ready:boolean;act:(action:GameAction,message:string)=>boolean}){
   const [choosing,setChoosing]=useState(false)
@@ -14,11 +15,9 @@ export function TradeAppraisal({state,card,ready,act,inline=false}:{inline?:bool
     const admitted=state.business?.offers.some(o=>o.card.uid===card.uid&&o.counterfeitPrice!==undefined)
     if(admitted)return null
     return <div className="mentor-appraisal" data-checked={checked}>
-      <p role="status">{checked
-        ? inline?'周叔核对了印刷，确认是假卡。回柜台决定怎么处理。':'周叔确认是假卡。点「指出假卡」追问，或点 × 拒收。'
-        : found?'找到污点了！品相和真伪得分开看，我来帮你验。':'周叔说，放大看卡背右上角。光看品相还不能断真假。'}</p>
+      <p role="status">{mentorAppraisalHint(checked, !!found, inline)}</p>
       {!checked&&<button type="button" disabled={!ready} onClick={()=>act({type:'APPRAISE_CARD',uid:card.uid,id:newId()},'')}>
-        <Eye size={15}/>周叔陪验 · 免费
+        <Eye size={15}/>{visits.mentorAppraisal.action}
       </button>}
     </div>
   }

@@ -1,0 +1,13 @@
+.price-basis { display:block; color:#687151; font-size:10px; line-height:1.6; }
+.price-reference { margin:6px 0; color:var(--shop-ink); font-size:13px; }
+.price-reference > button {
+  text-align:left; background:#ecdcb6; color:inherit; width:100%;
+  padding:7px 10px; font-weight:700;
+}
+.price-reference > button::before {content:'▸';margin-right:8px}
+.price-reference > button[aria-expanded=true]::before {content:'▾'}
+.price-reference > button:hover {background:#f6d387}
+.pixel-world .price-reference .price-reference-body {margin:0; padding:4px 10px 8px; overflow-wrap:anywhere; background:#fff9e0}
+.pixel-world .price-reference .price-reference-body > div {display:flex; justify-content:space-between; gap:12px; padding:6px 0 0; border:none}
+.pixel-world .price-reference .price-reference-body :is(dd,dt) {margin:0; font-size:13px;color:var(--shop-ink)}
+.pixel-world .price-reference .price-reference-body dd {font-weight:700;font-variant-numeric:tabular-nums}

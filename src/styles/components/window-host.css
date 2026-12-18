@@ -1,0 +1,17 @@
+body:has(dialog[open] > .window-view) { overflow:hidden; }
+.window-view { display:contents; }
+.pixel-world.cartoon-ui .window-back {
+  display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px;
+  min-height:32px; padding:4px 10px; border:2px solid #273d39;
+  background:#38594e; color:#fff1c9; box-shadow:inset 0 2px #60816a,inset 0 -2px #26423c;
+  font-size:13px; font-weight:700; white-space:nowrap;
+}
+.pixel-world.cartoon-ui .window-back:hover { background:#486e59; }
+.pixel-world.cartoon-ui .window-back:active { transform:translateY(1px); }
+.pixel-world.cartoon-ui .modal .window-view > .modal-heading { gap:10px; }
+.pixel-world.cartoon-ui .modal .window-view > .modal-heading h2 { flex:1; min-width:0; }
+.pixel-world.cartoon-ui .modal .window-view > .modal-heading > .icon-button { flex:none; }
+@media (max-width:620px) {
+  .pixel-world.cartoon-ui .window-back { padding-inline:6px; }
+  .pixel-world.cartoon-ui .window-back svg { display:none; }
+}

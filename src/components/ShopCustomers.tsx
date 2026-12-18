@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Banknote, DoorOpen, Footprints, Pause, Play, Users } from './PixelIcons'
 import { customerName } from '../game/reception'
 import { money } from '../game/catalog'
-import { newId } from '../hooks/useGame'
+import { newId } from '../lib/crypto-random'
 import { OwnerStatus, CounterDesk, type CounterAct } from './CounterDesk'
 import { CustomerAvatar } from './CustomerAvatar'
 import type { Card, GameState, OwnedCard } from '../game/types'
-import '../customers.css'
+import '../styles/global/customers.css'
 export function ShopCustomers({state,act,detail,blocked}:{state:GameState;act:CounterAct;detail:(card:Card|OwnedCard)=>void;blocked:boolean}) {
   const [running,setRunning]=useState(true),[visible,setVisible]=useState(()=>!document.hidden)
   const latestAct=useRef(act)

@@ -8,7 +8,7 @@
     "dev": "concurrently -k -n api,web \"node --watch server/index.mjs\" \"vite --host 0.0.0.0\"",
     "build": "tsc -b && vite build",
     "start": "node server/index.mjs",
-    "test": "vitest run && node --test server/*.test.mjs desktop/*.test.cjs",
+    "test": "vitest run && node --test test/unit/server/*.test.mjs test/unit/desktop/*.test.cjs",
     "test:game": "vitest run",
     "typecheck": "tsc -b",
     "prices:update": "node scripts/seed-market-prices.mjs",

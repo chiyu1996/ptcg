@@ -6,6 +6,7 @@ export function CounterTradeWindow({title, blocked, children,open,onClose }: {
   visitId: string; title: string; blocked: boolean; children: ReactNode;open:boolean;onClose:()=>void
 }) {
   const frame = useRef<HTMLElement>(null)
+  const visible = open && !blocked
   const position = useRef<{ x: number; y: number } | null>(null)
   const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null)
 
@@ -23,21 +24,21 @@ export function CounterTradeWindow({title, blocked, children,open,onClose }: {
   }
 
   useLayoutEffect(() => {
-    if (!open) return
+    if (!visible) return
     place()
     const observer = new ResizeObserver(() => place())
     observer.observe(frame.current!)
     if (frame.current?.parentElement) observer.observe(frame.current.parentElement)
     return () => observer.disconnect()
-  }, [open])
+  }, [visible])
   function close() {
     const focused = frame.current?.contains(document.activeElement)
     onClose()
-    if (focused) requestAnimationFrame(() => document.querySelector<HTMLElement>('.settlement-card[aria-current=step]')?.focus({ preventScroll: true }))
+    if (focused) requestAnimationFrame(() => document.querySelector<HTMLElement>('.settlement-card[aria-current=step], .resident-character')?.focus({ preventScroll: true }))
   }
   useEffect(() => {
     function escape(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]') || blocked) return
+      if (event.key !== 'Escape' || event.repeat || event.isComposing || event.defaultPrevented || document.querySelector('dialog[open]') || blocked) return
       if(open)close()
     }
     document.addEventListener('keydown', escape)
@@ -53,7 +54,7 @@ export function CounterTradeWindow({title, blocked, children,open,onClose }: {
     event.currentTarget.setPointerCapture(event.pointerId)
   }
   return <>
-    <section ref={frame} id="counter-trade-window" className="counter-trade-window" role="region" aria-label={title} hidden={!open}>
+    <section ref={frame} id="counter-trade-window" className="counter-trade-window" role="region" aria-label={title} hidden={!visible}>
       <header className="trade-window-titlebar">
         <button className="trade-window-drag" aria-label="拖动交易窗口，方向键移动，Home 复位" disabled={blocked}
           onPointerDown={start} onPointerMove={event => {

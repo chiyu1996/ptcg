@@ -1,0 +1,46 @@
+{
+  "pricingRevision": "collector-all-tiers-v8",
+  "minimumPrice": 1,
+  "rarityPrices": {
+    "common": 1, "rare": 3, "double": 8, "art": 25,
+    "super": 80, "special": 250, "gold": 500
+  },
+  "seriesBasePrices": {
+    "S8B": { "super": 80 }, "S6A": { "super": 100 },
+    "SM11B": { "super": 100 }, "SM12A": { "super": 120 }
+  },
+  "seriesPremium": {
+    "S12A": 1.5, "S8B": 3, "SV2A": 2, "S6A": 5, "SM11B": 14, "SM12A": 35
+  },
+  "subjectFactors": {
+    "item": { "label": "道具", "multiplier": 0.6 },
+    "energy": { "label": "能量", "multiplier": 0.4 },
+    "pair": { "label": "双宝可梦", "multiplier": 1.5 },
+    "group": { "label": "三只及以上宝可梦", "multiplier": 1.75 },
+    "trainer": { "label": "人物与宝可梦", "multiplier": 1.25 }
+  },
+  "additionalStarPremiumShare": 0.5,
+  "popularPokemon": [
+    { "name": "伊布", "multiplier": 2.5, "aliases": ["イーブイ", "伊布", "Eevee"] },
+    { "name": "水伊布", "multiplier": 2.5, "aliases": ["シャワーズ", "水伊布", "Vaporeon"] },
+    { "name": "雷伊布", "multiplier": 2.5, "aliases": ["サンダース", "雷伊布", "Jolteon"] },
+    { "name": "火伊布", "multiplier": 2.5, "aliases": ["ブースター", "火伊布", "Flareon"] },
+    { "name": "太阳伊布", "multiplier": 2.5, "aliases": ["エーフィ", "太阳伊布", "太陽伊布", "Espeon"] },
+    { "name": "月亮伊布", "multiplier": 2.5, "aliases": ["ブラッキー", "月亮伊布", "Umbreon"] },
+    { "name": "叶伊布", "multiplier": 2.5, "aliases": ["リーフィア", "叶伊布", "葉伊布", "Leafeon"] },
+    { "name": "冰伊布", "multiplier": 2.5, "aliases": ["グレイシア", "冰伊布", "Glaceon"] },
+    { "name": "仙子伊布", "multiplier": 2.5, "aliases": ["ニンフィア", "仙子伊布", "Sylveon"] },
+    { "name": "皮卡丘", "multiplier": 2.5, "aliases": ["ピカチュウ", "皮卡丘", "Pikachu"] },
+    { "name": "喷火龙", "multiplier": 3, "aliases": ["リザードン", "喷火龙", "噴火龍", "Charizard"] },
+    { "name": "烈空坐", "multiplier": 3, "aliases": ["レックウザ", "烈空坐", "Rayquaza"] },
+    { "name": "梦幻", "multiplier": 2.5, "aliases": ["ミュウ", "梦幻", "夢幻", "Mew"] },
+    { "name": "超梦", "multiplier": 2.5, "aliases": ["ミュウツー", "超梦", "超夢", "Mewtwo"] },
+    { "name": "耿鬼", "multiplier": 2.5, "aliases": ["ゲンガー", "耿鬼", "Gengar"] },
+    { "name": "洛奇亚", "multiplier": 2.5, "aliases": ["ルギア", "洛奇亚", "洛奇亞", "Lugia"] },
+    { "name": "快龙", "multiplier": 2.5, "aliases": ["カイリュー", "快龙", "快龍", "Dragonite"] },
+    { "name": "甲贺忍蛙", "multiplier": 2, "aliases": ["ゲッコウガ", "甲贺忍蛙", "甲賀忍蛙", "Greninja"] },
+    { "name": "路卡利欧", "multiplier": 2, "aliases": ["ルカリオ", "路卡利欧", "路卡利歐", "Lucario"] },
+    { "name": "沙奈朵", "multiplier": 2, "aliases": ["サーナイト", "沙奈朵", "Gardevoir"] },
+    { "name": "卡比兽", "multiplier": 2, "aliases": ["カビゴン", "卡比兽", "卡比獸", "Snorlax"] }
+  ]
+}

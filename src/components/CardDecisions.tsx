@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react'
 import { recommendedCardQuote } from '../game/counter-pricing'
 import { money } from '../game/catalog'
 import { CUSTOMERS } from '../game/customers'
-import { batchSize, collectorRequest, pickupQuote, COLLECTOR_FEE, readyForShelf, stockBatch } from '../game/collectors'
+import { batchSize, collectorRequest, pickupQuote, COLLECTOR_BASE_PERCENT, COLLECTOR_FEE, readyForShelf, stockBatch } from '../game/collectors'
 import type { OwnedCard } from '../game/types'
-import { newId } from '../hooks/useGame'
+import { newId } from '../lib/crypto-random'
 import { displayName } from '../lib/locale'
 import type { ViewProps } from '../ui-types'
 import { Modal } from './Modal'
-import './card-decisions.css'
+import '../styles/components/card-decisions.css'
 
 const nameOf=(card:OwnedCard)=>displayName(card.name,card.language)
 type ShopTools=Pick<ViewProps,'act'|'state'|'detail'|'navigate'>
@@ -44,7 +44,7 @@ export function StockDesk({shop,cards,close}:{shop:ShopTools;cards:OwnedCard[];c
   return <Modal title="理货与预约" onClose={close}>
     <section className="stock-desk">
       {state.collectorAccess||state.pickup?<PickupNote shop={shop}/>:<div className="collector-note collector-upgrade">
-        <span><b>扩展 · 收藏家预约</b><br/>每天预约 1 张真卡，加价 20% 起。<br/>{state.cash<COLLECTOR_FEE?'还差 '+money(COLLECTOR_FEE-state.cash):'开通后剩余 '+money(state.cash-COLLECTOR_FEE)}</span>
+        <span><b>扩展 · 收藏家预约</b><br/>每天预约 1 张真卡，加价 {COLLECTOR_BASE_PERCENT}% 起。<br/>{state.cash<COLLECTOR_FEE?'还差 '+money(COLLECTOR_FEE-state.cash):'开通后剩余 '+money(state.cash-COLLECTOR_FEE)}</span>
         <button disabled={state.cash<COLLECTOR_FEE} onClick={()=>shop.act({type:'UNLOCK_COLLECTORS',id:newId()},'已永久开通收藏家预约')}>
           {state.cash<COLLECTOR_FEE?'现金不足':'永久开通'} · {money(COLLECTOR_FEE)}
         </button>

@@ -1,0 +1,81 @@
+{
+  "arrival": {
+    "browse": "这几张卡我想逐张看看。",
+    "noStock": "货架好像没货了，我可以等你补好货再看看。",
+    "firstCollector": "我想挑一张收藏！先开一盒，把喜欢的卡摆上来吧。",
+    "bringCards": "我带来了一批卡，我们一张张谈。",
+    "overBudget": "今天就先逛到这里，这些卡超出了我的预算，下次再来看看。",
+    "advice": "想找一张{wish}的卡，预算 ¥{wallet}，有什么推荐吗？",
+    "recommended": "这张不错，我出 ¥{offer}。",
+    "refreshed": "按当前库存重新整理好了，接着看看这张。"
+  },
+  "opinion": {
+    "favorite": "我在收{favorite}，这张很合适。",
+    "low": "品相我只给 {score} 分。",
+    "high": "看起来有 {score} 分。"
+  },
+  "offer": {
+    "firstCollector": "这张正合我心意！我出 ¥{offer}，预算 ¥{wallet}，还能再谈。",
+    "mentor": "周叔提醒，先放大看卡背右上角，再让我帮你验真伪。",
+    "buy": "{opinion}这件我出 ¥{offer}，可以吗？",
+    "consign": "这张卡想按 ¥{offer} 寄售，你收 {commission}% 佣金。基准价可以再谈。",
+    "sell": "{opinion}这张卡我想卖 ¥{offer}，你看看。",
+    "nextBuy": "接着看下一张，我出 ¥{offer}。",
+    "nextSell": "下一张要价 ¥{offer}，你看看。"
+  },
+  "bargain": {
+    "chat": "聊得挺投缘，价格上我们可以再商量。",
+    "raise": "聊得投缘，我可以出 ¥{offer}。",
+    "excessive": "开价太高，我只能让一点，¥{offer}。再高就难谈了。",
+    "consign": "这个寄售基准太低了，我想按 ¥{offer} 寄售。",
+    "counter": "这个价不太合适，我的还价是 ¥{offer}。",
+    "final": {
+      "buy": "最多 ¥{offer}，这是我的最终报价，不会再加了。你决定卖不卖。",
+      "consign": "寄售基准最低 ¥{offer}，这是最终报价，不再往下谈了。你决定接不接。",
+      "sell": "最低 ¥{offer}，这是我的最终报价，不会再降了。你决定收不收。"
+    }
+  },
+  "counterfeit": {
+    "admit": "好吧……被你看出来了。这张是假卡，¥{price} 就给你，请别报警。",
+    "surrender": "好吧……这张确实是假卡，免费给你，请别报警。",
+    "reported": "警察已带走涉假卖家及未成交卡牌。本次接待结束，店铺声望 +{gain}。",
+    "paid": "按已知假卡收下，支付 ¥{price}。",
+    "free": "免费收下这张已知假卡。",
+    "exposed": "假卡已停售，声望 −18。请到出售柜「理货」{action}。",
+    "return": "退还寄售人",
+    "withdraw": "收回卡册"
+  },
+  "deal": {
+    "bought": "价格合适，这张卡交给你了。",
+    "consigned": "就按 ¥{price} 寄售。你收基准价的 {commission}% 佣金。",
+    "sold": "{cashier}成交！{premium}{settlement}{counterfeit}",
+    "cashier": "收银员已结账。",
+    "premium": "比行情多赚 ¥{premium}。",
+    "settlement": "差价 ¥{spread}，佣金 ¥{commission}，你赚了 ¥{income}。",
+    "counterfeit": "售出假卡，声望 −5。"
+  },
+  "leave": {
+    "ended": "这笔委托已经结束。",
+    "changed": "商品或委托已变更，本次交易结束。",
+    "skip": "这张先不交易，继续看看其他卡。",
+    "dismiss": "本次剩余卡牌不再交易，欢迎下次再来。",
+    "wallet": "随身预算不足，跳过这张卡。",
+    "cash": "店铺收购资金不足，这张暂不收购。",
+    "belowBase": "未达到寄售底价，保留这张卡。",
+    "closed": "小店已打烊。"
+  },
+  "problem": {
+    "waiting": "请等待顾客到柜台。",
+    "invalid": "报价无效，请跳过本张卡。",
+    "empty": "商品已售完，请先补货。",
+    "paused": "假卡已停售，请到出售柜理货。",
+    "wallet": "顾客预算不足，请跳过本张卡。",
+    "chat": "再聊聊收藏，争取寄售底价。",
+    "belowBase": "报价低于寄售基准，请跳过本张卡。",
+    "ended": "这笔委托已结束，请跳过本张卡。",
+    "counterfeit": "已识别为假卡，无法寄售，请跳过本张卡。",
+    "shortfall": "收购资金不足，还差 ¥{amount}。",
+    "aboveAsking": "报价超过卖家要价，请跳过本张卡。",
+    "full": "出售柜空间不足"
+  }
+}

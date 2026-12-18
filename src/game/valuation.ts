@@ -1,27 +1,32 @@
-import { GEM_MULTIPLIER, perfectGradeFloor } from './agency-pricing'
+import pricing from '../data/balance/pricing.json'
+import grading from '../data/balance/grading-prices.json'
+import { perfectGradeValue } from './agency-pricing'
 import { packCondition, generateCondition } from './condition'
 import type { AgencyId, Card, OwnedCard } from './types'
 import { priceReference, PRICING_REVISION } from './market-prices'
 
 export function cardValue(card: Card) {
   // Round once after applying any series and popularity premiums.
-  return Math.max(1, Math.round(priceReference(card).cny))
+  return Math.max(pricing.minimumPrice, Math.round(priceReference(card).cny))
 }
 
-function applyGrade(price: number, grade: number, agency: AgencyId, floor: number) {
-  const score = Math.min(10, Math.max(1, grade))
-  // 8/160 at grade 1, plus 19/160 per point through grade 9.
-  if (score <= 9) return price * (8 + (score - 1) * 19) / 160
-  const perfect = Math.max(floor, price * GEM_MULTIPLIER[agency])
-  return price + (score - 9) * (perfect - price)
+// Grade 9 is the raw price. Preserve integer weights until the final division.
+const { onePointWeight, stepWeight, rawPerfectMultiplier } = grading.condition
+const rawWeight = onePointWeight + 8 * stepWeight
+function conditionValue(raw:number, grade:number) {
+  return raw * (onePointWeight + (Math.max(1,grade) - 1) * stepWeight) / rawWeight
 }
 
-export function gradeMultiplier(grade: number, agency: AgencyId = 'CCIC') {
-  return applyGrade(1, grade, agency, 0)
+// Preserve the raw-card buyer's existing premium at 10, independent of certification.
+export function gradeMultiplier(grade: number) {
+  return grade<=9 ? conditionValue(1,grade) : 1 + (Math.min(10,grade) - 9) * (rawPerfectMultiplier - 1)
 }
 
 export function gradedCardValue(card: Card, grade: number, agency: AgencyId = 'CCIC') {
-  return Math.max(1, Math.round(applyGrade(cardValue(card), grade, agency, perfectGradeFloor(agency))))
+  const raw = cardValue(card)
+  if (grade<=9) return Math.max(pricing.minimumPrice, Math.round(conditionValue(raw,grade)))
+  const perfect = perfectGradeValue(raw,agency)
+  return Math.round(raw + Math.min(1,grade-9) * (perfect-raw))
 }
 export function revalueCard(card: OwnedCard): OwnedCard {
   if (card.pricingRevision === PRICING_REVISION) return card

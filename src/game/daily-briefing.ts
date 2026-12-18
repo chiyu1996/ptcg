@@ -17,7 +17,7 @@ export function dailyBriefing(state:GameState) {
   const industry=industryStory(state)
   return {
     ready:r?.day===state.day&&state.business?.day===state.day,
-    industry:industry?.topic==='museum'||industry?.topic==='backlog'&&!featureUnlocked(state,'grading')?undefined:industry,
+    industry:industry?.event||industry?.topic==='backlog'&&!featureUnlocked(state,'grading')?undefined:industry,
     complaints:state.ledger.filter(e=>e.day===state.day&&e.id.startsWith('certificate-claim-')),
     guests:guests.length+pickups, buyers:guests.filter(guest=>guest.kind==='buy').length+pickups,
     sellers:guests.filter(guest=>guest.kind==='sell').length, consignors:guests.filter(guest=>guest.kind==='consign').length,

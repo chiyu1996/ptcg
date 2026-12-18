@@ -4,6 +4,7 @@ import { dragCardRotation, presetCardRotation, visibleCardFace, type CardRotatio
 import { cardSample, lensGeometry, projectCardFace, type FaceCorners, type LensPoint } from '../lib/inspection-lens'
 import { GradedCase } from './GradedCase'
 import { CardSurface } from './ConditionCard'
+import { CardSheen } from './CardSheen'
 import { InspectionLoupe } from './InspectionLoupe'
 
 interface ViewerProps {
@@ -12,13 +13,12 @@ interface ViewerProps {
   focusMark?:{id:string}
   marks?:string[]
   lensEnabled?: boolean
-  onFaceChange?: (face: CardFace) => void
   onInspectFace?: (face: CardFace) => void
   onDiscoverDefects?: (ids: string[]) => void
 }
 const corners = [[0,0],[100,0],[100,100],[0,100]] as const
 
-export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,onFaceChange,onInspectFace,onDiscoverDefects}:ViewerProps) {
+export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,onInspectFace,onDiscoverDefects}:ViewerProps) {
   const scene=useRef<HTMLDivElement>(null), solid=useRef<HTMLDivElement>(null)
   const glass=useRef<HTMLDivElement>(null), projection=useRef<HTMLDivElement>(null), artwork=useRef<HTMLDivElement>(null)
   const [face,setFace]=useState<CardFace>('front'), [zoom,setZoom]=useState(3)
@@ -28,8 +28,8 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
   const geometry=useRef<{quad:FaceCorners;map:NonNullable<ReturnType<typeof projectCardFace>>}|undefined>(undefined)
   const pointer=useRef<{id:number;x:number;y:number;start:CardRotation}|undefined>(undefined)
   const reported=useRef(new Set<string>()), seenFaces=useRef(new Set<CardFace>())
-  const live=useRef({condition,lensEnabled,onFaceChange,onInspectFace,onDiscoverDefects,zoom})
-  useLayoutEffect(()=>{live.current={condition,lensEnabled,onFaceChange,onInspectFace,onDiscoverDefects,zoom}})
+  const live=useRef({condition,lensEnabled,onInspectFace,onDiscoverDefects,zoom})
+  useLayoutEffect(()=>{live.current={condition,lensEnabled,onInspectFace,onDiscoverDefects,zoom}})
 
   const paint=useCallback(()=>{
     frame.current=null
@@ -59,7 +59,7 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
       }
       dirty.current=false
       if(lastFace.current!==side){
-        lastFace.current=side;setFace(side);config.onFaceChange?.(side)
+        lastFace.current=side;setFace(side)
       }
     }
     const surface=geometry.current, rect=bounds.current, cursor=sample.current
@@ -164,7 +164,7 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
         {(['front','back'] as CardFace[]).map(side=><div className={'card-3d-face card-3d-'+side} key={side}>
           {card.uid&&card.grade?<GradedCase card={card} back={side==='back'}/>:null}
           <CardSurface card={card} condition={condition} face={side} markers={marks} selectedDefect={focusMark?.id} highResolution/>
-          <div className="card-3d-sheen"/>
+          <CardSheen card={card} back={side === 'back'}/>
           {corners.map(([left,top],i)=><i key={i} className="card-corner-anchor" style={{left:left+'%',top:top+'%'}}/>)}
         </div>)}
       </div>

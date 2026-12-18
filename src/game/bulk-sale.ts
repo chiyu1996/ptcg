@@ -1,3 +1,4 @@
+import { bulk } from '../data/balance/trading.json'
 import { marketValue } from './business'
 import { printKey } from './collectors'
 import { ownerOf } from './owner'
@@ -7,22 +8,22 @@ import { recordBulkSale } from './achievements'
 import { shopTier } from './shop-tiers'
 import type { GameState, OwnedCard } from './types'
 
-const DAILY_BUDGETS = [600, 900, 1200, 1800, 2400, 3600, 6000]
+export const bulkRules = bulk
 // Round only after adding up the day, so splitting a batch cannot change XP.
 function bulkExperience(s:GameState,revenue:number){
   const before=s.dailyBulkSales?.revenue??0
-  return Math.floor((before+revenue)/5)-Math.floor(before/5)
+  return Math.floor((before+revenue)/bulk.revenuePerXp)-Math.floor(before/bulk.revenuePerXp)
 }
 
 export function bulkQuote(s:GameState,limit:number,cards:OwnedCard[],includeUnchecked:boolean,keepOne=false){
-  const budget=DAILY_BUDGETS[shopTier(s).tier-1]
+  const budget=bulk.dailyBudgets[shopTier(s).tier-1]
   const available=Math.max(0,budget-(s.dailyBulkSales?.revenue??0))
   const inventory=new Set(s.cards.map(c=>c.uid))
   const candidates=Number.isSafeInteger(limit)&&limit>0&&limit<=1_000_000 ? cards.flatMap(card=>{
     if(!inventory.has(card.uid)||card.grade!==undefined || card.authenticity?.assessment==='counterfeit')return []
     if(!includeUnchecked&&card.authenticity?.assessment!=='genuine')return []
     const market=marketValue(card,s)
-    return market<limit?[{card,market,price:Math.max(1,Math.floor(market/2))}]:[]
+    return market<limit?[{card,market,price:Math.max(bulk.minPrice,Math.floor(market*bulk.rate))}]:[]
   }):[]
   const kept=new Map<string,OwnedCard>()
   if(keepOne)for(const {card} of candidates){

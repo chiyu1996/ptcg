@@ -1,17 +1,19 @@
+import { fallback } from '../data/balance/packs.json'
 import type { CatalogSet, Product } from './types'
-import { curatedPack } from './pack-catalog'
+import { curatedPack, CURATED_PACKS } from './pack-catalog'
 
 export const STARTER_SET: CatalogSet = {
-  id: 'SV8a', name: '太晶庆典 ex', language: 'ja', cardCount: 237,
+  id: CURATED_PACKS[0].id, name: CURATED_PACKS[0].name, language: 'ja', cardCount: 237,
   releaseDate: '2024-12-06', source: 'TCGdex',
 }
 
 export function packProduct(set: CatalogSet): Product {
   const curated = curatedPack(set.id)
   const premium = /a$/i.test(set.id) && /SV[48]a|S[48][ab]|VSTAR|Vmax|慶典|庆典|フェス|ハイクラス/i.test(set.id + set.name)
+  const prices = curated ?? (premium ? fallback.premium : fallback.regular)
   return {
     id: `pack:${set.language}:${curated?.id ?? set.id}`, name: curated?.name ?? set.name,
-    kind: 'pack', cost: curated?.cost ?? (premium ? 20 : 10), basePrice: curated?.retail ?? (premium ? 28 : 15),
+    kind: 'pack', cost: prices.cost, basePrice: prices.retail,
     language: set.language, setId: curated?.id ?? set.id, image: set.image,
   }
 }

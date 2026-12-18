@@ -1,3 +1,4 @@
+import { counterfeit } from '../data/balance/trading.json'
 import { featureUnlocked } from '../game/unlocks'
 import { useMemo } from 'react'
 import { quickBasket } from '../game/engine'
@@ -9,12 +10,12 @@ import { authenticityLabel, ownerOf, skillLevel } from '../game/owner'
 import { money } from '../game/catalog'
 import { canPlaceInCabinet } from '../game/sale-cabinet'
 import { displayName } from '../lib/locale'
-import { newId } from '../hooks/useGame'
+import { newId } from '../lib/crypto-random'
 import type { GameAction, GameState, OwnedCard } from '../game/types'
 
 import { recommendedCardQuote, recommendedSaleQuote } from '../game/counter-pricing'
 import { CounterQuoteTools } from './CounterQuoteTools'
-import { consignmentBasePrice } from '../game/consignment'
+import { commissionPercent, consignmentBasePrice } from '../game/consignment'
 import { ConsignmentTerms } from './ConsignmentTerms'
 import { negotiationLimit } from '../game/customer-psychology'
 import { TradeAppraisal } from './TradeAppraisal'
@@ -27,7 +28,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const [bid, setBid] = useCounterBid(guest)
   const basket=useMemo(()=>quickBasket(state),[state])
   const retailBusy = !!state.reception?.retail || !!state.reception?.retailQueue?.length
-  if (!guest) return <aside className="trade-clipboard clipboard-empty"><span className="clipboard-clip"/><h2>{state.reception?.queue.length ? '等待下一位顾客' : retailBusy ? '收银柜台交易中' : '今日接待完毕'}</h2>{!state.reception?.queue.length&&!retailBusy&&afterHours ? <button className="game-button accept-trade" aria-label="前往拍卖与盲盒" disabled={blocked} onClick={afterHours}>去后街 <ArrowRight size={18}/></button> : null}</aside>
+  if (!guest) return <aside className="trade-clipboard clipboard-empty"><span className="clipboard-clip"/><h2>{state.reception?.queue.length ? '等待下一位顾客' : retailBusy ? '收银柜台交易中' : '今日接待完毕'}</h2>{!state.reception?.queue.length&&!retailBusy&&afterHours ? <button className="game-button accept-trade" aria-label="前往拍卖与福袋" disabled={blocked} onClick={afterHours}>去后街 <ArrowRight size={18}/></button> : null}</aside>
   const owner = ownerOf(state), card = counterCard(state)
   const expectedTrade=tradeRevision(guest)
   const item = guest.items?.[guest.itemIndex ?? 0]
@@ -37,7 +38,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const buying = guest.kind === 'buy', consign = guest.kind === 'consign'
   const ready = guest.stage === 'negotiating' && !blocked, resolved = guest.stage === 'resolved'
   const chatFirst=needsConsignmentChat(state,guest)
-  const bargaining = ready && !guest.finalOffer&&!chatFirst
+  const bargaining = ready && !guest.finalOffer&&!chatFirst&&!(consign&&card?.authenticity?.assessment==='counterfeit')
   const asked = guest.offer
   const quote = listing ? recommendedSaleQuote(listing,state).price : card ? recommendedCardQuote(card,state) : undefined
   const opening=listing&&openingCardValue(state,guest,listing)
@@ -58,13 +59,13 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
     {card && featureUnlocked(state,'appraiser') ? <p className={`paper-authenticity ${card.authenticity?.assessment === 'counterfeit' ? 'is-fake' : ''}`}>{authenticityLabel(card)}</p> : null}
     {!listing?.consignment&&!resolved?<dl className="desk-cost"><dt>{buying?'单件成本':consign?'寄售垫款':'按要价收购'}</dt><dd>{buying?cost===undefined?'未记录':`¥${cost.toLocaleString('zh-CN',{maximumFractionDigits:2})}`:money(consign?0:asked)}</dd></dl>:null}
     {card?.grade?<CertificateLookup key={card.uid} card={card} state={state}/>:null}
-    {consign?<p className="paper-contract">寄售 3 天 · 佣金 20% ＋ 差价</p>:null}
+    {consign?<p className="paper-contract">寄售 3 天 · 佣金 {commissionPercent}% ＋ 差价</p>:null}
     {listing?.consignment ? <ConsignmentTerms listing={listing} price={bid}/> : null}
     </div></section>:null}
     {card&&!resolved?<div className="trade-inspection-tools"><button disabled={!ready} onClick={()=>detail(card)} aria-label="放大检查卡牌"><ScanSearch size={16}/>放大检查</button><TradeAppraisal key={card.uid} state={state} card={card} ready={ready} act={act}/><button disabled={!ready||admitted||guest.finalOffer&&!chatFirst||guest.chatted} onClick={()=>act({type:'CHAT_CUSTOMER',expectedTrade,id:newId()},'')}><MessageCircle size={16}/>{guest.chatted?'已交谈':'聊聊收藏'}</button></div>:null}
     </div>
     <div className="trade-exchange">
-    {!noPurchase&&guest.result!=='reported'?<div className={`paper-price ${guest.finalOffer&&!resolved?'is-final-offer':''}`}><span>{admitted ? '假卡收购价' : guest.finalOffer&&!resolved ? '最终报价' : consign ? '寄售基准' : buying ? resolved?'成交价':'顾客出价' : '卖家要价'}</span><strong>{money(asked)}</strong>{!resolved&&!guest.finalOffer?<i>{admitted?'≤ 真卡估值 10%':`议价 ${guest.attempts} / ${negotiationLimit(guest,skillLevel(owner.conversationXp))}`}</i>:null}</div>:null}
+    {!noPurchase&&guest.result!=='reported'?<div className={`paper-price ${guest.finalOffer&&!resolved?'is-final-offer':''}`}><span>{admitted ? '假卡收购价' : guest.finalOffer&&!resolved ? '最终报价' : consign ? '寄售基准' : buying ? resolved?'成交价':'顾客出价' : '卖家要价'}</span><strong>{money(asked)}</strong>{!resolved&&!guest.finalOffer?<i>{admitted?`≤ 真卡估值 ${Number((counterfeit.surrenderRate*100).toFixed(6))}%`:`议价 ${guest.attempts} / ${negotiationLimit(guest,skillLevel(owner.conversationXp))}`}</i>:null}</div>:null}
     {resolved ? <div className="paper-outcome"><strong className={guest.result === 'exposed' ? 'outcome-warning' : ''}>{outcome}</strong>{guest.amount ? <span>{guest.amount > 0 ? '+' : '−'}{money(Math.abs(guest.amount))}</span> : null}</div> : <>
       {admitted ? <p className="counterfeit-admission"><ShieldAlert size={15}/>卖家已承认是假卡。</p> : <form className="paper-offer" onSubmit={e => { e.preventDefault(); if (bargaining && canBid && owner.stamina >= 6 && !full) act({ type:'COUNTER_OFFER',expectedTrade, price: bid, id: newId() }, '报价已递给顾客。') }}>
         <label htmlFor="counter-bid">{consign?'我的寄售基准报价':`我的${buying ? '售价' : '收购报价'}`}</label><div className="handwritten-input"><span>¥</span><input id="counter-bid" aria-label="柜台报价" type="number" min={contractFloor} max={1_000_000} value={bid} onChange={e => setBid(Number(e.target.value))} disabled={!ready} readOnly={!!guest.finalOffer}/><button aria-label="提出报价 · −6 体力" type="submit" disabled={!bargaining || !canBid || owner.stamina < 6 || full}><Handshake size={20}/><span>{guest.finalOffer?'已定价':'还价'}</span></button></div>

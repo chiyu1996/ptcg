@@ -48,8 +48,8 @@ export function recordSale(s:GameState,price:number,card?:OwnedCard){
 }
 export function recordMilestones(before:GameState,next:GameState,type:string){
   if(type==='FORGE_CARD')return update(next,a=>a.forged++)
-  if(type==='NEXT_DAY'&&before.gradingJobs.some(j=>j.dueDay<=next.day))return update(next,a=>{
-    for(const job of before.gradingJobs.filter(j=>j.dueDay<=next.day)){
+  if(type==='NEXT_DAY'&&before.gradingJobs.some(j=>!j.balanceDue&&j.dueDay<=next.day))return update(next,a=>{
+    for(const job of before.gradingJobs.filter(j=>!j.balanceDue&&j.dueDay<=next.day)){
       if(job.card.authenticity?.counterfeit)a[job.rejected?'agencyCaught':'agencyPassed']++
       if(!job.rejected)a.graded++
       a.streak=!job.rejected&&job.grade===10?a.streak+1:0

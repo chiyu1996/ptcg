@@ -18,6 +18,16 @@ export function CardPriceHistory({card,state,onClose}:{card:OwnedCard;state:Game
     <div className="card-price-controls"><span>店内估值</span><div className="finance-range" aria-label="单卡价格范围">{[{n:7,label:'近 7 天'},{n:30,label:'近 30 天'},{n:0,label:'全部'}].map(r=><button key={r.n} aria-pressed={range===r.n} onClick={()=>setRange(r.n)}>{r.label}</button>)}</div></div>
     <TrendChart points={points} label="单卡价格走势"/>
     <PriceReferenceNote card={card}/>
-    {events.length?<div className="card-market-influences"><strong>行情事件</strong>{events.map(e=><p key={e.id}><span>{simplifiedChinese(e.title)} · {simplifiedChinese(e.target.label)}</span><b className={e.multiplier<1?'finance-loss':'finance-gain'}>{e.multiplier>1?'+':''}{Math.round((e.multiplier-1)*100)}%</b><small>至第 {e.endDay} 天</small></p>)}</div>:null}
+    {events.length ? <div className="card-market-influences">
+      <strong>行情事件</strong>
+      {events.map(e => <div key={e.id}>
+        <p>
+          <span>{simplifiedChinese(e.title)} · {simplifiedChinese(e.target.label)}</span>
+          <b className={e.multiplier < 1 ? 'finance-loss' : 'finance-gain'}>{e.multiplier > 1 ? '+' : ''}{Math.round((e.multiplier - 1) * 100)}%</b>
+          <small>至第 {e.endDay} 天</small>
+        </p>
+        <p>{simplifiedChinese(e.description)}</p>
+      </div>)}
+    </div> : null}
   </Modal>
 }

@@ -1,5 +1,6 @@
 import { displaySetName, displayName } from '../lib/locale'
 import {
+  ArrowLeft,
   Box,
   Grid2X2,
   Layers3,
@@ -9,7 +10,11 @@ import {
 } from '../components/PixelIcons';
 import { useRef, useState } from "react";
 import { money, packProduct, packSize } from "../game/catalog";
-import { CardImage, cardImageUrl } from "../components/CardImage";
+import { CardImage } from "../components/CardImage";
+import { cardImageUrl } from "../lib/card-image";
+import { CardArtworkDetail } from '../components/CardArtworkDetail'
+import { GamePage } from '../components/GameNotebook'
+import type { Card } from '../game/types'
 import Catalog from './Catalog'
 import { PackArt } from "../components/PackArt";
 import { PackRoute } from "../components/PackRoute";
@@ -18,17 +23,36 @@ import { LoadingState } from "../components/LoadingState";
 import { Modal } from "../components/Modal";
 import type { ViewProps } from "../ui-types";
 import { canBuyPack, canOpenPack, curatedPack, CURATED_PACKS, packIndex, packProgressionOf, packUnlocked } from '../game/pack-catalog';
-import { newId } from '../hooks/useGame';
+import { newId } from '../lib/crypto-random';
 import { BOX_PACKS, BOX_SIZE } from '../game/random'
 import { cardValue } from '../game/valuation';
 import { boxesLeft, supplyOf } from '../game/supply'
+import { printKey } from '../game/collectors'
+import '../styles/pages/pack-browser.css'
 
 export default function Packs(
   p: ViewProps & { open: (count: number) => void },
 ) {
-  const [catalogOpen,setCatalogOpen]=useState(false)
+  const [list, setList] = useState<'preview' | 'catalog' | null>(null)
+  const [artwork, setArtwork] = useState<Card | null>(null)
+  const listOpener = useRef<HTMLButtonElement | null>(null)
+  const cardOpener = useRef<HTMLElement | null>(null)
+  const openList = (view: 'preview' | 'catalog', opener: HTMLButtonElement) => {
+    listOpener.current = opener
+    setList(view)
+  }
+  const viewCard = (card: Card) => {
+    cardOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setArtwork(card)
+  }
+  const back = () => {
+    if (!list) return p.navigate('shop')
+    const opener = artwork ? cardOpener.current : listOpener.current
+    if (artwork) setArtwork(null)
+    else setList(null)
+    requestAnimationFrame(() => opener?.focus({preventScroll: true}))
+  }
   const [ratesOpen, setRatesOpen] = useState(false);
-  const [previewsOpen, setPreviewsOpen] = useState(false);
   const ratesButton = useRef<HTMLButtonElement>(null);
   const closeRates = () => {
     setRatesOpen(false);
@@ -47,10 +71,14 @@ export default function Packs(
   const openable = !!product && canOpenPack(p.state, product)&&(unlocked||stock>0);
   const legacy = Object.values(p.state.stock).filter(s => s.kind === 'pack' && s.language === 'ja' && s.quantity > 0 && !curatedPack(s.setId) && canOpenPack(p.state, s));
   const playable = !!data?.cards.length && !p.loading;
-  const quantity=stock>0&&stock<BOX_PACKS?1:BOX_PACKS
-  const size=quantity===BOX_PACKS?BOX_SIZE:packSize(p.setId)
+  const loosePacks = stock > 0 && stock < BOX_PACKS
+  const size = loosePacks ? packSize(p.setId) : BOX_SIZE
+  const listTitle = list === 'preview' ? '系列卡牌预览' : '完整卡池'
+  const seen = new Set(p.state.discoveries)
+  const collected = data?.cards.filter(card => seen.has(printKey(card))).length ?? 0
   return (
-    <div className="page-enter packs-page opening-bench">
+    <GamePage scene="packs" state={p.state} title={artwork ? '卡牌原图' : list ? listTitle : '开包时刻'} back={back} hasSubpage={!!list}>
+    <div className="page-enter packs-page opening-bench" hidden={!!list}>
       <div className="pack-series-rail">
       <PackRoute p={p} />
       {legacy.length ? <label className="pack-legacy-stock"><span className="sr-only">选择旧库存卡包</span><select value={legacy.some(s => s.setId === p.setId) ? `pack:ja:${p.setId}` : ''} onChange={e => { const pack = p.state.stock[e.target.value]; if (pack?.setId && pack.language === 'ja') p.selectSet(pack.setId) }}><option value="" disabled>旧库存卡包</option>{legacy.map(s => <option key={s.id} value={s.id}>{displaySetName(s.name)} · {s.quantity} 包</option>)}</select></label> : null}
@@ -60,6 +88,7 @@ export default function Packs(
       ) : (
         <div className="studio-grid">
           <section className="opening-studio panel">
+            <div className="mat-heading"><Sparkles size={14}/>{selected?.theme ?? data.set.id}</div>
             <div className="opening-stage">
               <img
                 className="stage-card stage-left"
@@ -84,9 +113,15 @@ export default function Packs(
                 alt="系列卡图预览"
               />
             </div>
+            <button type="button" className="mat-catalog" aria-label="查看完整卡池"
+              disabled={!playable} onClick={e => openList('catalog', e.currentTarget)}>
+              <Grid2X2 size={15}/>完整卡池
+              <progress aria-label="图鉴收录进度" value={collected} max={data.cards.length||1}/>
+              <span>已收录 {collected} / {data.cards.length}</span>
+            </button>
           </section>
           <section className="pack-controls panel">
-            <span className="pack-spec">{data.set.id} · {size} 张 / 包</span>
+            <span className="pack-spec">{data.set.id} · {BOX_PACKS} 包 / 盒 · {size} 张 / 包</span>
             <h2>{selected?.name ?? displaySetName(data.set.name)}</h2>
             <div className="pack-stock">
               <Box size={19} />
@@ -106,16 +141,20 @@ export default function Packs(
               </button>
             </div>
             <div className="box-configuration">{!supply.introduced?'接待结束后，找林经理开通订货':
-              <>供货 Lv.{progress.unlocked} · 今日余 {remaining} / {progress.unlocked} 盒{supply.ordered>0&&<small> · 明早到货 {supply.ordered} 盒</small>}</>}</div>
+              <>{!trading?'今日已打烊，明早可订货':<>供货 Lv.{progress.unlocked} · 今日余 {remaining} / {progress.unlocked} 盒</>}{supply.ordered>0&&<small>明早到货 {supply.ordered} 盒</small>}</>}</div>
             {openable && <>
             <button
               className="button primary open-button"
-              disabled={!playable || !openable || stock < quantity}
-              onClick={() => p.open(quantity)}
+              disabled={!playable || stock < BOX_PACKS}
+              onClick={() => p.open(BOX_PACKS)}
             >
               <Sparkles size={18} />
-              {stock < quantity ? "库存不足" : quantity===BOX_PACKS?'打开一盒':'打开一包'}
+              打开一盒
             </button>
+            {stock < BOX_PACKS && <div className="pack-shortage">
+              <span>还差 {BOX_PACKS - stock} 包凑齐一盒</span>
+              {loosePacks && <button type="button" className="text-button" disabled={!playable} onClick={() => p.open(1)}>单开一包</button>}
+            </div>}
             </>}
             {supply.introduced&&selected && !unlocked && <div className="pack-license">
               <span>{openable&&stock>0?'现货可开 · ':''}{!next ? `前置系列 · ${CURATED_PACKS[packIndex(selected.id) - 1]?.name}` : p.state.cash < selected.unlockCost ? `资金缺口 ${money(selected.unlockCost - p.state.cash)}` : '开放本系列订货 · 每日额度 +1 盒'}</span>
@@ -130,16 +169,22 @@ export default function Packs(
               </p>
             ) : null}
             <div className="pack-desk-tools">
-              <button type="button" aria-label="系列卡牌预览" disabled={!playable} onClick={() => setPreviewsOpen(true)}><Sparkles size={15}/>卡牌预览</button>
-              <button type="button" aria-label="查看完整卡池" disabled={!data||p.loading||data.set.id!==p.setId} onClick={() => setCatalogOpen(true)}><Grid2X2 size={15}/>完整卡池</button>
-              <button type="button" ref={ratesButton} disabled={!playable} aria-haspopup="dialog" onClick={() => setRatesOpen(true)}><Layers3 size={15}/>稀有度爆率</button>
+              <button type="button" aria-label="系列卡牌预览" disabled={!playable} onClick={e => openList('preview', e.currentTarget)}><Sparkles size={15}/>卡牌预览</button>
+              <button type="button" ref={ratesButton} disabled={!playable} onClick={() => setRatesOpen(true)}><Layers3 size={15}/>稀有度爆率</button>
             </div>
           </section>
         </div>
       )}
-      {catalogOpen && data ? <Modal title={`${selected?.name??displaySetName(data.set.name)} · 卡牌图鉴`} wide onClose={()=>setCatalogOpen(false)}><Catalog {...p}/></Modal>:null}
-      {previewsOpen && data && !p.loading ? (
-        <Modal title="系列卡牌预览" onClose={() => setPreviewsOpen(false)} wide>
+    </div>
+    {list && data && <div className="pack-browser">
+      <header className="pack-browser-nav">
+        <button type="button" key={artwork ? 'detail' : 'list'} autoFocus onClick={back}>
+          <ArrowLeft size={15}/>返回{artwork ? listTitle : '开包时刻'}
+        </button>
+        <strong>{selected?.name ?? displaySetName(data.set.name)} · {data.set.id}</strong>
+      </header>
+      <div className="pack-browser-list" hidden={!!artwork}>
+        {list === 'catalog' ? <Catalog {...p} detail={viewCard}/> : (
         <section className="featured-cards">
           <div className="preview-card-row">
             {[...data.cards]
@@ -151,7 +196,7 @@ export default function Packs(
               .sort((a, b) => Number(b.localId) - Number(a.localId))
               .slice(0, 6)
               .map((c) => (
-                <button key={c.id} onClick={() => p.detail(c)}>
+                <button key={c.id} onClick={() => viewCard(c)}>
                   <CardImage src={c.image} name={displayName(c.name, c.language)} />
                   <span title={displayName(c.name, c.language)}>{displayName(c.name, c.language)}</span>
                   <div className="preview-card-meta">
@@ -165,17 +210,19 @@ export default function Packs(
               ))}
           </div>
         </section>
-        </Modal>
-      ) : null}
+        )}
+      </div>
+      {artwork && <div className="pack-browser-detail"><CardArtworkDetail card={artwork}/></div>}
+    </div>}
       {ratesOpen && data ? <Modal title="稀有度爆率" onClose={closeRates}>
         <div className="pull-rates-set">
           <strong>{selected?.name ?? displaySetName(data.set.name)}</strong>
           <span>{data.set.id} · 日文 · 每包 {size} 张</span>
         </div>
         <PackPullRates cards={data.cards} size={size} />
-        {quantity===BOX_PACKS&&<p className="pull-rates-pool-note">每盒保底 3 张 AR 以上，另有 1 张 SR 以上。宝藏包另计。</p>}
+        {!loosePacks&&<p className="pull-rates-pool-note">每盒保底 3 张 AR 以上，另有 1 张 SR 以上。宝藏包另计。</p>}
         {data.warning || data.partial ? <p className="pull-rates-pool-note">{data.warning || '本系列部分卡牌缺图，仅从已提供卡图的卡池抽取。'}</p> : null}
       </Modal> : null}
-    </div>
+    </GamePage>
   );
 }

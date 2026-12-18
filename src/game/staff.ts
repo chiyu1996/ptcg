@@ -2,7 +2,7 @@ import {displayName} from '../lib/locale'
 import { recordFinance } from './accounting'
 import { addCardCost } from './cost-basis'
 import { appraise, appraisalBlock, appraisalRequiredLevel, APPRAISAL_COST, completeOwnerCraft, ownerCraftRemaining, ownerOf, skillLevel } from './owner'
-import { levelOf } from './progression'
+import { unlockLevel } from './progression'
 import type { CounterCustomer, GameAction, GameState, LedgerEntry, OwnedCard, ShelfAutomation, StaffMember, StaffRole, StaffState } from './types'
 
 interface StaffDefinition { role: StaffRole; label: string; level: number; hireFee: number; wage: number; charm?: number; description: string }
@@ -29,7 +29,7 @@ export function staffOffer(state:GameState,role:StaffRole) {
   const working=member?.paidDay===state.day
   const cost=working?0:job.wage+(member?0:job.hireFee)
   const shortfall=Math.max(0,cost-state.cash)
-  return {job,member,working,cost,shortfall,canHire:!working&&!shortfall&&(!!member||levelOf(state.xp)>=job.level)}
+  return {job,member,working,cost,shortfall,canHire:!working&&!shortfall&&(!!member||unlockLevel(state)>=job.level)}
 }
 const currentStaff = (state:GameState): StaffState => {
   const staff=staffOf(state)
@@ -153,7 +153,7 @@ export function staffReducer(state:GameState,action:GameAction):GameState|undefi
   if(action.type==='FORGE_CARD'){
     const manual=action.operator==='owner'
     if (state.cash<200 || (manual
-      ? levelOf(state.xp)<definition('forger')!.level||!ownerCraftRemaining(state,'forge')
+      ? unlockLevel(state)<definition('forger')!.level||!ownerCraftRemaining(state,'forge')
       : !activeStaff(state,'forger')||(staff.uses.forger??0)>=2)) return state
     const card=state.cards.find(c=>c.uid===action.uid),a=card?.authenticity
     if(!card||card.grade!==undefined||!a?.counterfeit||a.certified||a.forged||manual&&a.assessment!=='counterfeit')return state

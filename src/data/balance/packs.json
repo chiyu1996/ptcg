@@ -1,0 +1,55 @@
+{
+  "fallback": { "regular": { "cost": 10, "retail": 15 }, "premium": { "cost": 20, "retail": 28 } },
+  "catalog": [
+    {
+      "id": "SV8a", "name": "太晶庆典 ex", "theme": "伊布家族",
+      "highlight": "以太晶伊布家族开启收藏之旅。",
+      "cost": 18, "retail": 24, "unlockCost": 0, "size": 10
+    },
+    {
+      "id": "S12a", "name": "VSTAR 宇宙", "theme": "艺术典藏",
+      "highlight": "特别插画与传说宝可梦的人气高端包。",
+      "cost": 22, "retail": 30, "unlockCost": 800, "size": 10
+    },
+    {
+      "id": "S8b", "name": "VMAX 巅峰", "theme": "训练家羁绊",
+      "highlight": "宝可梦与训练家同框的经典收藏系列。",
+      "cost": 28, "retail": 38, "unlockCost": 1800, "size": 10
+    },
+    {
+      "id": "SV2a", "name": "宝可梦 151", "theme": "初代回忆",
+      "highlight": "重温关都初代 151 只宝可梦。",
+      "cost": 35, "retail": 48, "unlockCost": 3600, "size": 7
+    },
+    {
+      "id": "S6a", "name": "伊布英雄", "theme": "人气珍藏",
+      "highlight": "围绕伊布进化家族展开的热门老包。",
+      "cost": 80, "retail": 110, "unlockCost": 7500, "size": 5
+    },
+    {
+      "id": "SM11b", "name": "梦之联盟", "theme": "经典插画",
+      "highlight": "太阳与月亮时代的训练家插画名作。",
+      "cost": 195, "retail": 260, "unlockCost": 15000, "size": 5
+    },
+    {
+      "id": "SM12a", "name": "TAG TEAM GX 全明星", "theme": "压轴收藏",
+      "highlight": "宝可梦搭档齐聚的高价经典补充包。",
+      "cost": 600, "retail": 800, "unlockCost": 28000, "size": 10
+    }
+  ],
+  "starterSupport": {
+    "packLimit": 30,
+    "valueFloor": 0.8,
+    "suggestedCashReserve": 1000
+  },
+  "peer": {
+    "firstDay": 2,
+    "visitChance": 0.35,
+    "additionalSetChance": 0.4,
+    "olderSetsStartAt": "S6a",
+    "maxBoxes": 3,
+    "minPricePercent": 55,
+    "maxPricePercent": 65,
+    "bulkMultiplier": 0.8
+  }
+}

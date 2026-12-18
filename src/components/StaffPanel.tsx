@@ -1,14 +1,15 @@
 import { useState } from 'react'
+import { useWindowBack } from '../hooks/useWindow'
 import { CircleDollarSign, Handshake, ScanSearch, Sparkles, UsersRound, Wrench } from './PixelIcons'
 import { money } from '../game/catalog'
 import { appraisalRequiredLevel, APPRAISAL_COST, ownerCraftRemaining, ownerOf, skillLevel } from '../game/owner'
-import { levelOf } from '../game/progression'
+import { unlockLevel } from '../game/progression'
 import { activeStaff, appraisalOption, APPRAISER_MAX_STAMINA, appraiserStamina, repairRemaining, STAFF_ROLES, staffAppraisalLevel, staffOf, staffOffer } from '../game/staff'
 import { residentVisit } from '../game/resident'
 import type { GameAction, GameState, OwnedCard, StaffRole } from '../game/types'
-import { newId } from '../hooks/useGame'
+import { newId } from '../lib/crypto-random'
 import { displayName } from '../lib/locale'
-import './staff.css'
+import '../styles/components/staff.css'
 import { TrainerSpriteImage } from './TrainerSpriteImage'
 import { ShelfAutomation } from './ShelfAutomation'
 import { featureUnlocked } from '../game/unlocks'
@@ -33,12 +34,14 @@ function HireButton({state,act,role}:Pick<StaffPanelProps,'state'|'act'>&{role:S
 }
 
 export function StaffPanel({state,act,detail,returnToCounter}:StaffPanelProps) {
-  const staff=staffOf(state),level=levelOf(state.xp)
+  const staff=staffOf(state),level=unlockLevel(state)
   const availableRoles=STAFF_ROLES.filter(r=>r.level<=level)
   const lesson=residentVisit(state)?.kind==='appraisal'
   if(lesson)availableRoles.sort((a,b)=>Number(b.role==='appraiser')-Number(a.role==='appraiser'))
   const [threshold,setThreshold]=useState(String(staff.highPriceThreshold))
   const [service,setService]=useState<'crew'|'cashier'|'appraiser'|'forger'>('crew')
+  const [dismiss,setDismiss]=useState<StaffRole>()
+  useWindowBack(dismiss ? ()=>setDismiss(undefined) : undefined)
   const [appraisalId,setAppraisalId]=useState(''),[disguiseId,setDisguiseId]=useState('')
   const [operator,setOperator]=useState<'owner'|'staff'>('owner')
   const thresholdValue=Number(threshold),validThreshold=Number.isSafeInteger(thresholdValue)&&thresholdValue>0&&thresholdValue<=1_000_000
@@ -52,7 +55,7 @@ export function StaffPanel({state,act,detail,returnToCounter}:StaffPanelProps) {
   const dailyWages=staff.members.reduce((sum,m)=>sum+(STAFF_ROLES.find(r=>r.role===m.role)?.wage??0),0)
   return <section className="staff-panel" aria-labelledby="staff-title">
     <div className="staff-heading"><h2 id="staff-title"><UsersRound size={22}/>员工名册</h2><div className="staff-headcount"><strong>{staff.members.length}<small> / {availableRoles.length} 人</small></strong><span>每日工资 {money(dailyWages)}</span></div></div>
-    <nav className="staff-service-tabs" aria-label="伙伴工作指令">{[{id:'crew',label:'招募'},{id:'cashier',label:'收银'},{id:'appraiser',label:'鉴定'},{id:'forger',label:'伪装'}].filter(t=>t.id==='crew'||featureUnlocked(state,t.id as 'cashier'|'appraiser'|'forger')).map(t=><button key={t.id} className="button secondary" aria-pressed={service===t.id} onClick={()=>setService(t.id as typeof service)}>{t.label}</button>)}</nav>
+    <nav className="staff-service-tabs" aria-label="伙伴工作指令">{[{id:'crew',label:'招募'},{id:'cashier',label:'收银'},{id:'appraiser',label:'鉴定'},{id:'forger',label:'伪装'}].filter(t=>t.id==='crew'||featureUnlocked(state,t.id as 'cashier'|'appraiser'|'forger')).map(t=><button key={t.id} className="button secondary" aria-pressed={service===t.id} onClick={()=>{setDismiss(undefined);setService(t.id as typeof service)}}>{t.label}</button>)}</nav>
     <div className="staff-roster" hidden={service!=='crew'}>{availableRoles.map(role=>{
       const {member,working}=staffOffer(state,role.role),Icon=ROLE_ICONS[role.role]
       const guided=lesson&&role.role==='appraiser'
@@ -68,7 +71,15 @@ export function StaffPanel({state,act,detail,returnToCounter}:StaffPanelProps) {
         <dl className="staff-costs"><div><dt>招募费</dt><dd>{money(role.hireFee)}</dd></div><div><dt>每日工资</dt><dd>{money(role.wage)}</dd></div></dl>
         <div className="staff-member-actions">
           <HireButton state={state} act={act} role={role.role}/>
-          {guided&&working?<button className="button primary" onClick={returnToCounter}>回去找周叔</button>:member?<button className="text-button staff-fire" onClick={()=>act({type:'FIRE_STAFF',role:role.role,id:newId()},`${role.label}已离职。`)}>解雇</button>:null}
+          {guided&&working?<button className="button primary" onClick={returnToCounter}>回去找周叔</button>:member&&(
+            dismiss===role.role?<div className="staff-decision">
+              <button className="button secondary" onClick={()=>setDismiss(undefined)}>留任</button>
+              <button className="text-button staff-fire" onClick={()=>{
+                act({type:'FIRE_STAFF',role:role.role,id:newId()},`${role.label}已离职。`)
+                setDismiss(undefined)
+              }}>确认解雇</button>
+            </div>:<button className="text-button staff-fire" onClick={()=>setDismiss(role.role)}>解雇</button>
+          )}
         </div>
       </article>
     })}</div>

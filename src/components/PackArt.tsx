@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { cardImageUrl } from './CardImage'
+import { cardImageUrl } from '../lib/card-image'
 import { curatedPack } from '../game/pack-catalog'
-import './pack-wrapper.css'
+import '../styles/components/pack-wrapper.css'
 
 interface PackArtProps {
   image?: string

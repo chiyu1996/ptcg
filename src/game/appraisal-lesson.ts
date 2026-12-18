@@ -1,3 +1,4 @@
+import { appraisalLesson } from '../data/balance/trading.json'
 import { featureUnlocked } from './unlocks'
 import { gameRandom } from './random'
 import { ownCard, cardValue } from './valuation'
@@ -35,9 +36,9 @@ export function prepareAppraisalLesson(state:GameState,business:BusinessState):G
   const source:Card={id:'S12a-'+number,localId:number,number,name,rarity:'AR',image:`https://assets.tcgdex.net/ja/S/S12a/${number}/high.webp`,setId:'S12a',setName:'VSTARユニバース',language:'ja',source:'TCGdex'}
   const card=ownCard(source,`lesson-${state.randomSeed??'legacy'}-${number}`,state.day)
   card.authenticity={counterfeit:true,quality:2,assessment:'unverified'}
-  const asking=Math.max(1,Math.round(cardValue(card)*(1+roll()*.2)))
+  const asking=Math.max(1,Math.round(cardValue(card)*(1+roll()*appraisalLesson.askingSpread)))
   const resident=residentOf(state)
-  const lesson={...offer,card,asking,minimum:Math.max(1,Math.round(asking*.8))}
+  const lesson={...offer,card,asking,minimum:Math.max(1,Math.round(asking*appraisalLesson.minimumRate))}
   return {...base,appraisalLessonDay:state.day,business:{...business,offers:[lesson,...business.offers.filter(o=>o.id!==offer.id)]},
     resident:{...resident,visits:[...resident.visits,{id:'appraisal-lesson',kind:'appraisal',day:state.day}]}}
 }

@@ -10,8 +10,10 @@ import { ArrowRight, ArrowUpRight, Search, X } from './PixelIcons'
 import { GamePage } from './GameNotebook'
 import { SkillLedger } from './SkillLedger'
 import Catalog from '../pages/Catalog'
+import { CURATED_PACKS, curatedPack } from '../game/pack-catalog'
+import { LoadingState } from './LoadingState'
 import type { ViewProps } from '../ui-types'
-import './game-encyclopedia.css'
+import '../styles/components/game-encyclopedia.css'
 
 const makeSearchIndex = (articles:ReturnType<typeof visibleEncyclopediaArticles>) => articles.map(article => ({
   article,
@@ -22,7 +24,7 @@ const makeSearchIndex = (articles:ReturnType<typeof visibleEncyclopediaArticles>
 }))
 
 export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { state: GameState; catalog: ViewProps; onClose: () => void; initialArticle?: string }) {
-  const articles=useMemo(()=>visibleEncyclopediaArticles(state),[state.xp,state.revenue])
+  const articles=useMemo(()=>visibleEncyclopediaArticles(state),[state.premises,state.legacyUnlockLevel,state.revenue])
   const categoryLabel=(id:EncyclopediaCategory)=>id==='grading'&&!featureUnlocked(state,'grading')?'品相检查':id==='staff'&&!featureUnlocked(state,'staff')?'店主本领':ENCYCLOPEDIA_CATEGORIES.find(c=>c.id===id)?.label
   const searchIndex=useMemo(()=>makeSearchIndex(articles),[articles])
   const [view, setView] = useState<'manual'|'catalog'|'skills'>(initialArticle === 'card-catalog' ? 'catalog' : 'manual')
@@ -57,8 +59,14 @@ export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { 
     <div className="encyclopedia-topbar">
     <nav className="encyclopedia-modes" aria-label="百科内容"><button aria-pressed={view==='manual'} onClick={()=>setView('manual')}>店长手册</button><button aria-pressed={view==='skills'} onClick={()=>setView('skills')}>技能册</button><button aria-pressed={view==='catalog'} onClick={()=>setView('catalog')}>宝可梦卡牌图鉴</button></nav>
     {view === 'manual' && <div className="encyclopedia-search"><Search size={17}/><input ref={search} type="search" aria-label="搜索游戏百科" placeholder="搜索手册" value={query} onChange={event => { setQuery(event.target.value); setCategory('all') }}/>{query && <button aria-label="清空百科搜索" onClick={() => { setQuery(''); search.current?.focus() }}><X size={13}/></button>}</div>}
+    {view === 'catalog' && <select className="dex-series" aria-label="图鉴系列" value={catalog.setId} onChange={e=>catalog.selectSet(e.target.value)}>
+      {!curatedPack(catalog.setId)&&<option value={catalog.setId}>{catalog.setId}</option>}
+      {CURATED_PACKS.map(pack=><option key={pack.id} value={pack.id}>{pack.id} · {pack.name}</option>)}
+    </select>}
     </div>
-    {view==='skills'?<SkillLedger state={state}/>:view==='catalog'?<div className="encyclopedia-catalog in-notebook"><Catalog {...catalog}/></div>:<>
+    {view==='skills'?<SkillLedger state={state}/>:view==='catalog'?<div className="encyclopedia-catalog in-notebook">
+      {catalog.data&&!catalog.loading?<Catalog key={catalog.setId} {...catalog}/>:<LoadingState {...catalog}/>}
+    </div>:<>
     <div className="game-encyclopedia">
       <nav className="encyclopedia-categories" aria-label="百科分类">
         <button aria-pressed={category === 'all'} onClick={() => setCategory('all')}>全部词条</button>
@@ -72,7 +80,7 @@ export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { 
         {article ? <article ref={reader} className="encyclopedia-reader" aria-labelledby="encyclopedia-article-title" data-article={article.id} key={article.id}>
           <header className="encyclopedia-article-heading"><span>{categoryLabel(article.category)}</span><h3 id="encyclopedia-article-title" ref={heading} tabIndex={-1}>{article.title}</h3><p>{article.summary}</p></header>
           {article.id === 'support' && <p className="encyclopedia-context">本存档剩余扶持开包次数：<strong>{starterSupportRemaining(state)}</strong> 次。仅太晶庆典 ex 可获补贴。</p>}
-          {article.id === 'grading' && <p className="encyclopedia-context">当前店铺 Lv.{levelOf(state.xp)} · 累计营业额 {money(state.revenue)}。各机构按下表门槛开放。</p>}
+          {article.id === 'grading' && <p className="encyclopedia-context">当前店铺 Lv.{levelOf(state)} · 累计营业额 {money(state.revenue)}。各机构按下表门槛开放。</p>}
           {article.sections.map(section => <section className="encyclopedia-section" key={section.heading}>
             <h4>{section.heading}</h4>
             {section.paragraphs?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}

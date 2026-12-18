@@ -7,7 +7,7 @@ import { customerName } from '../game/reception'
 import { collectorLikes, negotiationLimit, psychologyOf } from '../game/customer-psychology'
 import { ownerOf, skillLevel } from '../game/owner'
 import type { CounterCustomer, GameState } from '../game/types'
-import './customer-profile.css'
+import '../styles/components/customer-profile.css'
 
 function TraitGauge({ value, kind }: { value: number; kind: 'ability' | 'greed' }) {
   const Icon = kind === 'ability' ? Eye : Coins

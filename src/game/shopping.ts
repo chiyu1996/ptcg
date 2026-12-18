@@ -1,4 +1,7 @@
-import {recommendedCardQuote} from './counter-pricing'
+import { buyer, openingCollector } from '../data/balance/trading.json'
+import { counterStory } from './story/counter'
+import { chatRapport } from './trading'
+import { priceGradedListing, recommendedCardQuote } from './counter-pricing'
 import {judgeCard} from './taste'
 import {cardPokemonNames} from '../lib/card-names'
 import {cardRarityLabel} from './pull-rates'
@@ -6,12 +9,13 @@ import {displaySetName} from '../lib/locale'
 import { ownerOf, skillLevel } from './owner'
 import { marketValue, listingValue } from './business'
 import { consignmentBasePrice } from './consignment'
+import { isSalePaused } from './sale-cabinet'
 import { collectorLikes, collectorMultiplier, greedAdjustment } from './customer-psychology'
 import { gameRandom } from './random'
 import { popularityOf } from './market-prices'
 import type { CounterCustomer, CounterItem, GameState, Listing, QueuedCustomer } from './types'
 
-export const shoppingShelves = (state: GameState) => state.listings.filter(l => l.quantity > 0 && (!l.consignment || l.consignment.expiresDay >= state.day) && l.kind === 'card' && !!l.card)
+export const shoppingShelves = (state: GameState) => state.listings.filter(l => l.quantity > 0 && (!l.consignment || l.consignment.expiresDay >= state.day) && l.kind === 'card' && !!l.card && !isSalePaused(l))
 export const OPENING_COLLECTOR = 'opening-collector'
 
 /** The first collector chooses one fresh pull. An inflated asking price cannot inflate the wallet. */
@@ -20,16 +24,16 @@ export function openingCardValue(state:GameState,guest:QueuedCustomer,listing:Li
   if(state.day!==1||guest.id!==OPENING_COLLECTOR||!card||listing.consignment||card.grade||
     card.authenticity?.assessment!=='genuine'||card.authenticity.counterfeit)return
   const value=marketValue(card,state)
-  return value>=10 && value<=1_600 ? value : undefined
+  return value>=openingCollector.minValue && value<=openingCollector.maxValue ? value : undefined
 }
 function openingBasket(state:GameState,guest:QueuedCustomer,available:Listing[]):QueuedCustomer|undefined {
   const candidates=available.flatMap(listing=>{
     const value=openingCardValue(state,guest,listing)
     if(!value)return []
-    const wallet=Math.min(1_600,Math.round(value*1.25))
+    const wallet=Math.min(openingCollector.walletLimit,Math.round(value*openingCollector.premium))
     return listing.price<=wallet?[{listing,wallet,value}]:[]
   })
-  const pick=candidates.find(c=>c.value<=125)??candidates[0]
+  const pick=candidates.find(c=>c.value<=openingCollector.preferredMax)??candidates[0]
   if(!pick)return
   const {listing,wallet}=pick,card=listing.card!
   const [favorite]=popularityOf(card).pokemon
@@ -38,15 +42,15 @@ function openingBasket(state:GameState,guest:QueuedCustomer,available:Listing[])
 }
 export function listingCeiling(state:GameState,guest:QueuedCustomer,listing:Listing,rapport=0) {
   const opening=openingCardValue(state,guest,listing)
-  if(opening)return Math.min(guest.wallet??Infinity,Math.round(opening*1.25))
+  if(opening)return Math.min(guest.wallet??Infinity,Math.round(opening*openingCollector.premium))
   const reference=listing.card?marketValue({...listing.card,authenticity:undefined},state)*judgeCard(state,guest,listing.card).factor:listingValue(listing,state)
-  return Math.min(guest.wallet??Infinity,Math.max(1,Math.round(reference*(.94+guest.insight*.025+rapport+(ownerOf(state).reputation-70)*.002+greedAdjustment(guest))*collectorMultiplier(guest,listing.card))))
+  return Math.min(guest.wallet??Infinity,Math.max(1,Math.round(reference*(buyer.ceilingBase+guest.insight*buyer.perInsight+rapport+(ownerOf(state).reputation-buyer.neutralReputation)*buyer.perReputation+greedAdjustment(guest))*collectorMultiplier(guest,listing.card))))
 }
 function eligibleShelves(state:GameState,guest:QueuedCustomer) {
   const active=guest as CounterCustomer
   return shoppingShelves(state).filter(l=>!l.consignment||
     active.stage==='negotiating'&&active.listingId===l.id||
-    listingCeiling(state,guest,l,.04+skillLevel(ownerOf(state).conversationXp)*.025)>=consignmentBasePrice(l))
+    listingCeiling(state,guest,l,chatRapport(skillLevel(ownerOf(state).conversationXp)))>=consignmentBasePrice(l))
 }
 
 const stockUnits = (listing: Listing) => listing.kind === 'card' ? 1 : listing.quantity
@@ -62,6 +66,18 @@ export function reservedShoppingUnits(state: GameState, listingId: string, excep
     const counter = g as CounterCustomer
     return count + Number(counter.stage !== 'resolved' && counter.listingId === listingId)
   }, 0)
+}
+
+export function syncGradedListings(state: GameState): GameState {
+  let changed = false
+  const listings = state.listings.map(l => {
+    if (!l.card?.grade || l.consignment || isSalePaused(l)) return l
+    const reserved = state.reception?.day === state.day && reservedShoppingUnits(state, l.id) > 0
+    const next = priceGradedListing(l, state, reserved)
+    if (next !== l) changed = true
+    return next
+  })
+  return changed ? { ...state, listings } : state
 }
 
 export function shoppingMustWait(state: GameState, guest: QueuedCustomer) {
@@ -143,5 +159,5 @@ export function askForAdvice(s:GameState,g:QueuedCustomer):CounterCustomer{
   const kind=(['rarity','set','score','pokemon'] as const)[Math.floor(rng()*4)]
   const wish=g.wish??(card?wishFor(s,g,card,kind):{kind:'rarity' as const,key:'C',label:'C 稀有度'})
   return {...g,listingId:undefined,itemIndex:undefined,finalOffer:undefined,playerOffer:undefined,wish,items:[],basketReady:true,stage:'arriving',attempts:0,rapport:0,chatted:false,offer:0,
-    message:'想找一张'+wish.label+'的卡，预算 ¥'+g.wallet+'，有什么推荐吗？'}
+    message:counterStory.advice(wish.label,g.wallet??0)}
 }

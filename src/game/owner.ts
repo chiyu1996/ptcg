@@ -1,3 +1,4 @@
+import { appraisalRange as range } from '../data/balance/trading.json'
 import type { Card, CardAuthenticity, GameState, OwnedCard, OwnerCraft, ShopOwner } from './types'
 import { classifyPullCard, type PullTierId } from './pull-rates'
 
@@ -32,7 +33,7 @@ export function appraisalBlock(card:OwnedCard, level:number) {
 }
 export const canAppraise = (card: OwnedCard, level: number) => !appraisalBlock(card,level)
 export function appraisalRange(card: OwnedCard, reference: number, level: number) {
-  const spread=Math.max(.03,.36-level*.065)
+  const spread=Math.max(range.minSpread,range.baseSpread-level*range.reductionPerLevel)
   // A fixed instance bias makes low-level estimates imprecise without rerolling.
   const bias=Array.from(card.uid).reduce((n,c)=>n+c.charCodeAt(0),0)%11/10-.5
   return [Math.max(1,Math.round(reference*(1-spread+bias*spread))),Math.max(1,Math.round(reference*(1+spread+bias*spread)))]

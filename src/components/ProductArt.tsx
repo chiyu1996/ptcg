@@ -2,9 +2,9 @@ import { Box, Layers3, RectangleHorizontal } from './PixelIcons'
 import { useState } from 'react'
 import type { Language, ProductKind } from '../game/types'
 import { curatedPack } from '../game/pack-catalog'
-import { cardImageUrl } from './CardImage'
+import { cardImageUrl } from '../lib/card-image'
 import { PackArt } from './PackArt'
-import './product-art.css'
+import '../styles/components/product-art.css'
 
 interface ProductArtProps {
   kind: ProductKind

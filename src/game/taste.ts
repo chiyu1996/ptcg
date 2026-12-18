@@ -1,14 +1,17 @@
 import type {GameState,OwnedCard,QueuedCustomer} from './types'
-import { assessCondition,conditionOf } from './condition'
+import { conditionOf } from './condition'
+import { scoreAtAgency } from './grading-instrument'
 import { gradeMultiplier } from './valuation'
 import { gameRandom } from './random'
+import { RAW_CARD_AGENCY, scoring } from './scoring'
 
 export function judgeCard(s:GameState,g:QueuedCustomer,c:OwnedCard){
-  const actual=c.grade??assessCondition(conditionOf(c)).grade
-  if(c.grade||!s.randomSeed||!g.taste)return {score:actual,factor:1}
-  const rng=gameRandom(s,'taste:'+g.id+':'+c.uid)
-  const mistake=rng()<(5-g.taste)*.16
-  const swing=5-g.taste
-  const score=mistake?Math.max(1,Math.min(10,actual+(rng()<.5?1:-1)*Math.ceil(rng()*swing))):actual
+  if(c.grade!==undefined)return {score:c.grade,factor:1}
+  const condition=conditionOf(c)
+  if(!s.randomSeed||!g.taste)return {score:scoreAtAgency(condition,RAW_CARD_AGENCY),factor:1}
+  // A guest can overlook real marks. Their judgement stays consistent across quotes and reloads.
+  const missChance=(5-g.taste)*scoring.customer.missChancePerMissingLevel
+  const defects=condition.defects.filter(mark=>gameRandom(s,`taste:${g.id}:${c.uid}:${mark.id}`)()>=missChance)
+  const score=scoreAtAgency({...condition,defects},RAW_CARD_AGENCY)
   return {score,factor:gradeMultiplier(score)}
 }

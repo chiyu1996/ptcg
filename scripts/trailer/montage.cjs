@@ -48,7 +48,7 @@ async function run({page, shot, wait}) {
   const closeDay = async () => {
     await click('打烊')
     const peer=page.getByRole('button',{name:'婉拒同行'})
-    const street=page.getByRole('button',{name:'前往盲盒店'})
+    const street=page.getByRole('button',{name:'前往福袋店'})
     await peer.or(street).first().waitFor()
     if(await peer.isVisible()){
       await peer.click()
@@ -85,7 +85,6 @@ async function run({page, shot, wait}) {
   await page.keyboard.press('Escape')
   await closeDay()
   await click('前往拍卖会')
-  await click(/拉开仓库门/)
   await page.locator('.auction-bid-button:enabled').waitFor()
   await ready()
   await shot('auction', 1, async () => {
@@ -94,12 +93,13 @@ async function run({page, shot, wait}) {
   })
   await open(7, 122, 222860, 82500, 3156500)
   await closeDay()
-  await click('前往盲盒店')
+  await click('前往福袋店')
   await page.locator('.blind-buy-button:enabled').waitFor()
-  await page.getByLabel('盲盒稀有度卡池').selectOption('special')
+  await click(/PSA 10/)
   await ready()
   await shot('blind', 1, async () => {
     await page.locator('.blind-buy-button').click()
+    await click('拆开福袋')
     await page.mouse.move(0, 0)
   })
 }

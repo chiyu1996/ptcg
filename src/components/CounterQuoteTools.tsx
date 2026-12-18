@@ -1,6 +1,6 @@
 import { money } from '../game/catalog'
 import { adjustCounterQuote } from '../game/counter-pricing'
-import './counter-quote-tools.css'
+import '../styles/components/counter-quote-tools.css'
 
 export function CounterQuoteTools({ value, change, recommendation, disabled }: {
   value: number

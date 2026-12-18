@@ -1,63 +1,218 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, BadgeCheck, Gavel, ScanSearch } from './PixelIcons'
-import { TrainerSpriteImage } from './TrainerSpriteImage'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { BadgeCheck, Gavel, MessageCircle, ScanSearch } from './PixelIcons'
+import { AuctionHall, AuctionChat, Portrait } from './AuctionHall'
 import { MarketPrize } from './MarketPrize'
 import { ConditionCard } from './ConditionCard'
 import { Modal } from './Modal'
+import { useWindowActive } from '../hooks/useWindow'
 import { money } from '../game/catalog'
+import { auctioneer, warehouseChat, warehouseSpeech, warehouseWin } from '../game/story/auctions'
+import { warehouseEvents } from '../game/story/auction-events'
 import { marketValue } from '../game/business'
-import { newId } from '../hooks/useGame'
-import type { BlindAuction } from '../game/types'
+import { useAuctionClock } from '../hooks/useAuctionClock'
+import { displayName } from '../lib/locale'
+import { newId } from '../lib/crypto-random'
+import type { AuctionSession, BlindAuction } from '../game/types'
 import type { AfterHoursMarketProps } from './AfterHoursMarket'
 
-const reduceMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
-type Board=Pick<BlindAuction,'currentBid'|'leader'|'round'|'status'>
-
-export function WarehouseAuction({state,act,detail,blocked}:{blocked:boolean}&AfterHoursMarketProps) {
-  const auction=state.business?.day===state.day?state.business.auction:undefined
-  const [phase,setPhase]=useState<'sealed'|'opening'|'bidding'>(()=>auction&&(auction.round>0||auction.status!=='active')?'bidding':'sealed')
-  const [inspect,setInspect]=useState(false)
-  const [motion,setMotion]=useState<'player'|'rival'|'hammer'|null>(null)
-  const [board,setBoard]=useState<Board|undefined>(auction)
-  const pending=useRef<{bid:number;round:number}|undefined>(undefined),lock=useRef(false)
-  useEffect(()=>{
-    if(phase!=='opening')return
-    const timer=setTimeout(()=>setPhase('bidding'),reduceMotion()?0:1400)
-    return()=>clearTimeout(timer)
-  },[phase])
-  useEffect(()=>{
-    if(!auction)return
-    const p=pending.current
-    if(!p){setBoard(auction);return}
-    if(auction.round===p.round&&auction.status==='active')return
-    if(reduceMotion()){setBoard(auction);setMotion(null);lock.current=false;pending.current=undefined;return}
-    const timers=[setTimeout(()=>setBoard({...auction,currentBid:p.bid,leader:'player',status:'active'}),280),setTimeout(()=>{setBoard(auction);setMotion(auction.status==='won'?'hammer':'rival')},850),setTimeout(()=>{setMotion(null);lock.current=false;pending.current=undefined},1700)]
-    return()=>timers.forEach(clearTimeout)
-  },[auction])
-  if(!auction)return <div className="night-preparing"><Gavel size={38}/><h2>拍品准备中</h2></div>
-  const shown=board??auction,opened=phase==='bidding'||phase==='opening'
-  const nextBid=auction.currentBid+auction.increment,busy=motion!==null
-  const message=phase==='sealed'?`08 号 · 真品 ${auction.cards.length} 张`:phase==='opening'?'开场！':motion==='player'?'08 号举牌！':shown.status==='won'?`成交！恭喜店长以 ${money(shown.currentBid)} 拍下整批卡牌。`:shown.status==='lost'?'08 号退拍。':`${shown.leader==='player'?'店长':shown.leader}出价 ${money(shown.currentBid)}，还有更高的吗？`
-  const bid=()=>{
-    if(blocked||lock.current||state.cash<nextBid||auction.status!=='active')return
-    lock.current=true;pending.current={bid:nextBid,round:auction.round};setMotion('player')
-    if(act({type:'AUCTION_BID',auctionId:auction.id,round:auction.round,id:newId()},'')===false){lock.current=false;pending.current=undefined;setMotion(null)}
-  }
-  return <>
-    <div className={`warehouse-stage phase-${phase}`} data-auction-phase={phase} data-bid-motion={motion??'idle'}>
-      <div className="warehouse-brick" aria-hidden="true"/><div className="warehouse-stage-sign"><span>晴空镇 第 {String(state.day).padStart(3,'0')} 号仓库</span><strong>仓库拍卖</strong></div>
-      <div className="warehouse-price-board" aria-live="polite"><span>{shown.status==='won'?'最终落槌价':shown.status==='lost'?'已退拍':opened?'当前叫价':'今晚起拍'}</span><strong>{money(shown.currentBid)}</strong><small>{opened?`${shown.leader==='player'?'你':shown.leader} · 第 ${shown.round} 轮`:`整批 ${auction.cards.length} 张 · 每口 +${money(auction.increment)}`}</small></div>
-      <div className="warehouse-bay">
-        <div className="warehouse-interior"><div className="warehouse-lamp"/><div className="warehouse-crate crate-left"/><div className="warehouse-crate crate-right"/><div className="warehouse-lots" aria-label="仓库拍品">{auction.cards.map((card,index)=><button key={card.uid} className="warehouse-lot" style={{'--lot-index':index} as CSSProperties} onClick={()=>detail(card)} disabled={!opened} aria-label={`查看拍品 ${index+1} 的品相`}><span className="warehouse-card"><ConditionCard card={card}/></span><span>真品 · {money(marketValue(card,state))}</span></button>)}</div><div className="warehouse-lot-shelf"/></div>
-        <div className={`warehouse-shutter${opened?' is-open':''}`} aria-hidden="true"><span>晴空仓储</span><i/><b>◆</b></div>
-        {phase==='sealed'?<button className="warehouse-door-handle" onClick={()=>setPhase('opening')}>拉开仓库门 <ArrowRight size={18}/></button>:null}
+// Saves keep the last twelve narrative lines. Only turn known entries into
+// price bubbles, leaving older or unfamiliar messages intact.
+function BidChat({ board, day }: { board: BlindAuction; day: number }) {
+  const session = board.session
+  return <AuctionChat revision={session?.history??board.log}>
+    {session ? <LiveMessages board={board} session={session}/> : warehouseChat(board, day).map(({line, name, number, mine, amount, text}, index) => {
+      const parts = amount ? text.split(amount) : [text]
+      return <div key={number ? line : index} className={`bid-line${mine ? ' is-mine' : ''}`}>
+        {mine ? <span className="bid-paddle">08</span> : <Portrait name={name} />}
+        <div><small>{name} {number}</small>
+          <div className="bid-bubble">{parts.map((part, i) => i ? <Fragment key={i}><b>{amount}</b>{part}</Fragment> : part)}</div>
+        </div>
       </div>
-      <div className="warehouse-host"><div className="auction-speech"><b>拍卖师</b>{message?<p>{message}</p>:null}{phase==='opening'?<button className="night-text" onClick={()=>setPhase('bidding')}>跳过开场</button>:null}</div><TrainerSpriteImage visitorId="warehouse-auctioneer" className="auction-host-sprite"/><div className="auction-podium"><span>晴空拍卖行</span><Gavel size={24}/></div></div>
-      <div className="warehouse-floor" aria-hidden="true"/>
-      <div className="auction-crowd" aria-label="现场竞拍者">{auction.bidders.map((bidder,index)=><div key={bidder.name} className={`auction-spectator${motion==='rival'&&shown.leader===bidder.name?' is-raising':''}${shown.leader===bidder.name?' is-leading':''}`}><TrainerSpriteImage visitorId={`auction-rival-${bidder.name}`} className="auction-rival-sprite"/><span className="auction-number-paddle"><b>{String(index+1).padStart(2,'0')}</b></span><small>{bidder.name}</small></div>)}<div className={`auction-player${motion==='player'?' is-raising':''}`} aria-label="你的竞拍号牌"><span className="auction-number-paddle player-paddle"><b>08</b></span><small>你的号牌</small></div></div>
-      {phase==='bidding'?<div className="auction-controls">{shown.status==='active'?<><button className="night-inspect" onClick={()=>setInspect(true)} disabled={busy}><ScanSearch size={18}/>查看拍品</button><button className="night-fold" disabled={blocked||busy} onClick={()=>act({type:'AUCTION_FOLD',auctionId:auction.id,round:auction.round,id:newId()},'你放下了号牌，本场未扣款。')}>放下号牌 · 退拍</button><button className="auction-bid-button" disabled={blocked||busy||state.cash<nextBid} onClick={bid}><span className="bid-button-paddle" aria-hidden="true">08</span><span><b>{busy?'等待落牌…':state.cash<nextBid?'资金不足':'举牌出价'}</b><strong>{money(busy?(pending.current?.bid??nextBid):nextBid)}</strong></span></button></>:<div className={`auction-verdict ${shown.status==='won'?'is-won':''}`} role="status"><BadgeCheck size={25}/><div><b>{shown.status==='won'?'落槌成交':'本场已退拍'}</b><span>{shown.status==='won'?`已支付 ${money(shown.currentBid)} · ${auction.cards.length} 张真卡已收入收藏册`:'本场支出 ¥0'}</span></div><button onClick={()=>setInspect(true)}>翻看拍品</button></div>}</div>:null}
-      {motion==='hammer'?<div className="auction-hammer-effect" aria-hidden="true"><Gavel size={48}/><strong>成交！</strong></div>:null}
-    </div>
-    {inspect?<Modal title={`仓库拍品 · ${auction.cards.length} 张真卡`} wide onClose={()=>setInspect(false)}><p className="night-modal-note">整批估值 {money(auction.cards.reduce((sum,card)=>sum+marketValue(card,state),0))} · 可用现金 {money(state.cash)}{auction.status==='active'?` · 下次举牌 ${money(nextBid)}`:''}</p><div className="night-prize-gallery">{auction.cards.map(card=><MarketPrize key={card.uid} card={card} detail={detail} value={marketValue(card,state)}/>)}</div><details className="night-auction-record"><summary>现场叫价记录</summary>{auction.log.map((line,i)=><p key={i}>{line}</p>)}</details></Modal>:null}
+    })}
+    {!session && board.status === 'won' && <div className="bid-line"><Portrait name={auctioneer} />
+      <div><small>{auctioneer}</small><div className="bid-bubble">{warehouseWin(board.currentBid)}</div></div>
+    </div>}
+  </AuctionChat>
+}
+
+type HallProps = AfterHoursMarketProps & {blocked:boolean}
+
+export function WarehouseAuction(props: HallProps) {
+  const {state} = props
+  const board = state.business?.day === state.day ? state.business.auction : undefined
+  if (board?.session) return <LiveAuction {...props} board={board} session={board.session}/>
+  return <LegacyAuction {...props}/>
+}
+
+function LegacyAuction({state,act,detail,blocked}: HallProps) {
+  const auction = state.business?.day === state.day ? state.business.auction : undefined
+  const [inspect, setInspect] = useState(false)
+  const [pending, setPending] = useState<BlindAuction>()
+  const visible = useWindowActive()
+  const lock = useRef(false)
+
+  // Show only the player's offer until the counterbid or hammer is revealed.
+  useEffect(() => {
+    if (!pending || !visible || blocked) return
+    const timer = window.setTimeout(() => {
+      setPending(undefined)
+      lock.current = false
+    }, 800)
+    return () => window.clearTimeout(timer)
+  }, [pending,visible,blocked])
+
+  if (!auction) return <div className="night-preparing"><Gavel size={38}/><h2>拍品准备中</h2></div>
+  const board = pending ?? auction
+  const { currentBid, cards, status, leader, round, increment } = board
+  const active = status === 'active'
+  const nextBid = currentBid + increment
+  const estimate = cards.reduce((sum, card) => sum + marketValue(card, state), 0)
+  const bid = () => {
+    if (blocked || lock.current || state.cash < nextBid || !active) return
+    lock.current = true
+    const accepted = act({type:'AUCTION_BID', auctionId:auction.id, round, id:newId()}, '')
+    if (accepted === false || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      lock.current = false
+      return
+    }
+    setPending({...auction, round:round+1, leader:'player', currentBid:nextBid,
+      log:[...auction.log, warehouseEvents.bid(nextBid)].slice(-12)})
+  }
+  const priceLabel = status === 'won' ? '落槌成交' : status === 'lost' ? '已退拍'
+    : !round ? '起拍价' : leader === 'player' ? '你暂时领先' : `${leader} 领先`
+
+  return <>
+    <section className="warehouse-stage auction-hall" data-auction-phase="bidding" data-bid-motion={pending ? 'player' : 'idle'} aria-label="星光拍卖会">
+      <div className="lot-screen">
+        <div className="lot-theatre">
+          <div className="lot-price" aria-live="polite">
+            <span>{priceLabel}</span>
+            <strong key={currentBid}>{money(currentBid)}</strong>
+          </div>
+          <div className="lot-display" aria-label="本场拍品">
+            {cards.map((card,index) => <button key={card.uid} onClick={() => detail(card)}
+              aria-label={`查看拍品 ${index+1} 的品相，参考价 ${money(marketValue(card,state))}`}>
+              <ConditionCard card={card} eager />
+              <span>{money(marketValue(card,state))}</span>
+            </button>)}
+          </div>
+        </div>
+        <div className="lot-caption">
+          <div><span><BadgeCheck size={16}/>真品 · {cards.length} 张整拍</span><span>整批估值 <b>{money(estimate)}</b></span></div>
+          <button onClick={() => setInspect(true)}><ScanSearch size={16} />查看拍品</button>
+        </div>
+      </div>
+      <aside className="bid-room" aria-label="竞价区">
+        <header><MessageCircle size={19}/>现场竞价<small>{active ? round ? `第 ${round} 轮` : '等待首拍' : '已结束'}</small></header>
+        <div className="bid-guests" aria-label="现场竞拍者">
+          {board.bidders.map((b,i) => <span key={b.name} className={b.name === leader ? 'is-leading' : ''} title={b.tell}>
+            <Portrait name={b.name} /><span>0{i+1} {b.name}</span>
+          </span>)}
+        </div>
+        <BidChat board={board} day={state.day}/>
+        {active ? <div className="bid-compose">
+          <div><span>我的号牌 <b>08</b></span><span>每口加价 <b>{money(increment)}</b></span></div>
+          <button className="bid-leave" disabled={blocked || !!pending} aria-label="放下号牌 · 退拍"
+            onClick={() => act({type:'AUCTION_FOLD', auctionId:auction.id, round, id:newId()}, warehouseSpeech.folded)}>退拍</button>
+          <button className="auction-bid-button" disabled={blocked || !!pending || state.cash < nextBid} onClick={bid}>
+            <Gavel size={19}/>{pending ? '等待跟价…' : state.cash < nextBid ? '资金不足' : '举牌出价'}
+            {!pending && <strong>{money(nextBid)}</strong>}
+          </button>
+        </div> : <div className="bid-result" role="status">
+          <Gavel size={24}/><div><b>{status === 'won' ? '落槌成交' : '已退拍'}</b>
+            <span>{status === 'won' ? `已支付 ${money(currentBid)} · ${cards.length} 张卡已收入收藏册` : '本场支出 ¥0'}</span>
+          </div>
+        </div>}
+      </aside>
+    </section>
+    {inspect && <Modal title={`本场拍品 · ${cards.length} 张真卡`} wide onClose={() => setInspect(false)}>
+      <p className="night-modal-note">整批估值 {money(estimate)} · 可用现金 {money(state.cash)}{active && !pending ? ` · 下次举牌 ${money(nextBid)}` : ''}</p>
+      <div className="night-prize-gallery auction-gallery">{cards.map(card =>
+        <MarketPrize key={card.uid} card={card} detail={detail} value={marketValue(card,state)}/>)}</div>
+      <details className="night-auction-record"><summary>现场叫价记录</summary>{board.log.map((line,i) => <p key={i}>{line}</p>)}</details>
+    </Modal>}
   </>
+}
+
+type LiveProps = { board: BlindAuction; session: AuctionSession }
+const buyer = (name:string) => name === 'player' ? '你' : name
+
+function LiveMessages({board,session}: LiveProps) {
+  const {index, lots, history} = session
+  return <>
+    <div className="bid-line"><Portrait name={auctioneer}/>
+      <div><small>{auctioneer}</small><div className="bid-bubble">
+        {index === lots.length-1 ? '压轴揭幕' : `第 ${index+1} 件`} · {displayName(board.cards[index].name)}，起拍 <b>{money(lots[index].opening)}</b>
+      </div></div>
+    </div>
+    {history.map(({kind, name, price, call}, i) => {
+      const key = session.step - history.length + i
+      if (kind !== 'bid') return <div className={`bid-notice is-${kind}`} key={key}>
+        {kind === 'fold' ? '你已放弃本件竞拍' : kind === 'unsold' ? '无人出价，本件流拍' :
+          kind === 'sold' ? `落槌！${buyer(name)}以 ${money(price)} 拍得` :
+          `拍卖师 · ${name === auctioneer ? '无人出价' : money(price)}，第${['','一','二','三'][call!]}次！`}
+      </div>
+      const mine = name === 'player'
+      const number = mine ? '08' : '0' + (board.bidders.findIndex(b=>b.name===name)+1)
+      return <div key={key} className={`bid-line${mine ? ' is-mine' : ''}`}>
+        {mine ? <span className="bid-paddle">08</span> : <Portrait name={name}/>}
+        <div><small>{buyer(name)} {number} 号</small><div className="bid-bubble">出价 <b>{money(price)}</b></div></div>
+      </div>
+    })}
+  </>
+}
+
+function LiveAuction(props: LiveProps & HallProps) {
+  const {state,board,session,act,blocked,detail} = props
+  const {lots,index,remaining,folded,step,calls} = session
+  const {cards,leader,currentBid,increment,round,id} = board
+  const lot = lots[index], card = cards[index]
+  const active = lot.status === 'active', leading = leader === 'player'
+  const next = currentBid + increment, finished = board.status !== 'active'
+  const seconds = useAuctionClock(props)
+  const priceLabel = !active ? lot.winner ? `${buyer(lot.winner)} 拍得` : '本件流拍'
+    : !round ? '起拍价' : `${buyer(leader)} 领先`
+  const won = lots.filter(l=>l.winner==='player')
+  const paddle = (type:'AUCTION_BID'|'AUCTION_FOLD') =>
+    act({type,auctionId:id,round,step,id:newId()},'')
+  return <AuctionHall title="星光拍卖会" index={index} label={priceLabel}
+    value={lot.status === 'unsold' ? '—' : money(currentBid)} phase={active ? 'bidding' : 'settled'}
+    stamp={active ? undefined : lot.winner ? '落槌成交' : '流拍'}
+    status={active ? folded ? '本件快进中' : `${calls ? ['','第一次','第二次'][calls] : '落槌倒计时'} · ${seconds} 秒` : finished ? '本场结束' : '下一件即将登场'}
+    caption={<>
+        <div><span><BadgeCheck size={16}/>{index+1} / {cards.length} · {displayName(card.name)}</span>
+          <span>估值 <b>{money(lot.estimate)}</b></span></div>
+        <button onClick={()=>detail(card)}><ScanSearch size={16}/>查看拍品</button>
+    </>}
+    seats={board.bidders.map((b,i) => <span key={b.name} className={b.name === leader ? 'is-leading' : ''} title={`${b.tell} · 剩余预算 ${money(remaining[i])}`}>
+          <Portrait name={b.name}/><span>{b.name}<small>余 {money(remaining[i])}</small></span>
+        </span>)}
+    chat={<BidChat board={board} day={state.day}/>}
+    controls={active ? <div className="bid-compose">
+        <div><span>我的号牌 <b>08</b></span><span>每口加价 <b>{money(increment)}</b></span></div>
+        <button className="bid-leave" disabled={blocked || leading || folded} title="放弃本件并快进到下一件"
+          onClick={()=>paddle('AUCTION_FOLD')}>放弃本件</button>
+        <button className="auction-bid-button" disabled={blocked || leading || folded || state.cash < next || next > 1_000_000}
+          onClick={()=>paddle('AUCTION_BID')}>
+          <Gavel size={18}/>{folded ? '已放弃本件' : leading ? '你暂时领先' : next > 1_000_000 ? '已达上限' :
+            state.cash < next ? '资金不足' : <>举牌出价 <strong>{money(next)}</strong></>}
+        </button>
+      </div> : <div className="bid-result" role="status">
+        <Gavel size={22}/><div><b>{lot.winner ? `${buyer(lot.winner)} 拍得 · ${money(currentBid)}` : '本件流拍'}</b>
+          <span>{finished ? `本场拍得 ${won.length} 件 · 共支付 ${money(won.reduce((sum,l)=>sum+l.price!,0))}` : '即将自动进入下一件'}</span>
+        </div>
+        {!finished && <button onClick={()=>act({type:'AUCTION_NEXT',auctionId:id,step,id:newId()},'')}>下一件</button>}
+      </div>}>
+          {cards.map((item,i) => {
+            const entry = lots[i]
+            if (i === cards.length-1 && i > index) return <div key={item.uid} className="lot-mystery">
+              <div><b>?</b><span>神秘拍品</span></div><small>压轴</small>
+            </div>
+            return <button key={item.uid} onClick={()=>detail(item)} aria-current={i===index}
+              className={`lot-${entry.status}`} aria-label={`查看第 ${i+1} 件拍品 · ${displayName(item.name)}`}>
+              <ConditionCard card={item} eager />
+              <span>{entry.status === 'sold' ? `已成交` : entry.status === 'unsold' ? '流拍' : i === index ? '竞拍中' : `第 ${i+1} 件`}</span>
+            </button>
+          })}
+  </AuctionHall>
 }

@@ -1,0 +1,120 @@
+.title-screen.pixel-world.cartoon-ui {
+  --title-ink:var(--shop-ink);
+  --title-rim:#553b2c;
+  --title-trim:#ba834f;
+}
+.title-screen.cartoon-ui .title-brand p {
+  display:inline-block;
+  padding:6px 16px;
+  color:var(--shop-paper);
+  text-shadow:1px 2px var(--shop-ink);
+  background:var(--shop-green);
+  box-shadow:inset 0 -3px #173e31;
+  clip-path:var(--cut-corners);
+}
+.title-screen.pixel-world .title-menu {
+  padding:28px clamp(20px,2vw,30px) 16px;
+  border:5px solid var(--title-rim);
+  border-radius:0;
+  box-shadow:inset 0 0 0 3px var(--title-trim),inset 0 0 0 5px #f9cc83,0 5px var(--title-rim),7px 10px #40231645;
+  color:var(--shop-ink);
+  background:var(--shop-paper);
+}
+.title-screen.pixel-world .title-menu:not(.title-save-menu) {
+  background:var(--shop-green);
+}
+.title-screen .title-menu .title-menu-hanger {
+  inset:-20px -10px auto;
+  height:25px;
+  border:4px solid var(--title-rim);
+  box-shadow:inset 0 -5px #772d292b,0 4px #37241e48;
+  background:repeating-linear-gradient(90deg,#ca6143 0 24px,#ffeac1 24px 48px);
+}
+.title-screen .title-menu .title-menu-crest { height:43px; margin-bottom:12px }
+.title-screen .title-menu .title-menu-crest i { border-radius:0; box-shadow:2px 3px var(--title-rim) }
+.title-screen .title-menu .title-menu-button:not(.title-quit) {
+  clip-path:var(--cut-corners);
+  border:0;
+  border-radius:0;
+  background:var(--shop-paper);
+  color:var(--shop-ink);
+  box-shadow:inset 0 3px #fff8e5,inset 0 -4px #d7ac72;
+}
+.title-screen .title-menu .title-menu-button.title-primary {
+  background:var(--shop-gold);
+  color:#432c21;
+  box-shadow:inset 0 3px #ffe49c,inset 0 -5px #b87835;
+}
+.title-screen .title-menu .title-menu-button span { font-size:18px; letter-spacing:.05em; min-width:0 }
+.title-screen .title-menu .title-menu-button small {
+  font-size:13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.title-screen .title-menu .title-quit span { font-size:14px }
+.title-screen .title-menu button:focus-visible {
+  outline:3px dashed var(--shop-wood);
+  outline-offset:-6px;
+}
+.title-screen .title-menu .title-quit:focus-visible { outline-color:var(--shop-gold) }
+.title-screen .title-save-menu :is(.title-save-list,.title-import-save)[hidden] { display:none }
+.title-screen .title-save-menu .title-save-heading {
+  padding:5px;
+  color:var(--shop-paper);
+  background:var(--shop-green);
+  clip-path:var(--cut-corners);
+}
+.title-screen .title-save-menu .title-save-heading > :is(button,span) { color:var(--shop-paper) }
+.title-screen .title-save-menu .title-save-heading span { font-size:13px; margin-right:6px }
+.title-screen .title-save-menu .title-save-heading button:focus-visible { outline-color:var(--shop-gold) }
+.title-screen .title-save-menu .title-save-slot {
+  border-radius:0;
+  background:#fffae5;
+  border-color:#bf945b;
+  color:var(--shop-ink);
+}
+.title-screen .title-save-slot.title-empty-slot { min-height:60px; background:transparent; opacity:.75 }
+.title-screen .title-save-menu .save-slot-number { color:#91602e }
+.title-screen .title-save-menu .save-slot-info small { color:#745437; font-size:11px }
+.title-screen .title-save-menu .save-slot-info > span { font-size:12px }
+.title-screen .title-save-menu .title-save-slot:has(.save-slot-load:is(:hover,:focus-visible)) {
+  background:#ffefbd;
+  border-color:var(--shop-wood);
+}
+.title-screen .title-save-menu .save-confirmation h3 {
+  margin:20px 0 8px;
+  overflow-wrap:anywhere;
+  font-size:19px;
+}
+.title-screen .title-save-menu .save-confirmation p { margin:0 0 14px; font-size:15px }
+.title-screen .title-save-menu .save-confirmation > div { display:flex; gap:10px }
+.title-screen .title-save-menu .save-confirmation .title-menu-button {
+  justify-content:center;
+  font-size:15px;
+  background:#ffe3a4;
+}
+.title-screen .title-save-menu .save-confirmation [data-action] {
+  background:var(--shop-green);
+  box-shadow:inset 0 -4px #122e25;
+  color:var(--shop-paper);
+}
+.title-screen .title-save-menu .save-confirmation [data-action=delete] {
+  background:#953f30;
+  box-shadow:inset 0 -4px #642619;
+}
+.title-screen .title-save-menu .save-confirmation [data-action]:focus-visible { outline-color:#ffebbc }
+@media(min-width:1024px) {
+  .title-screen.pixel-world .title-save-menu {
+    left:auto;
+    right:6%;
+    width:clamp(380px,32vw,470px);
+    max-height:calc(100svh - 56px);
+  }
+  .title-screen .title-save-menu .title-save-list { max-height:calc(100svh - 250px); overflow:auto }
+}
+@media(max-height:760px) {
+  .title-screen.pixel-world .title-menu { padding:20px 20px 14px }
+  .title-screen .title-save-menu .title-save-list { gap:7px }
+  .title-screen .title-save-menu .title-save-slot { padding:7px 10px; min-height:76px }
+}

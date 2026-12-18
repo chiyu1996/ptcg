@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { trainerSpriteFor } from '../game/trainer-roster'
 import { TrainerSpriteImage } from './TrainerSpriteImage'
-import './trainer-sprites.css'
+import '../styles/components/trainer-sprites.css'
 
 export function TrainerPortrait({visitorId,spriteId,happy=false}:{visitorId:string;spriteId?:string;happy?:boolean}) {
   const p=trainerSpriteFor(visitorId,spriteId)

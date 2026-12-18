@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { CSSProperties, PointerEvent } from 'react'
-import { ArrowRight } from './PixelIcons'
+import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { PackArt } from './PackArt'
 import { CardBackArtwork } from './CardBackArtwork'
-import type { OpeningSession } from './PackReveal'
+import type { OpeningSession } from '../lib/pack-reveal'
 import { displaySetName } from '../lib/locale'
-import { createTearPath, TEAR_SEGMENTS } from './pack-tear'
+import { createTearPath, TEAR_SEGMENTS } from '../lib/pack-tear'
 
 type Tear = {
   direction: 1 | -1
@@ -55,17 +54,24 @@ const speedLines = Array.from({ length: 32 }, (_, i) => ({
   '--length': `${5 + (i * 17) % 12}vmax`,
 } as CSSProperties))
 
-export function PackOpening({ session, card, extracting, open }: {
-  session: OpeningSession
+type PacketProps = {
   card: OpeningSession['cards'][number]
   extracting: boolean
   open: () => void
-}) {
+  onTear: (progress: number) => void
+}
+
+export function PackOpening({ session, ...props }: PacketProps & { session: OpeningSession }) {
+  const artwork = <PackArt image={session.image} setId={props.card.setId} name={displaySetName(session.name)}/>
+  return <TearablePacket {...props} artwork={artwork}/>
+}
+
+export function TearablePacket({ artwork, card, extracting, open, onTear }: PacketProps & { artwork: ReactNode }) {
   const packet = useRef<HTMLDivElement>(null)
   const tear = useRef<Tear | null>(null)
   const drag = useRef<{
-    id: number; direction: 1 | -1; x: number; y: number; width: number
-    remaining: number; start: number; pull: number
+    id: number; x: number; y: number; width: number
+    position: number; start: number; pull: number
   } | null>(null)
 
   // The open button can finish a partially torn pack, too.
@@ -80,27 +86,29 @@ export function PackOpening({ session, card, extracting, open }: {
     const { left, width } = event.currentTarget.getBoundingClientRect()
     const position = (event.clientX - left) / width
     const current = tear.current
-    const direction = current?.direction ?? (position < .5 ? 1 : -1)
     const start = current?.progress ?? 0
-    const fromEdge = direction === 1 ? position : 1 - position
-    if (Math.abs(fromEdge - start) > .16) return
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = {
-      id: event.pointerId, direction, x: event.clientX, y: event.clientY, width,
-      remaining: Math.max(6, (1 - fromEdge) * width), start, pull: current?.pull ?? 0,
+      id: event.pointerId, x: event.clientX, y: event.clientY, width,
+      position, start, pull: current?.pull ?? 0,
     }
   }
 
   function move(event: PointerEvent<HTMLDivElement>) {
     const grip = drag.current
     if (!grip || event.pointerId !== grip.id || extracting) return
-    const distance = (event.clientX - grip.x) * grip.direction
-    if (!tear.current && distance < 3) return
-    const current = tear.current ??= { direction: grip.direction, progress: 0, pull: 0, path: createTearPath() }
+    const dx = event.clientX - grip.x
+    if (!tear.current && Math.abs(dx) < 3) return
+    // Allow dragging the label or either end without a tiny outward flick opening the pack.
+    const direction = tear.current?.direction ?? (dx > 0 ? 1 : -1)
+    const remaining = direction === 1 ? 1 - grip.position : grip.position
+    if (!tear.current && remaining < .16) return
+    const current = tear.current ??= { direction, progress: 0, pull: 0, path: createTearPath() }
     const pull = Math.max(-1, Math.min(1, grip.pull + (grip.y - event.clientY) / (grip.width * .23)))
-    const position = grip.start + (1 - grip.start) * distance / grip.remaining
+    const position = grip.start + (1 - grip.start) * dx * direction / Math.max(6, remaining * grip.width)
     const next = position >= .97 ? 1 : position
+    if (next > current.progress) onTear(next)
     peel(packet.current!, current, next, pull)
     if (next === 1) {
       release(event)
@@ -112,7 +120,6 @@ export function PackOpening({ session, card, extracting, open }: {
     drag.current = null
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
-  const artwork = <PackArt image={session.image} setId={card.setId} name={displaySetName(session.name)}/>
   return <div className="foil-stage">
     <div className="foil-packet" data-open={extracting} ref={packet}>
       <div className="foil-contents" aria-hidden="true"><i/><CardBackArtwork card={card}/></div>
@@ -124,9 +131,9 @@ export function PackOpening({ session, card, extracting, open }: {
         <div className="foil-shafts">{seamRays.map((style, i) => <i key={i} style={style}/>)}</div>
         <div className="foil-hotspot"/>
       </div>
-      <div className="foil-seam" role="group" aria-label="从卡包上沿任一端沿虚线撕开" onPointerDown={gripSeam}
+      <div className="foil-seam" role="group" aria-label="沿虚线向左或向右撕开卡包" onPointerDown={gripSeam}
         onPointerMove={move} onPointerUp={event => { move(event); release(event) }} onPointerCancel={release} onLostPointerCapture={release}>
-        <i/><span><ArrowRight size={16}/></span><span><ArrowRight size={16}/></span>
+        <i/><span>沿线撕开</span>
       </div>
     </div>
     {extracting && <div className="foil-burst" aria-hidden="true">

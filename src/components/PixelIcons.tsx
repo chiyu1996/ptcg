@@ -8,6 +8,7 @@ function icon(path: string) {
     return <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" {...props}><path d={path} fillRule="evenodd"/></svg>
   }
 }
+export const Calendar = icon('M1 2h3V0h2v2h4V0h2v2h3v13H1zM3 6v7h10V6zM4 7h2v2H4zM7 7h2v2H7zM10 7h2v2h-2zM4 10h2v2H4zM7 10h2v2H7z')
 export const ArrowRight = icon('M8 2h2v2h2v2h2v4h-2v2h-2v2H8v-4H1V6h7V2z')
 export const ArrowLeft = icon('M8 2H6v2H4v2H2v4h2v2h2v2h2v-4h7V6H8V2z')
 export const ArrowUp = icon('M6 1h4v2h2v2h2v2h-4v8H6V7H2V5h2V3h2V1z')

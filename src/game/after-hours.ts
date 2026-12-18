@@ -1,28 +1,79 @@
+import { perfectGrades } from '../data/balance/history.json'
 import {displayName} from '../lib/locale'
+import { blindPool as blindPricing } from '../data/balance/auctions.json'
+import { warehouseOpening } from './story/auction-events'
 import { recordFinance } from './accounting'
-import { levelOf } from './progression'
-import { gradedCardValue } from './valuation'
+import { unlockLevel } from './progression'
+import { cardValue, gradedCardValue, revalueCard } from './valuation'
+import { perfectGradeValue } from './agency-pricing'
 import { PRICING_REVISION } from './market-prices'
 import { cardRarityLabel, classifyPullCard, PULL_TIERS, type PullTierId } from './pull-rates'
-import { activityAvailable, recordNightVisit } from './after-hours-visit'
-import type { AgencyId, BlindPool, BusinessState, Card, CounterCustomer, GameAction, GameState, LedgerEntry, OwnedCard } from './types'
+import { activityAvailable, isNightActivity, nightActivity, nightFinished, recordNightVisit } from './after-hours-visit'
+import { randomStream, seedHash } from './random'
+import type { AgencyId, BlindDraw, BlindPool, BlindRank, BusinessState, Card, CounterCustomer, GameAction, GameState, LedgerEntry, OwnedCard } from './types'
 
 const LEGACY_SIZE = 12
 const GRID_SIZE = 100
-const REGULAR_COPIES = 12
 const REGULAR_TOTAL = 96
-export const BLIND_CENTER = 4
-const REGULAR_AGENCIES: AgencyId[] = ['CCIC', 'PCG', 'CGC', 'PSA']
+export const BLIND_AGENCIES: AgencyId[] = ['CCIC', 'PCG', 'CGC', 'PSA', 'BGS']
+export const BLIND_RANKS = [1,2,3,4,5,6,7] as const
+export const BLIND_QUOTAS: Record<BlindRank,number> = { 1:1, 2:3, 3:6, 4:10, 5:16, 6:24, 7:40 }
+export const BLIND_RETURN_RATE = blindPricing.returnRate
+// Keep the four jackpot slots at the end for reproducible draws and old save validation.
+const slotRanks=BLIND_RANKS.flatMap(rank=>Array<BlindRank>(BLIND_QUOTAS[rank]).fill(rank)).reverse()
+// Old stalls preserve the published prices and tier boundaries until restock.
+const previousMinimums = blindPricing.previousPrices[0]?.rankMinimums??blindPricing.rankMinimums
+const oldFloor = {CCIC:180,PCG:240,CGC:320,PSA:650,BGS:800}
+const oldMultiplier = {CCIC:2,PCG:2.25,CGC:2.5,PSA:3,BGS:4}
+const archivedCurve = (revision?: string) => revision !== PRICING_REVISION && perfectGrades.some(p=>p.pricingRevision===revision)
+const minimumPrize = (agency:AgencyId,revision?:string) => {
+  if (revision === PRICING_REVISION) return perfectGradeValue(1,agency)
+  return archivedCurve(revision) ? perfectGradeValue(1,agency,revision) : oldFloor[agency]
+}
+function rankForValue(agency:AgencyId,value:number,revision?:string,minimums=blindPricing.rankMinimums):BlindRank {
+  if(revision!==PRICING_REVISION && !archivedCurve(revision)){
+    if(value===oldFloor[agency])return 7
+    const index=previousMinimums.findIndex(minimum=>value>=Math.round(minimum*oldMultiplier[agency]))
+    return index<0?6:BLIND_RANKS[index]
+  }
+  const index=minimums.findIndex(minimum=>value>=perfectGradeValue(minimum,agency,revision===PRICING_REVISION?undefined:revision))
+  return index<0?7:BLIND_RANKS[index]
+}
+const agencyForSeed = (seed:number) => BLIND_AGENCIES[seed % BLIND_AGENCIES.length]
 export const BLIND_TIERS = PULL_TIERS.map((tier,index)=>({...tier, returnRate:[1,.9,.8,.7,.65,.6,.5][index]}))
 export const blindTierOf = (pool:BlindPool) => BLIND_TIERS.find(t=>t.id===pool.tier)??BLIND_TIERS[Math.max(...pool.cards.map(c=>PULL_TIERS.findIndex(t=>t.id===classifyPullCard(c).tier)))]
-export const blindPoolPrice = (cards:OwnedCard[],returnRate:number) => Math.max(10,Math.ceil(cards.reduce((sum,c)=>sum+c.value,0)/cards.length/returnRate/10)*10)
+export const blindPoolPrice = (cards:OwnedCard[],returnRate=BLIND_RETURN_RATE,step=blindPricing.priceStep) =>
+  Math.max(10,Math.ceil(cards.reduce((sum,c)=>sum+c.value,0)/cards.length/returnRate/step)*step)
+export const blindReturnRate = (pool:BlindPool) => pool.layout==='agency'?BLIND_RETURN_RATE:blindTierOf(pool).returnRate
 function matchesTier(card:Card,tier:PullTierId) {
   return classifyPullCard(card).tier===tier && BLIND_TIERS.find(t=>t.id===tier)!.codes.split(' / ').includes(cardRarityLabel(card).replace(/档$/,''))
 }
-export const blindPoolOptions = (cards:Card[]) => BLIND_TIERS.filter(t=>cards.some(c=>sourceOK(c)&&matchesTier(c,t.id)))
-export const BLIND_DISMISSAL_RATE = .5
-export const BLIND_DISMISSAL_MINIMUM = 100
-export const blindDismissalFee = (pool: BlindPool) => Math.max(BLIND_DISMISSAL_MINIMUM, Math.round(pool.price * BLIND_DISMISSAL_RATE))
+export const blindAgencyOf = (pool:BlindPool):AgencyId => pool.agency??pool.cards[0].gradingAgency??'PSA'
+export const blindJackpots = (pool:BlindPool) => pool.layout ? pool.cards.slice(REGULAR_TOTAL) : [...pool.cards].sort((a,b)=>b.value-a.value).slice(0,3)
+export function blindRankOf(pool:BlindPool,card:OwnedCard):BlindRank {
+  // The displayed rank follows the validated slot even after a balance change.
+  if(pool.layout==='agency')return slotRanks[pool.cards.findIndex(c=>c.uid===card.uid)]??rankForValue(blindAgencyOf(pool),card.value,card.pricingRevision)
+  return blindJackpots(pool).some(c=>c.uid===card.uid)?2:7
+}
+const jackpotsGone = (pool:BlindPool) => blindJackpots(pool).every(c=>pool.drawn.includes(c.uid))
+export const canRemindBlindRestock = (pool:BlindPool) => !pool.closed && pool.restockRequestedDay===undefined && pool.drawn.length<pool.cards.length && jackpotsGone(pool)
+
+export function blindDrawHistory(pool:BlindPool):BlindDraw[] {
+  const cards=new Map(pool.cards.map(c=>[c.uid,c]))
+  const offset=pool.drawn.length-(pool.drawLog?.length??0)
+  const current=pool.drawn.map((uid,i)=>{
+    const card=cards.get(uid)!,rank=blindRankOf(pool,card)
+    return {...pool.drawLog?.[i-offset],card,rank,jackpot:rank<=2}
+  })
+  const previous=(pool.previousDraws??[]).map((record):BlindDraw=>{
+    if(record.rank!==undefined)return record
+    // A legacy agency UID contains the original slot, even after restock.
+    const slot=record.card.uid.match(/^blind-pool-\d+-(?:CCIC|PCG|CGC|PSA|BGS)-(\d+)$/)
+    const rank=slot&&slotRanks[Number(slot[1])]
+    return {...record,rank:rank&&(rank<=2)===record.jackpot?rank:record.jackpot?2:7}
+  })
+  return [...current.reverse(),...previous].slice(0,GRID_SIZE)
+}
 const clampRoll = (n: number) => Number.isFinite(n) ? Math.max(0, Math.min(.999999, n)) : .5
 const sourceOK = (c: Card) => !!c && ['id', 'localId', 'name', 'setId', 'setName', 'source', 'image'].every(k => typeof c[k as keyof Card] === 'string' && !!c[k as keyof Card]) && ['ja', 'zh-tw'].includes(c.language)
 const guestDone = (guest: CounterCustomer | undefined) => !guest || guest.stage === 'resolved' && (guest.items ?? []).every(item => item.status !== 'pending')
@@ -36,81 +87,106 @@ export function afterHoursOpen(state: GameState): boolean {
 }
 
 const poolDay = (id: string) => {
-  const match=id.match(/^blind-pool-([1-9]\d*)(?:-(common|rare|double|art|super|special|gold))?$/)
+  const match=id.match(/^blind-pool-([1-9]\d*)(?:-(?:common|rare|double|art|super|special|gold|(?:CCIC|PCG|CGC|PSA|BGS)(?:-v1)?))?$/)
   if (!match) return
   const day = Number(match[1])
   return Number.isSafeInteger(day) ? day : undefined
 }
 
-const BLIND_SHOPS = ['星愿盲盒屋', '月光宝藏铺', '森林盲盒亭', '橙光收藏屋', '晴风幸运铺', '海风卡牌屋']
+const BLIND_SHOPS = ['星愿福袋屋', '月光宝藏铺', '森林福袋亭', '橙光收藏屋', '晴风幸运铺', '海风卡牌屋']
 const shopIndexOf = (pool: BlindPool) => pool.shopIndex ?? ((poolDay(pool.id) ?? 1) - 1) % BLIND_SHOPS.length
 export const blindShopName = (pool: BlindPool) => BLIND_SHOPS[shopIndexOf(pool)]
 export const blindOpenedSlots = (pool:BlindPool):number[] => pool.openedSlots??pool.drawn.map((_,index)=>index)
-export function blindPrizeCell(index:number) {
-  if(index>=REGULAR_TOTAL) return BLIND_CENTER
-  const group=Math.floor(index/REGULAR_COPIES)
-  return group>=BLIND_CENTER ? group+1 : group
+
+const needsRestock = (pool:BlindPool,day:number) => {
+  const requested=pool.closed?.day??pool.restockRequestedDay??(pool.drawn.length===pool.cards.length?poolDay(pool.id):undefined)
+  return requested!==undefined && requested<day
 }
 
-/** The source catalog supplies the actual pictures and metadata; all grading is a game simulation. */
-export function prepareBlindPool(state: GameState, pool: Card[], rolls: number[], selected?:PullTierId): BlindPool | undefined {
-  const previous = state.blindPool
-  if (previous && !selected && ((!previous.closed && previous.drawn.length < previous.cards.length) || (previous.closed?.day ?? poolDay(previous.id) ?? state.day) >= state.day)) return
-  if(selected&&(!previous||previous.drawn.length||previous.closed||!PULL_TIERS.some(t=>t.id===selected)))return
-  const tier=blindPoolOptions(pool).find(t=>!selected||t.id===selected)
-  if(!tier)return
-  const sources = pool.filter(c=>sourceOK(c)&&matchesTier(c,tier.id))
-  if (!sources.length) return
-  const day=selected?poolDay(previous!.id)!:state.day,id = `blind-pool-${day}-${tier.id}`
-  const seed=selected?(previous!.seed??day*7919):rolls.reduce((n,r)=>Math.imul(n^Math.floor(clampRoll(r)*0xffffffff),16777619)>>>0,2166136261)
-  const random=(index:number)=>{let n=Math.imul(seed^(index+1)*2654435761,2246822519);n=Math.imul(n^(n>>>13),3266489917);return((n^(n>>>16))>>>0)/0x100000000}
-  const shuffled=sources.map((card,i)=>({card,key:random(i)})).sort((a,b)=>a.key-b.key).map(entry=>entry.card)
-  // Reserve room for four distinct, premium prints before selecting the eight regular groups.
-  // Sparse legacy catalogs can still fall back to separate copies of the same print.
-  const leaders=prizeSources(shuffled,0)
-  const cutoff=leaders.length===4?gradedCardValue(leaders[3],10,'BGS'):Infinity
-  const eligible=shuffled.filter(card=>gradedCardValue(card,10,'PSA')<cutoff)
-  const ordinary=eligible.length?eligible:shuffled
-  const makeCard=(source:Card,agency:AgencyId,i:number):OwnedCard=>({
-      ...source, uid:`${id}-${i}`, acquiredDay:state.day, value:gradedCardValue(source,10,agency), pricingRevision:PRICING_REVISION,
-      grade:10, gradingAgency:agency, gradingRule:'condition-v1', condition:{version:1, defects:[]},
-      authenticity:{counterfeit:false, quality:1, assessment:'genuine'} }
-  )
-  const cards=Array.from({length:REGULAR_TOTAL},(_,i)=>{
-    const group=Math.floor(i/REGULAR_COPIES)
-    return makeCard(ordinary[group%ordinary.length], REGULAR_AGENCIES[group%REGULAR_AGENCIES.length],i)
-  })
-  const ceiling=Math.max(...cards.map(c=>c.value))
-  // The most valuable regular always has a higher BGS 10 quote in the same pool.
-  const jackpot=leaders.filter(c=>gradedCardValue(c,10,'BGS')>ceiling)
-  if(!jackpot.length)return
-  for(let i=0;i<4;i++)cards.push(makeCard(jackpot[i%jackpot.length],'BGS',REGULAR_TOTAL+i))
-  const shopIndex = selected?shopIndexOf(previous!):previous ? (shopIndexOf(previous) + 1) % BLIND_SHOPS.length : (state.day - 1) % BLIND_SHOPS.length
-  return { id, layout:'nine', cards, drawn:[], shopIndex, tier:tier.id,seed,pricingVersion:2,rarityVersion:3,price:blindPoolPrice(cards,tier.returnRate) }
+/** Keep a single active stall. Switching never regenerates a previously visited agency. */
+export function prepareBlindPool(state:GameState, pool:Card[], rolls:number[], selected?:AgencyId):BlindPool|undefined {
+  const current=state.blindPool
+  const agency=selected??(current?blindAgencyOf(current):BLIND_AGENCIES[0])
+  if(!BLIND_AGENCIES.includes(agency))return
+  const previous=current&&agency===blindAgencyOf(current)?current:state.blindPools?.[agency]
+  if(previous?.rankVersion===1&&!needsRestock(previous,state.day))return previous===current?undefined:previous
+
+  // A same-day conversion must never reuse a certificate already issued by an old agency.
+  const id=`blind-pool-${state.day}-${agency}-v1`
+  const seed=seedHash(`${state.randomSeed??rolls.join(',')}:${id}`)
+  const random=randomStream(String(seed))
+  const seen=new Set<string>()
+  const buckets=new Map(BLIND_RANKS.map(rank=>[rank,[] as {card:Card,value:number}[]]))
+  const floor=perfectGradeValue(blindPricing.minimumRawPrice,agency)
+  for(const card of pool){
+    if(!sourceOK(card)||seen.has(card.id))continue
+    const value=gradedCardValue(card,10,agency)
+    if(value<floor)continue
+    seen.add(card.id)
+    buckets.get(rankForValue(agency,value,PRICING_REVISION))!.push({card,value})
+  }
+  // Draw the upper band first. Its actual cheapest slab determines how much
+  // space to leave, so a high roll can admit more cards in the next band.
+  let ceiling=Infinity
+  const bands=[]
+  for(const rank of BLIND_RANKS){
+    const sources=buckets.get(rank)!.filter(p=>p.value<=ceiling)
+    const count=BLIND_QUOTAS[rank]
+    if(sources.length<count)return
+    for(let i=0;i<count;i++){
+      const choice=i+Math.floor(random()*(sources.length-i))
+      const pick=sources[choice]
+      sources[choice]=sources[i]
+      sources[i]=pick
+    }
+    const picks=sources.slice(0,count).sort((a,b)=>b.value-a.value)
+    ceiling=Math.floor(picks[count-1].value*100/(100+blindPricing.rankGapPercent))
+    bands.push(picks)
+  }
+  const cards:OwnedCard[]=[]
+  for(const band of bands.reverse()){
+    for(const {card,value} of band){
+      cards.push({...card,uid:`${id}-${cards.length}`,acquiredDay:state.day,
+        value,pricingRevision:PRICING_REVISION,
+        grade:10,gradingAgency:agency,gradingRule:'condition-v1',condition:{version:1,defects:[]},
+        authenticity:{counterfeit:false,quality:1,assessment:'genuine'}})
+    }
+  }
+  const previousDraws=previous?blindDrawHistory(previous):[]
+  return {id,layout:'agency',rankVersion:1,agency,seed,cards,drawn:[],pricingVersion:2,price:blindPoolPrice(cards),
+    shopIndex:BLIND_AGENCIES.indexOf(agency),...(previousDraws.length?{previousDraws}:{})}
 }
 
-function prizeSources<T extends Card>(cards:T[],ceiling:number){
-  const unique=new Map(cards.map(c=>[c.language+':'+c.id,c]))
-  return [...unique.values()].map(card=>({card,value:gradedCardValue(card,10,'BGS')}))
-    .filter(entry=>entry.value>ceiling).sort((a,b)=>b.value-a.value).slice(0,4).map(entry=>entry.card)
-}
-
-/** Replace only mismatched, unsold prizes. Already collected copies keep their serials and values. */
+/** Upgrade only unsold prizes. Already collected copies keep their serials and values. */
 export function repairBlindTier(pool:BlindPool) {
-  if(pool.layout!=='nine'||!pool.tier||pool.rarityVersion===3||pool.closed)return pool
+  if(pool.layout!=='nine'||!pool.tier||pool.closed||pool.agency)return pool
   const tier=pool.tier
-  const regular=pool.cards.slice(0,REGULAR_TOTAL)
-  if(!regular.every(c=>matchesTier(c,tier)))return pool
-  const prizes=prizeSources(regular,Math.max(...regular.map(c=>c.value)))
-  if(!prizes.length)return pool
-  let replacements=0
-  const cards=pool.cards.map((c,i)=>{
-    if(i<REGULAR_TOTAL||pool.drawn.includes(c.uid)||matchesTier(c,tier))return c
-    const source=prizes[replacements++%prizes.length]
-    return {...source,uid:c.uid,acquiredDay:c.acquiredDay,gradingAgency:'BGS' as const,value:gradedCardValue(source,10,'BGS')}
+  const drawn=new Set(pool.drawn)
+  const mixed=pool.cards.some(c=>c.gradingAgency!==pool.cards[0].gradingAgency)
+  const repairTier=pool.rarityVersion!==3 && pool.cards.slice(0,REGULAR_TOTAL).every(c=>matchesTier(c,tier))
+    && pool.cards.slice(REGULAR_TOTAL).some(c=>!drawn.has(c.uid)&&!matchesTier(c,tier))
+  if(!mixed&&!repairTier)return pool
+  const agency=agencyForSeed(pool.seed??poolDay(pool.id)!*7919)
+  const cards=pool.cards.map(c=>{
+    if(drawn.has(c.uid))return c
+    return {...c,gradingAgency:agency,value:gradedCardValue(c,10,agency),pricingRevision:PRICING_REVISION}
   })
-  if(!replacements)return pool
-  return {...pool,cards,rarityVersion:3 as const,price:blindPoolPrice(cards,blindTierOf(pool).returnRate)}
+  // An old BGS jackpot can lose its edge when regraded at the same agency.
+  const regular=cards.slice(0,REGULAR_TOTAL).filter(c=>!drawn.has(c.uid))
+  const ceiling=Math.max(...regular.map(c=>c.value))
+  const eligible=pool.cards.slice(0,REGULAR_TOTAL).map(card=>({card,value:gradedCardValue(card,10,agency),base:cardValue(card)}))
+    .filter(entry=>entry.value>=ceiling)
+  const candidates=[...new Map(eligible.map(q=>[q.card.language+':'+q.card.id,q])).values()]
+    .sort((a,b)=>b.base-a.base).slice(0,4)
+  let replacements=0
+  for(let i=REGULAR_TOTAL;i<cards.length;i++){
+    const c=cards[i]
+    if(drawn.has(c.uid)||c.value>=ceiling&&(!repairTier||matchesTier(c,tier)))continue
+    const {card,value}=candidates[replacements++%candidates.length]
+    cards[i]={...card,uid:c.uid,acquiredDay:c.acquiredDay,gradingAgency:agency,value,pricingRevision:PRICING_REVISION}
+  }
+  return {...pool,cards,agency,legacyDrawCount:drawn.size,rarityVersion:repairTier?3 as const:pool.rarityVersion,
+    price:blindPoolPrice(cards,blindTierOf(pool).returnRate)}
 }
 
 function matchesPoolTiers(pool: BlindPool, catalog: 'current' | 'pre-index') {
@@ -122,12 +198,16 @@ function matchesPoolTiers(pool: BlindPool, catalog: 'current' | 'pre-index') {
 }
 
 export function validBlindPool(pool: BlindPool, validCard: (card: OwnedCard) => boolean, currentDay?: number): boolean {
-  const nine=pool?.layout==='nine',size=nine?GRID_SIZE:LEGACY_SIZE
+  const nine=pool?.layout==='nine',agency=pool?.layout==='agency',size=nine||agency?GRID_SIZE:LEGACY_SIZE
   if (!pool || typeof pool.id !== 'string' || !poolDay(pool.id) || !Number.isSafeInteger(pool.price) || pool.price < 10 || pool.price > 1_000_000
-    || pool.layout!==undefined&&!nine || !Array.isArray(pool.cards) || pool.cards.length !== size || !Array.isArray(pool.drawn) || pool.drawn.length > size) return false
+    || pool.layout!==undefined&&!nine&&!agency || !Array.isArray(pool.cards) || pool.cards.length !== size || !Array.isArray(pool.drawn) || pool.drawn.length > size) return false
   const createdDay = poolDay(pool.id)!
   if(pool.pricingVersion!==undefined&&pool.pricingVersion!==2||pool.seed!==undefined&&(!Number.isSafeInteger(pool.seed)||pool.seed<0||pool.seed>0xffffffff))return false
   if(nine&&(!pool.tier||pool.openedSlots!==undefined))return false
+  if(pool.rankVersion!==undefined&&(!agency||pool.rankVersion!==1||pool.rarityVersion!==undefined))return false
+  if(agency&&(!pool.agency||!BLIND_AGENCIES.includes(pool.agency)||pool.id!==`blind-pool-${createdDay}-${pool.agency}${pool.rankVersion?'-v1':''}`
+    ||pool.tier!==undefined||pool.openedSlots!==undefined||pool.legacyDrawCount!==undefined||pool.seed===undefined
+    ||pool.pricingVersion!==2||pool.closed?.reason==='dismissed'))return false
   const regular=nine?pool.cards.slice(0,REGULAR_TOTAL):pool.cards
   if(pool.rarityVersion!==undefined && pool.rarityVersion!==2 && pool.rarityVersion!==3)return false
   if(pool.tier!==undefined&&(!BLIND_TIERS.some(t=>t.id===pool.tier)||pool.pricingVersion!==2))return false
@@ -139,19 +219,52 @@ export function validBlindPool(pool: BlindPool, validCard: (card: OwnedCard) => 
     || !['dismissed', 'sold-out'].includes(pool.closed.reason)
     || (pool.closed.reason === 'sold-out' ? pool.drawn.length !== size : pool.drawn.length === size))) return false
   if (!pool.cards.every(c => c && validCard(c) && typeof c.uid === 'string' && !!c.uid && Number.isSafeInteger(c.value) && c.value > 0
-    && c.grade === 10 && (nine ? !!c.gradingAgency&&[...REGULAR_AGENCIES,'BGS'].includes(c.gradingAgency) : c.gradingAgency === 'PSA') && c.gradingRule === 'condition-v1' && c.condition?.version === 1
+    && c.grade === 10 && (nine||agency ? !!c.gradingAgency&&BLIND_AGENCIES.includes(c.gradingAgency) : c.gradingAgency === 'PSA') && c.gradingRule === 'condition-v1' && c.condition?.version === 1
     && Array.isArray(c.condition.defects) && c.condition.defects.length === 0
     && c.authenticity?.counterfeit === false && c.authenticity.assessment === 'genuine')) return false
   // A saved shop must match one whole catalog, even if a later print index filled missing codes.
   if (pool.tier && !matchesPoolTiers(pool, 'current')
     && (pool.rarityVersion !== undefined || !matchesPoolTiers(pool, 'pre-index'))) return false
+  if(agency){
+    if(new Set(pool.cards.map(c=>c.id)).size!==size||pool.cards.some((c,i)=>{
+      if(c.uid!==`${pool.id}-${i}`||c.gradingAgency!==pool.agency)return true
+      const expected=slotRanks[i]
+      if(!pool.rankVersion)return !matchesTier(c,PULL_TIERS[7-expected].id)
+      return c.value<minimumPrize(pool.agency!,c.pricingRevision)
+        ||(expected===slotRanks[i-1]&&pool.cards[i-1].value<c.value)
+    }))return false
+  }else if(pool.agency!==undefined&&(!nine||pool.agency!==agencyForSeed(pool.seed??createdDay*7919)))return false
+  if(pool.legacyDrawCount!==undefined&&(!pool.agency||!Number.isSafeInteger(pool.legacyDrawCount)
+    ||pool.legacyDrawCount<0||pool.legacyDrawCount>pool.drawn.length))return false
   if(nine){
-    const ceiling=Math.max(...regular.map(c=>c.value))
-    if(pool.cards.slice(REGULAR_TOTAL).some(c=>c.value<=ceiling))return false
+    const legacy=new Set(pool.drawn.slice(0,pool.legacyDrawCount??0))
+    if(pool.agency&&pool.cards.some(c=>!legacy.has(c.uid)&&c.gradingAgency!==pool.agency))return false
+    const ceiling=Math.max(...regular.filter(c=>!legacy.has(c.uid)).map(c=>c.value))
+    const allowTies=pool.legacyDrawCount!==undefined||pool.cards.every(c=>c.value===ceiling)
+    if(pool.cards.slice(REGULAR_TOTAL).some(c=>!legacy.has(c.uid)&&(allowTies?c.value<ceiling:c.value<=ceiling)))return false
   }
+  const validDay=(day:number)=>Number.isSafeInteger(day)&&day>=createdDay&&(currentDay===undefined||day<=currentDay)
+  if(pool.restockRequestedDay!==undefined&&(!validDay(pool.restockRequestedDay)||!jackpotsGone(pool)
+    ||pool.closed!==undefined&&pool.closed.day<pool.restockRequestedDay))return false
+  if(pool.drawLog!==undefined&&(!Array.isArray(pool.drawLog)||pool.drawLog.length>pool.drawn.length||
+    !pool.drawLog.every(record=>record&&validDay(record.day)&&Number.isSafeInteger(record.price)&&record.price>0)))return false
+  if(pool.previousDraws!==undefined&&(!agency||!Array.isArray(pool.previousDraws)
+    ||pool.previousDraws.length+pool.drawn.length>GRID_SIZE||!pool.previousDraws.every(record=>record&&typeof record.jackpot==='boolean'
+      &&record.card&&validCard(record.card)&&record.card.grade===10&&typeof record.card.uid==='string'
+      &&(record.rank===undefined?!pool.rankVersion:BLIND_RANKS.includes(record.rank)&&record.jackpot===(record.rank<=2))
+      &&(record.day===undefined||Number.isSafeInteger(record.day)&&record.day>=1&&(
+        record.day<createdDay||record.day===createdDay&&pool.rankVersion===1&&!record.card.uid.includes('-v1-')))
+      &&(record.price===undefined||Number.isSafeInteger(record.price)&&record.price>0))))return false
   const ids = new Set(pool.cards.map(c => c.uid))
-  return ids.size === size && new Set(pool.drawn).size === pool.drawn.length && pool.drawn.every(uid => typeof uid === 'string' && ids.has(uid))
-    && pool.price === (pool.pricingVersion===2?blindPoolPrice(pool.cards,blindTierOf(pool).returnRate):Math.max(100, Math.round(pool.cards.reduce((n, c) => n + c.value, 0) / size * .65)))
+  if(ids.size!==size||new Set(pool.drawn).size!==pool.drawn.length||!pool.drawn.every(uid=>typeof uid==='string'&&ids.has(uid)))return false
+  if(pool.pricingVersion!==2)return pool.price===Math.max(100,Math.round(pool.cards.reduce((n,c)=>n+c.value,0)/size*.65))
+  // One price table must account for the whole saved stall, not just each prize independently.
+  return [blindPricing,...blindPricing.previousPrices].some(prices=>{
+    const rate=agency?prices.returnRate:blindReturnRate(pool)
+    if(pool.price!==blindPoolPrice(pool.cards,rate,prices.priceStep))return false
+    return !pool.rankVersion||pool.cards.every((c,i)=>
+      rankForValue(pool.agency!,c.value,c.pricingRevision,prices.rankMinimums)===slotRanks[i])
+  })
 }
 
 function finish(state: GameState, id: string, entries: Omit<LedgerEntry, 'id' | 'day'>[] = []): GameState {
@@ -160,50 +273,73 @@ function finish(state: GameState, id: string, entries: Omit<LedgerEntry, 'id' | 
 }
 
 export function afterHoursReducer(state: GameState, action: GameAction): GameState | undefined {
-  if (!['PREPARE_BLIND_POOL','SELECT_BLIND_TIER','ENTER_AFTER_HOURS','DRAW_BLIND_BOX','DISMISS_BLIND_SHOP'].includes(action.type)) return undefined
+  if (!['PREPARE_BLIND_POOL','SELECT_BLIND_AGENCY','ENTER_AFTER_HOURS','EXIT_AFTER_HOURS','DRAW_BLIND_BOX','REMIND_BLIND_RESTOCK'].includes(action.type)) return undefined
   if (!('id' in action) || !action.id || state.processed.includes(action.id)) return state
   if(action.type==='ENTER_AFTER_HOURS'){
-    if(!afterHoursOpen(state)||levelOf(state.xp)<2||!['auction','blind'].includes(action.activity)||!activityAvailable(state,action.activity))return state
+    if(!afterHoursOpen(state)||unlockLevel(state)<2||!isNightActivity(action.activity)||!activityAvailable(state,action.activity))return state
     return finish(recordNightVisit(state,action.activity),action.id)
   }
+  if(action.type==='EXIT_AFTER_HOURS'){
+    const activity = nightActivity(state)
+    if(!activity || nightFinished(state))return state
+    return finish({...state,afterHoursVisit:{day:state.day,activity,closed:true}},action.id)
+  }
   if (action.type === 'PREPARE_BLIND_POOL') {
-    const blindPool = prepareBlindPool(state, action.pool, action.rolls)
-    return blindPool ? finish({...state, blindPool}, action.id) : state
+    const blindPool=prepareBlindPool(state,action.pool,action.rolls)
+    let blindPools=state.blindPools
+    for(const agency of BLIND_AGENCIES){
+      const saved=blindPools?.[agency]
+      if(!saved||saved.rankVersion===1&&!needsRestock(saved,state.day))continue
+      const next=prepareBlindPool(state,action.pool,action.rolls,agency)
+      if(next)blindPools={...blindPools,[agency]:next}
+    }
+    if(!blindPool&&blindPools===state.blindPools)return state
+    return finish({...state,blindPool:blindPool??state.blindPool,blindPools},action.id)
   }
   let pool = state.blindPool
-  if (!afterHoursOpen(state) || levelOf(state.xp) < 2 || !activityAvailable(state,'blind') || !pool || !validBlindPool(pool, sourceOK, state.day) || pool.closed) return state
-  if(action.type==='SELECT_BLIND_TIER'){
-    if(action.poolId!==pool.id||pool.tier===action.tier)return state
-    const next=prepareBlindPool(state,action.pool,[],action.tier)
-    return next?finish({...state,blindPool:next},action.id):state
+  if (!afterHoursOpen(state) || unlockLevel(state) < 2 || !activityAvailable(state,'blind') || !pool || !validBlindPool(pool, sourceOK, state.day)) return state
+  if(action.type==='SELECT_BLIND_AGENCY'){
+    if(action.poolId!==pool.id||action.agency===blindAgencyOf(pool))return state
+    const next=prepareBlindPool(state,action.pool,[],action.agency)
+    if(!next||!validBlindPool(next,sourceOK,state.day))return state
+    const blindPools={...state.blindPools,[blindAgencyOf(pool)]:pool}
+    delete blindPools[action.agency]
+    return finish({...recordNightVisit(state,'blind'),blindPool:next,blindPools},action.id)
   }
-  if(action.type!=='DRAW_BLIND_BOX'&&action.type!=='DISMISS_BLIND_SHOP')return state
-  if(pool.pricingVersion!==2)pool={...pool,pricingVersion:2,price:blindPoolPrice(pool.cards,blindTierOf(pool).returnRate)}
+  if(pool.closed||needsRestock(pool,state.day))return state
+  if(action.type==='REMIND_BLIND_RESTOCK'){
+    if(action.poolId!==pool.id||!canRemindBlindRestock(pool))return state
+    return finish({...recordNightVisit(state,'blind'),blindPool:{...pool,restockRequestedDay:state.day}},action.id)
+  }
+  if(action.type!=='DRAW_BLIND_BOX')return state
+  if(pool.pricingVersion!==2)pool={...pool,pricingVersion:2,price:blindPoolPrice(pool.cards,blindReturnRate(pool))}
   const drawn = new Set(pool.drawn), remaining = pool.cards.filter(c => !drawn.has(c.uid))
   if (!remaining.length) return state
-  if (action.type === 'DISMISS_BLIND_SHOP') {
-    const fee = blindDismissalFee(pool)
-    if (action.poolId !== pool.id || state.cash < fee) return state
-    return finish({...recordNightVisit(state,'blind'), cash:state.cash - fee, blindPool:{...pool, closed:{day:state.day, reason:'dismissed'}}}, action.id,
-      [{kind:'dismissal', amount:-fee, text:`盲盒换店费 · 送走${blindShopName(pool)}摊主，放弃 ${remaining.length} 张剩余奖品；第 ${state.day + 1} 天可去新店`}])
-  }
   if (action.expectedDrawCount !== undefined && action.expectedDrawCount !== pool.drawn.length) return state
   if (state.cash < pool.price || !Number.isFinite(action.roll)) return state
-  const openedSlots=blindOpenedSlots(pool)
-  const slot=action.slot??Array.from({length:LEGACY_SIZE},(_,index)=>index).find(index=>!openedSlots.includes(index))!
   if(action.poolId!==undefined&&action.poolId!==pool.id)return state
-  if(pool.layout==='nine'?action.slot!==undefined:!Number.isSafeInteger(slot)||slot<0||slot>=LEGACY_SIZE||openedSlots.includes(slot))return state
+  if(pool.layout&&action.slot!==undefined)return state
+  if(!pool.layout){
+    const opened=blindOpenedSlots(pool)
+    const slot=action.slot??pool.cards.findIndex((_,i)=>!opened.includes(i))
+    if(!Number.isSafeInteger(slot)||slot<0||slot>=LEGACY_SIZE||opened.includes(slot))return state
+    pool={...pool,openedSlots:[...opened,slot]}
+  }
   const card = remaining[Math.floor(clampRoll(action.roll) * remaining.length)]
   if (state.cards.some(c => c.uid === card.uid) || state.listings.some(l => l.card?.uid === card.uid) || state.gradingJobs.some(j => j.card.uid === card.uid)) return state
-  return finish({...recordNightVisit(state,'blind'), cash:state.cash - pool.price, cards:[...state.cards, {...card,acquiredDay:state.day,costBasis:pool.price}], blindPool:{...pool, drawn:[...pool.drawn, card.uid], ...(pool.layout==='nine'?{}:{openedSlots:[...openedSlots,slot]}), ...(remaining.length === 1 ? {closed:{day:state.day, reason:'sold-out' as const}} : {})}}, action.id,
-    [{kind:'purchase', amount:-pool.price, text:`10分盲盒 · 获得 ${displayName(card.name)} · 奖池剩余 ${remaining.length - 1}/${pool.cards.length}`}])
+  const blindPool:BlindPool={...pool,drawn:[...pool.drawn,card.uid],
+    drawLog:[...(pool.drawLog??[]),{day:state.day,price:pool.price}],
+    ...(pool.previousDraws?{previousDraws:pool.previousDraws.slice(0,GRID_SIZE-pool.drawn.length-1)}:{}),
+    ...(remaining.length===1?{closed:{day:state.day,reason:'sold-out'}}:{})}
+  return finish({...recordNightVisit(state,'blind'), cash:state.cash - pool.price,
+    cards:[...state.cards, {...revalueCard(card),acquiredDay:state.day,costBasis:pool.price}],blindPool},action.id,
+    [{kind:'purchase', amount:-pool.price, text:`10分福袋 · 获得 ${displayName(card.name)} · 奖池剩余 ${remaining.length - 1}/${pool.cards.length}`}])
 }
 
 /** Call only for a newly generated business day; old saved auctions retain their original contents. */
 export function normalizeTrueAuction(business: BusinessState): BusinessState {
   const a = business.auction
-  return {...business, auction:{...a, title:`第 ${business.day} 天 · 真品卡牌拍卖`,
-    clue:`${a.cards.length} 张真品卡牌公开展示，品相与参考价可逐张查看。所有卡牌及对手预算开场后固定。`,
+  return {...business, auction:{...a, ...warehouseOpening(business.day,a.cards.length),
     cards:a.cards.map(card => ({...card, authenticity:{counterfeit:false, quality:1, assessment:'genuine'}})),
-    log:['拍卖师：本场为公开真品拍卖，卡牌内容与对手预算不会因刷新改变。']}}
+  }}
 }

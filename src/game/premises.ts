@@ -1,17 +1,18 @@
 import { recordFinance } from './accounting'
 import { ownerOf } from './owner'
-import { levelOf } from './progression'
+import { LEVEL_THRESHOLDS } from './progression'
 import { premisesOf, SHOP_TIERS } from './shop-tiers'
 import type { GameAction, GameState, LedgerEntry } from './types'
 
 export function relocationRequirements(state:GameState) {
   const next=SHOP_TIERS[premisesOf(state).tier]
   if(!next)return []
+  const requiredXp=LEVEL_THRESHOLDS[next.level-1]
   const r=state.reception
   const morning=state.businessOpenedDay!==undefined&&state.businessOpenedDay<state.day&&state.pendingDayReport===undefined&&
     !r?.active&&!r?.retail&&!r?.completed.length&&!r?.retailCompleted?.length
   return [
-    {label:`店铺等级 Lv.${next.level}`,met:levelOf(state.xp)>=next.level},
+    {label:`经营经验 ${state.xp.toLocaleString('zh-CN')} / ${requiredXp.toLocaleString('zh-CN')}`,met:state.xp>=requiredXp},
     {label:`店铺声望 ${next.reputation}`,met:ownerOf(state).reputation>=next.reputation},
     {label:`累计营业额 ¥${next.revenue.toLocaleString('zh-CN')}`,met:state.revenue>=next.revenue},
     {label:'已结清全部欠租',met:!(state.resident?.debt)},
