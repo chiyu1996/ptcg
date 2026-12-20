@@ -47,7 +47,7 @@ dialog.shop-diary[open] { display:grid; grid-template-rows:auto minmax(0,1fr) au
 .diary-nav .diary-return { margin-left:auto; padding:0 10px; font-size:12px; }
 .diary-nav .diary-return:disabled { opacity:.6; box-shadow:none; }
 .diary-weekdays,.diary-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
-.diary-weekdays { text-align:center; padding-block:7px; font-size:12px; font-weight:700; color:#f8f0d0; background:#527260; }
+.diary-weekdays { text-align:center; padding-block:7px; font-size:12px; font-weight:700; color:#f8f0d0; background:#405e4e; }
 .diary-weekdays span:nth-last-child(-n+2) { color:#ffde8e; }
 .diary-grid {
   grid-template-rows:repeat(4,minmax(0,1fr)); gap:1px;
@@ -58,8 +58,8 @@ dialog.shop-diary[open] { display:grid; grid-template-rows:auto minmax(0,1fr) au
   background:var(--diary-paper); color:#374d3e; font:700 19px/1.1 Consolas,monospace;
   container-type:inline-size;
 }
-.diary-day:nth-child(7n) b { color:#a9583b; }
-.diary-day[data-past=true] { background:#eee5cc; color:#887e66; }
+.diary-day:nth-child(7n) b { color:#8d4028; }
+.diary-day[data-past=true] { background:#eee5cc; color:#635c49; }
 .diary-day > span { display:flex; align-items:center; justify-content:center; gap:2px; height:15px; }
 .diary-day[aria-current]::after {
   content:''; position:absolute; top:0; right:5px; width:8px; height:13px;

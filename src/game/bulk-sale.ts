@@ -1,3 +1,4 @@
+import { crackedValue, forgeDetectionMultiplier } from './commission-rates'
 import { bulk } from '../data/balance/trading.json'
 import { marketValue } from './business'
 import { printKey } from './collectors'
@@ -20,9 +21,9 @@ export function bulkQuote(s:GameState,limit:number,cards:OwnedCard[],includeUnch
   const available=Math.max(0,budget-(s.dailyBulkSales?.revenue??0))
   const inventory=new Set(s.cards.map(c=>c.uid))
   const candidates=Number.isSafeInteger(limit)&&limit>0&&limit<=1_000_000 ? cards.flatMap(card=>{
-    if(!inventory.has(card.uid)||card.grade!==undefined || card.authenticity?.assessment==='counterfeit')return []
+    if(!inventory.has(card.uid)||card.fakeSlab||card.grade!==undefined || card.authenticity?.assessment==='counterfeit')return []
     if(!includeUnchecked&&card.authenticity?.assessment!=='genuine')return []
-    const market=marketValue(card,s)
+    const market=marketValue({...card,value:crackedValue(card)},s)
     return market<limit?[{card,market,price:Math.max(bulk.minPrice,Math.floor(market*bulk.rate))}]:[]
   }):[]
   const kept=new Map<string,OwnedCard>()
@@ -54,7 +55,7 @@ export function sellBulk(s:GameState,limit:number,uids:string[],includeUnchecked
   for(const {card,price} of quote.rows){
     const auth=card.authenticity
     if(auth?.counterfeit&&!auth.certified){
-      const chance=customerDetectionChance({id:'bulk',kind:'buy',customer:0,insight:3,scrutiny:0},auth.quality)
+      const chance=customerDetectionChance({id:'bulk',kind:'buy',customer:0,insight:3,scrutiny:0},auth.quality)*forgeDetectionMultiplier(card)
       if(gameRandom(s,'bulk:'+s.day+':'+card.uid)()<chance){caught.add(card.uid);continue}
       passed++
     }

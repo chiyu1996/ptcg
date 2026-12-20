@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { trainerSpriteFor } from '../game/trainer-roster'
 
-/** Crop transparent padding; portrait and thumbnail always share the same local sprite. */
-export function TrainerSpriteImage({visitorId,spriteId,className,framing='full'}:{visitorId:string;spriteId?:string;className?:string;framing?:'full'|'bust'}) {
+/** Guests have pre-cropped art. Legacy full-body NPC sprites still need a viewport. */
+export function TrainerSpriteImage({visitorId,spriteId,className,framing='full'}:{visitorId:string;spriteId?:string;className?:string;framing?:'full'|'bust'|'avatar'}) {
   const original=trainerSpriteFor(visitorId,spriteId)
   const [failed,setFailed]=useState<string[]>([])
   const sprite=failed.includes(original.id)?trainerSpriteFor(visitorId,'rowan'):original
+  if('avatarSrc' in sprite)return <img className={className?'guest-portrait '+className:'guest-portrait'}
+    src={framing==='avatar'?sprite.avatarSrc:sprite.src} alt="" draggable={false}
+    data-trainer-sprite={sprite.id} data-framing={framing} onError={()=>setFailed(ids=>ids.concat(sprite.id))}/>
   const [x,y,w,h]=sprite.bounds
   const visibleHeight=framing==='bust'?Math.round(h*.62):h
   return <svg viewBox={`${x} ${y} ${w} ${visibleHeight}`} className={className} aria-hidden="true" data-trainer-sprite={original.id} data-framing={framing} preserveAspectRatio="xMidYMax meet">

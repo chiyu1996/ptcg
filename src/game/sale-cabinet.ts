@@ -3,10 +3,10 @@ import { shopTier } from './shop-tiers'
 import type { GameState, Listing } from './types'
 
 // Old saves do not carry consent. Never use the hidden authenticity result to pause an unexamined card.
-export const isSalePaused = (listing:Listing) => listing.card?.authenticity?.assessment==='counterfeit'
+export const isSalePaused = (listing:Listing) => (listing.card?.slabExposed||listing.card?.authenticity?.assessment==='counterfeit')
   && (!!listing.consignment || listing.counterfeitRiskAccepted!==true)
 
-export const cabinetItems = (listings:Listing[]) => listings.filter(l=>l.quantity>0).map(l=>({id:l.id,graded:!!l.card?.grade}))
+export const cabinetItems = (listings:Listing[]) => listings.filter(l=>l.quantity>0).map(l=>({id:l.id,graded:!!(l.card?.fakeSlab||l.card?.grade)}))
 
 export function usedCabinetCells(listings:Listing[]) {
   return cabinetItems(listings).reduce((total,item)=>{

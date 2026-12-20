@@ -1,5 +1,4 @@
 import { featureUnlocked } from './unlocks'
-import { staffOf, STAFF_ROLES } from './staff'
 import { ownerOf } from './owner'
 import type { GameState } from './types'
 import { weeklySchedule } from './weekly-auction'
@@ -12,8 +11,6 @@ export function dailyBriefing(state:GameState) {
   const pickups=state.pickup?.day===state.day?1:0
   const r=state.reception
   const guests=r?.day===state.day?[...r.queue,...r.completed,...(r.active?[r.active]:[]),...(r.retailQueue??[]),...(r.retailCompleted??[]),...(r.retail?[r.retail]:[])]:[]
-  const staff=staffOf(state).members.map(member=>({...member,label:STAFF_ROLES.find(role=>role.role===member.role)!.label,working:member.paidDay===state.day}))
-  const dayEntries=state.finance?.days.find(day=>day.day===state.day)?.entries??state.ledger.filter(entry=>entry.day===state.day)
   const industry=industryStory(state)
   return {
     ready:r?.day===state.day&&state.business?.day===state.day,
@@ -22,7 +19,6 @@ export function dailyBriefing(state:GameState) {
     guests:guests.length+pickups, buyers:guests.filter(guest=>guest.kind==='buy').length+pickups,
     sellers:guests.filter(guest=>guest.kind==='sell').length, consignors:guests.filter(guest=>guest.kind==='consign').length,
     events:(state.business?.events??[]).filter(event=>event.startDay<=state.day&&event.endDay>=state.day&&(event.target.kind!=='graded'||featureUnlocked(state,'grading'))),
-    staff, wages:dayEntries.filter(entry=>entry.kind==='rest'&&/工资/.test(entry.text)).reduce((sum,entry)=>sum-entry.amount,0),
     reputation:ownerOf(state).reputation,
     stamina:ownerOf(state).stamina,
     debt:state.resident?.debt??0,

@@ -6,6 +6,7 @@ import { gameRandom } from './random'
 import { RAW_CARD_AGENCY, scoring } from './scoring'
 
 export function judgeCard(s:GameState,g:QueuedCustomer,c:OwnedCard){
+  if(c.fakeSlab)return {score:c.fakeSlab.grade,factor:1}
   if(c.grade!==undefined)return {score:c.grade,factor:1}
   const condition=conditionOf(c)
   if(!s.randomSeed||!g.taste)return {score:scoreAtAgency(condition,RAW_CARD_AGENCY),factor:1}

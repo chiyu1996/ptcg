@@ -35,16 +35,14 @@ function counterOffer(kind: Kind, offer: number, excessive: boolean) {
 }
 
 interface Sale {
-  automatic: boolean
   premium: number
   settlement?: ReturnType<typeof consignmentSettlement>
   counterfeit?: boolean
 }
 
-function sold({ automatic, premium, settlement, counterfeit }: Sale) {
+function sold({ premium, settlement, counterfeit }: Sale) {
   const deal = lines.deal
   return formatStory(deal.sold, {
-    cashier: automatic ? deal.cashier : '',
     premium: premium ? formatStory(deal.premium, { premium }) : '',
     settlement: settlement ? formatStory(deal.settlement, {
       spread: settlement.spread, commission: settlement.commission, income: settlement.shopIncome,

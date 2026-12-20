@@ -96,7 +96,7 @@
 .counter-grid-item .display-price small { font-size: 8px; }
 .pixel-world.cartoon-ui .counter-grid-item[data-paused=true] .display-price { background:#953931; color:#fff5d8; }
 .cabinet-slot[data-paused=true] .cabinet-caption strong, .cabinet-slot[data-paused=true] .cabinet-actions .text-button { color:#94342b; }
-.pixel-world.cartoon-ui .sale-cabinet .display-empty { position: absolute; inset: 0; width: 100%; margin: auto; border: 0; background: none; color: #e9e5bb; font-size: 14px; }
+.pixel-world.cartoon-ui .sale-cabinet .display-empty { position: absolute; inset: 0; width: 100%; margin: auto; border: 0; background: none; color: #fff9dc; font-size: 14px; }
 @media (max-height: 800px) {
   .pixel-world.cartoon-ui .counter-scene .customer-speech { padding: 15px 16px 10px; }
   .pixel-world.cartoon-ui .counter-scene .customer-speech .counter-dialogue { font-size: 14px; }

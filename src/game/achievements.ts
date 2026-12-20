@@ -43,29 +43,34 @@ export function recordSale(s:GameState,price:number,card?:OwnedCard){
   return update(s,a=>{
     a.turnover+=price
     a.bestSale=Math.max(price,a.bestSale)
-    if(card?.authenticity?.counterfeit&&!card.authenticity.certified)a.passed++
+    if(card?.fakeSlab||card?.authenticity?.counterfeit&&!card.authenticity.certified)a.passed++
   })
 }
 export function recordMilestones(before:GameState,next:GameState,type:string){
-  if(type==='FORGE_CARD')return update(next,a=>a.forged++)
-  if(type==='NEXT_DAY'&&before.gradingJobs.some(j=>!j.balanceDue&&j.dueDay<=next.day))return update(next,a=>{
-    for(const job of before.gradingJobs.filter(j=>!j.balanceDue&&j.dueDay<=next.day)){
-      if(job.card.authenticity?.counterfeit)a[job.rejected?'agencyCaught':'agencyPassed']++
-      if(!job.rejected)a.graded++
-      a.streak=!job.rejected&&job.grade===10?a.streak+1:0
-      a.bestStreak=Math.max(a.streak,a.bestStreak)
-    }
-  })
+  if(type==='NEXT_DAY'&&next.day>before.day){
+    // A replica label counts as workshop work only. Only real agency returns affect grade streaks.
+    const forged=before.commissions?.jobs.filter(j=>j.dueDay<=next.day&&(j.kind==='disguise'||j.kind==='fakeSlab')).length??0
+    const grades=before.gradingJobs.filter(j=>!j.balanceDue&&j.dueDay<=next.day)
+    if(!forged&&!grades.length)return next
+    return update(next,a=>{
+      a.forged+=forged
+      for(const job of grades){
+        if(job.card.authenticity?.counterfeit)a[job.rejected?'agencyCaught':'agencyPassed']++
+        if(!job.rejected)a.graded++
+        a.streak=!job.rejected&&job.grade===10?a.streak+1:0
+        a.bestStreak=Math.max(a.streak,a.bestStreak)
+      }
+    })
+  }
   if(type==='ADVANCE_WEEKLY_AUCTION'){
     const sold=next.weeklyAuction?.lots.find((l,i)=>l.status==='sold'&&before.weeklyAuction?.lots[i].status!=='sold')
     if(sold?.gross)return recordSale(next,sold.gross,sold.card)
   }
-  const lane=type==='RETAIL_TICK'?'retail':'active'
-  if(next.reception?.[lane]?.result==='exposed'&&before.reception?.[lane]?.stage==='negotiating')return update(next,a=>a.caught++)
+  if(next.reception?.active?.result==='exposed'&&before.reception?.active?.stage==='negotiating')return update(next,a=>a.caught++)
   const sale=next.customerVisits?.at(-1)
   if(sale?.purchased&&(next.customerVisits?.length??0)>(before.customerVisits?.length??0)){
     const listing=before.listings.find(l=>l.id===sale.listingId)
-    if(listing?.card)return recordSale(next,type==='CUSTOMER_VISIT'?listing.price:next.reception?.[lane]?.offer??sale.amount,listing.card)
+    if(listing?.card)return recordSale(next,type==='CUSTOMER_VISIT'?listing.price:next.reception?.active?.offer??sale.amount,listing.card)
   }
   return next
 }

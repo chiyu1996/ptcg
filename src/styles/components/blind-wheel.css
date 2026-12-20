@@ -151,7 +151,7 @@
   min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:.8cqh; padding:0; background:transparent; color:var(--cream);
 }
-.bag-crank strong { font-size:clamp(12px,2.3cqh,17px); letter-spacing:.13em; text-shadow:1px 2px #952628; }
+.bag-crank strong { font-size:clamp(12px,2.3cqh,17px); letter-spacing:.13em; background:#812424; padding-inline:.45em; text-shadow:1px 1px #5d1a18; }
 .crank-rim {
   position:relative; height:calc(100% - 4cqh); aspect-ratio:1; max-width:90%; border-radius:50%;
   background:radial-gradient(circle,#942825 52%,#6d2524 53% 55%,#eaa962 56% 58%,#ffe4a3 59% 67%,var(--ink) 68%);

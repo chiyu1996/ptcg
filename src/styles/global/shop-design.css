@@ -1,6 +1,10 @@
 /* Shared shop materials. Room artwork and trim still follow the player's building. */
 :root {
   --shop-ink:#263f38;
+  --shop-muted-ink:#515f46;
+  --shop-brown-ink:#684f31;
+  --shop-inactive-ink:#514c40;
+  --shop-inactive-paper:#e4dbc2;
   --shop-paper:#fff1cc;
   --shop-gold:#edbc65;
   --shop-green:#265945;
@@ -78,6 +82,24 @@
   outline:3px solid #ffae45; outline-offset:-4px;
 }
 .pixel-world.cartoon-ui dialog :is(input,select):focus-visible {outline-offset:1px}
+/* Keep the label opaque even over wood and illustrated backdrops. */
+.pixel-world.cartoon-ui :is(
+  .button, .text-button, .game-button, .journey-move, .number-input button,
+  .workshop-page nav button, .pack-desk-tools button, .book-pager button,
+  .trade-inspection-tools button, .handwritten-input button, .counterfeit-confront,
+  .counterfeit-report, .basket-accept, .dismiss-basket, .certificate-lookup button,
+  .night-action, .bid-compose button, .bag-controls button, .day-ticket button,
+  .counter-quote-tools > button, .diary-nav button, .statistics-period-nav button,
+  .calendar-navigation button, .title-menu-button, .title-import-save, .save-slot-load
+):disabled {
+  opacity:1;
+  color:var(--shop-inactive-ink);
+  background:var(--shop-inactive-paper);
+  border-color:#aa9d80;
+  box-shadow:none;
+  cursor:not-allowed;
+}
+.pixel-world.cartoon-ui .revenue-day:disabled {opacity:1;border-style:dashed}
 .pixel-world.cartoon-ui .toast[popover] {
   inset:auto auto 9px 50%; transform:translateX(-50%); margin:0; padding:5px 12px;
   max-width:min(560px,88vw); border-radius:0; background:var(--shop-ink); color:var(--shop-paper);
@@ -225,7 +247,8 @@
 .pixel-world .journey-heading small {color:#edce93;font-size:12px}
 .pixel-world .journey-lease {background-image:var(--shop-lines)}
 .pixel-world .journey-arrived>span {display:inline-block}
-.pixel-world .night-market .night-activity-logo:disabled {opacity:.74}
+.pixel-world .night-market .night-activity-logo:disabled {opacity:1}
+.pixel-world .night-market .night-activity-logo:disabled img {opacity:.68}
 .pixel-world .night-market .night-activity-logo:enabled:hover {filter:brightness(1.16)}
 @media(prefers-reduced-motion:no-preference) {
   .pixel-world .journey-preview,.pixel-world .diary-page,.pixel-world .statistics-balance strong {animation:shop-enter var(--shop-open) ease-out}

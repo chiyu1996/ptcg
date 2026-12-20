@@ -2,7 +2,8 @@
   position:absolute; inset:0 0 auto; width:100%; height:calc(100% - var(--window-bottom) + 12px);
   object-fit:fill; image-rendering:pixelated; filter:none; pointer-events:none;
 }
-.pixel-world .journey-preview .counter-painting {width:100%;height:100%;object-fit:fill;image-rendering:pixelated;filter:none}
+.pixel-world .journey-preview {width:100%;aspect-ratio:3/1;min-height:0;max-height:100%;align-self:center;background:var(--shop-frame)}
+.pixel-world .journey-preview .counter-painting {width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:none}
 .game-shell.pixel-world .counter-scene .settlement-tray {background-color:var(--counter-wood,#917052);border-color:var(--counter-edge,#654d40)}
 .game-shell[data-premises-tier="2"] {--counter-wood:#ac6950;--counter-edge:#75493e}
 .game-shell[data-premises-tier="3"] {--counter-wood:#749691;--counter-edge:#426764}

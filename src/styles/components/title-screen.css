@@ -1,7 +1,7 @@
 .title-screen{--title-ink:#3e514d;position:relative;isolation:isolate;width:100%;height:100svh;min-width:1024px;min-height:640px;overflow:hidden;background:#a3d9d9;color:var(--title-ink);font-family:var(--font-game,"Microsoft YaHei",sans-serif)}
 .title-world{position:absolute;inset:0;width:100%;height:100%;z-index:-3;image-rendering:pixelated}
 .title-screen:after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(90deg,#fff4c018,transparent 60%,#355a6830)}
-.title-brand{position:absolute;left:9%;top:8%;transform:rotate(-2deg);color:#fff2ce;text-shadow:3px 0 #435951,-3px 0 #435951,0 3px #435951,0 -3px #435951,5px 6px #435951}
+.title-brand{position:absolute;left:9%;top:8%;transform:rotate(-2deg);color:#fff2ce;text-shadow:3px 0 var(--shop-ink),-3px 0 var(--shop-ink),0 3px var(--shop-ink),0 -3px var(--shop-ink),5px 6px var(--shop-ink)}
 
 .title-brand h1{margin:8px 0 14px;font-size:clamp(40px,5.2vw,84px);line-height:1.16;letter-spacing:.08em;font-weight:900}
 .title-brand .title-wordmark { display:inline-block; width:3.75em; height:auto; vertical-align:-.15em; }

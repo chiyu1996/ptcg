@@ -29,7 +29,7 @@ async function run({page, shot, wait}) {
       })
       const state = {...createGame(), day, cash, xp, revenue, listings, trainerCursor:tier * 2,
         supply:{introduced:true,ordered:0,orders:[]},
-        cards:tier === 7 ? [slab] : [], appraisalLessonDay:1, randomSeed:'montage-' + day,
+        cards:tier === 7 ? [slab] : [], randomSeed:'montage-' + day,
         premises:{tier, movedDay:day-1, ...(tier === 7 ? {completedDay:day-1} : {})},
         resident:{lastRentDay:Math.floor(day / 7) * 7, debt:0, introducedLevel:tier, visits:[]}}
       const name = '预告片拍摄'

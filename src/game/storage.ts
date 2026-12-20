@@ -16,7 +16,9 @@ import { retireMerchandise } from './retire-merchandise'
 import { newOwner, validOwner } from './owner'
 import { refreshShoppingReception, validReception } from './reception'
 import { packProgressionOf, validPackProgression } from './pack-catalog'
-import { validStaff } from './staff'
+import { validStaff, validShelfAutomation } from './staff'
+import { validCommissions } from './commissions'
+import { confirmOwnedCard, knownFraud, displayGrade } from './authenticity'
 import { BLIND_AGENCIES, blindAgencyOf, repairBlindTier, validBlindPool } from './after-hours'
 import { assignTrainerRoster, TRAINER_SPRITES } from './trainer-roster'
 import { repriceSave } from './reprice-save'
@@ -74,6 +76,9 @@ export function validateSave(value: unknown): value is GameState {
   // An exited visit leaves only NEXT_DAY, which requires a closed shop and no overdue pickup.
   if(visit?.closed && visit.day===s.day && (s.businessClosedDay!==s.day || (s.pickup && s.pickup.day<=s.day)))return false
   const validCard = (c: GameState['cards'][number]) => !!c && typeof c.uid === 'string' && typeof c.name === 'string' && typeof c.image === 'string' && typeof c.id === 'string' && typeof c.localId === 'string' && typeof c.setId === 'string' && ['ja', 'zh-tw'].includes(c.language) && nonNegative(c.value) && (c.grade===undefined||Number.isFinite(c.grade)&&c.grade>=1&&c.grade<=10) && (c.condition === undefined || isCardCondition(c.condition)) && (c.gradingRule === undefined || c.gradingRule === 'condition-v1') && validCardBusiness(c) && (c.costBasis===undefined||validCost(c.costBasis))
+  if(!validCommissions(s,validCard))return false
+  if(s.shelves!==undefined&&!validShelfAutomation(s.shelves))return false
+  if(s.shelfThreshold!==undefined&&(!Number.isSafeInteger(s.shelfThreshold)||s.shelfThreshold<1||s.shelfThreshold>1_000_000))return false
   if (s.business!==undefined&&!validBusinessState(s.business,validCard))return false
   if(s.weeklyAuction!==undefined&&!validWeeklyAuction(s.weeklyAuction,s.day,validCard))return false
   if (s.packProgression !== undefined && !validPackProgression(s.packProgression)) return false
@@ -97,11 +102,11 @@ export function validateSave(value: unknown): value is GameState {
     const lot=auction.session?.lots[i]
     return !lot||lot.status==='active'||lot.status==='queued'
   }):[]
-  const activeCards=[...s.cards,...s.listings.flatMap(l=>l?.card?[l.card]:[]),...s.gradingJobs.flatMap(j=>j?.card?[j.card]:[]),...(s.business?.offers??[]).flatMap(o=>o.status==='open'?[o.card]:[]),...pendingLots,...(s.blindPool?.cards??[]).filter(c=>!s.blindPool!.drawn.includes(c.uid)),...(s.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[])]
+  const activeCards=[...s.cards,...(s.commissions?.jobs.map(j=>j.card)??[]),...s.listings.flatMap(l=>l?.card?[l.card]:[]),...s.gradingJobs.flatMap(j=>j?.card?[j.card]:[]),...(s.business?.offers??[]).flatMap(o=>o.status==='open'?[o.card]:[]),...pendingLots,...(s.blindPool?.cards??[]).filter(c=>!s.blindPool!.drawn.includes(c.uid)),...(s.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[])]
   for(const pool of Object.values(s.blindPools??{}))activeCards.push(...pool.cards.filter(c=>!pool.drawn.includes(c.uid)))
   if(s.pickup!==undefined){
     const o=s.pickup
-    if(!o||!validCard(o.card)||o.card.grade!==undefined||o.card.authenticity?.assessment!=='genuine'||o.card.authenticity.counterfeit||
+    if(!o||!validCard(o.card)||displayGrade(o.card)!==undefined||o.card.authenticity?.assessment!=='genuine'||o.card.authenticity.counterfeit||
       !Number.isInteger(o.customer)||!CUSTOMERS[o.customer]||!Number.isSafeInteger(o.price)||o.price<1||o.price>1_000_000||
       o.day!==((s.businessOpenedDay??s.day)===s.day?s.day+1:s.day))return false
     activeCards.push(o.card)
@@ -116,9 +121,9 @@ export function validateSave(value: unknown): value is GameState {
   }
   const stocks = Object.values(s.stock)
   if (s.listings.some(l => l?.priceMode !== undefined &&
-    (l.kind !== 'card' || !l.card?.grade || l.consignment || !['auto','manual'].includes(l.priceMode)))) return false
+    (l.kind !== 'card' || !l.card || !displayGrade(l.card) || l.consignment || !['auto','manual'].includes(l.priceMode)))) return false
   if([...stocks,...s.listings].some(p=>p?.unitCost!==undefined&&!validCost(p.unitCost)))return false
-  if(s.listings.some(l=>l?.counterfeitRiskAccepted!==undefined&&(l.counterfeitRiskAccepted!==true||l.consignment||l.kind!=='card'||l.card?.authenticity?.assessment!=='counterfeit')))return false
+  if(s.listings.some(l=>l?.counterfeitRiskAccepted!==undefined&&(l.counterfeitRiskAccepted!==true||l.consignment||l.kind!=='card'||(!l.card||!knownFraud(l.card)))))return false
   if (s.customerVisits !== undefined && (!Array.isArray(s.customerVisits) || s.customerVisits.length > 1000 || new Set(s.customerVisits.map(v => v?.id)).size !== s.customerVisits.length || !s.customerVisits.every(v => v && typeof v.id === 'string' && typeof v.listingId === 'string' && typeof v.name === 'string' && Number.isInteger(v.customer) && !!CUSTOMERS[v.customer] && typeof v.purchased === 'boolean' && nonNegative(v.amount) && (v.purchased || v.amount === 0) && Number.isSafeInteger(v.limit) && v.limit > 0 && v.limit <= 2 + LEVEL_THRESHOLDS.length * 2))) return false
   return stocks.every(p => p && typeof p.id === 'string' && typeof p.name === 'string' && ['pack', 'sleeves', 'box', 'mat'].includes(p.kind) && Number.isSafeInteger(p.quantity) && p.quantity >= 0 && (p.freePacks===undefined||Number.isSafeInteger(p.freePacks)&&p.freePacks>=0&&p.freePacks<=p.quantity) && nonNegative(p.cost) && nonNegative(p.basePrice)) &&
     s.cards.every(validCard) && s.listings.every(l => l && typeof l.id === 'string' && typeof l.name === 'string' && Number.isSafeInteger(l.quantity) && l.quantity > 0 && nonNegative(l.price) && nonNegative(l.basePrice) && (!l.consignment||l.kind==='card'&&l.quantity===1&&typeof l.consignment.owner==='string'&&validCommission(l.consignment.commission)&&Number.isSafeInteger(l.consignment.expiresDay)&&l.consignment.expiresDay>=1&&(l.consignment.agreedPrice===undefined||Number.isSafeInteger(l.consignment.agreedPrice)&&l.consignment.agreedPrice>=1&&l.consignment.agreedPrice<=1_000_000&&l.price>=l.consignment.agreedPrice)) && (l.kind === 'product' ? !!s.stock[l.productId!] : l.kind === 'card' && validCard(l.card!))) &&
@@ -128,10 +133,34 @@ export function validateSave(value: unknown): value is GameState {
     s.processed.every(id => typeof id === 'string')
 }
 
+// Transfer unfinished legacy cashier baskets without charging wages or settling a second time.
+function retireEmployees(state:GameState):GameState {
+  const {staff,appraisalLessonDay: _lesson,...shop}=state
+  if(shop.owner){
+    const {appraisalXp,repairXp,forgeryXp,craftDay,...owner}=shop.owner
+    shop.owner=owner
+  }
+  const r=shop.reception
+  if(r&&(r.retail||r.retailQueue?.length||r.retailCompleted?.length)){
+    const {retail,retailQueue=[],retailCompleted=[],...desk}=r
+    const pending=retail&&(retail.stage!=='resolved'||retail.items?.some(i=>i.status==='pending'))
+    const held=pending?[{...retail,basketReady:true,autoHandled:false}]:[]
+    shop.reception={...desk,queue:[...held,...desk.queue,...retailQueue],
+      completed:[...desk.completed,...retailCompleted,...(retail&&!pending?[retail]:[])]}
+  }
+  if(shop.resident)shop.resident={...shop.resident,visits:shop.resident.visits.filter(v=>v.kind!=='appraisal')}
+  if(staff){
+    shop.shelfThreshold??=staff.highPriceThreshold
+    shop.shelves??=staff.shelves
+  }
+  return shop
+}
+
 function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
-      parsed = migrateWeeklyAuction(parsed)
+      parsed = retireEmployees(migrateWeeklyAuction(parsed))
       let migrated = false
       const restore = (card: OwnedCard): OwnedCard => {
+        card=confirmOwnedCard(card)
         if (card.condition) return card
         migrated = true
         return { ...card, condition: conditionOf(card) }
@@ -148,7 +177,7 @@ function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
       }
       const retired=retireMerchandise(registerPrints(state,[
         ...state.cards,...state.listings.flatMap(l=>l.card&&!l.consignment?[l.card]:[]),
-        ...state.gradingJobs.map(j=>j.card),...(state.pickup?[state.pickup.card]:[]),
+        ...(state.commissions?.jobs.map(j=>j.card)??[]),...state.gradingJobs.map(j=>j.card),...(state.pickup?[state.pickup.card]:[]),
         ...(state.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[])
       ]))
       const packs=repricePackStock(retired)

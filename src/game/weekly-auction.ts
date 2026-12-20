@@ -60,7 +60,7 @@ export function matchesWeeklyTheme(card:OwnedCard,week:number,legacy=false) {
 }
 export function weeklyCardEligible(card:OwnedCard,week:number,legacy=false) {
   const genuine=card.authenticity?.assessment==='genuine'&&(!card.authenticity.counterfeit||card.authenticity.certified)
-  return !!genuine&&matchesWeeklyTheme(card,week,legacy)
+  return !card.fakeSlab&&!!genuine&&matchesWeeklyTheme(card,week,legacy)
 }
 export const heldWeeklyCards=(state:GameState)=>state.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[]
 /** Old pre-registrations may be for a different day and theme. Return those

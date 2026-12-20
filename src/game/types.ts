@@ -45,7 +45,15 @@ export interface Product {
   setId?: string
 }
 export interface Stock extends Product { freePacks?: number; quantity: number; unitCost?: number }
+export type CommissionTier = 'normal'|'pro'|'master'
+export type CommissionKind = 'repair'|'crack'|'crackRepair'|'disguise'|'fakeSlab'
+export interface FakeSlab {originalTier?:CommissionTier;agency:AgencyId; grade:number; serial:string}
 export interface OwnedCard extends Card {
+  fakeSlab?: FakeSlab
+  slabExposed?: boolean
+  forgeTier?: CommissionTier
+  cracked?: boolean
+  certificateVersion?: number
   uid: string
   value: number
   pricingRevision?: string
@@ -67,7 +75,7 @@ export interface OwnedCard extends Card {
 export interface CardAuthenticity { counterfeit: boolean; quality: 1 | 2 | 3; assessment: 'unverified' | 'uncertain' | 'genuine' | 'counterfeit'; checkedLevel?: number; forged?: boolean; certified?: boolean }
 export type OwnerCraft = 'repair' | 'forge'
 export interface ShopOwner {
-  appraisalXp: number; conversationXp: number; stamina: number; reputation: number; rests: number
+  appraisalXp?: number; conversationXp: number; stamina: number; reputation: number; rests: number
   repairXp?: number; forgeryXp?: number; charmXp?: number
   craftDay?: { day: number; repair: number; forge: number }
 }
@@ -112,7 +120,7 @@ export interface Listing {
   consignment?: { owner: string; commission: number; expiresDay: number; agreedPrice?: number }
 }
 export type AgencyId = 'CCIC' | 'PCG' | 'CGC' | 'BGS' | 'PSA'
-export interface RestorationRecord { id: string; day: number; fee: number; outcome: 'improved' | 'unchanged' | 'damaged'; beforeGrade: number; afterGrade: number }
+export interface RestorationRecord { tier?:CommissionTier; id: string; day: number; fee: number; outcome: 'improved' | 'unchanged' | 'damaged'; beforeGrade: number; afterGrade: number }
 export type GradingAssessment = { method: 'manual'; inspectedFaces: CardFace[] } | { method: 'instrument' }
 export interface GradingRecord { agency: AgencyId; day: number; fee: number; status: 'graded' | 'rejected'; grade?: number; estimate?: number; reason?: 'restored' | 'counterfeit' }
 export interface GradingJob {
@@ -126,7 +134,7 @@ export interface GradingJob {
 }
 export interface MarketTarget { kind: 'set' | 'language' | 'rare' | 'graded' | 'name' | 'rarity' | 'pokemon' | 'cardName'; key: string; label: string }
 export interface MarketEvent { id: string; title: string; description: string; target: MarketTarget; multiplier: number; startDay: number; endDay: number }
-export interface VisitorOffer { id: string; seller: string; kind: 'sell' | 'consign'; card: OwnedCard; asking: number; minimum: number; status: 'open' | 'accepted' | 'declined'; attempts: number; expiresDay: number; visitId?: string; counterfeitPrice?: number }
+export interface VisitorOffer { accusation?: 'correct'|'mistake'; id: string; seller: string; kind: 'sell' | 'consign'; card: OwnedCard; asking: number; minimum: number; status: 'open' | 'accepted' | 'declined'; attempts: number; expiresDay: number; visitId?: string; counterfeitPrice?: number }
 export interface AuctionBidder { name: string; ceiling: number; tell: string }
 export interface AuctionLot {
   uid: string; estimate: number; opening: number; increment: number; limits: number[]
@@ -141,7 +149,7 @@ export interface AuctionSession {
 }
 export interface BlindAuction { id: string; title: string; clue: string; cards: OwnedCard[]; bidders: AuctionBidder[]; currentBid: number; increment: number; leader: string; round: number; status: 'active' | 'won' | 'lost'; log: string[]; session?: AuctionSession }
 export interface BusinessState { day: number; events: MarketEvent[]; offers: VisitorOffer[]; auction: BlindAuction }
-export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
+export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'commission' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
 export interface ShopPremises { tier:number; movedDay:number; completedDay?:number }
 export type ResidentVisit = {id:string;kind:'opening';day:number}|{id:string;kind:'finance';day:number}|{id:string;kind:'appraisal';day:number}|{id:string;kind:'rent';day:number}|{id:string;kind:'upgrade';day:number;fromLevel:number;level:number}
 export interface ResidentState { lastRentDay:number; introducedLevel:number; debt:number; visits:ResidentVisit[] }
@@ -238,6 +246,10 @@ export interface GameState {
   owner?: ShopOwner
   reception?: ReceptionState
   packProgression?: PackProgression
+  commissions?: import('./commissions').CommissionState
+  shelfThreshold?: number
+  shelves?: ShelfAutomation
+  /** v1 import only */
   staff?: StaffState
   blindPool?: BlindPool
   /** Previously visited stalls, excluding the active blindPool. */
@@ -250,6 +262,7 @@ export interface GameState {
 }
 
 export interface CertificateRecord {
+  details?: Card & {grade:number;agency:AgencyId}
   serial: string
   revokesDay?: number
   soldDay?: number
@@ -257,6 +270,7 @@ export interface CertificateRecord {
 }
 
 export type ReceptionAction = { expectedTrade?: string } & (
+  | { type: 'ACCUSE_SELLER'; uid:string; id:string }
   | { type: 'PREPARE_RECEPTION'; id: string }
   | { type:'RECOMMEND_CARD'; listingId:string; guestId:string; id:string }
   | { type: 'NEXT_CUSTOMER'; id: string }
@@ -320,6 +334,7 @@ export type GameAction =
   | BusinessAction
   | ReceptionAction
   | StaffAction
+  | import('./commissions').CommissionAction
   | { type: 'PREPARE_BLIND_POOL'; pool: Card[]; rolls: number[]; id: string }
   | { type: 'SELECT_BLIND_AGENCY'; pool: Card[]; agency: AgencyId; poolId: string; id: string }
   | { type: 'ENTER_AFTER_HOURS'; activity: NonNullable<GameState['afterHoursVisit']>['activity']; id: string }

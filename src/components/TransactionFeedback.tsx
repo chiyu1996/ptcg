@@ -27,7 +27,7 @@ export function TransactionFeedback({receipt,close}:{receipt:TransactionReceipt;
     </div>
   </Modal>
   return <aside className={`trade-profit-toast${amount<0?' is-loss':''}`} role="status" data-basket-sale={true} data-receipt-id={receipt.id}>
-    <Coins size={24}/><div><span>{receipt.automatic?'收银员 · ':''}{name}</span>
+    <Coins size={24}/><div><span>{name}</span>
       <strong>{gain===undefined?'成交':amount<0?'亏损':'利润'} {amount<0?'−':gain!==undefined&&amount>0?'+':''}{money(Math.abs(amount))}</strong>
       <p>{receipt.kind==='consignment'?`差价 ${money(receipt.spread??0)} · 佣金 ${money(receipt.commission??0)}`:`成交 ${money(price)} · 成本 ${cost===undefined?'未记录':money(cost)}`}</p></div>
     <button type="button" aria-label="关闭成交通知" onClick={close}><X size={16}/></button><i className="trade-profit-timer"/>

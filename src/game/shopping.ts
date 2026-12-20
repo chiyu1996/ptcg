@@ -21,7 +21,7 @@ export const OPENING_COLLECTOR = 'opening-collector'
 /** The first collector chooses one fresh pull. An inflated asking price cannot inflate the wallet. */
 export function openingCardValue(state:GameState,guest:QueuedCustomer,listing:Listing){
   const card=listing.card
-  if(state.day!==1||guest.id!==OPENING_COLLECTOR||!card||listing.consignment||card.grade||
+  if(state.day!==1||guest.id!==OPENING_COLLECTOR||!card||listing.consignment||card.grade||card.fakeSlab||
     card.authenticity?.assessment!=='genuine'||card.authenticity.counterfeit)return
   const value=marketValue(card,state)
   return value>=openingCollector.minValue && value<=openingCollector.maxValue ? value : undefined
@@ -71,7 +71,7 @@ export function reservedShoppingUnits(state: GameState, listingId: string, excep
 export function syncGradedListings(state: GameState): GameState {
   let changed = false
   const listings = state.listings.map(l => {
-    if (!l.card?.grade || l.consignment || isSalePaused(l)) return l
+    if (!(l.card?.grade||l.card?.fakeSlab) || l.consignment || isSalePaused(l)) return l
     const reserved = state.reception?.day === state.day && reservedShoppingUnits(state, l.id) > 0
     const next = priceGradedListing(l, state, reserved)
     if (next !== l) changed = true
@@ -101,7 +101,7 @@ export function prepareShoppingBasket(state: GameState, guest: QueuedCustomer): 
   const ordinary = available.filter(l => !favorites.includes(l))
   const rotated = (list: Listing[]) => list.length ? [...list.slice(seed % list.length), ...list.slice(0, seed % list.length)] : []
   const preferred=rotated(favorites)
-  if((state.premises?.tier??1)>=5)preferred.sort((a,b)=>Number(!!b.card?.grade)-Number(!!a.card?.grade))
+  if((state.premises?.tier??1)>=5)preferred.sort((a,b)=>Number(!!(b.card?.grade||b.card?.fakeSlab))-Number(!!(a.card?.grade||a.card?.fakeSlab)))
   const choices = [...preferred, ...rotated(ordinary)]
   const original = guest.items?.length ? guest.items : Array.from({ length: 2 + seed % 3 }, (_, i): CounterItem => ({ id: `${guest.id}-${i}`, status: 'pending' }))
   // Claim every still-valid wish before replacing unavailable ones, so replacements cannot steal a later item.

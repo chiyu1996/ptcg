@@ -28,7 +28,7 @@ export function CounterGrid({ listings, cabinet, blocked, detail, shelves }: {
       {layout.placements.map(position => {
         const listing=byId.get(position.id)!,name = displayName(listing.name, listing.card?.language)
         const paused=isSalePaused(listing)
-        return <button key={listing.id} className={`counter-grid-item display-merchandise${listing.card?.grade ? ' is-slab' : ''}`}
+        return <button key={listing.id} className={`counter-grid-item display-merchandise${(listing.card?.fakeSlab||listing.card?.grade) ? ' is-slab' : ''}`}
           data-paused={paused}
           data-listing-id={listing.id} data-grid-width={position.width} data-grid-height={position.height}
           style={{ gridColumn: `${position.column + 1} / span ${position.width}`, gridRow: `${position.row + 1} / span ${position.height}` }}

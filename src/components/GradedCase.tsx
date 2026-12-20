@@ -1,5 +1,6 @@
 import { assessCondition, conditionOf } from '../game/condition'
 import { certificateNumber } from '../game/industry'
+import { displayGrade, displayAgency } from '../game/authenticity'
 import type { AgencyId, OwnedCard } from '../game/types'
 import { displayName } from '../lib/locale'
 import '../styles/components/graded-case.css'
@@ -15,15 +16,16 @@ function gradeCaption(agency: AgencyId, grade: number) {
 /** The holder surrounds the print. Its label never changes the lens coordinate system. */
 export function GradedCase({card,back=false}:{card:OwnedCard;back?:boolean}) {
   const serial=certificateNumber(card)
-  if(!serial || !card.grade)return null
-  const agency=card.gradingAgency??'CCIC'
+  const grade=displayGrade(card)
+  if(!serial || !grade)return null
+  const agency=displayAgency(card)??'CCIC'
   // Legacy certificates may lack recorded condition. Don't print generated subgrades on them.
   const scores=agency==='BGS' && card.condition ? assessCondition(conditionOf(card)) : undefined
   const finish=agency!=='BGS' ? undefined
-    : card.grade===10 && scores?.grade===10 ? 'black' : card.grade>=9.5 ? 'gold' : 'silver'
-  const caption=gradeCaption(agency,card.grade)
+    : grade===10 && scores?.grade===10 ? 'black' : grade>=9.5 ? 'gold' : 'silver'
+  const caption=gradeCaption(agency,grade)
   return <span className="graded-holder" data-agency={agency} data-finish={finish} title={serial}
-    role="img" aria-label={`${agency} ${card.grade} 分，证书 ${serial}`}>
+    role="img" aria-label={`${agency} ${grade} 分，证书 ${serial}`}>
     <span className="holder-label">
       <span className="holder-brand">{agency}</span>
       <span className="holder-info">
@@ -33,7 +35,7 @@ export function GradedCase({card,back=false}:{card:OwnedCard;back?:boolean}) {
         <span className="holder-number">{serial}</span>
       </span>
       {back ? <span className="holder-bars"/> : <span className="holder-rating">
-        <span className="holder-grade">{card.grade}</span>
+        <span className="holder-grade">{grade}</span>
         {caption && <span className="holder-caption">{caption}</span>}
       </span>}
     </span>

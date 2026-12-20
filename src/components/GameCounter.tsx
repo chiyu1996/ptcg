@@ -1,5 +1,5 @@
 import { counterfeit } from '../data/balance/trading.json'
-import { featureUnlocked } from '../game/unlocks'
+import { displayGrade, knownFraud } from '../game/authenticity'
 import { useMemo } from 'react'
 import { quickBasket } from '../game/engine'
 import { cardRarityLabel } from '../game/pull-rates'
@@ -27,8 +27,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const guest = state.reception?.active
   const [bid, setBid] = useCounterBid(guest)
   const basket=useMemo(()=>quickBasket(state),[state])
-  const retailBusy = !!state.reception?.retail || !!state.reception?.retailQueue?.length
-  if (!guest) return <aside className="trade-clipboard clipboard-empty"><span className="clipboard-clip"/><h2>{state.reception?.queue.length ? '等待下一位顾客' : retailBusy ? '收银柜台交易中' : '今日接待完毕'}</h2>{!state.reception?.queue.length&&!retailBusy&&afterHours ? <button className="game-button accept-trade" aria-label="前往拍卖与福袋" disabled={blocked} onClick={afterHours}>去后街 <ArrowRight size={18}/></button> : null}</aside>
+  if (!guest) return <aside className="trade-clipboard clipboard-empty"><span className="clipboard-clip"/><h2>{state.reception?.queue.length ? '等待下一位顾客' : '今日接待完毕'}</h2>{!state.reception?.queue.length&&afterHours ? <button className="game-button accept-trade" aria-label="前往拍卖与福袋" disabled={blocked} onClick={afterHours}>去后街 <ArrowRight size={18}/></button> : null}</aside>
   const owner = ownerOf(state), card = counterCard(state)
   const expectedTrade=tradeRevision(guest)
   const item = guest.items?.[guest.itemIndex ?? 0]
@@ -38,13 +37,13 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const buying = guest.kind === 'buy', consign = guest.kind === 'consign'
   const ready = guest.stage === 'negotiating' && !blocked, resolved = guest.stage === 'resolved'
   const chatFirst=needsConsignmentChat(state,guest)
-  const bargaining = ready && !guest.finalOffer&&!chatFirst&&!(consign&&card?.authenticity?.assessment==='counterfeit')
+  const bargaining = ready && !guest.finalOffer&&!chatFirst&&!(consign&&card&&knownFraud(card))
   const asked = guest.offer
   const quote = listing ? recommendedSaleQuote(listing,state).price : card ? recommendedCardQuote(card,state) : undefined
   const opening=listing&&openingCardValue(state,guest,listing)
   const contractFloor=Math.max(buying?asked:1,listing?.consignment?consignmentBasePrice(listing):1)
   const canBid = Number.isSafeInteger(bid) && bid >= contractFloor && bid <= 1_000_000 && (buying || consign || bid <= state.cash && bid <= (offer?.asking ?? 0))
-  const full = consign && !canPlaceInCabinet(state,!!card?.grade)
+  const full = consign && !canPlaceInCabinet(state,!!card&&!!displayGrade(card))
   const acceptProblem = counterAcceptanceProblem(state,guest)
   const exposedOffer=exposedSellerOffer(state,guest),admitted=exposedOffer?.counterfeitPrice!==undefined
   const reportGain=Math.min(REPORT_REPUTATION_GAIN,100-owner.reputation)
@@ -56,9 +55,9 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
     <div className="trade-summary">
     <div className="trade-item-name"><small>{opening?'首位收藏家 · 预算 '+money(guest.wallet??0):guest.wish&&!resolved ? guest.wish.label+' · 预算 '+money(guest.wallet??0) : buying ? '顾客想买' : consign ? '顾客想寄售' : '顾客想出售'}</small><h2>{card ? displayName(card.name, card.language) : listing ? displayName(listing.name) : '随便逛逛'}</h2></div>
     {!noPurchase?<section className="trade-inspection-note" aria-label="估价与验卡结论"><div className="trade-inspection-content"><dl className="trade-facts"><div><dt>推荐价</dt><dd>{quote===undefined?'—':money(quote)}</dd></div><div><dt>{card ? '稀有度' : '商品类型'}</dt><dd>{card ? cardRarityLabel(card) : '扩充卡包'}</dd></div></dl>
-    {card && featureUnlocked(state,'appraiser') ? <p className={`paper-authenticity ${card.authenticity?.assessment === 'counterfeit' ? 'is-fake' : ''}`}>{authenticityLabel(card)}</p> : null}
+    {card && (buying || !!offer?.accusation || knownFraud(card)) ? <p className={`paper-authenticity ${knownFraud(card) ? 'is-fake' : ''}`}>{card.slabExposed?'已识破虚假评级':offer?.accusation==='mistake'?'真卡':authenticityLabel(card)}</p> : null}
     {!listing?.consignment&&!resolved?<dl className="desk-cost"><dt>{buying?'单件成本':consign?'寄售垫款':'按要价收购'}</dt><dd>{buying?cost===undefined?'未记录':`¥${cost.toLocaleString('zh-CN',{maximumFractionDigits:2})}`:money(consign?0:asked)}</dd></dl>:null}
-    {card?.grade?<CertificateLookup key={card.uid} card={card} state={state}/>:null}
+    {card&&displayGrade(card)?<CertificateLookup key={card.uid} card={card} state={state}/>:null}
     {consign?<p className="paper-contract">寄售 3 天 · 佣金 {commissionPercent}% ＋ 差价</p>:null}
     {listing?.consignment ? <ConsignmentTerms listing={listing} price={bid}/> : null}
     </div></section>:null}
@@ -81,7 +80,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
     {basket&&<button className="basket-accept" disabled={!ready} onClick={()=>act({type:'CHECKOUT_BASKET',expectedTrade,total:basket.total,id:newId()},'')}>
       整篮接受出价 · {basket.count} 张合计 {money(basket.total)}
     </button>}
-    {exposedOffer&&!admitted?<button className="counterfeit-confront" disabled={!ready} onClick={()=>act({type:'CONFRONT_SELLER',expectedTrade,id:newId()},'')}><ShieldAlert size={17}/><span>指出假卡</span></button>:null}
+    {exposedOffer&&!admitted?<button className="counterfeit-confront" disabled={!ready} onClick={()=>act({type:'CONFRONT_SELLER',expectedTrade,id:newId()},'')}><ShieldAlert size={17}/><span>与卖家对质</span></button>:null}
     {resolved ? null : <><div className="paper-decisions">{chatFirst?<button className="game-button accept-trade" disabled={!ready} onClick={()=>act({type:'CHAT_CUSTOMER',expectedTrade,id:newId()},'')}><MessageCircle size={20}/>谈到寄售底价</button>:<button className="game-button accept-trade" disabled={!ready || !!acceptProblem} aria-describedby={ready&&acceptProblem?'counter-accept-problem':undefined} onClick={() => act({ type:'COUNTER_ACCEPT',expectedTrade, id: newId() }, '请查看本张卡的交易结果。')}><Check size={20}/><span>{admitted ? asked?'收下假卡':'免费收下假卡' : guest.finalOffer ? '接受最终报价' : consign ? '接受寄售' : `接受${buying ? '出价' : '要价'}`}</span></button>}<button className="game-button decline-trade" aria-label="跳过本张卡" title="跳过本张卡，继续查看其他卡牌" disabled={!ready} onClick={() => act({ type:'DECLINE_CARD',expectedTrade, id: newId() }, '')}><X size={25}/></button></div>{ready&&!chatFirst&&acceptProblem?<p id="counter-accept-problem" className="counter-accept-problem" role="status">{acceptProblem}</p>:null}{admitted?<button className="counterfeit-report" disabled={!ready} title={`报警后声望 +${reportGain}，结束该卖家全部交易`} onClick={()=>act({type:'REPORT_SELLER',expectedTrade,id:newId()},'警方已带走涉假卖家，店铺声望提升。')}><ShieldCheck size={19}/><span>报警<small>声望 +{reportGain} · 结束接待</small></span></button>:null}<button className="dismiss-basket" disabled={!ready} onClick={() => act({ type:'DISMISS_CUSTOMER',expectedTrade, id: newId() }, '')}>结束接待</button></>}
     </div>
   </aside>

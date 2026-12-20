@@ -74,7 +74,7 @@
   border-color:#bf945b;
   color:var(--shop-ink);
 }
-.title-screen .title-save-slot.title-empty-slot { min-height:60px; background:transparent; opacity:.75 }
+.title-screen .title-save-slot.title-empty-slot { min-height:60px; background:transparent; opacity:1 }
 .title-screen .title-save-menu .save-slot-number { color:#91602e }
 .title-screen .title-save-menu .save-slot-info small { color:#745437; font-size:11px }
 .title-screen .title-save-menu .save-slot-info > span { font-size:12px }

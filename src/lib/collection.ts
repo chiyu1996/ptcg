@@ -1,3 +1,4 @@
+import { displayGrade } from '../game/authenticity'
 import type { GameState, OwnedCard } from '../game/types'
 import { cardRarityLabel } from '../game/pull-rates'
 import { marketValue } from '../game/business'
@@ -23,20 +24,20 @@ export const cardSeriesKey = (c: OwnedCard) => `${c.language}:${c.setId}`
 export function selectCollection(state: GameState, filters: CollectionFilters, gradedOnly = false): OwnedCard[] {
   const query = filters.query.trim().toLocaleLowerCase()
   const rows = state.cards.map((card, index) => ({ card, index })).filter(({ card: c }) => {
-    if ((gradedOnly || filters.grading === 'graded') && c.grade === undefined) return false
-    if (filters.grading === 'ungraded' && c.grade !== undefined) return false
+    if ((gradedOnly || filters.grading === 'graded') && displayGrade(c) === undefined) return false
+    if (filters.grading === 'ungraded' && displayGrade(c) !== undefined) return false
     if (filters.language !== 'all' && c.language !== filters.language) return false
     if (filters.series !== 'all' && cardSeriesKey(c) !== filters.series) return false
     if (filters.rarity !== 'all' && cardRarityLabel(c) !== filters.rarity && (c.rarity || '__unknown__') !== filters.rarity) return false
     // Only the player's assessment is searchable; a hidden counterfeit flag is never a filter.
-    if (filters.authenticity !== 'all' && (c.authenticity?.assessment ?? 'unverified') !== filters.authenticity) return false
+    if (filters.authenticity !== 'all' && (c.slabExposed?'counterfeit':c.authenticity?.assessment ?? 'unverified') !== filters.authenticity) return false
     if (filters.restoration === 'restored' && !c.restoration?.length) return false
     if (filters.restoration === 'untouched' && c.restoration?.length) return false
     return !query || `${displayName(c.name, c.language)} ${chineseCardName(c) ?? ''} ${c.localId} ${c.setId} ${displaySetName(c.setName)}`.toLocaleLowerCase().includes(query)
   })
   const values = rows.map(row => ({ ...row,
     value: filters.sort.startsWith('price-') ? marketValue(row.card, state) : 0,
-    condition: filters.sort.startsWith('condition-') ? row.card.grade ?? assessCondition(conditionOf(row.card)).grade : 0,
+    condition: filters.sort.startsWith('condition-') ? displayGrade(row.card) ?? assessCondition(conditionOf(row.card)).grade : 0,
   }))
   const recent = (a: typeof values[number], b: typeof values[number]) => b.card.acquiredDay - a.card.acquiredDay || b.index - a.index
   values.sort((a, b) => {

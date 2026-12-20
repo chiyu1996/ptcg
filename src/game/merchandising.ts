@@ -2,15 +2,15 @@ import { listingValue, marketValue } from './business'
 import { unlockLevel } from './progression'
 import { canPlaceInCabinet, isSalePaused } from './sale-cabinet'
 import { reservedShoppingUnits } from './shopping'
-import { activeStaff, staffOf, validShelfAutomation } from './staff'
+import { validShelfAutomation } from './staff'
 import type { GameAction, GameState, OwnedCard, ShelfAutomation } from './types'
 
 export const SHELF_STAFF_LEVEL=4
 const DEFAULTS: ShelfAutomation={autoRestock:false,autoPrice:false,cardTarget:4}
-export const shelfAutomationOf=(state:GameState):ShelfAutomation=>state.staff?.shelves??DEFAULTS
-export const canStaffShelves=(state:GameState)=>unlockLevel(state)>=SHELF_STAFF_LEVEL&&!!activeStaff(state,'cashier')
-const safeCard=(card:OwnedCard,state:GameState)=>card.grade===undefined&&card.authenticity?.assessment==='genuine'
-  &&card.authenticity.counterfeit===false&&marketValue(card,state)<staffOf(state).highPriceThreshold
+export const shelfAutomationOf=(state:GameState):ShelfAutomation=>state.shelves??state.staff?.shelves??DEFAULTS
+export const canStaffShelves=(state:GameState)=>unlockLevel(state)>=SHELF_STAFF_LEVEL
+const safeCard=(card:OwnedCard,state:GameState)=>!card.fakeSlab&&card.grade===undefined&&card.authenticity?.assessment==='genuine'
+  &&card.authenticity.counterfeit===false&&marketValue(card,state)<(state.shelfThreshold??state.staff?.highPriceThreshold??300)
 
 /** Move only owned stock. No purchasing, opening packs, changing contracts or taking reserved cards. */
 export function planShelfWork(state:GameState,id='preview'):GameState {
@@ -42,14 +42,17 @@ export function planShelfWork(state:GameState,id='preview'):GameState {
 }
 
 export function merchandisingReducer(state:GameState,action:GameAction):GameState|undefined {
-  if(action.type!=='SET_SHELF_AUTOMATION'&&action.type!=='STAFF_STOCK_SHELVES')return
+  if(action.type!=='SET_STAFF_THRESHOLD'&&action.type!=='SET_SHELF_AUTOMATION'&&action.type!=='STAFF_STOCK_SHELVES')return
   if(!action.id||state.processed.includes(action.id)||!canStaffShelves(state))return state
   let next:GameState
-  if(action.type==='SET_SHELF_AUTOMATION'){
+  if(action.type==='SET_STAFF_THRESHOLD'){
+    if(!Number.isSafeInteger(action.amount)||action.amount<1||action.amount>1_000_000||action.amount===(state.shelfThreshold??300))return state
+    next={...state,shelfThreshold:action.amount}
+  }else if(action.type==='SET_SHELF_AUTOMATION'){
     if(!validShelfAutomation(action.settings))return state
     const current=shelfAutomationOf(state)
     if((Object.keys(current) as (keyof ShelfAutomation)[]).every(key=>current[key]===action.settings[key]))return state
-    next={...state,staff:{...staffOf(state),shelves:{...action.settings}}}
+    next={...state,shelves:{...action.settings}}
   }else next=planShelfWork(state,action.id)
   return next===state?state:{...next,processed:[...state.processed,action.id].slice(-500)}
 }

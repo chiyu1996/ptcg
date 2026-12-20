@@ -25,9 +25,10 @@ import { peerReducer } from './peer-supply'
 import { deliverOrders, orderBoxes, preparePeer, supplyOf } from './supply'
 import { retireMerchandise } from './retire-merchandise'
 import { newOwner, ownerOf } from './owner'
-import { receptionReducer, refreshShoppingReception, tradeRevision } from './reception'
+import { receptionReducer, tradeRevision } from './reception'
 import { canBuyPack, canOpenPack, CURATED_PACKS, packProgressionOf } from './pack-catalog'
-import { staffReducer } from './staff'
+import { commissionReducer, returnCommissions } from './commissions'
+import { confirmOwnedCard, displayGrade, isFraud, knownFraud } from './authenticity'
 import { afterHoursReducer } from './after-hours'
 import { nightActivity, nightFinished } from './after-hours-visit'
 import { openingSupport, STARTER_VALUE_FLOOR } from './pack-support'
@@ -94,8 +95,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   const auction = reduced.business?.auction
   if (auction?.session && auction.leader === 'player' && auction.session.calls < 3 &&
       reduced.cash < auction.currentBid && reduced.cash < state.cash) return state
-  const result = (action.type==='APPRAISE_CARD'||action.type==='STAFF_APPRAISE') && reduced!==state &&
-    reduced.listings.some(l=>l.card?.uid===action.uid&&isSalePaused(l)) ? refreshShoppingReception(reduced) : reduced
+  const result = reduced.day>state.day ? returnCommissions(reduced) : reduced
   const settled = result.day>state.day?settleBank(deliverOrders(result)):
     action.type==='PREPARE_BUSINESS'&&result.business?.day===state.day&&state.business?.day!==state.day?preparePeer(result):result
   // A card held during a price update keeps its ticket until the customer releases it.
@@ -116,7 +116,7 @@ export function quickBasket(state:GameState,id='preview-basket'){
   for(const [index,item] of items.entries()){
     const listing=state.listings.find(l=>l.id===item.listingId)
     const card=listing?.card
-    if(!listing||listing.consignment||!card||card.grade!==undefined||card.authenticity?.assessment!=='genuine'||
+    if(!listing||listing.consignment||!card||displayGrade(card)!==undefined||card.authenticity?.assessment!=='genuine'||
       card.authenticity.counterfeit||listing.price>30||marketValue(card,state)>30)return
     if(index)next=gameReducer(next,{type:'NEXT_CARD',id:id+'-advance-'+index})
     const current=next.reception?.active
@@ -160,8 +160,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
   if(resident!==undefined)return resident
   const shelves=merchandisingReducer(state,action)
   if(shelves!==undefined)return shelves
-  const employee=staffReducer(state,action)
-  if(employee!==undefined)return employee
+  if(action.type==='COMMISSION')return commissionReducer(state,action)??state
   const market=afterHoursReducer(state,action)
   if(market!==undefined)return market
   const received=receptionReducer(state,action)
@@ -282,12 +281,12 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     }
     case 'LIST_CARD': {
       const c = state.cards.find(c => c.uid === action.uid)
-      if (!c || !validPrice(action.price) || !canPlaceInCabinet(state,!!c.grade)) return state
+      if (!c || !validPrice(action.price) || !canPlaceInCabinet(state,!!displayGrade(c))) return state
       const listing: Listing = {
         id: action.id, kind: 'card', card: c, name: c.name, quantity: 1, price: action.price, image: c.image,
         basePrice: marketValue(c,state),
-        ...(c.grade ? { priceMode:'auto' as const } : {}),
-        ...(c.authenticity?.assessment==='counterfeit'?{counterfeitRiskAccepted:true as const}:{})
+        ...(displayGrade(c) ? { priceMode:'auto' as const } : {}),
+        ...(knownFraud(c)?{counterfeitRiskAccepted:true as const}:{})
       }
       return { ...state, cards: state.cards.filter(card => card.uid !== c.uid),
         listings: [...state.listings, priceGradedListing(listing,state)],
@@ -311,7 +310,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       if (!validPrice(action.price) || listing.consignment && action.price < consignmentBasePrice(listing)) return state
       const updated = { ...listing, price: action.price }
       if (listing.consignment) updated.consignment = { ...listing.consignment, agreedPrice:consignmentBasePrice(listing) }
-      else if (listing.card.grade) {
+      else if (displayGrade(listing.card)) {
         updated.basePrice = recommendedCardQuote(listing.card,state)
         updated.priceMode = action.price === updated.basePrice ? 'auto' : 'manual'
       }
@@ -337,7 +336,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       const agency=provider&&{...provider,...postalRate(provider.id,action.speed)}
       if(agency&&action.speed!=='fast'&&gradingPause(state,agency.id))return state
       if (!agency || action.roll!==undefined&&!Number.isFinite(action.roll) || !gradingUnlocked(state) || unlockLevel(state)<agency.level || state.cash < agency.fee || state.gradingJobs.length >= 3) return state
-      const card = state.cards.find(c => c.uid === action.uid && !c.grade)
+      const card = state.cards.find(c => c.uid === action.uid && !displayGrade(c))
       if (!card) return state
       const assessment = action.assessment
       let estimate: number | undefined
@@ -370,7 +369,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       const limit = earlier?.limit ?? Math.min(listing.quantity, 2 + levelOf(state) * 2)
       const ratio = listing.price / listingValue(listing,state)
       const chance = directSaleChance(ratio,levelOf(state))
-      const purchased = !listing.card?.authenticity?.counterfeit && clampRoll(action.roll) < chance
+      const purchased = !isFraud(listing.card) && clampRoll(action.roll) < chance
       const amount = purchased ? listing.consignment ? consignmentSettlement(listing).shopIncome : listing.price : 0
       return { ...state, cash: state.cash + amount, revenue: state.revenue + amount, xp: state.xp + amount,
         listings: purchased ? state.listings.flatMap(l => l.id !== listing.id ? [l] : l.quantity > 1 ? [{ ...l, quantity: l.quantity - 1 }] : []) : state.listings,
@@ -405,7 +404,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
         // Freeze the quote at return, without temporary market events or a second express premium.
         const value = gradedCardValue(j.card,grade,agency.id)
         const balanceDue = j.tieredFee ? gradingSurcharge(agency.id,value) : 0
-        const card: OwnedCard = { ...j.card, condition, grade, gradingAgency:agency.id, gradingHistory,
+        const card: OwnedCard = { ...confirmOwnedCard(j.card), condition, grade, gradingAgency:agency.id, gradingHistory,
           gradingRule:'condition-v1', value, pricingRevision:PRICING_REVISION,
           ...(fake?{authenticity:{...j.card.authenticity!,certified:true,assessment:'genuine' as const}}:{}) }
         if (balanceDue) {

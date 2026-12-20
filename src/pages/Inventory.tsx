@@ -1,3 +1,4 @@
+import { knownFraud, displayGrade } from '../game/authenticity'
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { bulkQuote, bulkRules } from '../game/bulk-sale'
 import { newId } from '../lib/crypto-random'
@@ -54,9 +55,9 @@ export default function Inventory(p: ViewProps & { compact?: boolean }) {
   const [selling,setSelling]=useState(false)
   const [stocking,setStocking]=useState(false)
   const [riskCard,setRiskCard]=useState<OwnedCard>()
-  const listCard=(card:OwnedCard)=>card.authenticity?.assessment==='counterfeit'?setRiskCard(card):p.list(card)
+  const listCard=(card:OwnedCard)=>knownFraud(card)?setRiskCard(card):p.list(card)
   const [selectedTab,setTab]=useState<'cards'|'graded'>('cards'),[page,setPage]=useState(1)
-  const showGraded=featureUnlocked(p.state,'grading')||p.state.cards.some(c=>c.grade!==undefined)
+  const showGraded=featureUnlocked(p.state,'grading')||p.state.cards.some(c=>displayGrade(c)!==undefined)
   const tab=showGraded?selectedTab:'cards'
   const [filters,setFilters]=useState<CollectionFilters>(DEFAULT_COLLECTION_FILTERS)
   const [filtersOpen,setFiltersOpen]=useState(false),[priceUid,setPriceUid]=useState<string>()
@@ -94,7 +95,7 @@ export default function Inventory(p: ViewProps & { compact?: boolean }) {
   }
   return <div className={`collection-room page-enter${p.compact?' compact-album':''}`} onKeyDown={handleKeys}>
     <header className="room-tools album-toolbar">
-      <nav className="storage-labels" aria-label="卡册分类">{([{id:'cards',name:'单卡收藏'},{id:'graded',name:'评级收藏'}] as const).filter(t=>t.id==='cards'||showGraded).map(t=><button key={t.id} aria-pressed={tab===t.id} onClick={()=>{setTab(t.id);setPage(1)}}>{t.name}<small>{p.state.cards.filter(c=>t.id==='graded'?c.grade!==undefined:c.grade===undefined).length}</small></button>)}</nav>
+      <nav className="storage-labels" aria-label="卡册分类">{([{id:'cards',name:'单卡收藏'},{id:'graded',name:'评级收藏'}] as const).filter(t=>t.id==='cards'||showGraded).map(t=><button key={t.id} aria-pressed={tab===t.id} onClick={()=>{setTab(t.id);setPage(1)}}>{t.name}<small>{p.state.cards.filter(c=>t.id==='graded'?displayGrade(c)!==undefined:displayGrade(c)===undefined).length}</small></button>)}</nav>
       <label className="search-field"><Search size={15}/><input type="search" aria-label="搜寻库存" placeholder="卡名、编号…" value={filters.query} onChange={e=>{setFilters(f=>({...f,query:e.target.value}));setPage(1)}}/></label>
       <button className="button secondary" ref={filterButton} aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={14}/>筛选{filterCount?` · ${filterCount}`:''}</button>
       <select aria-label="收藏排序" value={filters.sort} onChange={e=>{setFilters(f=>({...f,sort:e.target.value as CollectionSort}));setPage(1)}}><option value="newest">最新入库</option><option value="oldest">最早入库</option><option value="price-desc">价格从高到低</option><option value="price-asc">价格从低到高</option><option value="condition-desc">品相从高到低</option><option value="condition-asc">品相从低到高</option><option value="name">名称排序</option></select>
@@ -121,10 +122,10 @@ export default function Inventory(p: ViewProps & { compact?: boolean }) {
     <section className="open-album" aria-label="双页收藏册">
       <div className="album-spine" aria-hidden="true"><i/><i/><i/></div>
       <div className="collection-grid album-pockets" key={tab+sheet}>{visible.map(c=><article className="collection-item album-pocket" key={c.uid} data-card-uid={c.uid}>
-        <button className={`collection-image ${c.grade?'graded':''}`} onClick={()=>p.detail(c)} aria-label={`鉴赏 ${displayName(c.name,c.language)}`}><ConditionCard card={c}/></button>
+        <button className={`collection-image ${displayGrade(c)?'graded':''}`} onClick={()=>p.detail(c)} aria-label={`鉴赏 ${displayName(c.name,c.language)}`}><ConditionCard card={c}/></button>
         <div className="collection-info">
           <h3 title={displayName(c.name,c.language)}>{displayName(c.name,c.language)}</h3>
-          <div className="pocket-caption"><small>#{c.localId} · {cardRarityLabel(c)}</small><span title={authenticityLabel(c)}>{c.authenticity?.assessment==='counterfeit'?'假卡':c.authenticity?.assessment==='genuine'?'':'未鉴定'}{c.restoration?.length?' · 修复':''}</span></div>
+          <div className="pocket-caption"><small>#{c.localId} · {cardRarityLabel(c)}</small><span title={authenticityLabel(c)}>{knownFraud(c)?'假卡':c.authenticity?.assessment==='genuine'?'':'未鉴定'}{c.restoration?.length?' · 修复':''}</span></div>
           <div className="pocket-price">
             <strong title="推荐售价">{money(recommendedCardQuote(c,p.state))}</strong>
             <button className="text-button collection-price-trend" aria-label={`查看${displayName(c.name,c.language)}价格走势`} onClick={()=>setPriceUid(c.uid)}>走势</button>

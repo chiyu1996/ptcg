@@ -10,7 +10,7 @@
 .trade-profit-dialog::before { left:10px; }.trade-profit-dialog::after { right:10px; }
 .trade-profit-ribbon { position:absolute; left:50%; top:-18px; transform:translateX(-50%); padding:6px 24px; background:#3e6149; color:#fff1bc; border:3px solid #293f34; font-size:12px; letter-spacing:5px; white-space:nowrap; }
 .trade-profit-close { position:absolute; right:20px; top:23px; padding:5px; background:transparent; color:#69735a; border:0; cursor:pointer; }
-.trade-profit-emblem { position:relative; width:64px; height:64px; display:grid; place-items:center; background:#f2d17c; color:#99712c; border:3px solid #bd9450; margin:0 auto 8px; }
+.trade-profit-emblem { position:relative; width:64px; height:64px; display:grid; place-items:center; background:#f2d17c; color:var(--shop-brown-ink); border:3px solid #bd9450; margin:0 auto 8px; }
 .trade-profit-dialog h2 { margin:8px 0 0; font-size:34px; font-weight:900; letter-spacing:4px; line-height:1.3; }
 .trade-profit-label { display:block; margin-top:14px; }
 .trade-profit-label { font-size:13px; font-weight:700; color:#5a7056; letter-spacing:3px; }
@@ -19,10 +19,10 @@
 .trade-profit-amount span { font-weight:800; font-size:23px; margin-left:8px; }
 .trade-profit-amount span:last-child:not(:first-child) { white-space:nowrap; }
 .trade-profit-copy { font-size:16px; line-height:1.6; margin:0; font-weight:700; }
-.trade-profit-item { font-size:12px; color:#817355; margin:5px 0 19px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.trade-profit-item { font-size:12px; color:var(--shop-brown-ink); margin:5px 0 19px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .trade-profit-breakdown { display:flex; justify-content:center; gap:30px; border-top:2px dashed #cabb8b; padding-top:13px; font-size:12px; }
-.trade-profit-breakdown span { display:flex; align-items:center; gap:10px; color:#788062; }.trade-profit-breakdown b { color:#40563d; font-size:14px; font-variant-numeric:tabular-nums; }
-.trade-profit-note { margin:12px 0 20px; font-size:11px; line-height:1.6; color:#8a8061; }
+.trade-profit-breakdown span { display:flex; align-items:center; gap:10px; color:var(--shop-muted-ink); }.trade-profit-breakdown b { color:#40563d; font-size:14px; font-variant-numeric:tabular-nums; }
+.trade-profit-note { margin:12px 0 20px; font-size:11px; line-height:1.6; color:var(--shop-muted-ink); }
 .trade-profit-confirm { margin-top:18px; display:flex; align-items:center; justify-content:center; gap:11px; width:100%; background:#456d4e; border:3px solid #2e4b38; padding:12px 16px; color:#fff1c9; font:700 16px 'Microsoft YaHei',sans-serif; cursor:pointer; }
 .trade-profit-confirm:hover { background:#355c40; }.trade-profit-confirm:focus-visible { outline:3px solid #bf8739; outline-offset:4px; }
 .trade-profit-confirm kbd { margin-left:12px; border:1px solid #809873; padding:1px 4px; font:10px monospace; opacity:.8; }
@@ -32,7 +32,7 @@
 @keyframes trade-coin-pop { 0%{opacity:0;transform:translate(0,0)} 20%{opacity:1} 80%{opacity:1} 100%{opacity:0;transform:translate(var(--coin-x),var(--coin-y)) rotate(90deg)} }
 @keyframes trade-profit-arrive { from{opacity:0;transform:translateY(16px) scale(.97)} to{opacity:1;transform:translateY(0) scale(1)} }
 .trade-profit-toast { position:fixed; right:30px; top:105px; z-index:120; width:340px; padding:18px 18px 18px 15px; display:flex; align-items:center; gap:12px; background:#fff1c9; color:#3b7244; border:3px solid #35563e; box-shadow:4px 4px 0 #263f354d; animation:trade-profit-arrive .18s steps(4,end) both; }
-.trade-profit-toast>svg { color:#a77a32; }.trade-profit-toast>div{min-width:0;flex:1}.trade-profit-toast span{display:block;font-size:11px;color:#7b795a}.trade-profit-toast strong{display:block;font-size:27px;line-height:1.4;font-variant-numeric:tabular-nums}.trade-profit-toast small{font-size:14px}.trade-profit-toast p{font-size:11px;color:#7b795a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:1px 0}.trade-profit-toast button{align-self:flex-start;border:0;background:transparent;color:#83816a;padding:0;cursor:pointer}.trade-profit-toast.is-loss strong{color:#b65c4b}
+.trade-profit-toast>svg { color:#a77a32; }.trade-profit-toast>div{min-width:0;flex:1}.trade-profit-toast span{display:block;font-size:11px;color:var(--shop-muted-ink)}.trade-profit-toast strong{display:block;font-size:27px;line-height:1.4;font-variant-numeric:tabular-nums}.trade-profit-toast small{font-size:14px}.trade-profit-toast p{font-size:11px;color:var(--shop-muted-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:1px 0}.trade-profit-toast button{align-self:flex-start;border:0;background:transparent;color:var(--shop-muted-ink);padding:0;cursor:pointer}.trade-profit-toast.is-loss strong{color:#b65c4b}
 .trade-profit-timer { position:absolute; left:0; bottom:0; width:100%; height:3px; background:#6f9556; transform-origin:left; animation:trade-profit-timer 3.6s linear both; }
 .trade-profit-toast[data-basket-sale] { inset: auto auto 88px 24px; width: 270px; pointer-events: none; padding: 10px 14px; }
 .trade-profit-toast[data-basket-sale] button { pointer-events: auto; }

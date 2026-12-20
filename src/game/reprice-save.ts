@@ -29,9 +29,10 @@ export function repriceSave(state: GameState): { state: GameState; changed: bool
       if (!l.card) return l
       const repriced = card(l.card)
       // Retain the old ticket's reference until we can distinguish an override from a default.
-      const basePrice = l.card.grade && !l.consignment ? l.basePrice : repriced.value
+      const basePrice = (l.card.grade || l.card.fakeSlab) && !l.consignment ? l.basePrice : repriced.value
       return { ...l, card:repriced, basePrice }
     }),
+    ...(state.commissions?{commissions:{...state.commissions,jobs:state.commissions.jobs.map(job=>({...job,card:card(job.card)}))}}:{}),
     gradingJobs:state.gradingJobs.map(j => ({ ...j, card:card(j.card) })),
     ...(state.weeklyAuction?{weeklyAuction:{...state.weeklyAuction,lots:state.weeklyAuction.lots.map(l=>l.status==='queued'||l.status==='active'?{...l,card:card(l.card)}:l)}}:{}),
     business:state.business ? { ...state.business, offers:state.business.offers.map(o=>({...o,card:card(o.card)})), auction:{...state.business.auction,cards:state.business.auction.cards.map(card)} } : undefined,

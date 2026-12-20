@@ -1,8 +1,8 @@
 .resident-clipboard h2 { font-size:20px; line-height:1.65; color:var(--pixel-ink, #355a48); margin:14px 0; }
 .resident-clipboard p { font-size:12px; line-height:2; color:#68583f; }
-.resident-seal { display:flex; align-items:center; gap:10px; margin-top:22px; color:#927334; font-size:12px; }
+.resident-seal { display:flex; align-items:center; gap:10px; margin-top:22px; color:var(--shop-brown-ink); font-size:12px; }
 .resident-clipboard .resident-guide-copy { font-size:14px; line-height:2.2; }
-.resident-guide-progress { display:flex; justify-content:space-between; gap:12px; margin-top:20px; padding-top:12px; border-top:1px dashed #a39c6f; color:#8b815d; font-size:10px; }
+.resident-guide-progress { display:flex; justify-content:space-between; gap:12px; margin-top:20px; padding-top:12px; border-top:1px dashed #a39c6f; color:var(--shop-muted-ink); font-size:10px; }
 .resident-read-more { margin-top:20px; }
 .resident-decisions { flex-shrink:0; display:grid; gap:12px; padding-top:15px; }
 .resident-decisions .game-button { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; min-height:52px; font-size:13px; }

@@ -66,10 +66,21 @@ export function briefingSchedule(state: GameState) {
   if (summary.auction && state.business?.day === day && summary.auction.status === 'active' &&
       !(state.afterHoursVisit?.day === day && (state.afterHoursVisit.activity !== 'auction'||state.afterHoursVisit.closed)))
     add(day, 'auction', '星光拍卖会', `闭店后开场 · ${summary.auction.cards.length} 张真卡`)
-  if (summary.staff.length && featureUnlocked(state, 'staff')) {
-    const staff = summary.staff.map(m => m.label + (m.working ? '到岗' : '待补薪')).join('、')
-    add(day, 'shop', '员工排班', staff + (summary.wages ? ` · 工资 ${money(summary.wages)}` : ''))
+  const returns=state.commissions?.history.filter(job=>job.dueDay===day&&job.day<day)??[]
+  if(returns.length){
+    const counts=[
+      ['改善',returns.filter(r=>r.repair==='improved').length],
+      ['无改善',returns.filter(r=>r.repair==='unchanged').length],
+      ['新增损伤',returns.filter(r=>r.crackDamage||r.repair==='damaged').length],
+      ['拆壳完好',returns.filter(r=>r.kind==='crack'&&r.crackDamage===false).length],
+      ['制假完成',returns.filter(r=>r.kind==='disguise'||r.kind==='fakeSlab').length],
+    ]
+    const details=counts.filter(([,count])=>count).map(([label,count])=>label+' '+count+' 张')
+    add(day,'shop','工作室返件',['已入册 '+returns.length+' 张',...details].join(' · ')+'。详见委托记录。')
   }
+  const upcomingJobs=new Map<number,number>()
+  for(const job of state.commissions?.jobs??[])upcomingJobs.set(job.dueDay,(upcomingJobs.get(job.dueDay)??0)+1)
+  for(const [due,count] of upcomingJobs)add(due,'shop','工作室预约',`预计 ${count} 张返还卡册。`)
 
   const page = Math.floor((day - 1) / PAGE_DAYS)
   const last = (page + 2) * PAGE_DAYS

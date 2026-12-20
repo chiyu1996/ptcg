@@ -57,7 +57,7 @@ import {MailOptions} from './components/MailOptions'
 import {postalRate,type MailSpeed} from './game/agency-pricing'
 import { agencyFor } from './game/business'
 import { canPlaceInCabinet, isSalePaused } from './game/sale-cabinet'
-import { appraisalCard, isMentorAppraisal } from './game/staff'
+import { displayGrade, displayAgency } from './game/authenticity'
 import { printKey } from './game/collectors'
 import { TradeAppraisal } from './components/TradeAppraisal'
 import type { AgencyId } from './game/types'
@@ -181,7 +181,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const [deferredGrades,deferGrades]=useState<{day:number;ids:string[]}>({day:0,ids:[]})
   const deferredToday=deferredGrades.day===state.day ? deferredGrades.ids : []
   const arrival=needsDailyBriefing(state) && state.gradingJobs.find(j=>j.balanceDue && j.dueDay===state.day && !deferredToday.includes(j.id))
-  const gradingCard = grading && state.cards.find(c=>c.uid===grading.uid&&!c.grade);
+  const gradingCard = grading && state.cards.find(c=>c.uid===grading.uid&&!displayGrade(c));
   // The save owns pending events. Consume one at a time, only at the counter.
   const atCounter = page==='shop' && !dialog && !session && !grading && !settings && !manual && !leave
   const readyForEvent = atCounter && !receipt?.bulk
@@ -196,7 +196,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const inspectedPickup = state.pickup?.card.uid===inspectedSnapshot?.uid ? state.pickup?.card : undefined;
   const inspectedCard = inspectedOwned || inspectedJob?.card || inspectedListing?.card || inspectedOffer?.card || inspectedWeekly || inspectedAuction || inspectedPrize || inspectedPickup || inspectedSnapshot;
   const inspectionAvailability = inspectedOwned ? "" : inspectedJob ? (inspectedJob.balanceDue ? "待补差领取" : "评级中") : inspectedOffer ? "客人持有" : inspectedListing && isSalePaused(inspectedListing) ? (inspectedListing.consignment ? "寄售假卡已停售 · 可退还" : "假卡已停售 · 可收回") : inspectedListing?.consignment ? "客人寄售中" : inspectedListing ? "在架出售中" : inspectedWeekly ? "主题拍品" : inspectedAuction ? "仓库拍品" : inspectedPrize ? (state.blindPool?.drawn.includes(inspectedPrize.uid) ? "已抽出" : "福袋奖品") : "已离开库存";
-  const inspectionAppraisal = inspectedCard && appraisalCard(state,inspectedCard.uid);
+  const inspectionAppraisal = inspectedOffer?.status==='open' && inspectedOffer.id===state.reception?.active?.offerId ? inspectedOffer.card : undefined;
   const props: ViewProps = {
     state,
     language,
@@ -337,8 +337,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
             <div>
               <h3>{displayName(dialog.listing.name, dialog.listing.card?.language)}</h3>
               <p>
-                在架 {dialog.listing.quantity} 件 · {dialog.listing.card?.grade && !dialog.listing.consignment
-                  ? `${dialog.listing.card.gradingAgency ?? 'CCIC'} ${dialog.listing.card.grade} 分 · 推荐价 ${money(recommendedCardQuote(dialog.listing.card,state))}`
+                在架 {dialog.listing.quantity} 件 · {dialog.listing.card && displayGrade(dialog.listing.card) && !dialog.listing.consignment
+                  ? `${displayAgency(dialog.listing.card) ?? 'CCIC'} ${displayGrade(dialog.listing.card)} 分 · 推荐价 ${money(recommendedCardQuote(dialog.listing.card,state))}`
                   : `参考价 ${money(dialog.listing.basePrice)}`}
               </p>
             </div>
@@ -415,8 +415,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
             <CardInspector
               key={inspectedCard.uid}
               card={inspectedCard}
-              certificateLookup={inspectedCard.grade?<CertificateLookup card={inspectedCard} state={state}/>:null}
-              showAuth={featureUnlocked(state,'appraiser') || (!!inspectionAppraisal && isMentorAppraisal(state,inspectionAppraisal))}
+              certificateLookup={displayGrade(inspectedCard)?<CertificateLookup card={inspectedCard} state={state}/>:null}
+              showAuth={!inspectedOffer || !!inspectedOffer.accusation}
               service={service}
               availabilityHint={inspectedPickup?'已预约取卡':inspectionAvailability}
               grade={() => gradeCard(inspectedCard.uid)}
@@ -428,7 +428,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
                   setDialog(null)
                 }
               } : undefined}
-              cabinetFull={!canPlaceInCabinet(state,!!inspectedCard.grade)}
+              cabinetFull={!canPlaceInCabinet(state,!!displayGrade(inspectedCard))}
               onDiscoverDefects={ids=>commit({type:'RECORD_CARD_DEFECTS',uid:inspectedCard.uid,ids,id:newId()})}
               appraisal={inspectionAppraisal?<TradeAppraisal state={state} card={inspectionAppraisal} act={perform} inline ready/>:null}
               gradeDisabled={

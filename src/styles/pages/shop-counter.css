@@ -110,7 +110,8 @@
   background:#ffe194;
 }
 .game-shop.shop-material .settlement-card > small { font-size:11px; line-height:14px; font-weight:bold }
-.pixel-world.cartoon-ui .game-shop.shop-material .settlement-card[data-status=pending]:disabled { opacity:.7 }
+.pixel-world.cartoon-ui .game-shop.shop-material .settlement-card:disabled { opacity:1 }
+.game-shop.shop-material .settlement-card:not(.is-current) > small { color:#fff9dc }
 .game-shop.shop-material .settlement-card:enabled:is(:hover,:focus-visible) {
   outline:2px dashed #fff2bc;
   outline-offset:0;

@@ -1,3 +1,4 @@
+import { crackedValue } from './commission-rates'
 import { pickup } from '../data/balance/trading.json'
 import { marketValue } from './business'
 import { recommendedCardQuote } from './counter-pricing'
@@ -16,7 +17,7 @@ export function registerPrints(state:GameState, cards:OwnedCard[]) {
   const seen = new Set(state.discoveries)
   const before = seen.size
   for (const card of cards) {
-    if (card.language==='ja' && card.authenticity?.assessment==='genuine') seen.add(printKey(card))
+    if (!card.fakeSlab && !card.authenticity?.counterfeit && card.language==='ja' && card.authenticity?.assessment==='genuine') seen.add(printKey(card))
   }
   return before===seen.size ? state : {...state, discoveries:[...seen]}
 }
@@ -45,11 +46,11 @@ export function collectorRequest(s:GameState) {
 }
 
 export function pickupQuote(s:GameState,card:OwnedCard) {
-  if(!s.collectorAccess||card.grade!==undefined||card.authenticity?.assessment!=='genuine'||card.authenticity.counterfeit)return
+  if(!s.collectorAccess||card.fakeSlab||card.grade!==undefined||card.authenticity?.assessment!=='genuine'||card.authenticity.counterfeit)return
   const request=collectorRequest(s)
   if(!request.tiers.includes(classifyPullCard(card).tier))return
   const premium=request.premium+seriesBonus(s,card.setId)
-  const price=Math.min(1_000_000,Math.round(marketValue(card,s)*(1+premium/100)))
+  const price=Math.min(1_000_000,Math.round(marketValue({...card,value:crackedValue(card)},s)*(1+premium/100)))
   return {customer:request.customer, price, premium}
 }
 
@@ -59,7 +60,7 @@ export function pickupText(s:GameState) {
 }
 
 export const batchSize=6
-export const readyForShelf=(card:OwnedCard)=>card.grade===undefined&&card.authenticity?.assessment==='genuine'
+export const readyForShelf=(card:OwnedCard)=>!card.fakeSlab&&card.grade===undefined&&card.authenticity?.assessment==='genuine'
 
 /** Only list the exact preview, in order. Reject stale batches instead of silently dropping cards. */
 export function stockBatch(state:GameState,uids:string[],id:string) {

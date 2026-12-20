@@ -2,11 +2,12 @@
 .certificate-lookup label { font-size:.72rem; font-weight:700; }
 .certificate-lookup > div { display:flex; gap:5px; }
 .certificate-lookup input { font:700 .78rem/1.4 ui-monospace,monospace; width:15ch; flex:1; min-width:0; padding:5px 7px; border:1px solid #ac9377; background:#fff9e9; border-radius:5px; color:#422f28; }
-.certificate-lookup button,.appraisal-choices button { border:1px solid #98754d; border-radius:5px; background:#fff0cb; color:#4e3526; padding:4px 9px; font-weight:750; }
+.certificate-lookup button { border:1px solid #98754d; border-radius:5px; background:#fff0cb; color:#4e3526; padding:4px 9px; font-weight:750; }
 .certificate-lookup output { font-size:.77rem; font-weight:800; color:#466c48; }
 .certificate-lookup output[data-result="已注销"] { color:#a13832; }
 .certificate-lookup output[data-result="无记录"] { color:#7a6557; }
 .counter-trade-window .trade-inspection-tools { flex-wrap:wrap; }
-.appraisal-choices { display:flex; flex-wrap:wrap; gap:4px; grid-column:1/-1; order:1; flex:1 0 100%; }
-.appraisal-choices button { display:grid; text-align:left; }
-.appraisal-choices small { font-size:.66rem; }
+.certificate-print { display:grid; grid-template-columns:50px minmax(0,1fr); gap:8px; align-items:center; padding:6px; margin-top:4px; background:#fff6dc; border:1px solid #bea87b; border-radius:4px; color:#412d1f; text-align:left; }
+.certificate-print :is(.card-image,.missing-image) { width:50px; height:70px; object-fit:contain; overflow:hidden; }
+.certificate-print :is(b,small) { display:block; overflow-wrap:anywhere; font-size:12px; line-height:1.45; }
+.certificate-print small { font-weight:500; }

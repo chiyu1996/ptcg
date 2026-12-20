@@ -4,9 +4,8 @@ import { money } from '../game/catalog'
 import { RESIDENT, residentOf } from '../game/resident'
 import { shopTier, weeklyRent } from '../game/shop-tiers'
 import { guidesForLevels, pageUnlocked } from '../game/unlocks'
-import { staffOffer } from '../game/staff'
 import { formatStory } from '../game/story/format'
-import { appraisalLesson, openingParagraphs, visits } from '../game/story/visits'
+import { openingParagraphs, visits } from '../game/story/visits'
 import { newId } from '../lib/crypto-random'
 import { BOX_PACKS } from '../game/random'
 import type { GameAction, GameState, Page, ResidentVisit } from '../game/types'
@@ -20,17 +19,6 @@ interface ResidentProps {
   blocked: boolean
   act: (a: GameAction, text: string) => boolean
   navigate: (page: Page) => void
-}
-
-function AppraisalLesson({state, blocked, navigate}: Pick<ResidentProps, 'state'|'blocked'|'navigate'>) {
-  const appraiser=staffOffer(state,'appraiser')
-  const lesson=appraisalLesson(appraiser)
-  return <>
-    <div className="resident-seal"><BookOpen size={24}/>{appraisal.seal}</div>
-    <h2>{lesson.title}</h2>
-    <p>{lesson.text}</p>
-    {!appraiser.working&&<button className="button secondary" disabled={blocked} onClick={()=>navigate('workshop')}>{upgrade.actions.workshop}</button>}
-  </>
 }
 
 export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps) {
@@ -70,7 +58,7 @@ export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps
           <button className="button secondary" disabled={blocked} onClick={()=>{if(acknowledge())navigate('business')}}>{finance.action}</button>
         </>
       case 'appraisal':
-        return <AppraisalLesson state={state} blocked={blocked} navigate={navigate}/>
+        return <><h2>{appraisal.title}</h2><p>{appraisal.text}</p></>
       case 'upgrade':
         return <>
           <div className="resident-seal"><BookOpen size={24}/><span>{formatStory(upgrade.seal,{level:visit.level})}</span></div>

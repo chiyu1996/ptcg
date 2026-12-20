@@ -1,13 +1,12 @@
 import { visitPresentation, visits } from '../game/story/visits'
 import { recommendationChoices } from '../game/shopping'
 import { displayName } from '../lib/locale'
-import { ArrowRight, Calendar, Check, Coins, Eye, Gavel, Heart, MessageCircle, Pause, Play, Settings2, ShoppingBag } from '../components/PixelIcons'
+import { ArrowRight, Calendar, Check, Coins, Gavel, Heart, MessageCircle, Pause, Play, Settings2, ShoppingBag } from '../components/PixelIcons'
 import { levelOf } from '../game/engine'
 import { shopTier } from '../game/shop-tiers'
 import { ownerOf, skillLevel } from '../game/owner'
 import { counterCard, customerName, hasMoreCards } from '../game/reception'
 import { waitingStockBuyer } from '../game/shopping'
-import { activeStaff, staffOf } from '../game/staff'
 import { money } from '../game/catalog'
 import { newId } from '../lib/crypto-random'
 import { useReception } from '../hooks/useReception'
@@ -52,9 +51,6 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   const happy = guest?.result === 'sold' || guest?.result === 'bought' || guest?.result === 'consigned'
   const served = (reception?.completed.length ?? 0) + (reception?.retailCompleted?.length ?? 0) + (resolved && !hasMoreCards(guest) ? 1 : 0)
     + (state.customerVisits?.filter(v=>v.listingId.startsWith('pickup-')).length??0)
-  const retail = reception?.retail
-  const retailQueue = reception?.retailQueue?.length ?? 0
-  const cashier = activeStaff(state, 'cashier')
   const stockBuyer=waitingStockBuyer(state)
   const location=shopTier(state)
   const visitId=special?.id??guest?.id
@@ -104,18 +100,14 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
       <p className="counter-dialogue" role="status">{presentation?.greeting??guest?.message}</p>
       <span className="speech-tail"/>
     </section>:null}
-    {cashier || retail || retailQueue ? <aside className="retail-counter-lane" aria-label="独立收银柜台" data-retail-customer={retail?.id}>
-      <ShoppingBag size={20}/>
-      <div><strong>{retail ? customerName(state, retail) : '收银柜台'}<span>{retail ? retail.items?.length===0?'本次未选购':`第 ${(retail.itemIndex ?? 0) + 1} / ${retail.items?.length ?? 1} 张` : '待客中'}</span></strong><small>{retail ? retail.stage === 'arriving' ? '顾客入座' : retail.stage === 'resolved' ? retail.result === 'sold' ? '本张已结账' : '本次选购结束' : '收银员正在处理' : `收银门槛 ${money(staffOf(state).highPriceThreshold)}`}<span>等候 {retailQueue} 位</span></small></div>
-    </aside> : null}
     {special||guest?<CounterTradeWindow visitId={special?.id??guest!.id} title={presentation?.title??`柜台交易 · ${customerName(state,guest!)}`} blocked={blocked} open={tradeOpen} onClose={()=>setTradeVisit(undefined)}>
       {supplier?<SupplyCounter key={supplier.id} visit={supplier} p={p} blocked={blocked}/>:mentor?<ResidentCounter key={mentor.id} state={state} visit={mentor} blocked={blocked} act={p.act} navigate={page=>{if(page==='packs')p.selectSet('SV8a');p.navigate(page)}}/>:<>
         <GameCounter key={`trade-${guest?.id}`} state={state} act={p.act} blocked={blocked} closeDay={closeDay} afterHours={featureUnlocked(state,'afterHours')?() => p.navigate('operations'):undefined} restock={()=>p.navigate('shelves')} detail={p.detail}/>
       </>}
-    </CounterTradeWindow>:<div className="counter-idle-note"><span>{reception?.queue.length?'等候下一位':retail||retailQueue?'收银中':'今日接待完毕'}</span>{featureUnlocked(state,'afterHours')&&!reception?.queue.length&&!retail&&!retailQueue?<button disabled={blocked} onClick={()=>p.navigate('operations')}>去后街 <ArrowRight size={15}/></button>:null}</div>}
+    </CounterTradeWindow>:<div className="counter-idle-note"><span>{reception?.queue.length?'等候下一位':'今日接待完毕'}</span>{featureUnlocked(state,'afterHours')&&!reception?.queue.length?<button disabled={blocked} onClick={()=>p.navigate('operations')}>去后街 <ArrowRight size={15}/></button>:null}</div>}
     {special&&!tradeOpen?<div className="counter-stock-actions"><button className="button primary" disabled={blocked} onClick={()=>setTradeVisit(visitId)}>继续与{host.name}交谈</button></div>:null}
     {!special&&stockBuyer&&stockBuyer.id!==guest?.id?<button className="stock-alert" disabled={blocked} onClick={()=>p.navigate('shelves')}><ShoppingBag size={17}/><span>货架缺货</span><b>补货 →</b></button>:null}
-    <details className="owner-pocket" aria-label="店主能力与体力"><summary><Heart size={14}/><span>体力 <b data-owner-stamina>{owner.stamina}</b></span><progress max={100} value={owner.stamina} aria-label="店主体力"/><span>信誉 <b data-owner-reputation>{owner.reputation}</b></span><span className="owner-expand">▾</span></summary><div className="owner-pocket-content"><div className="pocket-skills"><span><Eye size={15}/>鉴赏 <b>Lv.{skillLevel(owner.appraisalXp)}</b></span><span><MessageCircle size={15}/>谈话 <b>Lv.{skillLevel(owner.conversationXp)}</b></span></div></div></details>
+    <details className="owner-pocket" aria-label="店主能力与体力"><summary><Heart size={14}/><span>体力 <b data-owner-stamina>{owner.stamina}</b></span><progress max={100} value={owner.stamina} aria-label="店主体力"/><span>信誉 <b data-owner-reputation>{owner.reputation}</b></span><span className="owner-expand">▾</span></summary><div className="owner-pocket-content"><div className="pocket-skills"><span><MessageCircle size={15}/>谈话 <b>Lv.{skillLevel(owner.conversationXp)}</b></span></div></div></details>
     {!special&&guest&&(card||listing)?<section className="counter-workmat settlement-tray" aria-label="柜台卡牌检查区">
       <SettlementTray state={state} guest={guest} card={card} blocked={blocked} detail={p.detail} trade={index=>{if(index!==(guest.itemIndex??0))p.act({type:'NEXT_CARD',id:newId()},'');setTradeVisit(visitId)}}/>
     </section>:null}
@@ -123,7 +115,7 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
         <option value="" disabled>{choices.length?'选择符合需求的卡':'暂无符合需求的卡'}</option>
         {choices.map(l=><option key={l.id} value={l.id}>{displayName(l.name,l.card!.language)} · {l.card!.setId} #{l.card!.localId} · ¥{l.price}</option>)}
       </select>}<button className={firstBox?'button primary':'button secondary'} disabled={blocked} onClick={()=>{if(firstBox)p.selectSet('SV8a');p.navigate(firstBox?'packs':'shelves')}}>{firstBox?visits.opening.openBox:'补充货架'}</button><button className="text-button" disabled={blocked} onClick={()=>p.act({type:'DISMISS_CUSTOMER',id:newId()},'')}>送客</button></div>:null}
-    <div className="shop-queue-control"><span><i/>接待 {served} 位 <em>·</em> 等候 {(reception?.queue.length ?? 0) + retailQueue} 位</span><button onClick={() => setRunning(v => !v)} aria-label={running ? '暂停迎客' : '继续迎客'} aria-pressed={!running}>{running ? <Pause size={13}/> : <Play size={13}/>}<span>{running ? '暂停迎客' : '继续迎客'}</span></button></div>
+    <div className="shop-queue-control"><span><i/>接待 {served} 位 <em>·</em> 等候 {(reception?.queue.length ?? 0)} 位</span><button onClick={() => setRunning(v => !v)} aria-label={running ? '暂停迎客' : '继续迎客'} aria-pressed={!running}>{running ? <Pause size={13}/> : <Play size={13}/>}<span>{running ? '暂停迎客' : '继续迎客'}</span></button></div>
     </>}
     <div className="counter-furniture" aria-hidden="true"><div className="counter-top"><i/><i/><i/></div><div className="counter-front"><span className="counter-emblem">PM<span>TRADING CARD SHOP</span></span></div></div>
     <ShopObjects state={state} tier={location.tier} navigate={p.navigate} blocked={blocked}/>

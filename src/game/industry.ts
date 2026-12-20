@@ -1,4 +1,5 @@
-import { gameRandom, seedHash } from './random'
+import { gameRandom } from './random'
+import { serialFor } from './authenticity'
 import { ownerOf } from './owner'
 import { market } from '../data/balance/market.json'
 import { curatedPack } from './pack-catalog'
@@ -66,42 +67,62 @@ export function gradingPause(state:GameState,agency:AgencyId) {
   return story?.topic==='backlog'&&story.agency===agency?gradingPauseNotice(story.end+1):undefined
 }
 
-export function certificateNumber(card:OwnedCard) {
+function registeredNumber(card:OwnedCard) {
   if(!card.grade)return
-  const agency=card.gradingAgency??'CCIC'
-  const first=seedHash(`serial:a:${card.uid}`).toString(36).toUpperCase().padStart(7,'0')
-  const last=seedHash(`serial:b:${card.uid}`).toString(36).toUpperCase().slice(-3).padStart(3,'0')
-  return `${agency}-${first}${last}`
+  const key=card.certificateVersion ? card.uid+':issue:'+card.certificateVersion : card.uid
+  return serialFor(card.gradingAgency??'CCIC',key)
+}
+
+export const certificateNumber=(card:OwnedCard)=>card.fakeSlab?.serial??registeredNumber(card)
+
+function certificateDetails(card:OwnedCard):CertificateRecord['details'] {
+  const {id,name,image,language,localId,number,setId,setName,source,grade,gradingAgency}=card
+  if(!grade)return
+  return {id,name,image,language,localId,number,setId,setName,source,grade,agency:gradingAgency??'CCIC'}
+}
+
+export function certificateRecord(state:GameState,input:string):CertificateRecord|undefined {
+  const normalized=input.trim().toUpperCase()
+  if(!normalized)return
+  const record=state.certificateArchive?.find(r=>r.serial===normalized)
+  if(record?.details)return record
+  const cards=[...state.cards,...(state.commissions?.jobs.map(j=>j.card)??[]),...state.gradingJobs.filter(j=>j.balanceDue).map(j=>j.card),...state.listings.flatMap(l=>l.card?[l.card]:[]),...(state.business?.offers.map(o=>o.card)??[]),...(state.weeklyAuction?.lots.map(l=>l.card)??[]),
+    ...(state.business?.auction.cards??[]),...(state.blindPool?.cards.filter(c=>!state.blindPool!.drawn.includes(c.uid))??[]),
+    ...Object.values(state.blindPools??{}).flatMap(pool=>pool.cards.filter(c=>!pool.drawn.includes(c.uid)))]
+  const card=cards.find(c=>registeredNumber(c)===normalized)
+  if(!card)return record
+  return {serial:normalized,revokesDay:card.certificateRevokesDay,...record,details:certificateDetails(card)}
 }
 
 export function queryCertificate(state:GameState,input:string):'有效'|'已注销'|'无记录' {
-  const normalized=input.trim().toUpperCase()
-  if(!normalized)return '无记录'
-  const record=state.certificateArchive?.find(r=>r.serial===normalized)
-  if(record)return record.revokesDay!==undefined&&record.revokesDay<=state.day?'已注销':'有效'
-  const cards=[...state.cards,...state.gradingJobs.filter(j=>j.balanceDue).map(j=>j.card),...state.listings.flatMap(l=>l.card?[l.card]:[]),...(state.business?.offers.map(o=>o.card)??[]),...(state.weeklyAuction?.lots.map(l=>l.card)??[]),
-    ...(state.business?.auction.cards??[]),...(state.blindPool?.cards.filter(c=>!state.blindPool!.drawn.includes(c.uid))??[]),
-    ...Object.values(state.blindPools??{}).flatMap(pool=>pool.cards.filter(c=>!pool.drawn.includes(c.uid)))]
-  const card=cards.find(c=>certificateNumber(c)===normalized)
-  if(!card)return '无记录'
-  return card.certificateRevokesDay!==undefined&&card.certificateRevokesDay<=state.day?'已注销':'有效'
+  const record=certificateRecord(state,input)
+  if(!record)return '无记录'
+  return record.revokesDay!==undefined&&record.revokesDay<=state.day?'已注销':'有效'
 }
 
-function remember(state:GameState,card:OwnedCard,soldDay?:number):GameState {
-  const serial=certificateNumber(card)
+function remember(state:GameState,card:OwnedCard,soldDay?:number,revoke=false):GameState {
+  const serial=registeredNumber(card)
   if(!serial)return state
   const archive=state.certificateArchive??[]
   const previous=archive.find(r=>r.serial===serial)
-  if(previous&&(soldDay===undefined||previous.soldDay!==undefined))return state
-  const record:CertificateRecord={serial,...previous,...(card.certificateRevokesDay!==undefined?{revokesDay:card.certificateRevokesDay}:{}),...(soldDay!==undefined?{soldDay}:{})}
+  if(!revoke&&previous?.details&&(soldDay===undefined||previous.soldDay!==undefined))return state
+  const record:CertificateRecord={serial,details:certificateDetails(card),...previous}
+  if(revoke)record.revokesDay=Math.min(previous?.revokesDay??state.day,state.day)
+  else if(card.certificateRevokesDay!==undefined)record.revokesDay??=card.certificateRevokesDay
+  if(soldDay!==undefined&&!card.fakeSlab)record.soldDay??=soldDay
   return {...state,certificateArchive:previous?archive.map(r=>r.serial===serial?record:r):[...archive,record]}
 }
+
+// An imitation label must never revoke the certificate it borrowed.
+export const revokeCertificate=(state:GameState,card:OwnedCard)=>remember(state,card,undefined,true)
 
 /** Only completed sales generate a possible later complaint, including automatic and auction sales. */
 export function syncCertificates(previous:GameState,updated:GameState):GameState {
   let state=updated
-  if(state.business&&previous.business?.day!==state.business.day){
-    for(const offer of state.business.offers)if(offer.card.grade)state=remember(state,offer.card)
+  const business=state.business
+  if(business&&previous.business?.day!==business.day){
+    for(const offer of business.offers)if(offer.card.grade)state=remember(state,offer.card)
+    for(const card of business.auction.cards)if(card.grade)state=remember(state,card)
   }
   if(state.customerVisits!==previous.customerVisits&&state.day===previous.day){
     for(const visit of (state.customerVisits??[]).slice(previous.customerVisits?.length??0)){
@@ -132,8 +153,13 @@ export function syncCertificates(previous:GameState,updated:GameState):GameState
 
 export function validCertificates(archive:CertificateRecord[],day:number) {
   const positive=(v:number)=>Number.isSafeInteger(v)&&v>=1
+  const validDetails=({details:d,serial}:CertificateRecord)=>d===undefined||!!d&&
+    ['PSA','BGS','CGC','PCG','CCIC'].includes(d.agency)&&serial.startsWith(d.agency+'-')&&
+    Number.isFinite(d.grade)&&d.grade>=1&&d.grade<=10&&['ja','zh-tw'].includes(d.language)&&
+    [d.id,d.name,d.localId,d.image,d.setId,d.setName,d.source].every(v=>typeof v==='string')&&
+    (d.number===undefined||typeof d.number==='string')
   return Array.isArray(archive)&&new Set(archive.map(r=>r?.serial)).size===archive.length&&archive.every(r=>
-    r&&typeof r.serial==='string'&&/^(PSA|BGS|CGC|PCG|CCIC)-[A-Z0-9]{10}$/.test(r.serial)&&
+    r&&typeof r.serial==='string'&&/^(PSA|BGS|CGC|PCG|CCIC)-[A-Z0-9]{10}$/.test(r.serial)&&validDetails(r)&&
     (r.revokesDay===undefined||positive(r.revokesDay))&&(r.soldDay===undefined||positive(r.soldDay)&&r.soldDay<=day)&&
     (r.reviewedDay===undefined||positive(r.reviewedDay)&&r.soldDay!==undefined&&r.reviewedDay>r.soldDay&&r.revokesDay!==undefined&&r.reviewedDay>=r.revokesDay&&r.reviewedDay<=day))
 }

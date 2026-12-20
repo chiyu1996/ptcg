@@ -10,6 +10,7 @@ export function assetBreakdown(state: GameState) {
   const products = Object.values(state.stock).reduce((n,p) => n + p.quantity * p.basePrice,onOrder(state))
     + state.listings.filter(l => l.kind === 'product').reduce((n,l) => n + l.quantity * (state.stock[l.productId!]?.basePrice ?? l.basePrice),0)
   const owned = [...state.cards, ...state.listings.flatMap(l => l.card && !l.consignment ? [l.card] : []), ...state.gradingJobs.map(j=>j.card)]
+  owned.push(...(state.commissions?.jobs.map(job=>job.card)??[]))
   owned.push(...(state.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[]))
   // A held slab only contributes its net realizable value until its fee is paid.
   const unpaid = state.gradingJobs.reduce((sum,job)=>sum+(job.balanceDue??0),0)
@@ -37,6 +38,7 @@ export function syncFinance(state: GameState): GameState {
   }
   return {...state, finance:retainFinanceDays(finance,[...finance.days.filter(d=>d.day !== state.day),day].sort((a,b)=>a.day-b.day),FINANCE_DAYS),
     cards:state.cards.map(stamp), listings:state.listings.map(l=>l.card && !l.consignment ? {...l,card:stamp(l.card)} : l),
+    ...(state.commissions?{commissions:{...state.commissions,jobs:state.commissions.jobs.map(job=>({...job,card:stamp(job.card)}))}}:{}),
     gradingJobs:state.gradingJobs.map(j=>({...j,card:stamp(j.card)})),
     ...(state.pickup?{pickup:{...state.pickup,card:stamp(state.pickup.card)}}:{}),
     ...(state.weeklyAuction?{weeklyAuction:{...state.weeklyAuction,lots:state.weeklyAuction.lots.map(l=>l.status==='queued'||l.status==='active'?{...l,card:stamp(l.card)}:l)}}:{})}

@@ -153,11 +153,11 @@ def compose(t):
         u=t-23
         z=ease((u-1)/1.5)
         pic=camera('inspect',u,1.57+1.25*z,550-89*z,350-38*z)
-        caption(pic,'等等，右上角……',u,PAPER)
+        caption(pic,'卡名怎么印反了？',u,PAPER)
     elif t<28:
         u=t-26.33
         pic=camera('inspect',u+3.45,1.76+.22*u,795,306)
-        caption(pic,'请周叔核对印刷',u,PAPER)
+        caption(pic,'这是假卡！',u,PAPER)
     elif t<29.44:
         u=t-28
         pic=camera('bust',u,1.14+.12*u,699,318)

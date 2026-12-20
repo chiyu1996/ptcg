@@ -83,7 +83,7 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
   const speed=pause?'fast':p.speed
   const rate=postalRate(agency.id,speed)
   const [sort,setSort]=useState('value')
-  const eligible=p.state.cards.filter(c=>!c.grade)
+  const eligible=p.state.cards.filter(c=>!c.grade&&!c.fakeSlab)
   if(sort==='value')eligible.sort((a,b)=>b.value-a.value)
   else eligible.reverse()
   const pages=Math.max(1,Math.ceil(eligible.length/6)),current=Math.min(page,pages)

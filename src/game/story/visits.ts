@@ -1,5 +1,5 @@
 import visits from '../../data/story/visits.json'
-import { money, STARTER_SET } from '../catalog'
+import { STARTER_SET } from '../catalog'
 import type { ClosingVisit } from '../resident'
 import type { ResidentVisit } from '../types'
 import { formatStory } from './format'
@@ -28,17 +28,6 @@ export function openingParagraphs(boxes: number) {
   const { opening } = visits
   const gift = boxes ? formatStory(opening.gift, { boxes, setName: STARTER_SET.name }) : ''
   return opening.paragraphs.map(line => formatStory(line, { gift }))
-}
-
-export function appraisalLesson({ working, cost, shortfall }: { working: boolean; cost: number; shortfall: number }) {
-  const { appraisal } = visits
-  if (working) return { title: appraisal.workingTitle, text: appraisal.working }
-  return {
-    title: appraisal.title,
-    text: shortfall
-      ? formatStory(appraisal.shortfall, { shortfall: money(shortfall) })
-      : formatStory(appraisal.hire, { cost: money(cost) }),
-  }
 }
 
 export function mentorAppraisalHint(checked: boolean, found: boolean, inline: boolean) {

@@ -7,10 +7,11 @@ import { recordFinance } from './accounting'
 import { shopTier } from './shop-tiers'
 import { listingValue, marketValue } from './business'
 import { CUSTOMERS } from './customers'
-import { appraise, ownerOf, skillLevel } from './owner'
+import { ownerOf, skillLevel } from './owner'
 import { levelOf } from './progression'
 import { canPlaceInCabinet, isSalePaused } from './sale-cabinet'
-import { activeStaff, appraisalCard, appraisalOption, creditStaffWork, guideBonus, replaceAppraised, staffOf } from './staff'
+import { confirmOwnedCard, displayGrade, isFraud, knownFraud } from './authenticity'
+import { forgeDetectionMultiplier } from './commission-rates'
 import { assignTrainerRoster } from './trainer-roster'
 import { askForAdvice, listingCeiling, OPENING_COLLECTOR, openingCardValue, prepareShoppingBasket, recommendationChoices, shoppingMustWait, shoppingShelves, syncGradedListings } from './shopping'
 import { CONSIGNMENT_COMMISSION, commissionPercent, consignmentBasePrice, consignmentReceipt, consignmentSettlement } from './consignment'
@@ -21,55 +22,55 @@ import type { CounterCustomer, GameAction, GameState, LedgerEntry, OwnedCard, Qu
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
 const priceOK=(n:number)=>Number.isSafeInteger(n)&&n>0&&n<=1_000_000
 export const REPORT_REPUTATION_GAIN=8
+function exposeCard(card:OwnedCard):OwnedCard {
+  if(card.fakeSlab)return {...card,slabExposed:true}
+  if(!card.authenticity?.counterfeit||card.authenticity.certified)return card
+  return {...card,authenticity:{...card.authenticity,assessment:'counterfeit'}}
+}
 export function exposedSellerOffer(state:GameState,guest=state.reception?.active) {
   if(guest?.kind!=='sell'||guest.stage!=='negotiating')return
-  return state.business?.offers.find(o=>o.id===guest.offerId&&o.kind==='sell'&&o.status==='open'&&o.expiresDay>=state.day&&o.card.authenticity?.counterfeit&&o.card.authenticity.assessment==='counterfeit'&&!o.card.authenticity.certified)
+  return state.business?.offers.find(o=>o.id===guest.offerId&&o.kind==='sell'&&o.status==='open'&&o.expiresDay>=state.day&&isFraud(o.card)&&knownFraud(o.card))
 }
 export const counterfeitSurrenderPrice=(state:GameState,card:OwnedCard,asking:number)=>Math.min(asking,Math.floor(marketValue({...card,authenticity:undefined},state)*trading.counterfeit.surrenderRate))
 export function prepareReception(input: GameState): GameState {
   if(input.business?.day!==input.day||input.reception?.day===input.day)return input
-  // Use today's prices when allocating wallets and routing customers to the cashier.
+  // Use today's prices when allocating wallets. The shop has a single active counter.
   const state = syncGradedListings(input)
   const units = shoppingShelves(state).slice(0,30)
-  const queue:QueuedCustomer[]=[],retailQueue:QueuedCustomer[]=[]
+  const queue:QueuedCustomer[]=[]
   const location = shopTier(state).tier - 1
-  const total=Math.min(24,Math.min(22,Math.max(2,Math.round((4+levelOf(state)*2)*(.35+ownerOf(state).reputation/100))))+guideBonus(state)+shopTier(state).guests)
+  const total=Math.min(24,Math.min(22,Math.max(2,Math.round((4+levelOf(state)*2)*(.35+ownerOf(state).reputation/100))))+Math.floor((skillLevel(ownerOf(state).charmXp??0)-1)/2)+shopTier(state).guests)
   const groups=[...new Set(input.business.offers.filter(o=>o.status==='open').map(o=>o.visitId??o.id))]
   for(let i=0;i<total;i++){
     // Derived from today's persisted offers: arrival and scrutiny cannot reroll.
     const seed=Math.floor(gameRandom(state,`visitor:${state.day}:${i}`)()*0x100000000)
     const picked=Array.from({length:Math.min(units.length,2+seed%3)},(_,j)=>units[(seed%Math.max(1,units.length)+j)%Math.max(1,units.length)]).filter(Boolean)
     const value=picked.reduce((n,l)=>n+l.price,0)
-    // Prices estimate the saved wallet and lane only. Stock is selected when this visitor arrives.
+    // Prices estimate the saved wallet only. Stock is selected when this visitor arrives.
     const shopper:QueuedCustomer={id:`guest-${state.day}-${i}`,kind:'buy',customer:(state.day+i)%CUSTOMERS.length,insight:1+seed%5,scrutiny:(seed%997)/997,wallet:buyerWallet(seed,location,value)}
     if(state.day===1&&i===0&&state.randomSeed&&!units.length){
       shopper.id=OPENING_COLLECTOR
       shopper.psychology={version:1,greed:2,impatient:false}
     }
-    if(state.randomSeed&&i>0&&(gameRandom(state,'advice:'+shopper.id)()<trading.buyer.adviceChance||
-      i===total-1&&activeStaff(state,'cashier')&&!queue.some(g=>g.requestsAdvice)))shopper.requestsAdvice=true
-    const automatic=!shopper.requestsAdvice&&!!activeStaff(state,'cashier')&&picked.length>0&&picked.every(l=>l.price<staffOf(state).highPriceThreshold&&!l.consignment)
+    if(state.randomSeed&&i>0&&gameRandom(state,'advice:'+shopper.id)()<trading.buyer.adviceChance)shopper.requestsAdvice=true
     shopper.taste=1+Math.floor(gameRandom(state,'taste-rank:'+shopper.id)()*5)
-    ;(automatic?retailQueue:queue).push(shopper)
+    queue.push(shopper)
     const group=groups[Math.floor(i/2)],offers=input.business.offers.filter(o=>(o.visitId??o.id)===group&&o.status==='open'),offer=offers[0]
     if(i%2===1&&offer)queue.push({id:`guest-${group}`,kind:offer.kind,offerId:offer.id,customer:(i+2)%CUSTOMERS.length,insight:1+seed%5,scrutiny:(seed%991)/991,wallet:sellerWallet(seed,location),items:offers.map(o=>({id:o.id,offerId:o.id,card:o.card,status:'pending'}))})
   }
   if(state.day===1){
     const index=queue.findIndex(g=>g.items?.some(item=>item.card?.uid.startsWith('mentor-')))
     if(index>1)queue.splice(1,0,...queue.splice(index,1))
-  }else if(state.appraisalLessonDay===state.day){
-    const index=queue.findIndex(g=>g.items?.some(item=>item.card?.uid.startsWith('lesson-')))
-    if(index>0)queue.unshift(...queue.splice(index,1))
   }
   const offers=input.business.offers.map(o=>{
     const guest=queue.find(g=>g.items?.some(item=>item.offerId===o.id))
     if(!guest)return o
     guest.taste=1+Math.floor(gameRandom(state,'taste-rank:'+guest.id)()*5)
-    if(guest.kind!=='sell'||o.card.uid.startsWith('lesson-'))return o
+    if(guest.kind!=='sell'||o.card.fakeSlab)return o
     const {factor}=judgeCard(state,guest,o.card)
     return {...o,asking:clamp(Math.round(o.asking*factor),1,1000000),minimum:clamp(Math.round(o.minimum*factor),1,1000000)}
   })
-  return assignTrainerRoster(migrateCustomerPsychology({...creditStaffWork(state,'guide'),business:{...input.business,offers},reception:{day:state.day,queue,completed:[],retailQueue,retailCompleted:[]}}))
+  return assignTrainerRoster(migrateCustomerPsychology({...state,business:{...input.business,offers},reception:{day:state.day,queue,completed:[]}}))
 }
 function saveAction(state:GameState,id:string,entries:Omit<LedgerEntry,'id'|'day'>[]=[]):GameState {
   const added=entries.map((e,i)=>({...e,id:`${id}-${i}`,day:state.day}))
@@ -78,18 +79,8 @@ function saveAction(state:GameState,id:string,entries:Omit<LedgerEntry,'id'|'day
 const currentCard=(state:GameState,guest:CounterCustomer)=>(guest.kind==='buy'?state.listings.find(l=>l.id===guest.listingId)?.card:state.business?.offers.find(o=>o.id===guest.offerId)?.card)??guest.items?.[guest.itemIndex??0]?.card
 export const counterCard=(state:GameState)=>state.reception?.active?currentCard(state,state.reception.active):undefined
 const isMentorTrade=(state:GameState,guest:CounterCustomer)=>state.day===1&&guest.kind==='sell'&&currentCard(state,guest)?.uid.startsWith('mentor-')
-export const isAppraisalLessonTrade=(state:GameState,guest:CounterCustomer)=>isMentorTrade(state,guest)||state.appraisalLessonDay===state.day&&guest.kind==='sell'&&currentCard(state,guest)?.uid.startsWith('lesson-')
+export const isAppraisalLessonTrade=isMentorTrade
 export const hasMoreCards=(guest?:CounterCustomer)=>!!guest?.items?.some((item,i)=>i>(guest.itemIndex??0)&&item.status==='pending')
-// High-value stock always goes to the owner, even after a low counteroffer.
-export function cashierPrice(state:GameState,guest:CounterCustomer){
-  if(guest.kind!=='buy')return guest.offer
-  return Math.max(guest.offer,state.listings.find(l=>l.id===guest.listingId)?.price??0)
-}
-
-function cashierSettlement(state:GameState,guest:CounterCustomer){
-  if(guest.kind!=='buy'||guest.finalOffer)return guest.offer
-  return Math.max(guest.offer,Math.min(cashierPrice(state,guest),counterCeiling(state,guest)))
-}
 // A late click must not settle a different item, customer or counteroffer.
 export function tradeRevision(guest:CounterCustomer) {
   return JSON.stringify([guest.id,guest.items?.[guest.itemIndex??0]?.id,guest.listingId,guest.offerId,guest.stage,guest.attempts,guest.offer])
@@ -114,10 +105,10 @@ export function counterAcceptanceProblem(state:GameState,guest=state.reception?.
     if(listing.consignment&&price<consignmentBasePrice(listing))return dialogue.problem.belowBase
   }else{
     if(!seller)return dialogue.problem.ended
-    if(guest.kind==='consign'&&seller.card.authenticity?.assessment==='counterfeit')return dialogue.problem.counterfeit
+    if(guest.kind==='consign'&&knownFraud(seller.card))return dialogue.problem.counterfeit
     if(guest.kind==='sell'&&state.cash<price)return dialogue.shortfall(price-state.cash)
     if(guest.kind==='sell'&&price>seller.asking)return dialogue.problem.aboveAsking
-    if(guest.kind==='consign'&&!canPlaceInCabinet(state,!!seller.card.grade))return dialogue.problem.full
+    if(guest.kind==='consign'&&!canPlaceInCabinet(state,!!displayGrade(seller.card)))return dialogue.problem.full
   }
 }
 function beginCard(state:GameState,visitor:QueuedCustomer,index=0):CounterCustomer {
@@ -194,75 +185,44 @@ export function counterCeiling(state:GameState,guest:CounterCustomer) {
   return listing?listingCeiling(state,guest,listing,guest.rapport):0
 }
 const budgetFloor=(state:GameState,g:CounterCustomer)=>{const o=state.business!.offers.find(o=>o.id===g.offerId)!;return Math.min(o.asking,Math.max(1,Math.round(o.minimum*(1-greedAdjustment(g))*(1-Math.min(trading.negotiation.rapportLimit,g.rapport)))))}
-const transferToOwner=(queue:QueuedCustomer[],guest:CounterCustomer)=>[...queue.filter(g=>g.basketReady),{...guest,basketReady:guest.kind==='buy'?true:guest.basketReady},...queue.filter(g=>!g.basketReady)]
-export function receptionReducer(state:GameState,action:GameAction,retailLane=false):GameState|undefined {
+export function receptionReducer(state:GameState,action:GameAction):GameState|undefined {
   if(action.type==='RESET')return
-  if(['RETAIL_TICK','NEXT_CUSTOMER','NEXT_CARD','DECLINE_CARD','STAFF_CHECKOUT','SEAT_CUSTOMER','CHAT_CUSTOMER','COUNTER_OFFER','COUNTER_ACCEPT','DISMISS_CUSTOMER'].includes(action.type)){
+  // Older saves transfer their queues on import. Late timers never own a live transaction.
+  if(action.type==='STAFF_CHECKOUT'||action.type==='RETAIL_TICK')return state
+  if(['NEXT_CUSTOMER','NEXT_CARD','DECLINE_CARD','SEAT_CUSTOMER','CHAT_CUSTOMER','COUNTER_OFFER','COUNTER_ACCEPT','DISMISS_CUSTOMER'].includes(action.type)){
     const refreshed=refreshShoppingReception(state)
-    if(refreshed!==state)return receptionReducer(refreshed,action,retailLane)??refreshed
+    if(refreshed!==state)return receptionReducer(refreshed,action)??refreshed
   }
   if('expectedTrade' in action&&action.expectedTrade!==undefined){
     const current=state.reception?.active
     if(!current||tradeRevision(current)!==action.expectedTrade)return state
   }
-  if(action.type==='RETAIL_TICK'){
-    const r=state.reception
-    if(!r||r.day!==state.day)return state
-    if(!activeStaff(state,'cashier')){
-      if(!r.retail&&!r.retailQueue?.length)return state
-      const pending=r.retail&&(hasMoreCards(r.retail)||r.retail.stage!=='resolved')?r.retail:undefined
-      return saveAction({...state,reception:{...r,queue:[...(pending?transferToOwner(r.queue,pending):r.queue),...(r.retailQueue??[])],retail:undefined,retailQueue:[],retailCompleted:[...(r.retailCompleted??[]),...(r.retail&&!pending?[r.retail]:[])]}},action.id)
-    }
-    const guest=r.retail
-    if(guest?.stage==='negotiating'&&(cashierPrice(state,guest)>=staffOf(state).highPriceThreshold||exposedSellerOffer(state,guest))){
-      return saveAction({...state,reception:{...r,queue:transferToOwner(r.queue,guest),retail:undefined}},action.id)
-    }
-    const type=!guest?'NEXT_CUSTOMER':guest.stage==='arriving'?'SEAT_CUSTOMER':guest.stage==='negotiating'?'STAFF_CHECKOUT':hasMoreCards(guest)?'NEXT_CARD':'NEXT_CUSTOMER'
-    // Keep the other counter and its reservations visible while reusing the same transaction reducer.
-    const swapped={...state,reception:{...r,queue:r.retailQueue??[],active:guest,completed:r.retailCompleted??[],retail:r.active,retailQueue:r.queue,retailCompleted:r.completed}}
-    const changed=receptionReducer(swapped,{type,id:action.id},true)??swapped
-    if(changed===swapped)return state
-    return {...changed,reception:{...r,active:changed.reception!.retail,queue:changed.reception!.retailQueue??[],completed:changed.reception!.retailCompleted??[],retailQueue:changed.reception!.queue,retail:changed.reception!.active,retailCompleted:changed.reception!.completed}}
-  }
   if(action.type==='PREPARE_RECEPTION')return prepareReception(state)
   // Retain the legacy action for save compatibility; daily stamina cannot be refilled.
   if(action.type==='OWNER_REST')return state
-  if(action.type==='APPRAISE_CARD'){
-    const owner=ownerOf(state)
-    const card=appraisalCard(state,action.uid)
-    if(!card)return state
-    const option=appraisalOption(state,card,'owner')
-    if(!option.available)return state
-    const checked=appraise(card,option.level)
-    if(!checked)return state
-    return saveAction({...replaceAppraised(state,checked),owner:{...owner,stamina:owner.stamina-option.cost,appraisalXp:owner.appraisalXp+(card.authenticity?.checkedLevel?2:8)}},action.id)
-  }
-  const types=['RECOMMEND_CARD','NEXT_CUSTOMER','NEXT_CARD','DECLINE_CARD','STAFF_CHECKOUT','SEAT_CUSTOMER','CHAT_CUSTOMER','COUNTER_OFFER','COUNTER_ACCEPT','DISMISS_CUSTOMER','CONFRONT_SELLER','REPORT_SELLER']
+  if(action.type==='APPRAISE_CARD')return state
+  const types=['ACCUSE_SELLER','RECOMMEND_CARD','NEXT_CUSTOMER','NEXT_CARD','DECLINE_CARD','SEAT_CUSTOMER','CHAT_CUSTOMER','COUNTER_OFFER','COUNTER_ACCEPT','DISMISS_CUSTOMER','CONFRONT_SELLER','REPORT_SELLER']
   if(!types.includes(action.type))return
   const reception=state.reception
   if(!reception||reception.day!==state.day)return state
   const active=reception.active,owner=ownerOf(state)
   const update=(next:CounterCustomer,base:GameState=state)=>({...base,reception:{...reception,active:next}})
   const resolve=(result:CounterCustomer['result'],message:string,base:GameState=state,amount=0)=>{
-    const automatic=action.type==='STAFF_CHECKOUT'
     let trained=base
-    if(result==='sold'||result==='bought'||result==='consigned'){
-      if(automatic)trained=creditStaffWork(base,'cashier')
-      else if(!active?.items?.some(item=>['sold','bought','consigned'].includes(item.status))){
-        const manager=ownerOf(base)
-        trained={...base,owner:{...manager,charmXp:(manager.charmXp??0)+2}}
-      }
+    if((result==='sold'||result==='bought'||result==='consigned')&&
+      !active?.items?.some(item=>['sold','bought','consigned'].includes(item.status))){
+      const manager=ownerOf(base)
+      trained={...base,owner:{...manager,charmXp:(manager.charmXp??0)+2}}
     }
-    return saveAction(update({...active!,stage:'resolved',result,message,amount,autoHandled:automatic,items:active?.items?.map((item,i)=>i===(active.itemIndex??0)?{...item,status:result??'empty',amount}:item)},trained),action.id)
+    return saveAction(update({...active!,stage:'resolved',result,message,amount,autoHandled:false,items:active?.items?.map((item,i)=>i===(active.itemIndex??0)?{...item,status:result??'empty',amount}:item)},trained),action.id)
   }
   if(action.type==='NEXT_CUSTOMER'){
     if(active&&(active.stage!=='resolved'||hasMoreCards(active)))return state
     const [visitor,...queue]=reception.queue
-    // A finished guest can leave even while the next buyer waits for the other counter's stock.
     if(!visitor||shoppingMustWait(state,visitor))return active?saveAction({...state,reception:{...reception,active:undefined,completed:[...reception.completed,active]}},action.id):state
     const prepared=prepareShoppingBasket(state,visitor)
     const resumed=prepared as CounterCustomer
-    const advice=visitor.kind==='buy'&&visitor.taste&&visitor.wallet&&state.randomSeed&&!visitor.basketReady&&!retailLane&&
+    const advice=visitor.kind==='buy'&&visitor.taste&&visitor.wallet&&state.randomSeed&&!visitor.basketReady&&
       (visitor.requestsAdvice||!prepared.items?.length&&shoppingShelves(state).length)
     const next=advice?askForAdvice(state,visitor):resumed.stage==='negotiating'&&prepared===visitor?resumed:beginCard(state,prepared,Math.max(0,prepared.items?.findIndex(i=>i.status==='pending')??0))
     return saveAction({...state,reception:{...reception,queue,active:next,completed:active?[...reception.completed,active]:reception.completed}},action.id)
@@ -308,7 +268,7 @@ export function receptionReducer(state:GameState,action:GameAction,retailLane=fa
       opening: !!listing && !!openingCardValue(state, active, listing),
       mentor: isMentorTrade(state, active),
       favorite: collectorLikes(active, viewed) ? active.psychology?.favorite : undefined,
-      score: viewed && active.taste && !viewed.grade ? judgeCard(state, active, viewed).score : undefined,
+      score: viewed && active.taste && !displayGrade(viewed) ? judgeCard(state, active, viewed).score : undefined,
     })
     return saveAction(update({ ...active, stage: 'negotiating', message }), action.id)
   }
@@ -319,6 +279,21 @@ export function receptionReducer(state:GameState,action:GameAction,retailLane=fa
     return {...next,reception:{...next.reception!,active:{...next.reception!.active!,items:next.reception!.active!.items?.map(i=>i.status==='pending'?{...i,status:'declined'}:i)}}}
   }
   if(active.stage!=='negotiating')return state
+  if(action.type==='ACCUSE_SELLER'){
+    const business=state.business
+    if(active.kind==='buy'||!business||business.day!==state.day)return state
+    const offer=business.offers.find(o=>o.id===active.offerId&&o.kind===active.kind&&o.status==='open'&&o.expiresDay>=state.day)
+    if(!offer||offer.card.uid!==action.uid||offer.accusation||knownFraud(offer.card))return state
+    const correct=isFraud(offer.card)
+    const checked=correct?exposeCard(offer.card):confirmOwnedCard(offer.card)
+    const accusation=correct?'correct' as const:'mistake' as const
+    const loss=correct?0:Math.min(5,owner.reputation)
+    const message=correct?(active.kind==='sell'?'你看出了破绽。可以和卖家对质。':'这张是假卡，不能接受寄售。'):'这张是真卡。误指顾客，声望 −'+loss+'。'
+    const next={...active,message,items:active.items?.map(item=>item.offerId===offer.id?{...item,card:checked}:item)}
+    return saveAction(update(next,{...state,owner:{...owner,reputation:owner.reputation-loss},
+      business:{...business,offers:business.offers.map(o=>o===offer?{...o,card:checked,accusation}:o)}
+    }),action.id,[{kind:'incident',amount:0,text:displayName(checked.name)+' · '+message}])
+  }
   const exposedOffer=exposedSellerOffer(state,active)
   if(action.type==='CONFRONT_SELLER'){
     if(!exposedOffer||exposedOffer.counterfeitPrice!==undefined)return state
@@ -333,15 +308,13 @@ export function receptionReducer(state:GameState,action:GameAction,retailLane=fa
     const next={...active,stage:'resolved' as const,result:'reported' as const,amount:0,autoHandled:false,message:dialogue.report(gain),items:active.items?.map(i=>i.status==='pending'?{...i,status:'reported' as const,amount:0}:i)}
     return saveAction(update(next,base),action.id,[{kind:'incident',amount:0,text:`报警：${exposedOffer.seller} 出售 ${displayName(exposedOffer.card.name)} 假卡，警察带走卖家与未成交卡牌 · 声望 +${gain}`}])
   }
-  // This choice belongs to the player, including after an employee identifies the fake.
-  if(action.type==='STAFF_CHECKOUT'&&(exposedOffer||isAppraisalLessonTrade(state,active)))return state
   if(exposedOffer?.counterfeitPrice!==undefined){
     if(action.type==='COUNTER_OFFER'||action.type==='CHAT_CUSTOMER')return state
     if(action.type==='COUNTER_ACCEPT'){
       const price=exposedOffer.counterfeitPrice
       if(counterAcceptanceProblem(state,active))return state
       const business={...state.business!,offers:state.business!.offers.map(o=>o.id===exposedOffer.id?{...o,status:'accepted' as const}:o)}
-      const paid=resolve('bought',dialogue.surrender(price),{...state,business,cash:state.cash-price,cards:[...state.cards,{...exposedOffer.card,costBasis:price}],owner:{...owner,conversationXp:owner.conversationXp+6}},-price)
+      const paid=resolve('bought',dialogue.surrender(price),{...state,business,cash:state.cash-price,cards:[...state.cards,{...confirmOwnedCard(exposedOffer.card),costBasis:price}],owner:{...owner,conversationXp:owner.conversationXp+6}},-price)
       return savePurchase(paid,state,action.id,`柜台收下 ${exposedOffer.seller} 承认的 ${displayName(exposedOffer.card.name)} 假卡`,price,active.wallet)
     }
   }
@@ -351,31 +324,27 @@ export function receptionReducer(state:GameState,action:GameAction,retailLane=fa
     const offer=canReach?consignmentBasePrice(state.listings.find(l=>l.id===active.listingId)!):active.offer
     return saveAction(update({...active,offer,chatted:true,rapport:chatRapport(skillLevel(owner.conversationXp)),message:dialogue.chat(canReach,offer)},{...state,owner:{...owner,conversationXp:owner.conversationXp+4}}),action.id)
   }
-  if(action.type!=='COUNTER_OFFER'&&action.type!=='COUNTER_ACCEPT'&&action.type!=='STAFF_CHECKOUT')return state
+  if(action.type!=='COUNTER_OFFER'&&action.type!=='COUNTER_ACCEPT')return state
   if((active.finalOffer||needsConsignmentChat(state,active))&&action.type==='COUNTER_OFFER')return state
-  const automatic=action.type==='STAFF_CHECKOUT'
-  if(automatic&&active.wish)return state
-  if(automatic&&needsConsignmentChat(state,active))return receptionReducer(state,{type:'CHAT_CUSTOMER',id:action.id},retailLane)
-  if(automatic&&(!activeStaff(state,'cashier')||active.kind==='consign'||cashierPrice(state,active)>=staffOf(state).highPriceThreshold))return state
   if(action.type==='COUNTER_ACCEPT'&&counterAcceptanceProblem(state,active))return state
-  const price=action.type==='COUNTER_OFFER'?action.price:automatic?cashierSettlement(state,active):active.offer,energy=action.type==='COUNTER_OFFER'?6:0
+  const price=action.type==='COUNTER_OFFER'?action.price:active.offer,energy=action.type==='COUNTER_OFFER'?6:0
   if(!priceOK(price)||owner.stamina<energy)return state
   if(active.kind==='buy'&&action.type==='COUNTER_OFFER'&&price<active.offer)return state
-  if(active.kind==='buy'&&action.type!=='COUNTER_OFFER'&&price>(active.wallet??Infinity))return automatic?resolve('declined',dialogue.leave.wallet):state
+  if(active.kind==='buy'&&action.type!=='COUNTER_OFFER'&&price>(active.wallet??Infinity))return state
   const seller=state.business?.offers.find(o=>o.id===active.offerId&&o.status==='open')
   const listing=state.listings.find(l=>l.id===active.listingId)
   if(active.kind==='buy'&&(!listing?.card||listing.kind!=='card')||active.kind!=='buy'&&!seller)return resolve('empty',dialogue.leave.changed)
-  if(listing&&isSalePaused(listing)||active.kind==='consign'&&seller?.card.authenticity?.assessment==='counterfeit')return state
-  if(active.kind==='sell'&&(state.cash<price||price>seller!.asking))return automatic?resolve('declined',dialogue.leave.cash):state
-  if(active.kind==='consign'&&!canPlaceInCabinet(state,!!seller?.card.grade))return state
-  if(listing?.consignment&&price<consignmentBasePrice(listing))return automatic?resolve('declined',dialogue.leave.belowBase):state
-  const nextOwner={...owner,stamina:owner.stamina-energy,conversationXp:owner.conversationXp+(automatic?0:6)}
+  if(listing&&isSalePaused(listing)||active.kind==='consign'&&seller&&knownFraud(seller.card))return state
+  if(active.kind==='sell'&&(state.cash<price||price>seller!.asking))return state
+  if(active.kind==='consign'&&!canPlaceInCabinet(state,!!seller&&!!displayGrade(seller.card)))return state
+  if(listing?.consignment&&price<consignmentBasePrice(listing))return state
+  const nextOwner={...owner,stamina:owner.stamina-energy,conversationXp:owner.conversationXp+6}
   const base={...state,owner:nextOwner}
   const card=currentCard(state,active)
-  if(active.kind==='buy'&&card?.authenticity?.counterfeit&&!card.authenticity.certified){
-    const detection=customerDetectionChance(active,card.authenticity.quality)
+  if(active.kind==='buy'&&card&&(card.fakeSlab||card.authenticity?.counterfeit&&!card.authenticity.certified)){
+    const detection=customerDetectionChance(active,card.authenticity?.quality??1)*forgeDetectionMultiplier(card)
     if(active.scrutiny<detection){
-      const identified={...card,authenticity:{...card.authenticity,assessment:'counterfeit' as const}}
+      const identified=exposeCard(card)
       const exposed={...base,owner:{...nextOwner,reputation:Math.max(0,owner.reputation-18)},listings:state.listings.map(l=>l.id===listing!.id?{...l,card:identified,counterfeitRiskAccepted:undefined}:l)}
       const caught=resolve('exposed',dialogue.exposed(!!listing!.consignment),exposed)
       return {...caught,ledger:[{id:`${action.id}-incident`,day:state.day,kind:'incident' as const,amount:0,text:`${customerName(state,active)} 识破了 ${displayName(card.name)} 假卡，已停售，声望下降 18`},...caught.ledger].slice(0,100)}
@@ -398,20 +367,21 @@ export function receptionReducer(state:GameState,action:GameAction,retailLane=fa
     return saveAction(update({...active,attempts,playerOffer:action.type==='COUNTER_OFFER'?price:active.playerOffer,offer:Math.max(1,Math.min(counter,active.kind==='buy'?active.wallet??Infinity:Infinity)),message:dialogue.counterOffer(active.kind,counter,excessive)},base),action.id)
   }
   if(active.kind==='buy'){
+    const fraudulent=!!card&&isFraud(card)
     const settlement=listing!.consignment?consignmentSettlement(listing!,price):undefined
     const amount=settlement?.shopIncome??price
     const visits=state.customerVisits??[]
-    const sold={...base,cash:state.cash+amount,revenue:state.revenue+amount,xp:state.xp+amount,owner:{...nextOwner,reputation:clamp(owner.reputation+(card?.authenticity?.counterfeit?-5:1),0,100)},listings:state.listings.flatMap(l=>l.id!==listing!.id?[l]:l.quantity>1?[{...l,quantity:l.quantity-1}]:[]),customerVisits:[...visits,{id:`${active.id}-${active.itemIndex??0}`,listingId:listing!.id,customer:active.customer,name:listing!.name,purchased:true,amount,limit:1}]}
-    const premium=card&&!settlement&&!card.authenticity?.counterfeit?Math.max(0,price-marketValue(card,state)):0
-    const message = dialogue.sold({ automatic, premium, settlement, counterfeit: card?.authenticity?.counterfeit })
+    const sold={...base,cash:state.cash+amount,revenue:state.revenue+amount,xp:state.xp+amount,owner:{...nextOwner,reputation:clamp(owner.reputation+(fraudulent?-5:1),0,100)},listings:state.listings.flatMap(l=>l.id!==listing!.id?[l]:l.quantity>1?[{...l,quantity:l.quantity-1}]:[]),customerVisits:[...visits,{id:`${active.id}-${active.itemIndex??0}`,listingId:listing!.id,customer:active.customer,name:listing!.name,purchased:true,amount,limit:1}]}
+    const premium=card&&!settlement&&!fraudulent?Math.max(0,price-marketValue(card,state)):0
+    const message = dialogue.sold({ premium, settlement, counterfeit: fraudulent })
     const settled=resolve('sold',message,sold,amount)
     const withWallet={...settled,reception:{...settled.reception!,active:{...settled.reception!.active!,offer:price,wallet:active.wallet===undefined?undefined:active.wallet-price}}}
-    const entry:LedgerEntry={id:`${action.id}-0`,day:state.day,kind:listing!.consignment?'consignment':'sale',amount,text:`${customerName(state,active)} 购买 ${displayName(listing!.name)} · ${listing!.consignment?consignmentReceipt(listing!,price):`成交 ¥${price}`}${card?.authenticity?.counterfeit?' · 声望 −5':''}`}
+    const entry:LedgerEntry={id:`${action.id}-0`,day:state.day,kind:listing!.consignment?'consignment':'sale',amount,text:`${customerName(state,active)} 购买 ${displayName(listing!.name)} · ${listing!.consignment?consignmentReceipt(listing!,price):`成交 ¥${price}`}${fraudulent?' · 声望 −5':''}`}
     return {...withWallet,finance:recordFinance(base,[entry]),ledger:[entry,...settled.ledger].slice(0,100)}
   }
   const business={...state.business!,offers:state.business!.offers.map(o=>o.id===seller!.id?{...o,status:'accepted' as const}:o)}
   if(active.kind==='sell'){
-    const paid=resolve('bought',dialogue.bought,{...base,business,cash:state.cash-price,cards:[...state.cards,{...seller!.card,costBasis:price}]},-price)
+    const paid=resolve('bought',dialogue.bought,{...base,business,cash:state.cash-price,cards:[...state.cards,{...confirmOwnedCard(seller!.card),costBasis:price}]},-price)
     return savePurchase(paid,base,action.id,`柜台向 ${seller!.seller} 收购 ${displayName(seller!.card.name)}`,price,active.wallet)
   }
   const c=seller!.card

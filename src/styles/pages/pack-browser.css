@@ -37,7 +37,7 @@
   background:repeating-linear-gradient(0deg,#bc9d6320 0 1px,transparent 1px 26px),var(--shop-paper);
   border-left:5px solid var(--shop-wood);
 }
-.pixel-world.cartoon-ui .game-panel .opening-bench .pack-controls .open-button {
+.pixel-world.cartoon-ui .game-panel .opening-bench .pack-controls .open-button:enabled {
   border-radius:0; color:#513d25; border-bottom:4px solid #ad7139; background:var(--shop-gold);
 }
 @media(prefers-reduced-motion:no-preference) {

@@ -53,10 +53,6 @@ export function seededAction(state:GameState,action:GameAction):GameAction {
     case 'PREPARE_BUSINESS':return {...action,rolls:rolls(`business:${state.day}`,64)}
     case 'PREPARE_BLIND_POOL':return {...action,rolls:rolls(`blind-pool:${state.day}`,12)}
     case 'DRAW_BLIND_BOX':return {...action,roll:stream(`blind-draw:${state.blindPool?.id}:${state.blindPool?.drawn.length??0}`)()}
-    case 'RESTORE_CARD':{
-      const card=state.cards.find(c=>c.uid===action.uid)
-      return {...action,roll:stream(`restore:${action.uid}:${card?.restoration?.length??0}`)()}
-    }
     case 'GRADE':return {...action,roll:stream(`grade:${action.uid}:${action.agency??'CCIC'}:${state.cards.find(c=>c.uid===action.uid)?.gradingHistory?.length??0}`)()}
     case 'CUSTOMER_VISIT':return {...action,roll:stream(`visit:${state.day}:${action.listingId}:${state.customerVisits?.length??0}`)()}
     case 'NEXT_DAY':return {...action,rolls:rolls(`closing:${state.day}`,80)}

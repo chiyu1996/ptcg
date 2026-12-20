@@ -113,7 +113,6 @@
 
 .pixel-world .night-market[data-market-view=street] .night-activity-logo {
   position:relative;
-  padding-top:36px;
 }
 #night-theme {
   position:absolute;
@@ -124,7 +123,6 @@
   text-shadow:1px 2px #2a202c;
 }
 @container street (max-width:560px) {
-  .pixel-world .night-market[data-market-view=street] .night-activity-logo { padding:6px; }
   .pixel-world .night-market[data-market-view=street] .night-activity-logo[data-night-target=weekly] { padding-top:29px; }
   #night-theme { top:7px; }
 }

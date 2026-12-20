@@ -56,7 +56,7 @@
 }
 .pixel-world .open-album .album-pocket .pocket-price strong { grid-column:1/-1; font-size:clamp(16px,1.38vw,21px); }
 .pixel-world .open-album .album-pocket .pocket-price button { min-width:0; padding:5px 4px; gap:4px; justify-content:center; white-space:nowrap; }
-.pixel-world .open-album .album-pocket .pocket-price .pocket-list {
+.pixel-world .open-album .album-pocket .pocket-price .pocket-list:enabled {
   background:var(--shop-green); color:var(--shop-paper); border-bottom:3px solid var(--shop-ink); padding:5px 7px;
 }
 .pixel-world .open-album .album-pocket .pocket-price .pocket-list:enabled:hover { background:#397354; }

@@ -20,8 +20,15 @@
   bottom:calc(var(--window-bottom) + 7px); right:3%; padding:6px 12px;
 }
 .pixel-world.cartoon-ui .counter-scene .customer-speech { right:59%; width:18% }
+.pixel-world.cartoon-ui .counter-scene[data-shop-tier="4"] .customer-speech {
+  right:58%; width:14%; z-index:5;
+}
+/* In these two rooms the framed cards occupy the left side of the wall. */
 .pixel-world.cartoon-ui .counter-scene:is([data-shop-tier="2"],[data-shop-tier="3"]) .customer-speech {
-  right:58%; width:16%;
+  left:61%; right:auto; width:16%; z-index:5;
+}
+.pixel-world.cartoon-ui .counter-scene:is([data-shop-tier="2"],[data-shop-tier="3"]) .speech-tail {
+  left:-13px; right:auto; transform:rotate(-135deg);
 }
 
 .shop-objects {

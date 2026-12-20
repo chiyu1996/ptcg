@@ -22,7 +22,7 @@
 .box-back,.box-face{display:block;position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--card-face-radius);overflow:hidden;box-shadow:0 5px 10px #0009}
 .box-back img,.box-face>div{width:100%;height:100%;object-fit:fill}
 .box-face{transform:rotateY(180deg);background:#27395a}
-.box-caption{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;color:#ffdf86;font-size:clamp(11px,calc(var(--width) / 10),20px);animation:prize-copy .32s .36s backwards}
+.box-caption{position:relative;background:#102535db;display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;color:#ffdf86;font-size:clamp(11px,calc(var(--width) / 10),20px);animation:prize-copy .32s .36s backwards}
 .box-prompt{display:grid;place-items:center;font-size:clamp(11px,calc(var(--width) / 11),16px);color:#ffdf86;font-weight:700}
 .box-slot[data-waiting=true] button:focus-visible{outline:3px solid #fff4cf;outline-offset:5px}
 .holo-theater[data-instant=true] .box-spread{

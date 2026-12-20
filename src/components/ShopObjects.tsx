@@ -1,26 +1,26 @@
 import { featureUnlocked } from '../game/unlocks'
 import type { ViewProps } from '../ui-types'
 
-// Coordinates in the 512 × 152 room paintings. In the mall and the second
-// street shop the two displays swap sides.
+// [left, top, width, height] as percentages of the painting. The framed
+// cards open the shelves. The collectible on the opposite side opens packs.
 const rooms = [
-  {packs:[4,50,79,71], shelves:[380,59,115,65]},
-  {packs:[352,43,145,71], shelves:[5,54,144,65]},
-  {packs:[378,42,121,70], shelves:[4,48,116,67]},
-  {packs:[6,51,123,64], shelves:[357,50,141,67]},
-  {packs:[4,45,106,68], shelves:[363,48,133,64]},
-  {packs:[5,51,129,65], shelves:[357,49,141,65]},
-  {packs:[6,50,124,64], shelves:[369,48,129,66]},
+  {packs:[11,39,12,32], shelves:[59.5,24,23,40]},
+  {packs:[78,38,13,29], shelves:[6.5,20,23,42]},
+  {packs:[78,48,16,31], shelves:[12,31,22,43]},
+  {packs:[17,39,11,34], shelves:[68,26,23,37]},
+  {packs:[12,39,11,34], shelves:[66.5,15,23,43]},
+  {packs:[10,46,12,29], shelves:[75,20,21,40]},
+  {packs:[6,27,17,46], shelves:[78,23,17,46]},
 ] as const
 
 function displayArea([x,y,w,h]:readonly number[]) {
-  return {left:x/512*100+'%',top:y/152*100+'%',width:w/512*100+'%',height:h/152*100+'%'}
+  return {left:x+'%',top:y+'%',width:w+'%',height:h+'%'}
 }
 
 const tools = [
   {page:'inventory',art:'album',name:'查看收藏册',caption:'卡册'},
   {page:'grading',art:'grading',name:'卡片评级',caption:'评级',requires:'grading'},
-  {page:'workshop',art:'workshop',name:'后台工作室',caption:'工作室',requires:'staff'},
+  {page:'workshop',art:'workshop',name:'后台工作室',caption:'工作室',requires:'restoration'},
   {page:'business',art:'ledger',name:'经营账本',caption:'账本'},
   {page:'skills',art:'trophy',name:'技能与成就',caption:'技能成就'},
 ] as const

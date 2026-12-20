@@ -160,9 +160,9 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
         if(moves[e.key]){e.preventDefault();turnTo(moves[e.key])}
       }}>
       <div className="card-3d-ground"/>
-      <div className={`card-3d-solid${card.uid&&card.grade?' in-holder':''}`} ref={solid} data-visible-face="front">
+      <div className={`card-3d-solid${card.uid&&(card.grade||card.fakeSlab)?' in-holder':''}`} ref={solid} data-visible-face="front">
         {(['front','back'] as CardFace[]).map(side=><div className={'card-3d-face card-3d-'+side} key={side}>
-          {card.uid&&card.grade?<GradedCase card={card} back={side==='back'}/>:null}
+          {card.uid&&(card.grade||card.fakeSlab)?<GradedCase card={card} back={side==='back'}/>:null}
           <CardSurface card={card} condition={condition} face={side} markers={marks} selectedDefect={focusMark?.id} highResolution/>
           <CardSheen card={card} back={side === 'back'}/>
           {corners.map(([left,top],i)=><i key={i} className="card-corner-anchor" style={{left:left+'%',top:top+'%'}}/>)}

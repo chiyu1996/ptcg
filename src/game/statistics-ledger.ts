@@ -14,6 +14,7 @@ export const STAT_GROUPS = [
   {id:'market',label:'拍卖与福袋购入',direction:'expense'},
   {id:'auction-fees',label:'送拍成交佣金',direction:'expense'},
   {id:'grading',label:'卡片评级',direction:'expense'},
+  {id:'commission',label:'工作室委托',direction:'expense'},
   {id:'restoration',label:'卡片修复',direction:'expense'},
   {id:'staff',label:'员工雇佣与工资',direction:'expense'},
   {id:'rent',label:'店铺房租',direction:'expense'},
@@ -35,7 +36,7 @@ export function ledgerGroup(entry:LedgerEntry):StatGroupId {
   if(entry.kind==='purchase')return /盲盒|福袋/.test(entry.text)?'market':'purchases'
   if(entry.kind==='auction')return 'market'
   if(entry.kind==='rest')return /工资|招募|雇佣/.test(entry.text)?'staff':/制假员|伪装/.test(entry.text)?'disguise':'rest'
-  if(['grading','restoration','rent','unlock','dismissal','relocation'].includes(entry.kind))return entry.kind as StatGroupId
+  if(['grading','restoration','commission','rent','unlock','dismissal','relocation'].includes(entry.kind))return entry.kind as StatGroupId
   return 'other-expense'
 }
 

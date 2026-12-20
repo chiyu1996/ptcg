@@ -14,7 +14,7 @@
   font-size: 12px;
   line-height: 1.5;
 }
-.mentor-appraisal button {
+.mentor-appraisal button, .authenticity-panel .accuse-seller {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -28,9 +28,6 @@
   white-space: nowrap;
 }
 .mentor-appraisal button:hover { background: #274431; }
-.mentor-appraisal[data-checked=true] {
-  border-left-color: #9a392a;
-  background: #f7d6b4;
-  color: #793126;
-}
+.trade-inspection-tools .accuse-seller { color:#802b20; white-space:nowrap; }
+.trade-inspection-tools .accusation-result, .authenticity-panel .accusation-result { margin:0; font-size:12px; line-height:1.45; color:inherit; }
 .authenticity-panel:has(.mentor-appraisal) { flex-wrap: wrap; }

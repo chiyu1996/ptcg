@@ -25,7 +25,7 @@ const makeSearchIndex = (articles:ReturnType<typeof visibleEncyclopediaArticles>
 
 export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { state: GameState; catalog: ViewProps; onClose: () => void; initialArticle?: string }) {
   const articles=useMemo(()=>visibleEncyclopediaArticles(state),[state.premises,state.legacyUnlockLevel,state.revenue])
-  const categoryLabel=(id:EncyclopediaCategory)=>id==='grading'&&!featureUnlocked(state,'grading')?'品相检查':id==='staff'&&!featureUnlocked(state,'staff')?'店主本领':ENCYCLOPEDIA_CATEGORIES.find(c=>c.id===id)?.label
+  const categoryLabel=(id:EncyclopediaCategory)=>id==='grading'&&!featureUnlocked(state,'grading')?'品相检查':ENCYCLOPEDIA_CATEGORIES.find(c=>c.id===id)?.label
   const searchIndex=useMemo(()=>makeSearchIndex(articles),[articles])
   const [view, setView] = useState<'manual'|'catalog'|'skills'>(initialArticle === 'card-catalog' ? 'catalog' : 'manual')
   const initial = articles.find(article => article.id === initialArticle)
@@ -70,7 +70,7 @@ export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { 
     <div className="game-encyclopedia">
       <nav className="encyclopedia-categories" aria-label="百科分类">
         <button aria-pressed={category === 'all'} onClick={() => setCategory('all')}>全部词条</button>
-        {ENCYCLOPEDIA_CATEGORIES.filter(c=>articles.some(a=>a.category===c.id)).map(entry => <button key={entry.id} aria-pressed={category === entry.id} onClick={() => setCategory(entry.id)}>{entry.id==='grading'&&!featureUnlocked(state,'grading')?'品相检查':entry.id==='staff'&&!featureUnlocked(state,'staff')?'店主本领':entry.label}</button>)}
+        {ENCYCLOPEDIA_CATEGORIES.filter(c=>articles.some(a=>a.category===c.id)).map(entry => <button key={entry.id} aria-pressed={category === entry.id} onClick={() => setCategory(entry.id)}>{entry.id==='grading'&&!featureUnlocked(state,'grading')?'品相检查':entry.label}</button>)}
       </nav>
       <div className="encyclopedia-book">
         <nav className="encyclopedia-index" aria-label="百科词条目录">

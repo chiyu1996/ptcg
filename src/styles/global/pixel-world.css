@@ -85,12 +85,12 @@
 .pixel-world .clipboard-heading>span { font-size: 13px; letter-spacing: 2px; }
 .pixel-world .trade-item-name h2 { font-size: 21px; }
 .pixel-world .trade-facts { margin: 14px 0; gap: 8px; }
-.pixel-world .trade-facts dt { color: #63754f; }
+.pixel-world .trade-facts dt { color: var(--shop-muted-ink); }
 .pixel-world .trade-facts dd { color: #405f43; }
 .pixel-world .paper-price { border-color: #b5bb8b; border-width: 2px; }
-.pixel-world .paper-price>span, .pixel-world .paper-offer>label { color: #62734c; }
+.pixel-world .paper-price>span, .pixel-world .paper-offer>label { color: var(--shop-muted-ink); }
 .pixel-world .paper-price strong { font-size: 38px; color: #3a6745; }
-.pixel-world .paper-price i { color: #6d7953; font-size: 10px; }
+.pixel-world .paper-price i { color: var(--shop-muted-ink); font-size: 10px; }
 .pixel-world .handwritten-input { background: #ece8bc; padding: 6px 8px; border: 2px solid #a2ad7c; gap: 5px; }
 .pixel-world .handwritten-input input { font-family: 'Consolas', monospace; }
 .pixel-world .handwritten-input>button { background: #d4dca8; border: 2px solid #7b9361; border-radius: 0; }

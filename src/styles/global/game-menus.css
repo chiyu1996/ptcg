@@ -87,28 +87,28 @@
 .game-shell .button.secondary { background: #f2e4bc; color: #5a6e4b; border-color: #a3a077; }
 .game-shell .button.secondary:hover:not(:disabled) { background: #e6dbb0; }
 .game-shell .button.danger { background: #b16b58; border-color: #8f5a49; color: #fff4d8; }
-.game-shell .text-button { color: #57724c; }
+.game-shell .text-button { color: var(--shop-green); }
 .game-shell .text-button:hover { color: #925d3c; }
 .game-shell .icon-button { color: #697c53; }
 .game-shell .icon-button:hover { color: #42583d; background: #ddd5ad; }
 .game-shell :is(button, input, select, a):focus-visible { outline: 3px solid #397e91; outline-offset: 3px; }
-.game-shell input::placeholder { color: #86866d; }
+.game-shell input::placeholder { color: var(--shop-muted-ink); }
 .game-shell :is(.select-field, .search-field, .price-input, .number-input) { background: #fff9e8; color: #4c6248; border: 1px solid #b9b38c; border-radius: 7px; }
 .game-shell .price-input input { color: #405a40; }
 .game-shell :is(.select-field select, .restoration-select select, .select-field option) { background-color: #fff9e8; color: #425a42; }
 .game-shell .search-field input { color: #425a42; }
-.game-shell .search-field input::placeholder { color: #85836b; }
+.game-shell .search-field input::placeholder { color: var(--shop-muted-ink); }
 .game-shell :is(.language-switch, .view-switch, .finance-range, .inspection-face-switch, .inspection-view-switch) { background: #e5dfbb; border: 1px solid #b5b48c; padding: 4px; }
-.game-shell :is(.language-switch, .view-switch, .finance-range, .inspection-face-switch, .inspection-view-switch) button { color: #73795a; }
+.game-shell :is(.language-switch, .view-switch, .finance-range, .inspection-face-switch, .inspection-view-switch) button { color: var(--shop-muted-ink); }
 .game-shell :is(.language-switch .selected, .view-switch .selected, .finance-range button[aria-pressed=true], .inspection-face-switch button[aria-pressed=true], .inspection-view-switch button[aria-pressed=true]) { background: #587348; color: #fff5d4; box-shadow: none; }
 .game-shell :is(.inventory-toolbar, .business-tabs) { border-color: #c4b991; }
 .game-shell :is(.tabs, .business-tabs) { gap: 8px; }
-.game-shell :is(.tabs>button, .business-tabs>button) { padding: 11px 14px; border: 1px solid #c6bb91; border-radius: 8px 8px 0 0; background: #eadeb9; color: #747454; }
+.game-shell :is(.tabs>button, .business-tabs>button) { padding: 11px 14px; border: 1px solid #c6bb91; border-radius: 8px 8px 0 0; background: #eadeb9; color: var(--shop-green); }
 .game-shell :is(.tabs>button.active, .business-tabs>button.active) { color: #3f5f3c; border-color: #8e9a6b; background: #d7dfb9; box-shadow: none; }
 .game-shell .tabs>button.active:after { background: #7b925f; }
-.game-shell .tabs span { color: #687b52; background: #d2d7ac; }
+.game-shell .tabs span { color: var(--shop-green); background: #d2d7ac; }
 .game-shell .panel { background: #fff7e1; border: 2px solid #b3b18a; border-radius: 11px 8px 12px 9px; }
-.game-shell :is(.data-state, .empty-state, .business-empty, .financial-empty, .finance-chart-empty) { color: #7d8261; background: #f2e8c9; border: 1px dashed #b9b38c; border-radius: 9px; }
+.game-shell :is(.data-state, .empty-state, .business-empty, .financial-empty, .finance-chart-empty) { color: var(--shop-muted-ink); background: #f2e8c9; border: 1px dashed #b9b38c; border-radius: 9px; }
 .game-shell :is(.data-state h3, .empty-state h3) { color: #617953; }
 .game-shell :is(.data-state p, .empty-state p) { color: #7c7d60; }
 .game-shell :is(.info-strip, .business-notice, .agency-active-notice, .grading-tip, .trade-info) { background: #e9e8c9; border-color: #b9bd93; color: #6d7958; }
@@ -131,13 +131,13 @@
 .game-shell .pack-controls h2 { color: #425e43; }
 .game-shell :is(.set-description, .opening-cost, .source-note, .field-label) { color: #74785b; }
 .game-shell .pack-stock { background: #eee6c7; border-color: #c9bd94; }
-.game-shell .pack-stock span, .game-shell .pack-stock small { color: #7a7c5d; }
+.game-shell .pack-stock span, .game-shell .pack-stock small { color: var(--shop-muted-ink); }
 .game-shell .pack-stock strong { color: #536f48; }
 .game-shell .quantity-options button { background: #f1e6bf; color: #6a7653; border: 1px solid #b5b08a; }
 .game-shell .quantity-options button.selected { background: #d9e2bd; border: 2px solid #7d9463; color: #4c6842; box-shadow: none; }
 .game-shell .quantity-options button span { color: inherit; }
 .game-shell .preview-card-row>button { color: #51664a; }
-.game-shell .preview-card-row small { color: #7b7d5c; }
+.game-shell .preview-card-row small { color: var(--shop-muted-ink); }
 .game-shell .preview-card-row img { filter: drop-shadow(2px 4px 1px #716b3f28); }
 
 /* Album pockets and catalogue plates share a paper stock. */
@@ -147,7 +147,7 @@
 .game-shell .collection-image.graded { background: #cdd4c2; border-color: #9aa992; }
 .game-shell .collection-info h3 { color: #3f5941; }
 .game-shell .collection-info .authenticity-note { font-size: 10px; line-height: 1.7; }
-.game-shell :is(.card-meta, .product-info>small, .product-price small, .listing-name>span, .listing-price>span) { color: #7a7b5f; }
+.game-shell :is(.card-meta, .product-info>small, .product-price small, .listing-name>span, .listing-price>span) { color: var(--shop-muted-ink); }
 .game-shell :is(.collection-info strong, .product-price b, .listing-price>strong) { color: #4d6b44; }
 .game-shell :is(.collection-info .text-button, .text-button.inspect-link) { color: #687d50; }
 .game-shell .collection-info .collection-price-trend { border-color: #c9c09b; color: #657b50; }
@@ -215,14 +215,14 @@
 .game-shell .agency-card { position: relative; background: #f4e9c9; border: 2px solid #c0b68d; border-radius: 8px 8px 12px 8px; }
 .game-shell .agency-card[aria-pressed=true] { border-color: #748c5b; background: #dfe6c5; box-shadow: none; }
 .game-shell .agency-card>strong { color: #536f4b; letter-spacing: 1px; }
-.game-shell .agency-card>span { color: #718057; }
-.game-shell .agency-card>small { color: #7c7e5c; }
+.game-shell .agency-card>span { color: var(--shop-muted-ink); }
+.game-shell .agency-card>small { color: var(--shop-muted-ink); }
 .game-shell .grading-feature { background: repeating-linear-gradient(0deg, transparent 0 31px, #a9ad7e0c 32px), #eee9cb; border: 3px double #8b9c70; }
 .game-shell .grading-feature.is-open { background: #eef0d7; }
 .game-shell .grading-feature-icon { background: #dde3bc; color: #70865a; border-color: #b1b48a; }
 .game-shell .grading-feature-copy h2 { color: #496443; }
-.game-shell :is(.grading-feature-copy>p, .grading-terms>span, .unlock-checklist>div>span, .grading-open-note, .grading-job>div>span) { color: #75805a; }
-.game-shell .unlock-checklist b { color: #79805b; }
+.game-shell :is(.grading-feature-copy>p, .grading-terms>span, .unlock-checklist>div>span, .grading-open-note, .grading-job>div>span) { color: var(--shop-muted-ink); }
+.game-shell .unlock-checklist b { color: var(--shop-muted-ink); }
 .game-shell .unlock-checklist .done { color: #5c7b46; }
 .game-shell .progress-track { background: #d3d7b0; }
 .game-shell .progress-track>div { background: #859c66; }
@@ -237,36 +237,36 @@
 .game-shell .repair-history strong { color: #925f41; }
 
 /* Ledger: green and terracotta ink on ruled cream paper. */
-.game-shell .finance-page { --finance-gain: #527245; --finance-loss: #a35143; --finance-muted: #7a7d5e; --finance-grid: #c8c09e; }
-.game-shell .finance-page .page-title-row>div>p { color: #777d5c; }
+.game-shell .finance-page { --finance-gain: #527245; --finance-loss: #a35143; --finance-muted: var(--shop-muted-ink); --finance-grid: #c8c09e; }
+.game-shell .finance-page .page-title-row>div>p { color: var(--shop-muted-ink); }
 .game-shell :is(.asset-chart-panel, .revenue-calendar, .day-transactions) { background: #fff8e5; }
-.game-shell :is(.finance-panel-head p, .finance-eyebrow, .finance-live-caption, .chart-readout, .chart-caption, .asset-explanation, .calendar-period, .calendar-period>span, .calendar-key, .finance-method, .daily-totals>span, .transaction-filters>span, .daily-entry-list article span) { color: #787c5c; }
+.game-shell :is(.finance-panel-head p, .finance-eyebrow, .finance-live-caption, .chart-readout, .chart-caption, .asset-explanation, .calendar-period, .calendar-period>span, .calendar-key, .finance-method, .daily-totals>span, .transaction-filters>span, .daily-entry-list article span) { color: var(--shop-muted-ink); }
 .game-shell :is(.finance-total, .chart-readout strong, .asset-explanation b, .calendar-period strong) { color: #4e7044; }
 .game-shell .trend-chart { color: #748e5b; }
 .game-shell .chart-gridline { stroke: #c8c09e; }
-.game-shell .chart-tick { fill: #777e5f; }
+.game-shell .chart-tick { fill: var(--shop-muted-ink); }
 .game-shell .chart-data-line { stroke: #66864f; }
 .game-shell .chart-data-point { fill: #809660; }
 .game-shell .chart-selection { stroke: #939e6e; }
 .game-shell .chart-selected-point { fill: #e0ba6f; stroke: #688354; }
 .game-shell .chart-slider { accent-color: #7d965f; }
 .game-shell :is(.asset-explanation, .finance-method, .daily-totals, .daily-entry-list article) { border-color: #cbc19c; }
-.game-shell .asset-explanation summary { color: #6a7e50; }
+.game-shell .asset-explanation summary { color: var(--shop-green); }
 .game-shell .calendar-navigation button { background: #eee4bf; color: #708151; border-color: #b7b28a; }
-.game-shell .revenue-day { background: #f0e8c9; border-color: #c4ba92; color: #737c58; }
-.game-shell .revenue-day.gain { background: #e0e7bf; border-color: #a5b184; color: #526e42; }
-.game-shell .revenue-day.loss { background: #f0d7bf; border-color: #c49d7d; color: #9b5643; }
-.game-shell .revenue-day.unknown { background: #f2ecd8; color: #aca487; }
-.game-shell .revenue-day>span>i { color: #577c47; }
+.game-shell .revenue-day { background: #f0e8c9; border-color: #c4ba92; color: var(--shop-muted-ink); }
+.game-shell .revenue-day.gain { background: #e0e7bf; border-color: #a5b184; color: var(--shop-green); }
+.game-shell .revenue-day.loss { background: #f0d7bf; border-color: #c49d7d; color: var(--shop-stamp); }
+.game-shell .revenue-day.unknown { background: #f2ecd8; color: #655f50; }
+.game-shell .revenue-day>span>i { color: var(--shop-green); }
 .game-shell .revenue-day[aria-pressed=true] { outline: 2px solid #788e59; outline-offset: 1px; border-color: #788e59; box-shadow: none; }
 .game-shell :is(.calendar-key-gain, .finance-gain) { color: #527245; }
 .game-shell :is(.calendar-key-loss, .finance-loss) { color: #a35143; }
-.game-shell .transaction-filters button { color: #7c805f; }
-.game-shell .transaction-filters button[aria-pressed=true] { background: #dde4bd; border-color: #9fab7c; color: #536e44; }
+.game-shell .transaction-filters button { color: var(--shop-muted-ink); }
+.game-shell .transaction-filters button[aria-pressed=true] { background: #dde4bd; border-color: #9fab7c; color: var(--shop-green); }
 .game-shell .daily-entry-list article p { color: #5f7150; }
-.game-shell .finance-partial { background: #f3e2bd; color: #947349; border-color: #be9b64; }
-.game-shell :is(.card-price-heading span, .card-price-controls>span, .price-history-note, .card-market-influences p, .card-market-influences small) { color: #7a805d; }
-.game-shell .card-price-heading strong, .game-shell .card-market-influences>strong { color: #587849; }
+.game-shell .finance-partial { background: #f3e2bd; color: var(--shop-brown-ink); border-color: #be9b64; }
+.game-shell :is(.card-price-heading span, .card-price-controls>span, .price-history-note, .card-market-influences p, .card-market-influences small) { color: var(--shop-muted-ink); }
+.game-shell .card-price-heading strong, .game-shell .card-market-influences>strong { color: var(--shop-green); }
 .game-shell .card-market-influences { border-color: #c7be95; }
 
 /* The guide drawer and every native dialog belong to the same shop. */
@@ -289,15 +289,15 @@
 .game-shell .modal-heading { border-bottom: 2px solid #b9b88b; background: #e8e5c3; color: #4c6945; }
 .game-shell .modal-heading h2 { letter-spacing: 1px; }
 .game-shell .trade-icon { background: #e2e7bd; color: #688453; }
-.game-shell :is(.trade-product p, .form-field>span, .trade-total>span, .reveal-summary, .reveal-card-info small, .reveal-footer>div) { color: #79815d; }
-.game-shell .form-field { color: #667951; }
-.game-shell .number-input button { background: #e7dfb9; color: #728152; }
+.game-shell :is(.trade-product p, .form-field>span, .trade-total>span, .reveal-summary, .reveal-card-info small, .reveal-footer>div) { color: var(--shop-muted-ink); }
+.game-shell .form-field { color: var(--shop-muted-ink); }
+.game-shell .number-input button { background: #e7dfb9; color: var(--shop-muted-ink); }
 .game-shell .trade-total { border-color: #bfb88f; }
 .game-shell .trade-total strong, .game-shell .reveal-summary b, .game-shell .reveal-card-info b, .game-shell .reveal-footer b { color: #567544; }
 .game-shell .reveal-footer { background: #fff3d6; border-color: #c6bc94; }
 .game-shell .reveal-card-info>strong { color: #4c6545; }
 .game-shell .card-detail h2, .game-shell .guide-grid h3 { color: #4d6845; }
-.game-shell :is(.card-detail p, .card-detail dt, .detail-hint, .guide-grid p, .guide-sources p, .guide-sources>small, .settings-save p, .settings-action span, .settings-warning p) { color: #78805b; }
+.game-shell :is(.card-detail p, .card-detail dt, .detail-hint, .guide-grid p, .guide-sources p, .guide-sources>small, .settings-save p, .settings-action span, .settings-warning p) { color: var(--shop-muted-ink); }
 .game-shell .card-detail dd { color: #536e49; }
 .game-shell :is(.card-detail dl>div, .guide-sources, .report-stats, .report-stats>div, .settings-warning) { border-color: #c5ba91; }
 .game-shell .guide-grid>section>svg, .game-shell .guide-sources a { color: #698450; }
@@ -316,39 +316,39 @@
 
 /* Inspector keeps actual card faces and defect rendering untouched. */
 .game-shell .inspection-visual { background: #e6e6c8; border: 2px solid #a6b18a; }
-.game-shell :is(.inspection-face-caption, .inspection-instruction, .inspection-set-name, .inspection-details>.card-meta, .condition-rule, .inspection-grading-hint, .card-3d-hint, .card-back-source) { color: #7b805f; }
-.game-shell .card-back-source a { color: #5e7c4c; }
+.game-shell :is(.inspection-face-caption, .inspection-instruction, .inspection-set-name, .inspection-details>.card-meta, .condition-rule, .inspection-grading-hint, .card-3d-hint, .card-back-source) { color: var(--shop-muted-ink); }
+.game-shell .card-back-source a { color: var(--shop-green); }
 .game-shell .card-3d-scene { background: radial-gradient(ellipse at 50% 44%, #bccaa2, transparent 70%), #d7ddbf; }
 .game-shell .card-3d-badge { background: #f7edcc; color: #657a50; border-color: #a9b184; }
 .game-shell .card-3d-live-dot { background: #789b58; }
-.game-shell :is(.inspection-zoom>div>button, .inspection-edge-nav button) { background: #f0e8c7; color: #647b4f; border-color: #adb18a; }
+.game-shell :is(.inspection-zoom>div>button, .inspection-edge-nav button) { background: #f0e8c7; color: var(--shop-green); border-color: #adb18a; }
 .game-shell .inspection-edge-nav button:hover { background: #d8e0b8; color: #4f7145; }
-.game-shell .inspection-edge-nav button>span { color: #66864e; }
+.game-shell .inspection-edge-nav button>span { color: var(--shop-green); }
 .game-shell :is(.inspection-zoom>div>button[aria-pressed=true], .inspection-toolbar .is-on) { background: #587348; border-color: #47623e; color: #fff7dc; box-shadow: none; }
 .game-shell .condition-verdict { background: #e1e7c1; border-color: #9cad7b; }
-.game-shell .condition-verdict>div, .game-shell .condition-verdict>strong { color: #5c7c47; }
-.game-shell .condition-verdict>strong>small, .game-shell .condition-verdict>p { color: #718159; }
+.game-shell .condition-verdict>div, .game-shell .condition-verdict>strong { color: var(--shop-green); }
+.game-shell .condition-verdict>strong>small, .game-shell .condition-verdict>p { color: var(--shop-muted-ink); }
 .game-shell .condition-scores>div { background: #f4edce; border-color: #beb88f; }
-.game-shell .condition-scores span { color: #7a815d; }
+.game-shell .condition-scores span { color: var(--shop-muted-ink); }
 .game-shell .condition-scores strong { color: #5c774a; }
 .game-shell .condition-scores>div>div { background: #d5d9b5; }
 .game-shell .condition-scores i { background: #8da26d; }
-.game-shell .inspection-defect-heading>span { color: #7b825d; }
+.game-shell .inspection-defect-heading>span { color: var(--shop-muted-ink); }
 .game-shell .inspection-defect-list { border-color: #bcb68c; }
 .game-shell .inspection-defect-list>button { background: #f1e7c5; border-color: #c7bd94; }
 .game-shell .inspection-defect-list>button:hover, .game-shell .inspection-defect-list>button.selected { background: #dce3bb; box-shadow: none; }
 .game-shell .inspection-defect-list strong { color: #5d734a; }
-.game-shell .inspection-defect-list small, .game-shell .defect-number { color: #7f8161; }
-.game-shell .defect-deduction { color: #aa6e47; }
-.game-shell .pristine-note { background: #e5ebc7; color: #708453; border-color: #a8b68a; }
+.game-shell .inspection-defect-list small, .game-shell .defect-number { color: var(--shop-muted-ink); }
+.game-shell .defect-deduction { color: var(--shop-stamp); }
+.game-shell .pristine-note { background: #e5ebc7; color: var(--shop-muted-ink); border-color: #a8b68a; }
 .game-shell .inspection-value { border-color: #b9b68b; }
-.game-shell .inspection-value>span { color: #7b835b; }
-.game-shell .inspection-value>strong { color: #5b7a46; }
+.game-shell .inspection-value>span { color: var(--shop-muted-ink); }
+.game-shell .inspection-value>strong { color: var(--shop-green); }
 .game-shell .authenticity-panel { background: #e8e9c9; border-color: #b1b58b; }
-.game-shell .authenticity-panel strong { color: #617c4b; }
-.game-shell .authenticity-panel p { color: #7c815b; }
+.game-shell .authenticity-panel strong { color: var(--shop-green); }
+.game-shell .authenticity-panel p { color: var(--shop-muted-ink); }
 .game-shell .authenticity-panel.is-fake { background: #f0ddbd; border-color: #bc9772; }
-.game-shell .authenticity-panel.is-fake strong { color: #a55d43; }
+.game-shell .authenticity-panel.is-fake strong { color: var(--shop-stamp); }
 
 @media (max-width: 1100px) {
   .game-shell.in-notebook .main-content { padding: 24px 20px 35px; }

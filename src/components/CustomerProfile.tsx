@@ -33,13 +33,13 @@ export function CustomerProfile({ state, guest: snapshot, onClose, returnFocusTo
   const ability = ['初学者', '略懂一二', '经验丰富', '眼光老练', '辨假行家'][guest.insight - 1]
   const greed = ['大方爽快', '比较随和', '精打细算', '相当计较', '寸利必争'][traits.greed - 1]
   const role = guest.kind === 'buy' ? '买家' : guest.kind === 'sell' ? '卖家' : '寄售委托人'
-  const style = { '--profile-sprite-width': sprite.bounds[2], '--profile-sprite-height': sprite.bounds[3] } as CSSProperties
+  const style = { '--profile-sprite-width': 'bounds' in sprite?sprite.bounds[2]:80, '--profile-sprite-height': 'bounds' in sprite?sprite.bounds[3]:80 } as CSSProperties
   return <Modal title="来客档案" wide onClose={onClose} returnFocusTo={returnFocusTo}>
     <div className="customer-profile" data-guest-id={guest.id}>
       <div className="profile-stage" style={style}>
         <span className="profile-visitor-tag">{role}</span>
         <div className="profile-stage-window" aria-hidden="true"><i/><i/></div>
-        <div className="profile-trainer"><TrainerSpriteImage visitorId={guest.id} spriteId={guest.trainerSprite}/></div>
+        <div className="profile-trainer"><TrainerSpriteImage visitorId={guest.id} spriteId={guest.trainerSprite} framing="avatar"/></div>
         <div className="profile-stage-floor" aria-hidden="true"/>
         <div className="profile-stage-caption"><strong>{customerName(state, guest)}</strong></div>
       </div>

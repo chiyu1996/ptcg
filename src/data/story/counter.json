@@ -16,7 +16,7 @@
   },
   "offer": {
     "firstCollector": "这张正合我心意！我出 ¥{offer}，预算 ¥{wallet}，还能再谈。",
-    "mentor": "周叔提醒，先放大看卡背右上角，再让我帮你验真伪。",
+    "mentor": "周叔提醒，放大看看正面，卡名和数字应该从哪边读？",
     "buy": "{opinion}这件我出 ¥{offer}，可以吗？",
     "consign": "这张卡想按 ¥{offer} 寄售，你收 {commission}% 佣金。基准价可以再谈。",
     "sell": "{opinion}这张卡我想卖 ¥{offer}，你看看。",
@@ -48,8 +48,7 @@
   "deal": {
     "bought": "价格合适，这张卡交给你了。",
     "consigned": "就按 ¥{price} 寄售。你收基准价的 {commission}% 佣金。",
-    "sold": "{cashier}成交！{premium}{settlement}{counterfeit}",
-    "cashier": "收银员已结账。",
+    "sold": "成交！{premium}{settlement}{counterfeit}",
     "premium": "比行情多赚 ¥{premium}。",
     "settlement": "差价 ¥{spread}，佣金 ¥{commission}，你赚了 ¥{income}。",
     "counterfeit": "售出假卡，声望 −5。"
@@ -59,9 +58,6 @@
     "changed": "商品或委托已变更，本次交易结束。",
     "skip": "这张先不交易，继续看看其他卡。",
     "dismiss": "本次剩余卡牌不再交易，欢迎下次再来。",
-    "wallet": "随身预算不足，跳过这张卡。",
-    "cash": "店铺收购资金不足，这张暂不收购。",
-    "belowBase": "未达到寄售底价，保留这张卡。",
     "closed": "小店已打烊。"
   },
   "problem": {

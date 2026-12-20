@@ -1,0 +1,13 @@
+/* Only transform the printed art. Handling damage and inspection pins stay on the paper. */
+.condition-front.reversed-print > img,
+.condition-back > img.mirrored-back { transform: scaleX(-1); }
+.condition-back > img.inverted-back { transform: rotate(180deg); }
+.condition-front > img.mirror-title,
+.condition-front > img.repeat-title {
+  z-index: 1;
+  pointer-events: none;
+  clip-path: inset(3% 8% 88% 8%);
+}
+.condition-front > img.mirror-title { transform: scaleX(-1); }
+.condition-front > img.repeat-title { transform: translateY(8%); }
+.condition-front > .missing-image:is(.mirror-title,.repeat-title) { display: none; }

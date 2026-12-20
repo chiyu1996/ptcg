@@ -1,42 +1,193 @@
-import { useState } from 'react'
-import { Users, Wrench, ShieldAlert } from '../components/PixelIcons'
-import { AGENCIES, repairChances, restorationFee } from '../game/business'
-import { conditionOf } from '../game/condition'
-import { money } from '../game/catalog'
-import { activeStaff, repairRemaining } from '../game/staff'
-import { newId, randomRoll } from '../lib/crypto-random'
-import { displayName } from '../lib/locale'
+import { useMemo, useState } from 'react'
+import { Clock3, LockKeyhole, ReceiptText, Sparkles, Wrench } from '../components/PixelIcons'
 import { ConditionCard } from '../components/ConditionCard'
-import { StaffPanel } from '../components/StaffPanel'
+import { TrainerSpriteImage } from '../components/TrainerSpriteImage'
 import { Modal } from '../components/Modal'
-import type { ViewProps } from '../ui-types'
+import { AGENCIES } from '../game/business'
+import { money } from '../game/catalog'
+import {
+  COMMISSION_RATES, commissionCapacity, commissionDays, commissionFee, commissionProblem,
+  commissionQuote, commissionRemaining, commissionTargetPrice,
+} from '../game/commissions'
+import { gradeStep, validAgencyScore } from '../game/grading-instrument'
 import { featureUnlocked } from '../game/unlocks'
-import { unlockLevel } from '../game/progression'
-import { ownerCraftCapacity, ownerCraftRemaining, ownerOf } from '../game/owner'
+import type { AgencyId, CommissionKind, CommissionTier, GameState, OwnedCard } from '../game/types'
+import { newId } from '../lib/crypto-random'
+import { displayName } from '../lib/locale'
+import type { ViewProps } from '../ui-types'
+import '../styles/pages/workshop.css'
 
-export default function Operations(p: ViewProps) {
-  const [tab,setTab]=useState<'staff'|'restore'>('staff')
-  const [repairId,setRepairId]=useState(''),[confirm,setConfirm]=useState(false)
-  const repairable=p.state.cards.filter(c=>!c.grade&&conditionOf(c).defects.length&&(c.restoration?.length??0)<3)
-  const selected=repairable.find(c=>c.uid===repairId)??repairable[0]
-  const [operator,setOperator]=useState<'owner'|'staff'>('owner')
-  const employee=activeStaff(p.state,'restorer'),manual=operator==='owner'||!employee,owner=ownerOf(p.state)
-  const remaining=manual?ownerCraftRemaining(p.state,'repair'):repairRemaining(p.state)
-  const capacity=manual?ownerCraftCapacity(owner,'repair'):3,chance=repairChances(p.state,manual)
-  return <div className="page-enter business-page backstreet-room" data-room={tab}>
-    <div className="business-tabs workshop-tabs" aria-label="后台工作室">{[{id:'staff',name:'雇佣员工',icon:Users,feature:'staff'},{id:'restore',name:'修复工作台',icon:Wrench,feature:'restoration'}].map(t=>featureUnlocked(p.state,t.feature as 'staff'|'restoration')?<button key={t.id} className={tab===t.id?'active':''} aria-pressed={tab===t.id} onClick={()=>setTab(t.id as typeof tab)}><t.icon size={16}/>{t.name}</button>:<span key={t.id} className="workshop-reserved" aria-hidden="true"/>)}<span className="workshop-reserved" aria-hidden="true"/></div>
-    {tab==='staff'?<StaffPanel state={p.state} act={p.act} detail={p.detail} returnToCounter={()=>p.navigate('shop')}/>:null}
-    {tab==='restore'&&featureUnlocked(p.state,'restoration')?<>
-      
-      <section className="restoration-layout panel"><div className="restoration-card">{selected?<button className="card-art-button" onClick={()=>p.detail(selected)}><ConditionCard card={selected}/></button>:<Wrench size={68} strokeWidth={1}/>}</div><div className="restoration-desk">
-        <header className="repair-work-heading"><h2>修复委托</h2><span>今日剩余 {remaining} / {capacity} 次</span></header>
-        <div className="artisan-switch" aria-label="修复操作员"><button aria-pressed={manual} onClick={()=>setOperator('owner')}>店长亲修</button>{employee?<button aria-pressed={!manual} onClick={()=>setOperator('staff')}>委托修复员</button>:null}</div>
-        <label className="restoration-select">选择修复卡牌<select aria-label="选择修复卡牌" value={selected?.uid??''} onChange={e=>setRepairId(e.target.value)}>{repairable.length?repairable.map(c=><option key={c.uid} value={c.uid}>{displayName(c.name,c.language)} · #{c.localId}</option>):<option value="">暂无可修复卡牌</option>}</select></label>
-        <div className="repair-odds"><span><b>{chance.improve}%</b>改善</span><span><b>{chance.unchanged}%</b>无变化</span><span><b>{chance.damage}%</b>新增压痕</span></div>
-        {selected?<div className="repair-summary"><span>已发现瑕疵<b>{selected.inspectedDefectIds?.length??0} 处</b></span><span>已修复<b>{selected.restoration?.length??0} / 3 次</b></span><span>材料费<b>{money(restorationFee(selected))}</b></span></div>:null}
-        <button className="button primary" disabled={!selected||remaining<=0||p.state.cash<restorationFee(selected)} onClick={()=>setConfirm(true)}><Wrench size={16}/>{!remaining?'今日次数已用完':'修复卡牌'}</button>
-      </div></section>
-    </>:null}
-    {confirm&&selected?<Modal title="确认承担修复风险" onClose={()=>setConfirm(false)}><div className="repair-confirm"><ShieldAlert size={28}/><h3>{displayName(selected.name,selected.language)}</h3><p>消耗 1 次{manual?'店长':'修复员'}额度，{chance.damage}% 可能新增压痕。修复痕迹永久保留，送评被拒时评级费不退。</p><details><summary>各机构首次识别率</summary><p>{AGENCIES.filter(a=>a.level<=unlockLevel(p.state)).map(a=>`${a.id} ${Math.round(a.detection*100)}%`).join(' / ')}</p><p>每次追加修复 +5 个百分点，上限 98%。</p></details><button className="button primary modal-action" onClick={()=>{if(p.act({type:'RESTORE_CARD',operator:manual?'owner':'staff',uid:selected.uid,roll:randomRoll(),id:newId()},'修复完成，瑕疵与今日次数已保存。'))setConfirm(false)}}>支付 {money(restorationFee(selected))} 并修复</button></div></Modal>:null}
+const services = {
+  repair: '仅修复', crack: '仅拆壳', crackRepair: '拆壳并修复', disguise: '假卡伪装', fakeSlab: '虚假评级卡砖',
+} satisfies Record<CommissionKind,string>
+const repair: CommissionKind[] = ['repair','crack','crackRepair']
+const forge: CommissionKind[] = ['disguise','fakeSlab']
+const tiers: CommissionTier[] = ['normal','pro','master']
+const dayLabel = (days:number) => days ? days + ' 天' : '立即'
+const cardLabel = (card:OwnedCard) => displayName(card.name,card.language) + ' · ' + card.setId + ' #' + card.localId
+
+function terms(kind:CommissionKind,tier:CommissionTier) {
+  const r = COMMISSION_RATES[tier]
+  const price = (base:number,percent:number) => money(base) + (percent ? ' ＋ ' + percent + '%' : '')
+  const crack = '拆壳损伤 ' + r.crackDamage + '%'
+  const improvement = '改善 ' + r.improve + '% · 不变 ' + r.unchanged + '% · 损伤 ' + r.damage + '%'
+  if (kind === 'crack') return {fee:money(r.crackFee),risk:crack}
+  if (kind === 'repair' || kind === 'crackRepair') return {
+    fee:price(r.repairBase + (kind === 'repair' ? 0 : r.crackFee),r.repairPercent),
+    risk:(kind === 'repair' ? '' : crack + '，再修复 · ') + improvement + ' · 痕迹识别率 ×' + r.repairDetection,
+  }
+  return {fee:price(r.forgeBase,r.forgePercent),risk:'顾客识破概率 ×' + r.forgeDetection}
+}
+
+function TermsNote({kind}:{kind:CommissionKind}) {
+  return <div className="workshop-note">
+    {kind==='crack' || kind==='crackRepair' ? <p>拆壳取消原评级和溢价，注销本卡原有效证书。再次送评会获得新编号。</p> : null}
+    {kind==='repair' || kind==='crackRepair' ? <p>按正常裸卡基础价计费，已含材料。每张最多修复 3 次，一次只改善一处瑕疵，不保证升分。每次都留痕，遭拒评不退评级费。</p> : null}
+    {forge.includes(kind) ? <p>按目标展示参考价计费。伪装仍有破绽，不会获得有效证书。顾客识破扣 18 声望，蒙混成交扣 5 声望。</p> : null}
+  </div>
+}
+
+function Records({state}:{state:GameState}) {
+  const {jobs=[],history=[]} = state.commissions ?? {}
+  const [limit,setLimit] = useState(30)
+  const rows = [...jobs].sort((a,b)=>a.dueDay-b.dueDay)
+  const past = [...history].sort((a,b)=>b.dueDay-a.dueDay)
+  return <div className="workshop-book">
+    {([['在途',rows],['已返还',past]] as const).map(([title,items])=><section key={title}>
+      <h3>{title} · {items.length} 张</h3>
+      {!items.length && <p>暂无{title}记录</p>}
+      {items.slice(0,title==='在途'?items.length:limit).map(item=><div className="workshop-entry" key={item.id+'-'+item.uid}>
+        <strong>{displayName(item.name)}</strong>
+        <span>{COMMISSION_RATES[item.tier].label} · {services[item.kind]}</span>
+        <span>第 {item.day} 天送出 · 第 {item.dueDay} 天返还</span>
+        <b>{money(item.fee)}</b>
+        <span>{title==='在途'?'还需 '+(item.dueDay-state.day)+' 天':item.result}</span>
+      </div>)}
+    </section>)}
+    {past.length>limit&&<button className="button secondary" onClick={()=>setLimit(limit+30)}>查看更多记录</button>}
+  </div>
+}
+
+function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
+  const {state} = p
+  const [tier,setTier] = useState<CommissionTier>('normal')
+  const [uids,setUids] = useState<string[]>([])
+  const [agency,setAgency] = useState<AgencyId>('PSA')
+  const [grade,setGrade] = useState(10)
+  const [query,setQuery] = useState('')
+  const [limit,setLimit] = useState(24)
+  const [confirm,setConfirm] = useState(false)
+  const [error,setError] = useState('')
+  const request = {kind,tier,uids,...(kind==='fakeSlab'?{agency,grade}:{})}
+  const quote = commissionQuote(state,request)
+  const remaining = commissionRemaining(state,kind,tier)
+  const days = commissionDays(kind,tier)
+  const due = days ? '第 '+quote.dueDay+' 天返还' : '立即返还'
+  const selected = new Set(uids)
+  const risk = terms(kind,tier).risk
+  const label = COMMISSION_RATES[tier].label + (forge.includes(kind)?'制假师':'修复师')
+  const inTransit = state.commissions?.jobs.filter(job=>forge.includes(job.kind)===forge.includes(kind)).length??0
+  const available = useMemo(()=>state.cards.filter(card=>!commissionProblem(state,card,kind)),[state,kind])
+  const search = query.trim().toLowerCase()
+  const matches = search ? available.filter(c=>cardLabel(c).toLowerCase().includes(search)) : available
+  const quota = kind==='crackRepair' ? '今日剩余拆壳 '+commissionRemaining(state,'crack',tier)+' 张 · 修复 '+commissionRemaining(state,'repair',tier)+' 张' : '今日剩余 '+remaining+' / '+commissionCapacity(kind,tier)+' 张'
+  const toggle = (uid:string) => {
+    setError('')
+    setUids(list=>list.includes(uid)?list.filter(id=>id!==uid):[...list,uid])
+  }
+  function submit() {
+    if (quote.reason || !uids.length) return
+    const message = days ? '已委托 '+uids.length+' 张卡，'+due+'。' : '已拆壳，结果可在委托记录中查看。'
+    if (!p.act({type:'COMMISSION',...request,total:quote.total,id:newId()},message)) {
+      setError('未能提交，请返回核对库存、额度和余额。')
+      return
+    }
+    setConfirm(false)
+    setUids([])
+    setError('')
+  }
+  return <>
+    <div className="workshop-desk">
+      <section className="workshop-makers" aria-label="选择师傅">
+        <h3>选择师傅 <small>在途共 {inTransit} 张</small></h3>
+        {tiers.map(rank=>{
+          const info=terms(kind,rank)
+          return <button key={rank} aria-pressed={tier===rank} onClick={()=>{setTier(rank);setError('')}}>
+            <TrainerSpriteImage visitorId={'workshop-'+(forge.includes(kind)?'forge':'repair')+'-'+rank}/>
+            <span><strong>{COMMISSION_RATES[rank].label}</strong><b>{info.fee}</b></span>
+            <span>今日余 {commissionRemaining(state,kind,rank)} / {commissionCapacity(kind,rank)} 张 <em><Clock3 size={12}/>{dayLabel(commissionDays(kind,rank))}</em></span>
+            <small>{info.risk}</small>
+          </button>
+        })}
+        <TermsNote kind={kind}/>
+      </section>
+      <section className="workshop-stock" aria-label="选择委托卡牌">
+        <div className="workshop-filters">
+          <h3>可委托 {available.length} 张</h3>
+          <input type="search" aria-label="搜索委托卡牌" placeholder="卡名、系列或编号" value={query} onChange={e=>{setQuery(e.target.value);setLimit(24)}}/>
+          {kind==='fakeSlab'&&<>
+            <label>展示机构<select value={agency} onChange={e=>{
+              const next=e.target.value as AgencyId
+              setAgency(next)
+              if(!validAgencyScore(grade,next))setGrade(10)
+            }}>{AGENCIES.map(a=><option key={a.id}>{a.id}</option>)}</select></label>
+            <label>展示分数<select value={grade} onChange={e=>setGrade(Number(e.target.value))}>{Array.from({length:1+9/gradeStep(agency)},(_,i)=>10-i*gradeStep(agency)).map(n=><option key={n}>{n}</option>)}</select></label>
+          </>}
+        </div>
+        <div className="workshop-list">
+          {!matches.length && <p>{search?'未找到匹配的卡牌。':kind==='repair'?'卡册里暂无可修复的未评级瑕疵卡。':kind==='disguise'?'卡册里暂无可伪装的已识别假卡。':kind==='fakeSlab'?'卡册里暂无符合条件的卡牌。':'卡册里暂无符合条件的评级卡。'}</p>}
+          {matches.slice(0,limit).map(card=>{
+            const base=commissionTargetPrice(card,kind,agency,grade)
+            return <article key={card.uid} data-selected={selected.has(card.uid)}>
+              <button className="workshop-preview" aria-label={'鉴赏 '+cardLabel(card)} onClick={()=>p.detail(card)}><ConditionCard card={card}/></button>
+              <label>
+                <strong>{displayName(card.name,card.language)}</strong>
+                <small>{card.setId} #{card.localId} · {card.fakeSlab?card.fakeSlab.agency+' '+card.fakeSlab.grade+' 分':card.grade?(card.gradingAgency??'CCIC')+' '+card.grade+' 分':'已修 '+(card.restoration?.length??0)+'/3'}</small>
+                <b>{money(commissionFee(base,kind,tier))}</b>
+                <input type="checkbox" aria-label={'选择 '+cardLabel(card)} checked={selected.has(card.uid)} onChange={()=>toggle(card.uid)}/>
+              </label>
+            </article>
+          })}
+          {matches.length>limit&&<button className="button secondary" onClick={()=>setLimit(limit+24)}>再看 {Math.min(24,matches.length-limit)} 张</button>}
+        </div>
+      </section>
+    </div>
+    <footer className="workshop-total">
+      <div><strong>已选 {uids.length} 张 · 合计 {money(quote.total)}</strong><small>{quota} · {due}</small></div>
+      {uids.length>0&&<button className="text-button" onClick={()=>setUids([])}>清空选择</button>}
+      {uids.length>0&&quote.reason&&<span role="alert">{quote.reason}</span>}
+      <button className="button primary" disabled={!uids.length||!!quote.reason} onClick={()=>{setError('');setConfirm(true)}}>核对委托</button>
+    </footer>
+    {confirm&&<Modal title="确认委托" onClose={()=>setConfirm(false)}>
+      <section className="workshop-confirm">
+        <h3>{label} · {services[kind]}{kind==='fakeSlab'?' · '+agency+' '+grade+' 分':''}</h3>
+        <p>{quota} · {due}</p>
+        {quote.rows.map(({card,fee,reason})=><div key={card.uid}>
+          <b>{cardLabel(card)}</b><strong>{money(fee)}</strong>
+          <small>{reason||risk}</small>
+        </div>)}
+        <TermsNote kind={kind}/>
+        <p>合计 {uids.length} 张 · 余额 {money(state.cash)}</p>
+        {(error||quote.reason)&&<p role="alert">{error||quote.reason}</p>}
+        <button className="button primary modal-action" disabled={!!quote.reason||!uids.length} onClick={submit}>支付 {money(quote.total)} 并委托</button>
+      </section>
+    </Modal>}
+  </>
+}
+
+export default function Operations(p:ViewProps) {
+  const [tab,setTab] = useState<'repair'|'forge'|'records'>('repair')
+  const [kind,setKind] = useState<CommissionKind>('repair')
+  const unlocked = featureUnlocked(p.state,'forger')
+  return <div className="page-enter workshop-page">
+    <nav className="workshop-nav" aria-label="后台工作室">
+      <button aria-pressed={tab==='repair'} onClick={()=>{setTab('repair');setKind('repair')}}><Wrench size={17}/>修复师</button>
+      <button aria-pressed={tab==='forge'} disabled={!unlocked} onClick={()=>{setTab('forge');setKind('disguise')}}>{unlocked?<Sparkles size={17}/>:<LockKeyhole size={17}/>}制假师{!unlocked&&' Lv.5'}</button>
+      <button aria-pressed={tab==='records'} onClick={()=>setTab('records')}><ReceiptText size={17}/>委托记录</button>
+    </nav>
+    {tab==='records'?<Records state={p.state}/>:<>
+      <nav className="workshop-kind" aria-label="委托业务">{(tab==='repair'?repair:forge).map(k=><button key={k} aria-pressed={kind===k} onClick={()=>setKind(k)}>{services[k]}</button>)}</nav>
+      <CommissionDesk key={kind} p={p} kind={kind}/>
+    </>}
   </div>
 }

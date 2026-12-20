@@ -262,6 +262,17 @@ export function validBlindPool(pool: BlindPool, validCard: (card: OwnedCard) => 
   return [blindPricing,...blindPricing.previousPrices].some(prices=>{
     const rate=agency?prices.returnRate:blindReturnRate(pool)
     if(pool.price!==blindPoolPrice(pool.cards,rate,prices.priceStep))return false
+    if(pool.rankVersion && prices.rankGapPercent!==undefined && prices.minimumRawPrice!==undefined){
+      // Within each band cards descend in price, with the lowest band stored first.
+      const revision=pool.cards[0].pricingRevision
+      let start=0, floor=perfectGradeValue(prices.minimumRawPrice,pool.agency!,revision===PRICING_REVISION?undefined:revision)
+      for(const rank of [...BLIND_RANKS].reverse()){
+        const end=start+BLIND_QUOTAS[rank]
+        if(pool.cards[end-1].value<floor)return false
+        floor=Math.ceil(pool.cards[start].value*(100+prices.rankGapPercent)/100)
+        start=end
+      }
+    }
     return !pool.rankVersion||pool.cards.every((c,i)=>
       rankForValue(pool.agency!,c.value,c.pricingRevision,prices.rankMinimums)===slotRanks[i])
   })

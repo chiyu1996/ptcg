@@ -1,3 +1,4 @@
+import { displayedCard, knownFraud } from '../game/authenticity'
 import { useMemo, useState, type ReactNode } from 'react'
 import { displaySetName, displayName } from '../lib/locale'
 import { BadgeCheck, ScanSearch } from './PixelIcons'
@@ -27,7 +28,8 @@ interface InspectorProps {
   onDiscoverDefects?:(ids:string[])=>void
 }
 
-export function CardInspector({ card, showAuth, service, availabilityHint, grade, gradeDisabled, gradeHint, gradeVisible=true, certificateLookup, marketPrice, list, cabinetFull, appraisal, onDiscoverDefects }: InspectorProps) {
+export function CardInspector({ card:original, showAuth, service, availabilityHint, grade, gradeDisabled, gradeHint, gradeVisible=true, certificateLookup, marketPrice, list, cabinetFull, appraisal, onDiscoverDefects }: InspectorProps) {
+  const card=useMemo(()=>displayedCard(original),[original])
   const condition=useMemo(()=>conditionOf(card),[card])
   const [focusMark,focus]=useState<{id:string}>()
   const [checked,setChecked]=useState({front:false,back:false})
@@ -51,8 +53,8 @@ export function CardInspector({ card, showAuth, service, availabilityHint, grade
       <span className="card-meta">{LANGUAGE_LABELS[card.language]} · {card.setId} · #{card.localId} <PullTierBadge card={card}/></span>
       <h2>{displayName(card.name,card.language)}</h2>
       <p className="inspection-set-name">{displaySetName(card.setName)}</p>
-      {showAuth&&<div className={`authenticity-panel ${card.authenticity?.assessment==='counterfeit'?'is-fake':''}`}>
-        <strong>{authenticityLabel(card)}</strong>
+      {(showAuth||appraisal)&&<div className={`authenticity-panel ${knownFraud(card)?'is-fake':''}`}>
+        {showAuth&&<strong>{authenticityLabel(card)}</strong>}
         {appraisal}
       </div>}
       {certificateLookup}
@@ -77,8 +79,8 @@ export function CardInspector({ card, showAuth, service, availabilityHint, grade
           }
         }}>
           <summary>放入出售柜</summary>
-          {card.authenticity?.assessment==='counterfeit' && <p role="alert">已识别为假卡，出售会损害店铺声望。</p>}
-          <button className="button primary" onClick={list}>{card.authenticity?.assessment==='counterfeit'?'承担风险上架':'确认上架'} · {money(marketPrice??card.value)}</button>
+          {knownFraud(card) && <p role="alert">已识别为假卡，出售会损害店铺声望。</p>}
+          <button className="button primary" onClick={list}>{knownFraud(card)?'承担风险上架':'确认上架'} · {money(marketPrice??card.value)}</button>
         </details>)}
       {gradeVisible&&!card.grade&&!availabilityHint?<>{service}<div className="inspection-actions"><button className="button primary" disabled={gradeDisabled} onClick={grade}>邮寄送评 <BadgeCheck size={14}/></button></div>
       {gradeHint&&<p className="inspection-grading-hint">{gradeHint}</p>}</>:availabilityHint?<p>{availabilityHint}</p>:null}

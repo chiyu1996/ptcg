@@ -1,11 +1,13 @@
 import {displayName} from '../lib/locale'
+import { COMMISSION_RATES } from './commission-rates'
 import { warehouse } from '../data/balance/auctions.json'
 import { postage } from '../data/balance/grading-prices.json'
-import { detection, market, restoration, visitors } from '../data/balance/market.json'
+import { detection, market, visitors } from '../data/balance/market.json'
 import { commissionPercent, CONSIGNMENT_COMMISSION } from './consignment'
 import { prepareAppraisalLesson } from './appraisal-lesson'
+import { confirmOwnedCard, fakeSlabFor, displayedCard, displayGrade } from './authenticity'
 import { GRADING_FEES } from './agency-pricing'
-import { assessCondition, conditionOf, isCardCondition, reduceWear } from './condition'
+import { conditionOf, isCardCondition } from './condition'
 import { rollAgencyGrade, scoreAtAgency, validSavedEstimate } from './grading-instrument'
 import { unlockLevel } from './progression'
 import { canPlaceInCabinet } from './sale-cabinet'
@@ -19,13 +21,12 @@ import { shopTier } from './shop-tiers'
 import { RAW_CARD_AGENCY } from './scoring'
 import { cardValue, gradedCardValue, ownCard } from './valuation'
 import { recordFinance } from './accounting'
-import { addCardCost, allocateCardCosts } from './cost-basis'
+import { allocateCardCosts } from './cost-basis'
 import { prepareReception } from './reception'
-import { completeOwnerCraft, ownerCraftRemaining, ownerOf, skillLevel, validAuthenticity } from './owner'
+import { validAuthenticity } from './owner'
 import { afterHoursOpen, normalizeTrueAuction } from './after-hours'
 import { activityAvailable, recordNightVisit } from './after-hours-visit'
 import { classifyPullCard, PULL_TIERS } from './pull-rates'
-import { activeStaff, consumeStaffUse, prepareStaffDay, repairRemaining } from './staff'
 import type { AgencyId, BusinessState, Card, GameAction, GameState, LedgerEntry, MarketTarget, OwnedCard, VisitorOffer } from './types'
 
 export const AGENCIES: readonly { id: AgencyId; level: number; fee: number; days: number; detection: number; description: string }[] = [
@@ -36,9 +37,12 @@ export const AGENCIES: readonly { id: AgencyId; level: number; fee: number; days
   {id:'PSA',level:7,fee:GRADING_FEES.PSA,days:postage.slow.days,detection:detection.restoration.PSA,description:'高阶认证通道，修复识别风险最高'},
 ]
 export const agencyFor = (id: AgencyId = 'CCIC') => AGENCIES.find(a => a.id === id)
-export const detectionChance = (card: OwnedCard, id: AgencyId) => card.restoration?.length
-  ? Math.min(detection.maximum, (agencyFor(id)?.detection ?? 1) + (card.restoration.length - 1) * detection.perExtraRepair)
-  : 0
+export function detectionChance(card:OwnedCard,id:AgencyId) {
+  const attempts=card.restoration
+  if(!attempts?.length)return 0
+  const multiplier=Math.max(...attempts.map(r=>COMMISSION_RATES[r.tier??'normal'].repairDetection))
+  return Math.min(detection.maximum,(agencyFor(id)?.detection??1)*multiplier+(attempts.length-1)*detection.perExtraRepair)
+}
 export const counterfeitDetectionChance = (card: OwnedCard) => card.authenticity?.counterfeit ? card.authenticity.forged ? detection.forged : detection.counterfeit : 0
 export function agencyGrade(card: OwnedCard, id: AgencyId, state: GameState) {
   // Keep the issuing draw separate from counterfeit and repair detection.
@@ -48,14 +52,6 @@ export function agencyGrade(card: OwnedCard, id: AgencyId, state: GameState) {
 export function estimatedAgencyGrade(card: OwnedCard, id: AgencyId = RAW_CARD_AGENCY) {
   const condition = conditionOf(card), found = new Set(card.inspectedDefectIds ?? [])
   return scoreAtAgency({...condition, defects:condition.defects.filter(mark=>found.has(mark.id))}, id)
-}
-export const restorationFee = (card: OwnedCard) => restoration.initialFee + (card.restoration?.length ?? 0) * restoration.extraFeePerRepair
-export function repairChances(state:GameState, manual:boolean) {
-  const level=skillLevel(manual?(ownerOf(state).repairXp??0):(activeStaff(state,'restorer')?.skillXp??0))
-  const rate=manual?restoration.owner:restoration.staff
-  const improve=rate.improvePercent+(level-1)*rate.perSkillLevel
-  const unchanged=restoration.unchangedPercent
-  return {improve,unchanged,damage:100-unchanged-improve}
 }
 export { gradeMultiplier } from './valuation'
 
@@ -73,7 +69,8 @@ export function marketEvents(card: OwnedCard, state: GameState) {
   return (state.business?.events ?? []).filter(e => e.startDay <= state.day && e.endDay >= state.day && matchesMarket(card,e.target))
 }
 export function marketValue(card: OwnedCard, state: GameState) {
-  if(card.authenticity?.assessment==='counterfeit'&&!card.authenticity.certified)return Math.max(1,Math.round(card.value*market.counterfeitMultiplier))
+  if(card.fakeSlab&&!card.slabExposed)card=displayedCard(card)
+  else if(card.authenticity?.assessment==='counterfeit'&&!card.authenticity.certified)return Math.max(1,Math.round(card.value*market.counterfeitMultiplier))
   const factor = marketEvents(card,state).reduce((v,e) => v * e.multiplier,1)
   return Math.max(1,Math.round(card.value * Math.max(market.minimumMultiplier,Math.min(market.maximumMultiplier,factor))))
 }
@@ -113,12 +110,31 @@ function prepare(state: GameState, pool: Card[], rolls: number[]): BusinessState
   const events=prepareMarketEvents(state,valid,random,story?.event)
   const temp={...state,business:{events} as BusinessState}
   const sellers=['小林','阿岚','柚子']
+  // A local owner can bring an externally graded card before the shop offers PSA.
+  // Only existing wear qualifies. Keep the rest of the daily draws unchanged.
+  const offerWornSlab=(card:OwnedCard)=>{
+    if(prestige<3||card.grade||card.fakeSlab||card.authenticity?.counterfeit)return
+    const grade=agencyGrade(card,'PSA',state)
+    if(grade>6)return
+    card.grade=grade
+    card.gradingAgency='PSA'
+    card.gradingRule='condition-v1'
+    card.value=gradedCardValue(card,grade,'PSA')
+  }
   const askingPrice=(card:OwnedCard,draw:number)=>Math.max(1,Math.round(marketValue(card,temp)*(visitors.asking.base+draw*visitors.asking.spread)))
   const minimumPrice=(asking:number,draw:number)=>Math.round(asking*(visitors.minimumShare.base+draw*visitors.minimumShare.spread))
   const offers: VisitorOffer[]=sellers.flatMap((seller,i)=>Array.from({length:2+Math.floor(random()*3)},(_,j)=>{
     const source=i===2?sample(consignmentPool):sampleSeller(j===0),card=ownCard(source,`visitor-${state.randomSeed??'legacy'}-${state.day}-${i}-${j}-${source.language}-${source.id}`,state.day)
-    if(random()<visitors.counterfeitChance)card.authenticity={counterfeit:true,quality:(1+Math.floor(random()*3)) as 1|2|3,assessment:'unverified'}
-    if(prestige>=2&&!card.authenticity?.counterfeit&&random()<prestige*visitors.gradedChancePerUpgrade){
+    if(random()<visitors.counterfeitChance){
+      const quality=(1+Math.floor(random()*3)) as 1|2|3
+      // Use a separate stream so a new label never changes later customers or auction lots.
+      const label=gameRandom(state,'visitor-label:'+card.uid)
+      if(i!==2&&prestige>=2&&label()<prestige*visitors.gradedChancePerUpgrade){
+        const choices=AGENCIES.filter(a=>a.level<=unlockLevel(state))
+        const agency=choices[Math.floor(label()*choices.length)].id
+        card.fakeSlab=fakeSlabFor(card,agency,label()<.5?9:10,state)
+      }else card.authenticity={counterfeit:true,quality,assessment:'unverified'}
+    }else if(prestige>=2&&random()<prestige*visitors.gradedChancePerUpgrade){
       const choices=AGENCIES.filter(a=>a.level<=unlockLevel(state))
       if(choices.length){
         const agency=choices[Math.floor(random()*choices.length)].id
@@ -126,6 +142,7 @@ function prepare(state: GameState, pool: Card[], rolls: number[]): BusinessState
         card.value=gradedCardValue(card,card.grade,agency)
       }
     }
+    if(i===0&&j===0)offerWornSlab(card)
     const asking=i===2?Math.max(1,Math.round(marketValue(card,temp)*visitors.consignmentAskingMultiplier)):askingPrice(card,random())
     return {id:`offer-${state.day}-${i}-${j}`,visitId:`offer-${state.day}-${i}`,seller,card,kind:i===2?'consign' as const:'sell' as const,asking,minimum:minimumPrice(asking,random()),status:'open' as const,attempts:0,expiresDay:state.day}
   }))
@@ -135,6 +152,7 @@ function prepare(state: GameState, pool: Card[], rolls: number[]): BusinessState
     // The same agencies, labels and price calculation apply to all of these slabs.
     for(const [index,{offer}] of sellers.slice(0,3).entries()){
       const card=offer.card
+      delete card.fakeSlab
       card.authenticity={counterfeit:false,quality:1,assessment:'genuine'}
       card.gradingAgency='PSA';card.gradingRule='condition-v1';card.grade=agencyGrade(card,'PSA',state)
       card.value=gradedCardValue(card,card.grade,'PSA')
@@ -148,7 +166,9 @@ function prepare(state: GameState, pool: Card[], rolls: number[]): BusinessState
   const poolForSale = premium.length >= count ? premium : valid
   const cards=Array.from({length:count},(_,i)=>{
     const c=sample(poolForSale)
-    return ownCard(c,`auction-${state.day}-${i}-${c.language}-${c.id}`,state.day)
+    const card=ownCard(c,`auction-${state.day}-${i}-${c.language}-${c.id}`,state.day)
+    if(i===0)offerWornSlab(card)
+    return card
   })
   const total=cards.reduce((n,c)=>n+marketValue(c,temp),0),increment=Math.max(1,Math.round(total*warehouse.incrementShare))
   const {tells,auctioneer}=warehouseEvents
@@ -177,28 +197,7 @@ export function businessReducer(state: GameState, action: GameAction): GameState
     const prepared = normalizeTrueAuction(business)
     const marketState = {...state,business:prepared}
     prepared.auction = startAuction(prepared.auction,state,c=>marketValue(c,marketState))
-    return finish(prepareReception(prepareAppraisalLesson(prepareStaffDay(state),prepared)),action.id)
-  }
-  if(action.type==='RESTORE_CARD'){
-    const card=state.cards.find(c=>c.uid===action.uid),condition=card&&conditionOf(card)
-    const manual=action.operator==='owner',remaining=manual?ownerCraftRemaining(state,'repair'):repairRemaining(state)
-    if(manual&&unlockLevel(state)<4||!card||card.grade||!condition?.defects.length||remaining<=0||(card.restoration?.length??0)>=3||state.cash<restorationFee(card)||!Number.isFinite(action.roll))return state
-    const fee=restorationFee(card),r=roll(action.roll)*100,chance=repairChances(state,manual)
-    const outcome=r<chance.improve?'improved':r<chance.improve+chance.unchanged?'unchanged':'damaged'
-    const defects=condition.defects.map(d=>({...d}))
-    if(outcome==='improved'){
-      const target=[...assessCondition(condition).deductions].sort((a,b)=>b.points-a.points)[0].defectId,index=defects.findIndex(d=>d.id===target)
-      const repaired=reduceWear(defects[index])
-      if(repaired)defects[index]=repaired
-      else defects.splice(index,1)
-    }else if(outcome==='damaged'){
-      if(defects.length>=32)defects.pop()
-      defects.push({id:`repair-${action.id}`,kind:'dent',face:'front',severity:3,x:36,y:42,size:4,angle:12})
-    }
-    const nextCondition={version:1 as const,defects},beforeGrade=assessCondition(condition).grade,afterGrade=assessCondition(nextCondition).grade
-    const restored: OwnedCard={...addCardCost(card,fee),condition:nextCondition,...(card.inspectedDefectIds?{inspectedDefectIds:card.inspectedDefectIds.filter(id=>defects.some(d=>d.id===id))}:{}),restoration:[...(card.restoration??[]),{id:action.id,day:state.day,fee,outcome,beforeGrade,afterGrade}]}
-    const worked={...state,cash:state.cash-fee,cards:state.cards.map(c=>c.uid===card.uid?restored:c)}
-    return finish(manual?completeOwnerCraft(worked,'repair'):consumeStaffUse(worked,'restorer'),action.id,[{kind:'restoration',amount:-fee,text:`${manual?'店长':'修复员'}修复 ${displayName(card.name)} · ${outcome==='improved'?'瑕疵改善':outcome==='damaged'?'新增压痕':'未见改善'}`}])
+    return finish(prepareReception(prepareAppraisalLesson(state,prepared)),action.id)
   }
   if(['BUY_VISITOR_CARD','ACCEPT_CONSIGNMENT','DECLINE_OFFER'].includes(action.type)){
     if(state.reception)return state
@@ -210,10 +209,10 @@ export function businessReducer(state: GameState, action: GameAction): GameState
     if(action.type==='BUY_VISITOR_CARD'){
       if(offer.kind!=='sell'||!priceOK(action.price)||action.price>offer.asking||state.cash<action.price||offer.attempts>=3)return state
       if(action.price<offer.minimum)return finish({...state,business:update({attempts:offer.attempts+1,status:offer.attempts>=2?'declined':'open'})},action.id)
-      return finish({...state,cash:state.cash-action.price,cards:[...state.cards,{...offer.card,costBasis:action.price}],business:update({status:'accepted'})},action.id,[{kind:'purchase',amount:-action.price,text:`向 ${offer.seller} 收购 ${displayName(offer.card.name)}`}])
+      return finish({...state,cash:state.cash-action.price,cards:[...state.cards,{...confirmOwnedCard(offer.card),costBasis:action.price}],business:update({status:'accepted'})},action.id,[{kind:'purchase',amount:-action.price,text:`向 ${offer.seller} 收购 ${displayName(offer.card.name)}`}])
     }
     if(action.type==='ACCEPT_CONSIGNMENT'){
-      if(offer.kind!=='consign'||!canPlaceInCabinet(state,!!offer.card.grade))return state
+      if(offer.kind!=='consign'||!canPlaceInCabinet(state,!!displayGrade(offer.card)))return state
       const c=offer.card
       return finish({...state,business:update({status:'accepted'}),listings:[...state.listings,{id:offer.id,kind:'card',card:c,name:c.name,quantity:1,price:offer.asking,basePrice:c.value,image:c.image,consignment:{owner:offer.seller,commission:CONSIGNMENT_COMMISSION,expiresDay:state.day+3,agreedPrice:offer.asking}}]},action.id,[{kind:'consignment',amount:0,text:`接受 ${offer.seller} 的 ${displayName(c.name)} 寄售 · 基准价 ¥${offer.asking} · 基准价 ${commissionPercent}% 佣金 · 第 ${state.day+3} 天到期`}])
     }
@@ -258,18 +257,26 @@ export function validBusinessState(b: BusinessState, validCard: (c: OwnedCard)=>
   if(!b||!integer(b.day)||!Array.isArray(b.events)||b.events.length>8||!Array.isArray(b.offers)||b.offers.length>12||!b.auction)return false
   if(!b.events.every(e=>e&&text(e.id)&&text(e.title)&&text(e.description)&&e.target&&['set','language','rare','graded','name','rarity','pokemon','cardName'].includes(e.target.kind)&&text(e.target.key)&&text(e.target.label)&&(e.target.kind!=='rarity'||PULL_TIERS.some(t=>t.id===e.target.key))&&Number.isFinite(e.multiplier)&&e.multiplier>=.5&&e.multiplier<=2&&integer(e.startDay)&&integer(e.endDay)&&e.endDay>=e.startDay))return false
   if(new Set(b.offers.map(o=>o?.id)).size!==b.offers.length||!b.offers.every(o=>o&&text(o.id)&&text(o.seller)&&['sell','consign'].includes(o.kind)&&validCard(o.card)&&priceOK(o.asking)&&integer(o.minimum)&&o.minimum<=o.asking&&['open','accepted','declined'].includes(o.status)&&integer(o.attempts)&&o.attempts<=3&&integer(o.expiresDay)))return false
-  if(b.offers.some(o=>o.counterfeitPrice!==undefined&&(!integer(o.counterfeitPrice)||o.counterfeitPrice>o.asking||o.kind!=='sell'||!o.card.authenticity?.counterfeit||o.card.authenticity.assessment!=='counterfeit'||o.card.authenticity.certified)))return false
+  if(b.offers.some(o=>o.accusation!==undefined&&!['correct','mistake'].includes(o.accusation)))return false
+  if(b.offers.some(o=>o.counterfeitPrice!==undefined&&(!integer(o.counterfeitPrice)||o.counterfeitPrice>o.asking||o.kind!=='sell'||!o.card.slabExposed&&(!o.card.authenticity?.counterfeit||o.card.authenticity.assessment!=='counterfeit'||o.card.authenticity.certified))))return false
   const a=b.auction
   return text(a.id)&&text(a.title)&&text(a.clue)&&Array.isArray(a.cards)&&a.cards.length>=3&&a.cards.length<=6&&a.cards.every(validCard)&&Array.isArray(a.bidders)&&a.bidders.length===3&&a.bidders.every(x=>x&&text(x.name)&&integer(x.ceiling)&&text(x.tell))&&priceOK(a.currentBid)&&priceOK(a.increment)&&text(a.leader)&&integer(a.round)&&['active','won','lost'].includes(a.status)&&Array.isArray(a.log)&&a.log.length<=12&&a.log.every(text)&&validAuctionSession(a)
 }
 
 export function validCardBusiness(card: OwnedCard) {
+  const tier=(value:unknown)=>value===undefined||value==='normal'||value==='pro'||value==='master'
+  if(!tier(card.forgeTier)||card.cracked!==undefined&&typeof card.cracked!=='boolean')return false
+  if(card.certificateVersion!==undefined&&(!Number.isSafeInteger(card.certificateVersion)||card.certificateVersion<0))return false
+  if(card.slabExposed!==undefined&&(typeof card.slabExposed!=='boolean'||!card.fakeSlab))return false
+  const slab=card.fakeSlab
+  if(slab!==undefined&&(!slab||!agencyFor(slab.agency)||!slab.agency||!tier(slab.originalTier)||!Number.isFinite(slab.grade)||slab.grade<1||slab.grade>10||
+    typeof slab.serial!=='string'||!slab.serial||slab.serial.length>100))return false
   if(card.certificateRevokesDay!==undefined&&(!card.grade||card.gradingAgency!=='PSA'||!Number.isSafeInteger(card.certificateRevokesDay)||card.certificateRevokesDay<1))return false
   const found = card.inspectedDefectIds
   if (found !== undefined && (!Array.isArray(found) || found.length > 64 || new Set(found).size !== found.length || !found.every(id => conditionOf(card).defects.some(d => d.id === id)))) return false
   if(!validAuthenticity(card.authenticity)||card.authenticity?.counterfeit&&card.grade!==undefined&&!card.authenticity.certified||card.authenticity?.certified&&(!card.grade||card.authenticity.assessment!=='genuine'))return false
   if(card.gradingAgency!==undefined&&!agencyFor(card.gradingAgency))return false
-  if(card.restoration!==undefined&&(!Array.isArray(card.restoration)||card.restoration.length>3||!card.restoration.every(r=>r&&typeof r.id==='string'&&Number.isSafeInteger(r.day)&&r.day>=1&&Number.isSafeInteger(r.fee)&&r.fee>=0&&['improved','unchanged','damaged'].includes(r.outcome)&&[r.beforeGrade,r.afterGrade].every(g=>Number.isFinite(g)&&g>=1&&g<=10))))return false
+  if(card.restoration!==undefined&&(!Array.isArray(card.restoration)||card.restoration.length>3||!card.restoration.every(r=>r&&tier(r.tier)&&typeof r.id==='string'&&Number.isSafeInteger(r.day)&&r.day>=1&&Number.isSafeInteger(r.fee)&&r.fee>=0&&['improved','unchanged','damaged'].includes(r.outcome)&&[r.beforeGrade,r.afterGrade].every(g=>Number.isFinite(g)&&g>=1&&g<=10))))return false
   if(card.gradingHistory!==undefined&&(!Array.isArray(card.gradingHistory)||card.gradingHistory.length>30||!card.gradingHistory.every(r=>r&&agencyFor(r.agency)&&Number.isSafeInteger(r.day)&&r.day>=1&&priceOK(r.fee)&&['graded','rejected'].includes(r.status)&&(r.estimate===undefined||validSavedEstimate(r.estimate,r.agency))&&(r.grade===undefined||Number.isFinite(r.grade)&&r.grade>=1&&r.grade<=10))))return false
   return card.condition===undefined||isCardCondition(card.condition)
 }
