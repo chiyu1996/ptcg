@@ -18,6 +18,7 @@ import { CounterQuoteTools } from './CounterQuoteTools'
 import { commissionPercent, consignmentBasePrice } from '../game/consignment'
 import { ConsignmentTerms } from './ConsignmentTerms'
 import { negotiationLimit } from '../game/customer-psychology'
+import { CollectionTalk } from './CollectionTalk'
 import { TradeAppraisal } from './TradeAppraisal'
 import { CertificateLookup } from './CertificateLookup'
 import { listingCost } from '../game/cost-basis'
@@ -33,7 +34,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const item = guest.items?.[guest.itemIndex ?? 0]
   const listing = state.listings.find(l => l.id === (item?.listingId ?? guest.listingId))
   const offer = state.business?.offers.find(o => o.id === (item?.offerId ?? guest.offerId))
-  if(guest.kind==='buy'&&!listing&&guest.stage!=='resolved')return <aside className="trade-clipboard clipboard-empty stock-wait-note" aria-label="顾客等候补货"><span className="clipboard-clip"/><h2>货架缺货</h2><button className="game-button accept-trade" aria-label="打开货架补货" disabled={blocked} onClick={restock}>补货 <ArrowRight size={18}/></button><button className="text-button stock-turn-away" aria-label="暂不补货，请客人下次再来" disabled={blocked} onClick={()=>act({type:'DISMISS_CUSTOMER',expectedTrade,id:newId()},'已送客。')}>送客</button></aside>
+  if(guest.kind==='buy'&&!listing&&guest.stage!=='resolved')return <aside className="trade-clipboard clipboard-empty stock-wait-note" aria-label="顾客等候补货"><span className="clipboard-clip"/><h2>出售柜缺货</h2><button className="game-button accept-trade" aria-label="打开收藏册补货" disabled={blocked} onClick={restock}>补货 <ArrowRight size={18}/></button><button className="text-button stock-turn-away" aria-label="暂不补货，请客人下次再来" disabled={blocked} onClick={()=>act({type:'DISMISS_CUSTOMER',expectedTrade,id:newId()},'已送客。')}>送客</button></aside>
   const buying = guest.kind === 'buy', consign = guest.kind === 'consign'
   const ready = guest.stage === 'negotiating' && !blocked, resolved = guest.stage === 'resolved'
   const chatFirst=needsConsignmentChat(state,guest)
@@ -55,13 +56,13 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
     <div className="trade-summary">
     <div className="trade-item-name"><small>{opening?'首位收藏家 · 预算 '+money(guest.wallet??0):guest.wish&&!resolved ? guest.wish.label+' · 预算 '+money(guest.wallet??0) : buying ? '顾客想买' : consign ? '顾客想寄售' : '顾客想出售'}</small><h2>{card ? displayName(card.name, card.language) : listing ? displayName(listing.name) : '随便逛逛'}</h2></div>
     {!noPurchase?<section className="trade-inspection-note" aria-label="估价与验卡结论"><div className="trade-inspection-content"><dl className="trade-facts"><div><dt>推荐价</dt><dd>{quote===undefined?'—':money(quote)}</dd></div><div><dt>{card ? '稀有度' : '商品类型'}</dt><dd>{card ? cardRarityLabel(card) : '扩充卡包'}</dd></div></dl>
-    {card && (buying || !!offer?.accusation || knownFraud(card)) ? <p className={`paper-authenticity ${knownFraud(card) ? 'is-fake' : ''}`}>{card.slabExposed?'已识破虚假评级':offer?.accusation==='mistake'?'真卡':authenticityLabel(card)}</p> : null}
+    {card && (buying || knownFraud(card)) ? <p className={`paper-authenticity ${knownFraud(card) ? 'is-fake' : ''}`}>{card.slabExposed?'已识破虚假评级':authenticityLabel(card)}</p> : null}
     {!listing?.consignment&&!resolved?<dl className="desk-cost"><dt>{buying?'单件成本':consign?'寄售垫款':'按要价收购'}</dt><dd>{buying?cost===undefined?'未记录':`¥${cost.toLocaleString('zh-CN',{maximumFractionDigits:2})}`:money(consign?0:asked)}</dd></dl>:null}
     {card&&displayGrade(card)?<CertificateLookup key={card.uid} card={card} state={state}/>:null}
     {consign?<p className="paper-contract">寄售 3 天 · 佣金 {commissionPercent}% ＋ 差价</p>:null}
     {listing?.consignment ? <ConsignmentTerms listing={listing} price={bid}/> : null}
     </div></section>:null}
-    {card&&!resolved?<div className="trade-inspection-tools"><button disabled={!ready} onClick={()=>detail(card)} aria-label="放大检查卡牌"><ScanSearch size={16}/>放大检查</button><TradeAppraisal key={card.uid} state={state} card={card} ready={ready} act={act}/><button disabled={!ready||admitted||guest.finalOffer&&!chatFirst||guest.chatted} onClick={()=>act({type:'CHAT_CUSTOMER',expectedTrade,id:newId()},'')}><MessageCircle size={16}/>{guest.chatted?'已交谈':'聊聊收藏'}</button></div>:null}
+    {card&&!resolved?<div className="trade-inspection-tools"><button disabled={!ready} onClick={()=>detail(card)} aria-label="放大检查卡牌"><ScanSearch size={16}/>放大检查</button><TradeAppraisal key={card.uid} state={state} card={card} ready={ready} act={act}/><CollectionTalk key={'talk-'+card.uid} state={state} card={card} ready={ready&&!admitted} act={act}/></div>:null}
     </div>
     <div className="trade-exchange">
     {!noPurchase&&guest.result!=='reported'?<div className={`paper-price ${guest.finalOffer&&!resolved?'is-final-offer':''}`}><span>{admitted ? '假卡收购价' : guest.finalOffer&&!resolved ? '最终报价' : consign ? '寄售基准' : buying ? resolved?'成交价':'顾客出价' : '卖家要价'}</span><strong>{money(asked)}</strong>{!resolved&&!guest.finalOffer?<i>{admitted?`≤ 真卡估值 ${Number((counterfeit.surrenderRate*100).toFixed(6))}%`:`议价 ${guest.attempts} / ${negotiationLimit(guest,skillLevel(owner.conversationXp))}`}</i>:null}</div>:null}

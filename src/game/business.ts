@@ -17,6 +17,7 @@ import { warehouseEvents, warehouseOpening } from './story/auction-events'
 import { advanceAuction, startAuction } from './auction-session'
 import { validAuctionSession } from './auction-validation'
 import { gameRandom } from './random'
+import { drawBidders } from './auction-bidders'
 import { shopTier } from './shop-tiers'
 import { RAW_CARD_AGENCY } from './scoring'
 import { cardValue, gradedCardValue, ownCard } from './valuation'
@@ -172,11 +173,10 @@ function prepare(state: GameState, pool: Card[], rolls: number[]): BusinessState
   })
   const total=cards.reduce((n,c)=>n+marketValue(c,temp),0),increment=Math.max(1,Math.round(total*warehouse.incrementShare))
   const {tells,auctioneer}=warehouseEvents
-  const bidders=[
-    {name:'阿牧',tell:tells.optimistic},
-    {name:'莉娜',tell:tells.cautious},
-    {name:'老陈',tell:tells.experienced},
-  ].map(bidder=>({...bidder,ceiling:Math.max(increment,Math.round(total*(warehouse.budget.base+random()*warehouse.budget.spread)))}))
+  const names=drawBidders(state,'warehouse',3)
+  const bidders=[tells.optimistic,tells.cautious,tells.experienced].map((tell,i)=>({
+    name:names[i],tell,ceiling:Math.max(increment,Math.round(total*(warehouse.budget.base+random()*warehouse.budget.spread)))
+  }))
   return {day:state.day,events,offers,auction:{
     id:`auction-${state.day}`,...warehouseOpening(state.day,count,{setId:example.setId,poolSize:valid.length}),
     cards,bidders,currentBid:Math.max(1,Math.round(total*warehouse.openingShare)),increment,leader:auctioneer,round:0,status:'active',
@@ -273,6 +273,7 @@ export function validCardBusiness(card: OwnedCard) {
     typeof slab.serial!=='string'||!slab.serial||slab.serial.length>100))return false
   if(card.certificateRevokesDay!==undefined&&(!card.grade||card.gradingAgency!=='PSA'||!Number.isSafeInteger(card.certificateRevokesDay)||card.certificateRevokesDay<1))return false
   const found = card.inspectedDefectIds
+  if (card.openingBatch!==undefined && (!Number.isSafeInteger(card.openingBatch)||card.openingBatch<1)) return false
   if (found !== undefined && (!Array.isArray(found) || found.length > 64 || new Set(found).size !== found.length || !found.every(id => conditionOf(card).defects.some(d => d.id === id)))) return false
   if(!validAuthenticity(card.authenticity)||card.authenticity?.counterfeit&&card.grade!==undefined&&!card.authenticity.certified||card.authenticity?.certified&&(!card.grade||card.authenticity.assessment!=='genuine'))return false
   if(card.gradingAgency!==undefined&&!agencyFor(card.gradingAgency))return false

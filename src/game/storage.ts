@@ -1,7 +1,7 @@
 import {validBank} from './banking'
 import { registerPrints } from './collectors'
 import { validSupply } from './supply'
-import { validAchievements } from './achievements'
+import { restoreAchievements, validAchievements } from './achievements'
 import { createGame } from './engine'
 import { validSavedEstimate } from './grading-instrument'
 import { validGradingSurcharge } from './agency-pricing'
@@ -29,7 +29,8 @@ import { migrateCustomerPsychology } from './customer-psychology'
 import { validCost } from './cost-basis'
 import { migrateWeeklyAuction, validWeeklyAuction } from './weekly-auction'
 import { isNightActivity } from './after-hours-visit'
-import { validPremises } from './shop-tiers'
+import { shopTier, validPremises } from './shop-tiers'
+import { isCabinetLayout } from './cabinet-layout'
 import { validCertificates } from './industry'
 
 export const SAVE_KEY = 'pokemart-save-v1'
@@ -59,7 +60,6 @@ export function validateSave(value: unknown): value is GameState {
   if(s.certificateArchive!==undefined&&!validCertificates(s.certificateArchive,s.day))return false
   if(s.dailyBulkSales!==undefined&&(!s.dailyBulkSales||Array.isArray(s.dailyBulkSales)||!Number.isSafeInteger(s.dailyBulkSales.units)||s.dailyBulkSales.units<0||!Number.isSafeInteger(s.dailyBulkSales.revenue)||s.dailyBulkSales.revenue<s.dailyBulkSales.units||s.dailyBulkSales.revenue>s.dailyBulkSales.units*999999||s.dailyBulkSales.revenue>s.revenue))return false
   if(!validBank(s))return false
-  if(s.achievements!==undefined&&!validAchievements(s.achievements,s.day))return false
   if(s.gradingInstrument!==undefined&&typeof s.gradingInstrument!=='boolean')return false
   if(s.randomSeed!==undefined&&(typeof s.randomSeed!=='string'||!s.randomSeed||s.randomSeed.length>100))return false
   if(s.appraisalLessonDay!==undefined&&(!Number.isSafeInteger(s.appraisalLessonDay)||s.appraisalLessonDay<1||s.appraisalLessonDay>s.day))return false
@@ -86,6 +86,7 @@ export function validateSave(value: unknown): value is GameState {
   if(s.resident!==undefined&&!validResident(s.resident,s.day))return false
   if(s.premises!==undefined&&!validPremises(s.premises,s.day))return false
   if(s.owner!==undefined&&!validOwner(s.owner,s.day)||s.reception!==undefined&&!validReception(s.reception,s,validCard))return false
+  if(s.achievements!==undefined&&!validAchievements(s))return false
   if(s.staff!==undefined&&!validStaff(s.staff,s.day)||s.blindPool!==undefined&&!validBlindPool(s.blindPool,validCard,s.day))return false
   if(s.blindPools!==undefined){
     if(!s.blindPool||!s.blindPools||typeof s.blindPools!=='object'||Array.isArray(s.blindPools))return false
@@ -130,14 +131,25 @@ export function validateSave(value: unknown): value is GameState {
     s.gradingJobs.every(j => j && validCard(j.card) && (j.missedDefectIds===undefined||j.estimate!==undefined&&validMissedMarks(j.card,j.missedDefectIds)) && Number.isSafeInteger(j.dueDay) && Number.isFinite(j.grade)&&j.grade>=1&&j.grade<=10 && (j.agency===undefined||!!agencyFor(j.agency)) && (j.fee===undefined||nonNegative(j.fee)) && (j.estimate===undefined||validSavedEstimate(j.estimate,j.agency)) && (j.rejected===undefined||typeof j.rejected==='boolean') && validGradingBalance(j,s.day)) &&
     s.history.every(h => h && nonNegative(h.revenue) && nonNegative(h.units) && nonNegative(h.customers)) &&
     s.ledger.every(l => l && typeof l.text === 'string' && typeof l.amount === 'number' && Number.isFinite(l.amount)) &&
-    s.processed.every(id => typeof id === 'string')
+    s.processed.every(id => typeof id === 'string') &&
+    (s.cabinetLayout === undefined || isCabinetLayout(s.listings, shopTier(s).cabinet, s.cabinetLayout))
+}
+
+// A damaged display arrangement can be rebuilt from stock without resetting the shop.
+function decodeSave(raw: string) {
+  const data: unknown = JSON.parse(raw)
+  if (validateSave(data)) return data
+  if (data && typeof data === 'object' && 'cabinetLayout' in data) {
+    const { cabinetLayout: _layout, ...shop } = data
+    if (validateSave(shop)) return shop
+  }
 }
 
 // Transfer unfinished legacy cashier baskets without charging wages or settling a second time.
 function retireEmployees(state:GameState):GameState {
   const {staff,appraisalLessonDay: _lesson,...shop}=state
   if(shop.owner){
-    const {appraisalXp,repairXp,forgeryXp,craftDay,...owner}=shop.owner
+    const {repairXp,forgeryXp,craftDay,...owner}=shop.owner
     shop.owner=owner
   }
   const r=shop.reception
@@ -184,13 +196,14 @@ function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
       const repriced=repriceSave(packs.state)
       if(repriced.state.blindPool)repriced.state={...repriced.state,blindPool:repairBlindTier(repriced.state.blindPool)}
       const warning=[...(migrated?['已为旧收藏建立固定品相；已完成的历史评级保持原结果。']:[]),...(repriced.changed?['已更新单卡稀有度与人气定价、卡面倍率、系列加成和评级溢价。现金、成交记录与已约定售价保留。']:[]),...(packs.changed?['卡包进货价已更新，原有库存和历史收支保留。']:[]),...(state.listings.some(l=>l.kind==='product'&&state.stock[l.productId!]?.kind==='pack')?['在售卡包已退回开包库存。']:[]),...(Object.values(state.stock).some(p=>p.kind!=='pack')?['周边售卖已取消，库存与在架周边已按进货价退回资金，不计营业额或经验。']:[])].join(' ')
-      return { state:assignTrainerRoster(refreshShoppingReception(migrateCustomerPsychology(syncFinance(syncResidentVisits(repriced.state,repriced.state))))), ...(warning?{warning}:{}) }
+      const shop=syncFinance(syncResidentVisits(repriced.state,repriced.state))
+      return { state:restoreAchievements(assignTrainerRoster(refreshShoppingReception(migrateCustomerPsychology(shop)))), ...(warning?{warning}:{}) }
 }
 
 /** Validate and migrate an uploaded save before touching the current shop. */
 export function parseSave(raw:string) {
-  const parsed:unknown=JSON.parse(raw)
-  if(!validateSave(parsed))throw new Error('存档格式不兼容或数据不完整，当前小店未改变。')
+  const parsed = decodeSave(raw)
+  if(!parsed)throw new Error('存档格式不兼容或数据不完整，当前小店未改变。')
   return migrateSave(parsed)
 }
 
@@ -207,8 +220,8 @@ export function readSave(): { state: GameState; warning?: string; canSave?: bool
   try {
     raw = localStorage.getItem(SAVE_KEY)
     if (!raw) return { state: createGame() }
-    const parsed: unknown = JSON.parse(raw)
-    if (validateSave(parsed)) return migrateSave(parsed)
+    const parsed = decodeSave(raw)
+    if (parsed) return migrateSave(parsed)
     localStorage.setItem(`${SAVE_KEY}-recovery`, raw)
     return { state: createGame(), warning: '存档资料异常，已保留原档备份并建立新店铺。' }
   } catch {

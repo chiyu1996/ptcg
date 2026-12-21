@@ -8,7 +8,7 @@ import type { GameState } from '../game/types'
 import type { EncyclopediaCategory } from '../data/encyclopedia'
 import { ArrowRight, ArrowUpRight, Search, X } from './PixelIcons'
 import { GamePage } from './GameNotebook'
-import { SkillLedger } from './SkillLedger'
+import { AchievementLedger } from './AchievementLedger'
 import Catalog from '../pages/Catalog'
 import { CURATED_PACKS, curatedPack } from '../game/pack-catalog'
 import { LoadingState } from './LoadingState'
@@ -57,14 +57,14 @@ export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { 
 
   return <GamePage title="游戏百科" scene="encyclopedia" state={state} back={onClose}>
     <div className="encyclopedia-topbar">
-    <nav className="encyclopedia-modes" aria-label="百科内容"><button aria-pressed={view==='manual'} onClick={()=>setView('manual')}>店长手册</button><button aria-pressed={view==='skills'} onClick={()=>setView('skills')}>技能册</button><button aria-pressed={view==='catalog'} onClick={()=>setView('catalog')}>宝可梦卡牌图鉴</button></nav>
+    <nav className="encyclopedia-modes" aria-label="百科内容"><button aria-pressed={view==='manual'} onClick={()=>setView('manual')}>店长手册</button><button aria-pressed={view==='skills'} onClick={()=>setView('skills')}>成就册</button><button aria-pressed={view==='catalog'} onClick={()=>setView('catalog')}>宝可梦卡牌图鉴</button></nav>
     {view === 'manual' && <div className="encyclopedia-search"><Search size={17}/><input ref={search} type="search" aria-label="搜索游戏百科" placeholder="搜索手册" value={query} onChange={event => { setQuery(event.target.value); setCategory('all') }}/>{query && <button aria-label="清空百科搜索" onClick={() => { setQuery(''); search.current?.focus() }}><X size={13}/></button>}</div>}
     {view === 'catalog' && <select className="dex-series" aria-label="图鉴系列" value={catalog.setId} onChange={e=>catalog.selectSet(e.target.value)}>
       {!curatedPack(catalog.setId)&&<option value={catalog.setId}>{catalog.setId}</option>}
       {CURATED_PACKS.map(pack=><option key={pack.id} value={pack.id}>{pack.id} · {pack.name}</option>)}
     </select>}
     </div>
-    {view==='skills'?<SkillLedger state={state}/>:view==='catalog'?<div className="encyclopedia-catalog in-notebook">
+    {view==='skills'?<AchievementLedger state={state}/>:view==='catalog'?<div className="encyclopedia-catalog in-notebook">
       {catalog.data&&!catalog.loading?<Catalog key={catalog.setId} {...catalog}/>:<LoadingState {...catalog}/>}
     </div>:<>
     <div className="game-encyclopedia">

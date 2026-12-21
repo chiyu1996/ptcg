@@ -46,17 +46,15 @@
   background:var(--shop-joinery);
 }
 .standalone-game-page .scene-wall > i { display:none; }
+.standalone-game-page[data-room-art="inventory"] .room-panorama::before,
+.pixel-world.cartoon-ui .standalone-game-page[data-room-art="inventory"] .scene-wall::before {
+  inset:0;
+  aspect-ratio:auto;
+  transform:none;
+  background:url('/images/shop-rooms/cartoon/album.webp') center 54% / cover no-repeat;
+  image-rendering:auto;
+}
 .pixel-world.cartoon-ui .standalone-game-page .scene-workspace { padding-inline:4px; }
-.pixel-world .night-market .night-activities {
-  background-image:linear-gradient(#26374942,#17253579),var(--shop-room-art);
-  background-size:100% 100%,auto 1200%; background-position:center,center 36.36364%;
-  image-rendering:pixelated;
-}
-.pixel-world .night-market .night-activity-logo {
-  border:0; background:#203531bd;
-  clip-path:polygon(12px 0,calc(100% - 12px) 0,calc(100% - 12px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 8px) calc(100% - 5px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 5px),0 calc(100% - 5px),0 5px,12px 5px);
-}
-.pixel-world .night-market .night-locations > small, .pixel-world .night-market .night-locations > span { color:#f1e4bb; }
 .pixel-world .staff-panel .staff-heading > span { color:#e8d7aa; }
 .pixel-world .backstreet-room .staff-panel .staff-roster {
   grid-template-columns:repeat(auto-fit,minmax(min(17%,180px),1fr));
@@ -82,7 +80,3 @@
 }
 .pixel-world .pack-theater.holo-theater .pack-theater-footer { border-top:2px solid var(--shop-joinery); }
 .pixel-world .pack-theater.holo-theater .pack-theater-card, .pixel-world .night-market .condition-card { image-rendering:auto; }
-.title-screen .title-world { object-fit:cover; }
-.title-screen .title-visitor-one { left:26%; bottom:21%; }
-.title-screen .title-visitor-two { left:40%; bottom:21.8%; }
-.title-screen .title-brand { top:8%; left:8%; }

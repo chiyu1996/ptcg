@@ -26,6 +26,17 @@ const frontClues = ['mirror',...localClues] as const
 const backClues = ['wrong-back','inverted-back','mirrored-back'] as const
 const allClues = [...frontClues,...backClues] as const
 export type PrintClue = typeof allClues[number]
+export type AccusationReason = PrintClue | 'certificate-missing' | 'certificate-mismatch'
+export const accusationReasons:Record<AccusationReason,string> = {
+  mirror:'正面整张镜像',
+  'mirror-title':'卡名局部镜像',
+  'repeat-title':'卡名重复印刷',
+  'wrong-back':'卡背版本不符',
+  'inverted-back':'卡背上下颠倒',
+  'mirrored-back':'卡背左右镜像',
+  'certificate-missing':'证书查无记录',
+  'certificate-mismatch':'证书与卡牌不符',
+}
 type PhysicalPrint = Pick<Card,'setId'|'language'> & Partial<OwnedCard>
 
 // Derive from the physical copy, including pre-workshop saves. Catalog prints lack a uid.

@@ -1,11 +1,43 @@
 .mail-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
-.mail-options label{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 2px;cursor:pointer;font-size:13px;border:2px solid #8a7553;background:#f8ebcb;color:#563c32}
-.mail-options label[data-chosen=true]{background:#28594f;color:#fff4ca;border-color:#173a34}
-.mail-options input{width:15px;accent-color:#f8cd6b}
+.mail-options label{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 2px;cursor:pointer;font-size:13px;border:0;border-radius:9px;background:var(--shop-blush);color:var(--shop-ink)}
+.mail-options label[data-chosen=true]{background:var(--shop-accent);color:var(--shop-paper)}
+.mail-options input{width:15px;accent-color:var(--shop-gold)}
 .mail-options b{display:block;color:inherit}
 .mail-options .mail-fee-note{grid-column:1/-1;color:#814719;font-size:12px;line-height:1.4}
+.grading-room .commission-ticket, .grading-room .grading-tray-card { color:var(--shop-ink); }
+.grading-room .commission-ticket h2, .grading-room .grading-tray-card>span { color:var(--shop-accent); }
+.pixel-world.cartoon-ui .game-panel .grading-room .grading-window { overflow:hidden; }
+.pixel-world.cartoon-ui .game-panel .grading-room .grading-window .agency-stamps {
+  background:var(--shop-paper); border:0; flex-wrap:wrap; gap:8px;
+}
+.pixel-world.cartoon-ui .game-panel .grading-room .agency-stamps button,
+.pixel-world.cartoon-ui .grading-room .grading-order button {
+  border:0; border-radius:9px; background:var(--shop-blush); color:var(--shop-ink); clip-path:none;
+}
+.pixel-world.cartoon-ui .game-panel .grading-room :is(.agency-stamps,.grading-order) button[aria-pressed=true] {
+  background:var(--shop-accent); color:var(--shop-paper); transform:none;
+}
+.pixel-world.cartoon-ui .game-panel .grading-room :is(.agency-stamps,.grading-order) button:enabled:hover {
+  background:var(--shop-accent-dark); color:var(--shop-paper);
+}
+.pixel-world.cartoon-ui .game-panel .grading-room .grading-mail-slot,
+.pixel-world.cartoon-ui .game-panel .game-scene .grading-room section.grading-selection {
+  background:var(--shop-paper); color:var(--shop-ink); border:0; border-radius:14px;
+}
+.pixel-world.cartoon-ui .game-panel .grading-room .grading-mail-slot.awaiting-claim {
+  background:var(--shop-blush); color:var(--shop-accent-dark);
+}
+.pixel-world .modal-content .certificate-lookup input {
+  color:var(--shop-ink); background:var(--shop-paper); border-radius:8px; border:1px solid var(--shop-rule);
+}
+.pixel-world .modal-content .certificate-lookup button:enabled {
+  color:var(--shop-paper); background:var(--shop-accent); border:0; border-radius:8px;
+}
+.pixel-world .modal-content .certificate-lookup .certificate-print {
+  color:var(--shop-ink); background:var(--shop-blush); border:0; border-radius:10px;
+}
 button.mark-jump{width:100%;color:inherit;padding:5px;display:flex;justify-content:space-between;align-items:center;gap:5px;text-align:left}
-button.mark-jump:hover,button.mark-jump:focus-visible{background:#d8814e35}
+button.mark-jump:hover,button.mark-jump:focus-visible{background:var(--shop-blush)}
 .card-inspector .authenticity-panel{display:block;min-width:0}
 .card-inspector .authenticity-panel strong{white-space:nowrap}
 .recommend-pick{font-size:14px;background:#fff3cb;color:#493832;border:3px solid #704836;padding:6px 10px;max-width:340px}

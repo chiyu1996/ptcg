@@ -1,5 +1,5 @@
 import { money } from './catalog'
-import { collectorRequest, pickupText } from './collectors'
+import { collectorRequests, pickupText } from './collectors'
 import { dailyBriefing } from './daily-briefing'
 import { RESIDENT } from './resident'
 import { weeklyRent } from './shop-tiers'
@@ -42,8 +42,8 @@ export function briefingSchedule(state: GameState) {
   if (supply?.delivered) add(day, 'shop', '林经理送货到店', `预订的 ${supply.delivered} 盒卡包已入库。`)
   if (supply?.ordered) add(day + 1, 'shop', '预订到货', `${supply.ordered} 盒卡包将在开店前入库。`)
   if (state.collectorAccess && !pickup && state.businessClosedDay !== day) {
-    const request = collectorRequest(state)
-    add(day, 'shop', `${request.name}的求购单`, `${request.target} · 加价 ${request.premium}% 起。可在卡册预约，明早取卡。`)
+    const posts = collectorRequests(state)
+    add(day, 'shop', '网上收卡委托', posts.map(p=>p.name+'求购'+p.target).join('，')+'。加价 '+posts[0].premium+'% 起，点「委托」选一张卡，明早取卡。')
   }
   for (const listing of state.listings) {
     if (listing.consignment)

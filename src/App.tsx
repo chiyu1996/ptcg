@@ -1,15 +1,12 @@
-import { displayName, simplifiedChinese } from './lib/locale'
+import { simplifiedChinese } from './lib/locale'
 import { CardArtworkDetail } from './components/CardArtworkDetail'
-import { ConsignmentTerms } from './components/ConsignmentTerms'
-import { consignmentBasePrice } from './game/consignment'
 import { featureUnlocked, pageUnlocked } from './game/unlocks'
-import { useEffect, useRef, useState } from "react";
+import { Activity, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
   Check,
-  ShoppingBag,
   X,
 } from './components/PixelIcons';
 import { useGame } from "./hooks/useGame";
@@ -24,6 +21,7 @@ import {
 import { money, packProduct } from "./game/catalog";
 import { canOpenPack } from './game/pack-catalog';
 import { Modal } from "./components/Modal";
+import { DisplaySettings } from './components/DisplaySettings'
 import { WindowHost } from './components/WindowHost'
 import { GameEncyclopedia } from './components/GameEncyclopedia'
 import { CustomerProfile } from './components/CustomerProfile';
@@ -32,8 +30,7 @@ import { DayStatistics } from './components/DayStatistics';
 import { needsDailyBriefing } from './game/daily-briefing';
 import { GameNotebook } from './components/GameNotebook';
 import ShopJourney from './pages/ShopJourney';
-import { SkillLedger } from './components/SkillLedger';
-import { TradeModal } from "./components/TradeModal";
+import { AchievementLedger } from './components/AchievementLedger';
 import { CertificateLookup } from './components/CertificateLookup'
 import { gradingPause } from './game/industry'
 import { CardInspector } from "./components/CardInspector";
@@ -43,12 +40,11 @@ import Shop from "./pages/Shop";
 import Packs from "./pages/Packs";
 import { PackReveal } from "./components/PackReveal";
 import type { OpeningSession } from "./lib/pack-reveal";
+import Collectors from './pages/Collectors'
 import Inventory from "./pages/Inventory";
-import Shelves from './pages/Shelves';
 import Grading, { GradeClaim } from "./pages/Grading";
 import { GradingDesk } from './components/GradingDesk'
 import { GradingReview } from './components/GradingReview'
-import { instrumentUnlocked } from './game/grading-instrument'
 import Finance from './pages/Finance'
 import Operations from './pages/Operations'
 import { shopTier } from './game/shop-tiers'
@@ -57,7 +53,7 @@ import {MailOptions} from './components/MailOptions'
 import {postalRate,type MailSpeed} from './game/agency-pricing'
 import { agencyFor } from './game/business'
 import { canPlaceInCabinet, isSalePaused } from './game/sale-cabinet'
-import { displayGrade, displayAgency } from './game/authenticity'
+import { displayGrade } from './game/authenticity'
 import { printKey } from './game/collectors'
 import { TradeAppraisal } from './components/TradeAppraisal'
 import type { AgencyId } from './game/types'
@@ -65,12 +61,12 @@ import type {
   Card,
   CounterCustomer,
   GameAction,
-  Listing,
   OwnedCard,
   Page,
-  Product,
 } from "./game/types";
-import type { ViewProps } from "./ui-types";
+import type { Room } from "./components/WindowHeader"
+import { useWindowBack } from "./hooks/useWindow"
+import type { InventoryTab, ViewProps } from "./ui-types";
 import { AfterHoursMarket } from './components/AfterHoursMarket'
 import { nightActivity, nightFinished } from './game/after-hours-visit'
 import { TitleScreen } from './components/TitleScreen'
@@ -79,8 +75,6 @@ import { quitDesktopGame } from './lib/desktop'
 import { openingContents } from './game/random'
 
 type Dialog =
-  | { type: "trade"; item: Product }
-  | { type: "price"; listing: Listing }
   | { type: "detail"; card: Card | OwnedCard; opener: HTMLElement | null }
   | { type: "calendar" }
   | { type: 'customer'; guest: CounterCustomer; opener: HTMLElement | null }
@@ -98,9 +92,10 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const { state, commit, saveWarning, receipts, dismissReceipt } = useGame(active);
   const receipt = receipts.find(r=>r.bulk) ?? receipts[0];
   const [leave,setLeave]=useState<'title'|'quit'|null>(null);
-  const [settings,setSettings]=useState(false)
   const [manual,setManual]=useState(false)
-  const [page, setPage] = useState<Page>("shop");
+  const [page, setPage] = useState<Page|'settings'>("shop")
+  const [visited,setVisited] = useState<Room[]>([])
+  const [initialTab,setInitialTab] = useState<InventoryTab>('cards')
   const language = 'ja' as const;
   const [selectedAgency,setSelectedAgency]=useState<AgencyId>('CCIC')
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -133,7 +128,6 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     toastElement.current.hidePopover();
     toastElement.current.showPopover();
   },[toast,dialog,page,session]);
-  const [priceDraft, setPriceDraft] = useState(0);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -143,24 +137,33 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     toastTimer.current = setTimeout(() => setToast(""), 2200);
   };
   useEffect(() => () => clearTimeout(toastTimer.current), []);
-  const navigate = (next: Page) => {
-    if(!pageUnlocked(state,next))return;
+  const navigate = (next: Page|'settings', tab?:InventoryTab) => {
+    if(next!=='settings'&&!pageUnlocked(state,next))return;
     if(nightFinished(state) && next!=='shop')return
-    // The panel close button and close-all navigation bypass the activity's back button.
+    // Closing all windows from a prize or card detail must also settle the night.
     if(page==='operations' && next!=='operations' && nightActivity(state) && !nightFinished(state)){
       if(commit({type:'EXIT_AFTER_HOURS',id:newId()}))setPage('shop')
       return
     }
-    if (next === 'catalog') { setPage('packs'); return; }
-    setPage(next);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  };
+    const destination=next==='catalog'?'packs':next
+    if(destination==='shop'||destination==='operations'){
+      setVisited([])
+    }else{
+      if(destination==='inventory' && !visited.includes('inventory'))setInitialTab(tab??'cards')
+      setVisited(previous=>previous.includes(destination)?previous:[...previous,destination])
+    }
+    setDialog(null)
+    setLeave(null)
+    setGrading(null)
+    setManual(false)
+    setPage(destination)
+  }
   const perform = (action: GameAction, success: string) => {
     const ok = commit(action, hasReceipt => {
       if(hasReceipt){setToast('');clearTimeout(toastTimer.current);}
       else if(success&&!['LIST_CARD','LIST_PRODUCT','UNLIST','REPRICE','BUY','COUNTER_OFFER','COUNTER_ACCEPT','CHAT_CUSTOMER','APPRAISE_CARD','NEXT_CARD','NEXT_CUSTOMER','DECLINE_CARD','DISMISS_CUSTOMER','ACCEPT_CONSIGNMENT','BUY_VISITOR_CARD'].includes(action.type))notify(success);
     });
-    if(!ok)notify("操作未完成，请检查可用资金、库存与货架空间。");
+    if(!ok)notify("操作未完成，请检查可用资金、库存与出售柜空间。");
     return ok;
   };
   const unlist = (listingId: string) =>
@@ -168,13 +171,6 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
       { type: "UNLIST", listingId, id: newId() },
       state.listings.find(l => l.id === listingId)?.consignment ? "已取消寄售，卡牌已归还顾客。" : "商品已下架，库存已归还。",
     );
-  const reprice = (id: string) => {
-    const listing = state.listings.find((l) => l.id === id);
-    if (listing) {
-      setPriceDraft(listing.price);
-      setDialog({ type: "price", listing });
-    }
-  };
   const gradeCard = (uid: string, agency: AgencyId = selectedAgency) => setGrading({uid,agency});
   const review=typeof state.gradingReview==='object' ? state.gradingReview : undefined
   const reviewCard=review && (state.cards.find(c=>c.uid===review.uid) ?? state.gradingJobs.find(j=>j.balanceDue && j.card.uid===review.uid)?.card)
@@ -183,8 +179,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const arrival=needsDailyBriefing(state) && state.gradingJobs.find(j=>j.balanceDue && j.dueDay===state.day && !deferredToday.includes(j.id))
   const gradingCard = grading && state.cards.find(c=>c.uid===grading.uid&&!displayGrade(c));
   // The save owns pending events. Consume one at a time, only at the counter.
-  const atCounter = page==='shop' && !dialog && !session && !grading && !settings && !manual && !leave
-  const readyForEvent = atCounter && !receipt?.bulk
+  const atCounter = page==='shop' && !dialog && !session && !grading && !manual && !leave
+  const readyForEvent = atCounter
   const inspectedSnapshot = dialog?.type === "detail" && "uid" in dialog.card ? dialog.card : undefined;
   const inspectedOwned = inspectedSnapshot && state.cards.find(c => c.uid === inspectedSnapshot.uid);
   const inspectedJob = inspectedSnapshot && state.gradingJobs.find(j => j.card.uid === inspectedSnapshot.uid);
@@ -204,12 +200,10 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     selectSet,
     ...catalog,
     navigate,
-    buy: (item) => setDialog({type:"trade",item}),
     list: (item) => perform({type:"LIST_CARD",uid:item.uid,price:recommendedCardQuote(item,state),id:newId()}, ""),
     detail: (card) => setDialog({ type: "detail", card, opener: document.activeElement instanceof HTMLElement ? document.activeElement : null }),
     inspectCustomer: (guest,opener) => setDialog({type:'customer',guest,opener}),
     unlist,
-    reprice,
     notify,
     shopBlocked: !readyForEvent || state.pendingDayReport!==undefined || !!reviewCard || needsDailyBriefing(state),
     act:perform,
@@ -252,9 +246,13 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
 
   return (
     <div className="app-shell game-shell pixel-world cartoon-ui at-counter" data-premises-tier={shopTier(state).tier}>
-      <WindowHost onHome={() => {
+      <WindowHost desk={page==='operations'||nightFinished(state)||state.pendingDayReport!==undefined||
+        (readyForEvent&&(reviewCard||arrival||needsDailyBriefing(state)))?undefined:{
+          state, room:page==='shop'||page==='catalog'?undefined:page, select:navigate,
+          locked:!!session||needsDailyBriefing(state),
+        }} onHome={() => {
         setDialog(null); setSession(null); setLeave(null); setGrading(null)
-        setManual(false); setSettings(false); setPage('shop')
+        setManual(false); navigate('shop')
       }}>
       <div className="main-shell">
         <main className="main-content">
@@ -271,11 +269,13 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
           {saveWarning ? (
             <div className="coverage-warning">
               {simplifiedChinese(saveWarning)}
-              <button className="text-button" onClick={()=>setLeave('title')}>存档管理</button>
+              <button className="text-button" onClick={()=>{navigate('settings');setLeave('title')}}>存档管理</button>
             </div>
           ) : null}
           </div></details> : null}
-          <Shop {...props} closeDay={nextDay} settings={()=>setSettings(true)} calendar={()=>setDialog({type:'calendar'})} />
+          <Activity mode={page==='operations'?'hidden':'visible'}>
+            <Shop {...props} closeDay={nextDay} settings={()=>navigate('settings')} calendar={()=>setDialog({type:'calendar'})} />
+          </Activity>
           {dialog?.type==='calendar' && <DailyBriefing state={state} onClose={()=>setDialog(null)}/>}
           {readyForEvent && (state.pendingDayReport!==undefined?<DayStatistics state={state} day={state.pendingDayReport} closing onClose={()=>commit({type:'DISMISS_DAY_REPORT',day:state.pendingDayReport!,id:newId()})}/>:
             review && reviewCard ? <GradingReview card={reviewCard} missedDefectIds={review.missedDefectIds}
@@ -284,25 +284,39 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
               onPay={()=>perform({type:'CLAIM_GRADE',uid:arrival.card.uid,id:newId()},'已补差领取，卡片已放入评级收藏。')}
               onClose={()=>deferGrades({day:state.day,ids:[...deferredToday,arrival.id]})}/>:
             needsDailyBriefing(state)?<DailyBriefing state={state} journey={()=>navigate('journey')} start={()=>perform({type:'START_BUSINESS',id:newId()},'已开始营业。')}/>:null)}
-          {page === "packs" ? <Packs {...props} open={open}/> : (
-          <GameNotebook page={page} navigate={navigate} state={state}>
-          {page === 'journey' ? <ShopJourney {...props}/> : page === 'skills' ? (
-            <SkillLedger state={state}/>
-          ) : page === "inventory" ? (
-            <Inventory {...props} />
-          ) : page === 'shelves' ? (
-            <Shelves {...props} />
-          ) : page === 'business' ? (
-            <Finance {...props}/>
-          ) : page === 'operations' && pageUnlocked(state,page) ? (
+          {page === 'operations' ? (
             <AfterHoursMarket state={state} act={perform} detail={props.detail} cardPool={market.cards} finishDay={nextDay} onExit={()=>setPage('shop')}/>
-          ) : page === 'workshop' && pageUnlocked(state,page) ? (
-            <Operations {...props}/>
-          ) : page === 'grading' && pageUnlocked(state,page) ? (
-            <Grading {...props} speed={mailSpeed} choose={chooseSpeed} grade={gradeCard} selectedAgency={selectedAgency} selectAgency={setSelectedAgency}/>
-          ) : null}
-          </GameNotebook>
-          )}
+          ) : visited.map(room=>(
+            <Activity key={room} mode={room===page?'visible':'hidden'}>
+              {room==='packs'? <Packs {...props} open={open}/> : room==='settings'?
+                <Modal title="存档设置" onClose={()=>navigate('shop')}>
+                  <SettingsContent leave={leave} cancel={()=>setLeave(null)} confirm={()=>leave==='title'?exit():quit()}>
+                    <div className="settings-stamp"><strong>{shopTier(state).name}</strong> 第 {state.day} 天 · 每日结算时存档</div>
+                    <label className="settings-action music-volume">
+                      <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h10v10h-1v1h-3v-1h-1v-2h1V9h2V5H7v9H6v1H3v-1H2v-2h1v-1h2z"/></svg>
+                      <strong>背景音乐</strong>
+                      <input aria-label="背景音乐音量" type="range" min="0" max="100" value={music.volume}
+                        onChange={event => music.setVolume(event.currentTarget.valueAsNumber)}/>
+                      <output>{music.volume ? `${music.volume}%` : '静音'}</output>
+                    </label>
+                    {typeof window.pokemartDesktop?.getDisplay === 'function' && <DisplaySettings desktop={window.pokemartDesktop}/>}
+                    <button className="settings-action" onClick={()=>{setLeave(null);setManual(true)}}><BookOpen size={19}/><div><strong>游戏百科</strong></div><ArrowRight size={15}/></button>
+                    <button className="settings-action" onClick={()=>setLeave('title')}><ArrowRight size={19}/><div><strong>返回标题页</strong></div><ArrowUpRight size={15}/></button>
+                    <button className="settings-action" onClick={()=>setLeave('quit')}><X size={19}/><div><strong>退出游戏</strong></div></button>
+                  </SettingsContent>
+                </Modal> :
+                <GameNotebook page={room} navigate={navigate} state={state}>
+                  {room==='journey'?<ShopJourney {...props}/>:
+                    room==='skills'?<AchievementLedger state={state}/>:
+                    room==='inventory'?<Inventory {...props} initialTab={initialTab}/>:
+                    room==='collectors'?<Collectors {...props}/>:
+                    room==='business'?<Finance {...props}/>:
+                    room==='workshop'?<Operations {...props}/>:
+                    <Grading {...props} speed={mailSpeed} choose={chooseSpeed} grade={gradeCard}
+                      selectedAgency={selectedAgency} selectAgency={setSelectedAgency}/>}
+                </GameNotebook>}
+            </Activity>
+          ))}
         </main>
       </div>
       {receipt && (receipt.bulk || page==='shop') && <TransactionFeedback key={receipt.id} receipt={receipt} close={()=>dismissReceipt(receipt.id)}/>}
@@ -328,71 +342,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
         />
       ) : null}
       {dialog?.type === 'customer' ? <CustomerProfile state={state} guest={dialog.guest} returnFocusTo={dialog.opener} onClose={()=>setDialog(null)}/> : null}
-      {dialog?.type === "price" ? (
-        <Modal title="调整售价" onClose={() => setDialog(null)}>
-          <div className="trade-product">
-            <div className="trade-icon">
-              <ShoppingBag size={23} />
-            </div>
-            <div>
-              <h3>{displayName(dialog.listing.name, dialog.listing.card?.language)}</h3>
-              <p>
-                在架 {dialog.listing.quantity} 件 · {dialog.listing.card && displayGrade(dialog.listing.card) && !dialog.listing.consignment
-                  ? `${displayAgency(dialog.listing.card) ?? 'CCIC'} ${displayGrade(dialog.listing.card)} 分 · 推荐价 ${money(recommendedCardQuote(dialog.listing.card,state))}`
-                  : `参考价 ${money(dialog.listing.basePrice)}`}
-              </p>
-            </div>
-          </div>
-          <label className="form-field">
-            新的每件售价
-            <div className="price-input">
-              <span>¥</span>
-              <input
-                type="number"
-                aria-label="新的每件售价"
-                min={dialog.listing.consignment?consignmentBasePrice(dialog.listing):1}
-                max={1000000}
-                value={priceDraft}
-                onChange={(e) => setPriceDraft(Number(e.target.value))}
-              />
-            </div>
-          </label>
-          {dialog.listing.consignment?<ConsignmentTerms listing={dialog.listing} price={priceDraft}/>:null}
-          <button
-            className="button primary modal-action"
-            disabled={
-              !Number.isSafeInteger(priceDraft) ||
-              priceDraft < (dialog.listing.consignment?consignmentBasePrice(dialog.listing):1) ||
-              priceDraft > 1000000
-            }
-            onClick={() => {
-              if (
-                perform(
-                  {
-                    type: "REPRICE",
-                    listingId: dialog.listing.id,
-                    price: priceDraft,
-                    id: newId(),
-                  },
-                  "售价已更新。",
-                )
-              )
-                setDialog(null);
-            }}
-          >
-            保存售价 <Check size={15} />
-          </button>
-        </Modal>
-      ) : null}
-      {dialog?.type === "trade" ? (
-        <TradeModal item={dialog.item} state={state} close={()=>setDialog(null)}
-          confirm={boxes=>{
-            if (perform({type:'ORDER_BOXES',setId:dialog.item.setId!,boxes,id:newId()},'预订成功，明早到货。'))setDialog(null)
-          }}/>
-      ) : null}
       {grading&&gradingCard?<GradingDesk key={gradingCard.uid} card={gradingCard} agencyId={grading.agency}
         discover={ids=>commit({type:'RECORD_CARD_DEFECTS',uid:gradingCard.uid,ids,id:newId()})}
-        instrument={!!state.gradingInstrument&&instrumentUnlocked(state)}
         service={service} canSubmit={gradingUnlocked(state)&&unlockLevel(state)>=activeAgency.level&&state.cash>=activeAgency.fee&&state.gradingJobs.length<3}
         close={()=>setGrading(null)} submit={assessment=>{
           if(perform({type:'GRADE',speed,uid:gradingCard.uid,agency:grading.agency,assessment,roll:randomRoll(),id:newId()},'')){
@@ -416,13 +367,13 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
               key={inspectedCard.uid}
               card={inspectedCard}
               certificateLookup={displayGrade(inspectedCard)?<CertificateLookup card={inspectedCard} state={state}/>:null}
-              showAuth={!inspectedOffer || !!inspectedOffer.accusation}
+              showAuth={!inspectedOffer || inspectedOffer.accusation==='correct'}
               service={service}
               availabilityHint={inspectedPickup?'已预约取卡':inspectionAvailability}
               grade={() => gradeCard(inspectedCard.uid)}
-              gradeVisible={featureUnlocked(state,'grading')}
+              gradeVisible={page==='grading' && featureUnlocked(state,'grading')}
               marketPrice={recommendedCardQuote(inspectedCard,state)}
-              list={inspectedOwned && !inspectedPickup && (page==='inventory'||page==='shelves') ? () => {
+              list={inspectedOwned && !inspectedPickup && page==='inventory' ? () => {
                 if(props.list(inspectedOwned)) {
                   notify('已放入出售柜')
                   setDialog(null)
@@ -452,24 +403,27 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
           )}
         </Modal>
       ) : null}
-      {settings ? (
-        <Modal title="存档设置" onClose={() => setSettings(false)}>
-          <div className="settings-stamp"><strong>{shopTier(state).name}</strong> 第 {state.day} 天 · 每日结算时存档</div>
-          <label className="settings-action music-volume">
-            <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h10v10h-1v1h-3v-1h-1v-2h1V9h2V5H7v9H6v1H3v-1H2v-2h1v-1h2z"/></svg>
-            <strong>背景音乐</strong>
-            <input aria-label="背景音乐音量" type="range" min="0" max="100" value={music.volume}
-              onChange={event => music.setVolume(event.currentTarget.valueAsNumber)}/>
-            <output>{music.volume ? `${music.volume}%` : '静音'}</output>
-          </label>
-          <button className="settings-action" onClick={()=>setManual(true)}><BookOpen size={19}/><div><strong>游戏百科</strong></div><ArrowRight size={15}/></button>
-          <button className="settings-action" onClick={()=>setLeave('title')}><ArrowRight size={19}/><div><strong>返回标题页</strong></div><ArrowUpRight size={15}/></button>
-          <button className="settings-action" onClick={()=>setLeave('quit')}><X size={19}/><div><strong>退出游戏</strong></div></button>
-        </Modal>
-      ) : null}
       {manual && <GameEncyclopedia state={state} catalog={props} onClose={()=>setManual(false)}/>}
-      {leave?<Modal title={leave==='title'?'返回标题页？':'退出游戏？'} onClose={()=>setLeave(null)}><div className="scene-rule-copy"><p>本日未结算的进度将丢失。</p><div className="scene-modal-actions"><button className="button secondary" data-window-focus onClick={()=>setLeave(null)}>留在游戏</button><button className="button primary" onClick={()=>leave==='title'?exit():quit()}>{leave==='title'?'确认返回标题页':'确认退出游戏'}</button></div></div></Modal>:null}
       </WindowHost>
     </div>
   );
+}
+
+function SettingsContent({leave,cancel,confirm,children}:{
+  leave:'title'|'quit'|null; cancel:()=>void; confirm:()=>void; children:React.ReactNode
+}) {
+  useWindowBack(leave?cancel:undefined)
+  const safe=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{if(leave)safe.current?.focus()},[leave])
+  return <section className="desk-settings">
+    {children}
+    {leave&&<section className="desk-risk" aria-label="离开游戏确认">
+      <h3>{leave==='title'?'返回标题页？':'退出游戏？'}</h3>
+      <p>本日未结算的进度将丢失。</p>
+      <div className="scene-modal-actions">
+        <button className="button secondary" ref={safe} onClick={cancel}>留在游戏</button>
+        <button className="button primary" onClick={confirm}>{leave==='title'?'确认返回标题页':'确认退出游戏'}</button>
+      </div>
+    </section>}
+  </section>
 }

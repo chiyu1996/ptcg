@@ -8,7 +8,7 @@ import { useWindowActive } from '../hooks/useWindow'
 import { marketValue } from '../game/business'
 import { money } from '../game/catalog'
 import { auctioneer } from '../game/story/auctions'
-import { WEEKLY_BIDDERS, WEEKLY_COMMISSION, WEEKLY_LOT_LIMIT, suggestedWeeklyReserve, weeklyCardEligible, weeklySchedule } from '../game/weekly-auction'
+import { weeklyBidders, WEEKLY_COMMISSION, WEEKLY_LOT_LIMIT, suggestedWeeklyReserve, weeklyCardEligible, weeklySchedule } from '../game/weekly-auction'
 import { newId } from '../lib/crypto-random'
 import { displayName } from '../lib/locale'
 import type { AfterHoursMarketProps } from './AfterHoursMarket'
@@ -35,6 +35,7 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
   const choice=eligible.find(c=>c.uid===selected)??eligible[0]
   const lots=a?.lots??[], active=lots.findIndex(l=>l.status==='active')
   const index=active>=0?active:Math.min(focus,Math.max(0,lots.length-1)), lot=lots[index]
+  const bidders=weeklyBidders(state)
   const leader=lot?.bidder
   const sold=lots.filter(l=>l.status==='sold'),net=sold.reduce((n,l)=>n+(l.net??0),0)
   const canStart=today&&!blocked&&!!lots.length&&!running&&!finished
@@ -47,7 +48,7 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
   const phase=a?.phase??'registering', registration=phase==='registering'
   const amount=lot?.status==='sold'?lot.gross:lot?.currentBid||lot?.reserve
   const priceLabel=registration?'今日送拍主题':lot?.status==='unsold'?'已流拍':lot?.status==='sold'?'落槌成交':
-    leader===undefined?'保留价':WEEKLY_BIDDERS[leader]+' 领先'
+    leader===undefined?'保留价':bidders[leader]+' 领先'
   const firstSeat=leader===undefined?0:Math.floor(leader/3)*3
   const withdraw=()=>{
     if(lot)act({type:'WITHDRAW_WEEKLY_CARD',week:schedule.week,uid:lot.card.uid,id:newId()},'送拍卡已撤回收藏册。')
@@ -64,7 +65,7 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
           :<button onClick={()=>detail(lot.card)}><ScanSearch size={16}/>查看拍品</button>)}
       </>}
       status={registration?'等待送拍':finished?'本场结束':paused?'已暂停':`第 ${index+1} / ${lots.length} 件`}
-      seats={WEEKLY_BIDDERS.slice(firstSeat,firstSeat+3).map((name,i)=>
+      seats={bidders.slice(firstSeat,firstSeat+3).map((name,i)=>
         <span key={name} className={firstSeat+i===leader?'is-leading':''}><Portrait name={name}/>
           <span>{name}<small>{String(firstSeat+i+1).padStart(2,'0')} 号</small></span>
         </span>)}
@@ -72,7 +73,7 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
         <div className="bid-line"><Portrait name={auctioneer}/><div><small>{auctioneer}</small>
           <div className="bid-bubble">{registration?
             <>今天征集<b>{schedule.theme.title}</b>。从卡册选 1–3 张卡，逐张设置保留价。成交收取 {WEEKLY_COMMISSION*100}% 佣金，流拍免费退回。</>:
-            <>本场共 {lots.length} 件拍品，{WEEKLY_BIDDERS.length} 位藏家参与竞价。</>}</div>
+            <>本场共 {lots.length} 件拍品，{bidders.length} 位藏家参与竞价。</>}</div>
         </div></div>
         {a?.log.map((line,i)=>{
           const offer=/^(\d+)号 (.+?) · 出价 ¥(\d+)$/.exec(line)

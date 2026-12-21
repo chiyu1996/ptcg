@@ -42,7 +42,7 @@
 .room-tools .search-field input { color:#374b37; font-size:12px; }
 .scene-npc { display:flex; align-items:flex-end; gap:24px; }
 .scene-npc-sprite { flex-shrink:0; width:106px; height:145px; display:flex; align-items:flex-end; justify-content:center; }
-.scene-npc-sprite svg { height:100%; width:100%; image-rendering:pixelated; }
+.scene-npc-sprite .guest-portrait { height:100%; width:100%; object-fit:contain; object-position:center bottom; }
 .scene-speech { position:relative; background:#fff0c9; border:3px solid #495844; padding:15px 18px; min-width:0; margin-bottom:18px; color:#364737; }
 .scene-speech:before { content:''; position:absolute; left:-13px; bottom:16px; width:14px; height:16px; background:#fff0c9; clip-path:polygon(100% 0,100% 100%,0 100%); }
 .scene-speech strong { font-size:14px; }.scene-speech p { font-size:14px; line-height:1.8; margin:7px 0; }.scene-speech small { font-size:12px; color:#707355; }
@@ -50,7 +50,7 @@
 .scene-rule-details summary { cursor:pointer; }.scene-rule-details p { line-height:1.8; max-width:850px; }
 .scene-small-note,.scene-rule-copy { font-size:13px; line-height:1.9; }.scene-modal-actions { display:flex; justify-content:flex-end; gap:12px; margin-top:20px; }
 .book-pager { display:flex; align-items:center; justify-content:center; gap:24px; padding:12px 0 0; font-size:12px; color:var(--shop-brown-ink); }
-.book-pager>span { min-width:90px; text-align:center; }.book-pager b { color:#354d36; }
+.book-pager>span { min-width:90px; text-align:center; }.book-pager b { color:var(--shop-ink); }
 .in-notebook .game-scene .book-pager .button { min-height:29px; padding:5px 12px; background:transparent; border-color:#b2a780; }
 
 /* A real spread of card sleeves, rather than an inventory dashboard. */

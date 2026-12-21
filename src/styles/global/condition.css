@@ -20,7 +20,7 @@
   aspect-ratio: 734 / 1024;
   overflow: hidden;
   border-radius: var(--card-face-radius);
-  background: #20271e;
+  background: #2b1f23;
   isolation: isolate;
   container-type: inline-size;
 }

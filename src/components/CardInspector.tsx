@@ -1,5 +1,6 @@
 import { displayedCard, knownFraud } from '../game/authenticity'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useWindowBack } from '../hooks/useWindow'
 import { displaySetName, displayName } from '../lib/locale'
 import { BadgeCheck, ScanSearch } from './PixelIcons'
 import { assessCondition, conditionOf, defectName, SEVERITY_NAMES } from '../game/condition'
@@ -28,12 +29,20 @@ interface InspectorProps {
   onDiscoverDefects?:(ids:string[])=>void
 }
 
-export function CardInspector({ card:original, showAuth, service, availabilityHint, grade, gradeDisabled, gradeHint, gradeVisible=true, certificateLookup, marketPrice, list, cabinetFull, appraisal, onDiscoverDefects }: InspectorProps) {
+export function CardInspector({ card:original, showAuth, service, availabilityHint, grade, gradeDisabled, gradeHint, gradeVisible=false, certificateLookup, marketPrice, list, cabinetFull, appraisal, onDiscoverDefects }: InspectorProps) {
   const card=useMemo(()=>displayedCard(original),[original])
   const condition=useMemo(()=>conditionOf(card),[card])
   const [focusMark,focus]=useState<{id:string}>()
   const [checked,setChecked]=useState({front:false,back:false})
   const [localIds,setLocalIds]=useState<string[]>([])
+  const consent=useRef<HTMLDetailsElement>(null)
+  const [confirming,setConfirming]=useState(false)
+  useWindowBack(confirming && list && !cabinetFull ? () => {
+    if (!consent.current) return
+    consent.current.open=false
+    setConfirming(false)
+    consent.current.querySelector('summary')?.focus()
+  } : undefined)
   const foundIds=new Set([...(card.inspectedDefectIds??[]),...localIds])
   const deductions=card.grade?assessCondition(condition).deductions:[]
   const found=condition.defects.filter(defect=>card.grade||foundIds.has(defect.id))
@@ -43,7 +52,8 @@ export function CardInspector({ card:original, showAuth, service, availabilityHi
     setLocalIds(previous=>[...previous,...fresh])
     onDiscoverDefects?.(fresh)
   }
-  const score=card.grade??inspectionScore(found,checked.front && checked.back)
+  const score=card.grade??inspectionScore(found,(checked.front && checked.back) ||
+    (card.inspectedDefectIds!==undefined && !condition.defects.length))
   const pending=checked.front?'待查背面':checked.back?'待查正面':'待检查'
   return <div className="card-inspector">
     <section className="inspection-visual" aria-label="卡牌品相检查">
@@ -71,13 +81,7 @@ export function CardInspector({ card:original, showAuth, service, availabilityHi
       <div className="inspection-value"><span>参考价</span><strong>{money(marketPrice??card.value)}</strong></div>
       <PriceReferenceNote card={card} current={marketPrice}/>
       {list && (cabinetFull ? <p>出售柜已满</p> :
-        <details className="inspection-consent" onKeyDown={event=>{
-          if(event.key==='Escape' && event.currentTarget.open) {
-            event.preventDefault()
-            event.currentTarget.open=false
-            event.currentTarget.querySelector('summary')?.focus()
-          }
-        }}>
+        <details className="inspection-consent" ref={consent} onToggle={event=>setConfirming(event.currentTarget.open)}>
           <summary>放入出售柜</summary>
           {knownFraud(card) && <p role="alert">已识别为假卡，出售会损害店铺声望。</p>}
           <button className="button primary" onClick={list}>{knownFraud(card)?'承担风险上架':'确认上架'} · {money(marketPrice??card.value)}</button>

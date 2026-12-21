@@ -1,22 +1,22 @@
-.pixel-world.cartoon-ui .inspection-visual { border-radius: 22px; background: #e4e9cf; border: 2px solid #a6b18a; }
+.pixel-world.cartoon-ui .inspection-visual { border-radius: 16px; background: #30283b; border:0; }
 .pixel-world.cartoon-ui :is(.condition-verdict, .condition-scores>div, .authenticity-panel, .pristine-note, .repair-history) { border-radius: 16px; }
 .pixel-world.cartoon-ui .inspection-face-switch { border-radius: 999px; }
 .pixel-world.cartoon-ui .inspection-face-switch button { border-radius: 999px; }
-.pixel-world.cartoon-ui .card-3d-scene { border-radius: 20px; background: #d6debf; isolation: isolate; }
+.pixel-world.cartoon-ui .card-3d-scene { border-radius: 20px; background: #30283b; isolation: isolate; }
 .card-3d-scene.with-loupe { cursor: crosshair; }
 .card-3d-scene.with-loupe:active { cursor: grabbing; }
 .card-3d-focus-anchor { position: absolute; width: 1px; height: 1px; translate: -.5px -.5px; opacity: 0; pointer-events: none; }
 .pixel-world.cartoon-ui .inspection-3d-lens {
-  border: 2px solid #fff4c7; border-radius: 50%; background: #d6debf;
-  box-shadow: 0 0 0 3px #5c7759, 0 5px 0 #344f4140;
+  border: 3px solid var(--shop-gold); border-radius: 50%; background: #30283b;
+  box-shadow: 0 5px 12px #17112480;
   overflow: visible; contain: layout; transform-origin: 0 0;
 }
 .inspection-3d-lens:after {
   content: ''; position: absolute; width: 12px; height: 42px; right: -6px; bottom: -28px;
-  border: 2px solid #4c644d; border-radius: 4px 4px 8px 8px; background: #a28659;
+  border-radius: 4px 4px 8px 8px; background: var(--shop-gold);
   transform: rotate(-38deg); transform-origin: top center; z-index: -1;
 }
-.inspection-3d-glass { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #d6debf; }
+.inspection-3d-glass { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #30283b; }
 .card-corner-anchor { position:absolute; width:0; height:0; pointer-events:none; }
 .loupe-sampling-plane, .loupe-artwork {
   position:absolute;
@@ -42,16 +42,16 @@
   max-width:100%;
 }
 .inspection-records { display:grid; gap:0; list-style:none; padding:0; margin:0 0 12px; }
-.inspection-records li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 3px; border-bottom:1px solid #9aab8970; font-size:12px; }
-.inspection-records small { color:#586a50; font-size:10px; }
+.inspection-records li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 3px; border-bottom:1px solid var(--shop-blush); font-size:12px; }
+.inspection-records small { color:var(--shop-muted-ink); font-size:11px; }
 .inspection-3d-projection {
   position: absolute; left: 0; top: 0; display: grid; place-items: center;
   perspective: 1000px; perspective-origin: 50% 50%; transform-origin: 0 0;
   pointer-events: none; will-change: transform;
 }
 .inspection-3d-crosshair { position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; translate: -50% -50%; border: 1px solid #fff8d899; border-radius: 50%; }
-.pixel-world.cartoon-ui .inspection-3d-lens .lens-magnification { background: #3c5a48e8; color: #fff2c6; }
-.pixel-world.cartoon-ui .card-3d-badge { border-radius: 999px; padding: 4px 9px; }
+.pixel-world.cartoon-ui .inspection-3d-lens .lens-magnification { background: var(--shop-ink); color: var(--shop-paper); }
+.pixel-world.cartoon-ui .card-3d-badge { border:0; border-radius: 999px; padding: 4px 9px; background:var(--shop-paper); color:var(--shop-ink); }
 .pixel-world.cartoon-ui .inspection-zoom { margin-top: 12px; }
 .pixel-world.cartoon-ui .inspection-edge-nav { margin-top: 10px; }
 .pixel-world.cartoon-ui .inspection-edge-nav button { min-height: 28px; border-radius: 9px; }
@@ -74,15 +74,31 @@
   gap: 12px;
   margin: 12px 0;
   border-radius: 8px;
+  background:var(--shop-blush);
+  border:0;
 }
 .card-inspector .condition-verdict > strong { position: static; }
+.pixel-world .card-inspector :is(.inspection-value,.inspection-defect-heading h3,.condition-verdict > div) { color:var(--shop-ink); }
+.pixel-world .card-inspector :is(.inspection-value strong,.condition-verdict > strong) { color:var(--shop-accent); }
+.pixel-world .card-inspector .authenticity-panel { border:0; background:#f6eee9; }
+.pixel-world .card-inspector .authenticity-panel:not(.is-fake) strong { color:var(--shop-ink); }
+.pixel-world .card-inspector .inspection-value { border-color:var(--shop-blush); }
+.pixel-world .card-inspector .authenticity-panel.is-fake { color:var(--shop-accent-dark); background:var(--shop-blush); }
+.pixel-world .card-inspector .repair-history,
+.pixel-world .card-inspector .price-reference .price-reference-body {
+  background:#f7efea; border:0; border-radius:10px; color:var(--shop-ink);
+}
+.pixel-world .card-inspector .price-reference > button {
+  border:0; border-radius:9px; color:var(--shop-accent-dark); background:var(--shop-blush);
+}
+.pixel-world .card-inspector .price-reference > button:hover { color:var(--shop-paper); background:var(--shop-accent); }
 /* Keep the card and all of its controls together; only the notes scroll. */
 .pixel-world.cartoon-ui .modal:has(.card-inspector) { height: calc(100svh - 64px); max-height: calc(100svh - 64px); display: flex; flex-direction: column; }
 .pixel-world.cartoon-ui .modal:has(.card-inspector) .modal-heading { flex: 0 0 auto; }
 .pixel-world.cartoon-ui .modal:has(.card-inspector) .modal-content { flex: 1; min-height: 0; max-height: none; overflow: hidden; padding: 20px; }
 .pixel-world.cartoon-ui .card-inspector { height: 100%; min-height: 0; gap: 24px; }
 .pixel-world.cartoon-ui .inspection-visual { align-self: stretch; overflow: auto; scrollbar-width: thin; }
-.pixel-world.cartoon-ui .inspection-details { overflow: auto; overscroll-behavior: contain; padding-right: 6px; scrollbar-width: thin; }
+.pixel-world.cartoon-ui .card-inspector .inspection-details { color:var(--shop-ink); background:var(--shop-paper); overflow: auto; overscroll-behavior: contain; padding-right: 6px; scrollbar-width: thin; }
 .pixel-world.cartoon-ui .card-3d-scene { width: clamp(150px, calc((100svh - 430px) * .88), 370px); max-width: 100%; }
 .pixel-world.cartoon-ui .profile-stage { --profile-scale: 5px; }
 @media (max-height: 800px) { .pixel-world.cartoon-ui .profile-stage { --profile-scale: 4px; } }

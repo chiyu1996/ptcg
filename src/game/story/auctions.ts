@@ -8,6 +8,7 @@ import { formatStory } from './format'
 export const auctioneer = lines.auctioneer
 
 interface WeeklyScene {
+  bidderNames?: string[]
   phase: WeeklyAuction['phase'] | undefined
   paused: boolean
   lot?: Pick<WeeklyLot, 'bidder' | 'calls' | 'currentBid'>
@@ -16,7 +17,7 @@ interface WeeklyScene {
   net: number
 }
 
-export function weeklyAuctionSpeech({ phase, paused, lot, sold, unsold, net }: WeeklyScene) {
+export function weeklyAuctionSpeech({ bidderNames = WEEKLY_BIDDERS, phase, paused, lot, sold, unsold, net }: WeeklyScene) {
   const text = lines.weekly
   if (phase === 'finished') return formatStory(text.finished, { sold, unsold, net: money(net) })
   if (phase !== 'running') return null
@@ -29,7 +30,7 @@ export function weeklyAuctionSpeech({ phase, paused, lot, sold, unsold, net }: W
   if (lot?.bidder === undefined) return text.debut
   return formatStory(text.bid, {
     number: String(lot.bidder + 1).padStart(2, '0'),
-    name: WEEKLY_BIDDERS[lot.bidder],
+    name: bidderNames[lot.bidder],
     price: money(lot.currentBid),
   })
 }

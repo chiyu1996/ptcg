@@ -63,12 +63,15 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
     a.href=url;a.download=`ptcg-${slot.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
   return <main className="title-screen pixel-world cartoon-ui" aria-label="游戏标题页">
-    <img className="title-world" src="/images/shop-rooms/title-street.png" alt="" fetchPriority="high"/>
+    <img className="title-world" src="/images/shop-rooms/cartoon/title-street.webp" alt="" fetchPriority="high"/>
     <header className="title-brand">
       <h1><img className="title-wordmark" src="/images/ptcg.svg" alt="PTCG" width="240" height="65"/><span>：可能是假的</span></h1>
       <p>宝可梦卡牌开包与卡店经营模拟器</p>
     </header>
-    <img className="title-visitor title-visitor-one" src="/trainers/standing/red.png" alt=""/><img className="title-visitor title-visitor-two" src="/trainers/standing/cynthia.png" alt=""/>
+    <div className="title-visitors" aria-hidden="true">
+      <img className="title-visitor" src="/characters/title/collector.webp" width="273" height="720" alt=""/>
+      <img className="title-visitor" src="/characters/title/binder.webp" width="301" height="720" alt=""/>
+    </div>
     <section ref={menu} onKeyDown={event=>{
       if(event.defaultPrevented||event.nativeEvent.isComposing)return
       if(event.key==='Escape'&&mode!=='home'){

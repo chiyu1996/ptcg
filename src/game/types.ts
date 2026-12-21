@@ -1,5 +1,8 @@
+import type { CabinetPosition } from './cabinet-layout'
+import type { AccusationReason } from './authenticity'
+
 export type Language = 'ja' | 'zh-tw'
-export type Page = 'shop' | 'packs' | 'inventory' | 'shelves' | 'catalog' | 'grading' | 'business' | 'operations' | 'workshop' | 'skills' | 'journey'
+export type Page = 'shop' | 'packs' | 'inventory' | 'catalog' | 'grading' | 'business' | 'operations' | 'workshop' | 'collectors' | 'skills' | 'journey'
 
 export interface Card {
   id: string
@@ -59,8 +62,10 @@ export interface OwnedCard extends Card {
   pricingRevision?: string
   grade?: number
   acquiredDay: number
-  /** Actual acquisition cost plus paid improvements, in CNY. Missing on legacy stock. */
+  /** Cumulative pack count at the end of the opening that produced this copy. */
+  openingBatch?: number
   inspectedDefectIds?: string[]
+  /** Actual acquisition cost plus paid improvements, in CNY. Missing on legacy stock. */
   costBasis?: number
   condition?: CardCondition
   gradingRule?: 'condition-v1'
@@ -83,7 +88,8 @@ export interface CounterItem { id: string; listingId?: string; offerId?: string;
 export interface CustomerPsychology { version: 1; greed: number; impatient: boolean; favorite?: string }
 export interface QueuedCustomer { taste?:number; requestsAdvice?:boolean; wish?:{kind:"rarity"|"set"|"score"|"pokemon"; key:string; label:string}; id: string; kind: 'buy' | 'sell' | 'consign'; customer: number; insight: number; scrutiny: number; offerId?: string; wallet?: number; items?: CounterItem[]; basketReady?: boolean; trainerSprite?: string; psychology?: CustomerPsychology }
 export interface CounterCustomer extends QueuedCustomer { stage: 'arriving' | 'negotiating' | 'resolved'; listingId?: string; attempts: number; rapport: number; chatted: boolean; offer: number; playerOffer?: number; finalOffer?: boolean; message: string; result?: 'bought' | 'sold' | 'consigned' | 'declined' | 'exposed' | 'reported' | 'empty'; amount?: number; itemIndex?: number; autoHandled?: boolean }
-export interface ReceptionState { day: number; queue: QueuedCustomer[]; active?: CounterCustomer; completed: CounterCustomer[]; retailQueue?: QueuedCustomer[]; retail?: CounterCustomer; retailCompleted?: CounterCustomer[] }
+export interface OpeningTraffic { tier: number; reputation: number; charmLevel: number; sellers: number; consignors: number }
+export interface ReceptionState { day: number; queue: QueuedCustomer[]; active?: CounterCustomer; completed: CounterCustomer[]; retailQueue?: QueuedCustomer[]; retail?: CounterCustomer; retailCompleted?: CounterCustomer[]; openingTraffic?: OpeningTraffic }
 export type StaffRole = 'guide' | 'cashier' | 'restorer' | 'forger' | 'appraiser'
 export interface StaffMember { role: StaffRole; name: string; hiredDay: number; paidDay: number; skillXp?: number }
 export interface ShelfAutomation { autoRestock: boolean; autoPrice: boolean; cardTarget: number; packTarget?: number }
@@ -201,6 +207,7 @@ export interface WeeklyLot {
   net?: number
 }
 export interface WeeklyAuction {
+  bidderNames?: string[]
   week: number
   day: number
   phase: 'registering' | 'running' | 'finished'
@@ -234,6 +241,8 @@ export interface GameState {
   stock: Record<string, Stock>
   cards: OwnedCard[]
   listings: Listing[]
+  /** Display only. Keep the stock order stable for baskets and reservations. */
+  cabinetLayout?: CabinetPosition[]
   gradingJobs: GradingJob[]
   gradingInstrument?: boolean
   gradingReview?: 'seen' | {uid:string; missedDefectIds:string[]}
@@ -269,13 +278,14 @@ export interface CertificateRecord {
   reviewedDay?: number
 }
 
+export type CollectionClaim = 8 | 9 | 10
 export type ReceptionAction = { expectedTrade?: string } & (
-  | { type: 'ACCUSE_SELLER'; uid:string; id:string }
+  | { type: 'ACCUSE_SELLER'; uid:string; reason:AccusationReason; id:string }
   | { type: 'PREPARE_RECEPTION'; id: string }
   | { type:'RECOMMEND_CARD'; listingId:string; guestId:string; id:string }
   | { type: 'NEXT_CUSTOMER'; id: string }
   | { type: 'SEAT_CUSTOMER'; id: string }
-  | { type: 'CHAT_CUSTOMER'; id: string }
+  | { type: 'CHAT_CUSTOMER'; claim?: CollectionClaim; id: string }
   | { type: 'APPRAISE_CARD'; uid: string; id: string }
   | { type: 'CONFRONT_SELLER'; id: string }
   | { type: 'REPORT_SELLER'; id: string }
@@ -313,13 +323,14 @@ export type GameAction =
   | {type:'MEET_SUPPLIER';id:string}
   | {type:'ORDER_BOXES';setId:string;boxes:number;id:string}
   | { type:'CHECKOUT_BASKET'; expectedTrade:string; total:number; id:string }
-  | { type:'BOOK_PICKUP'; uid:string; price:number; id:string }
+  | { type:'BOOK_PICKUP'; uid:string; price:number; customer?:number; id:string }
   | { type:'CANCEL_PICKUP'; uid:string; id:string }
   | { type:'STOCK_CARDS'; uids:string[]; id:string }
   | { type:'SELL_LOW_CARDS'; limit:number; uids:string[]; includeUnchecked:boolean; total:number; id:string }
   | { type:'INVEST'|'BORROW'; amount:number;id:string }
   | { type:'REPAY';id:string }
   | { type: 'RECORD_CARD_DEFECTS'; uid: string; ids: string[]; id: string }
+  | { type: 'INSPECT_PACK_CARDS'; uids: string[]; total: number; id: string }
   | { type:'UPGRADE_PREMISES'; fromTier:number; id:string }
   | { type:'SUBMIT_WEEKLY_CARD'; week:number; uid:string; reserve:number; id:string }
   | { type:'WITHDRAW_WEEKLY_CARD'; week:number; uid:string; id:string }
@@ -347,6 +358,7 @@ export type GameAction =
   | { type: 'OPEN'; productId: string; packs: number; cards: Card[]; pool?:Card[]; treasurePacks?: number[]; id: string }
   | { type: 'LIST_PRODUCT'; productId: string; quantity: number; price: number; id: string }
   | { type: 'LIST_CARD'; uid: string; price: number; id: string }
+  | { type: 'ARRANGE_CABINET'; positions: CabinetPosition[]; id: string }
   | { type: 'UNLIST'; listingId: string; id: string }
   | { type: 'REPRICE'; listingId: string; price: number; id: string }
   | { type: 'NEXT_DAY'; rolls: number[]; id: string }

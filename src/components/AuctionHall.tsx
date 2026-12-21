@@ -7,7 +7,7 @@ import '../styles/components/auction-hall.css'
 export function Portrait({ name }: { name: string }) {
   const host = name === auctioneer
   return <span className={`bid-portrait${host ? ' is-host' : ''}`}>
-    <TrainerSpriteImage framing="bust" visitorId={host ? 'warehouse-auctioneer' : `auction-rival-${name}`} />
+    <TrainerSpriteImage framing="avatar" visitorId={host ? 'warehouse-auctioneer' : `auction-rival-${name}`} />
   </span>
 }
 

@@ -4,8 +4,6 @@ import { useState } from 'react'
 import { BadgeCheck, Clock3, LockKeyhole } from '../components/PixelIcons'
 import { SceneNpc, BookPager } from '../components/SceneFurniture'
 import { ConditionCard } from '../components/ConditionCard'
-import { GradePreview } from '../components/GradingDesk'
-import { conditionOf } from '../game/condition'
 
 import { Modal } from '../components/Modal'
 import { cardValue, gradingUnlocked, levelOf, unlockLevel } from '../game/engine'
@@ -16,8 +14,7 @@ import { money } from '../game/catalog'
 import { displayName } from '../lib/locale'
 import type { AgencyId, GradingJob } from '../game/types'
 import type { ViewProps } from '../ui-types'
-import { GRADING_INSTRUMENT, instrumentUnlocked } from '../game/grading-instrument'
-import { newId, randomRoll } from '../lib/crypto-random'
+import { newId } from '../lib/crypto-random'
 
 export function GradeClaim({job,cash,onPay,onClose}:{
   job:GradingJob
@@ -98,7 +95,6 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
       <div className="commission-ticket"><h2>{agency.id}</h2><MailOptions agency={agency.id} speed={speed} choose={p.choose} pause={pause}/><p>{pause??(agencyUnlocked ? `已占名额 ${p.state.gradingJobs.length} / 3` : `需 Lv.${agency.level} · 营业额 ¥3,000`)}</p>{!unlocked?<small>当前 Lv.{levelOf(p.state)} · 营业额 {money(p.state.revenue)}</small>:null}</div>
       <nav className="agency-stamps" aria-label="选择评级机构">{AGENCIES.filter(a=>a.level<=unlockLevel(p.state)&&unlocked).map(a=><button key={a.id} aria-label={`${a.id} ${gradingPause(p.state,a.id)??"已开放"}`} aria-pressed={p.selectedAgency===a.id} onClick={()=>p.selectAgency(a.id)}><strong>{a.id}</strong>{gradingPause(p.state,a.id)?<small>慢评停收</small>:null}</button>)}<button className="grading-records" onClick={()=>setLookup(true)}>证书查询</button><button className="grading-records" onClick={()=>setRules(true)}>委托记录</button></nav>
     </section>
-    {instrumentUnlocked(p.state)?<div className="grading-equipment"><strong><BadgeCheck size={18}/>品相评级仪</strong>{p.state.gradingInstrument?<span>已配备</span>:<button className="button secondary" disabled={p.state.cash<GRADING_INSTRUMENT.price} onClick={()=>p.act({type:'BUY_GRADING_INSTRUMENT',id:newId()},'')}>购置 · {money(GRADING_INSTRUMENT.price)}</button>}</div>:null}
     {p.state.gradingJobs.length > 0 && <section className="grading-mail-slots" aria-label="评级中及待领取的委托">
       {p.state.gradingJobs.map(job => <GradingMailSlot key={job.id} job={job} state={p.state} act={p.act}/>)}
     </section>}
@@ -109,10 +105,6 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
       </div>}
     </div>
       {eligible.length?<><div className="grading-card-tray">{eligible.slice((current-1)*6,current*6).map(c=><article className="grading-tray-card" key={c.uid} data-card-uid={c.uid}><button className="card-art-button" onClick={()=>p.detail(c)} aria-label={`检查 ${displayName(c.name,c.language)}`}><ConditionCard card={c}/></button><h3>{displayName(c.name,c.language)}</h3><span>{money(marketValue(c,p.state))}{c.authenticity?.assessment==='counterfeit'?' · 已知假卡':''}</span>{c.restoration?.length?<small>修复识别 {Math.round(detectionChance(c,agency.id)*100)}%</small>:null}<button className="button primary" disabled={!agencyUnlocked||p.state.cash<rate.fee||p.state.gradingJobs.length>=3} onClick={()=>p.grade(c.uid,agency.id)}>{agencyUnlocked?'邮寄送评':<><LockKeyhole size={12}/>尚未开放</>}</button>
-      {p.state.gradingInstrument&&instrumentUnlocked(p.state)?<button className="button secondary grade-submit" disabled={!agencyUnlocked||p.state.cash<rate.fee||p.state.gradingJobs.length>=3} onClick={()=>p.act({type:'GRADE',speed,uid:c.uid,agency:agency.id,assessment:{method:'instrument'},roll:randomRoll(),id:newId()},'')}>
-        <span>自动评级 · {agency.id}</span>
-        <GradePreview condition={conditionOf(c)} agency={agency.id}/>
-      </button>:null}
       </article>)}</div><BookPager page={current} pages={pages} onChange={setPage} label="送评卡牌翻页"/></>:<div className="album-empty"><BadgeCheck size={40}/><p>暂无待送评的卡牌</p><button className="button primary" onClick={()=>p.navigate('packs')}>前往开包桌</button></div>}
     </section>
     {lookup?<Modal title="证书查询" onClose={()=>setLookup(false)}><CertificateLookup state={p.state}/></Modal>:null}

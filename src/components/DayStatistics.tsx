@@ -1,12 +1,11 @@
 import { useEffect, useId, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Coins, ReceiptText, X } from './PixelIcons'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Coins, ReceiptText, X } from './PixelIcons'
 import { WindowView } from './WindowHost'
-import { useWindowNavigation } from '../hooks/useWindow'
 import { gameStatistics, STAT_PERIODS } from '../game/statistics'
 import type { StatisticsPeriod } from '../game/statistics'
 import { getFinanceDays } from '../game/finance'
 import { levelOf } from '../game/progression'
-import { collectorRequest, pickupText } from '../game/collectors'
+import { collectorRequests, pickupText } from '../game/collectors'
 import { displayName } from '../lib/locale'
 import { money } from '../game/catalog'
 import { simplifiedChinese } from '../lib/locale'
@@ -17,7 +16,6 @@ const signed=(n:number)=>`${n>0?'+':n<0?'−':''}${money(Math.abs(n))}`
 
 export function DayStatistics({state,day,closing=false,onClose}:{state:GameState;day:number;closing?:boolean;onClose:()=>void}) {
   const title=useId(),panel=useId()
-  const {canBack,closeAll}=useWindowNavigation()
   const [period,setPeriod]=useState<StatisticsPeriod>('day'),[anchor,setAnchor]=useState(day)
   const summary=useMemo(()=>gameStatistics(state,period,anchor,day),[state,period,anchor,day])
   const [expanded,setExpanded]=useState<string>(),[entryLimit,setEntryLimit]=useState(20)
@@ -28,13 +26,12 @@ export function DayStatistics({state,day,closing=false,onClose}:{state:GameState
   const range=summary.start===summary.end?`第 ${summary.start} 天`:`第 ${summary.start}–${summary.end} 天`
   const periodLabel=period==='week'?`第 ${Math.floor((summary.start-1)/7)+1} 周 · ${range}`:period==='month'?`第 ${Math.floor((summary.start-1)/28)+1} 月 · ${range}`:range
   const pick=(next:StatisticsPeriod)=>{setPeriod(next);setAnchor(day)}
-  return <WindowView className="closing-statistics" labelledBy={title} data={{statisticsPeriod:period,throughDay:day}} onBack={onClose}>
-    <header className="statistics-heading">
-      {canBack&&!closing&&<button className="window-back" onClick={onClose}><ArrowLeft size={15}/>返回</button>}
-      <div><ReceiptText size={22}/><span>PTCG：可能是假的 <i>/</i> {closing?'打烊结算':'营业统计'}</span></div>
-      <span className="statistics-day-ticket">第 {day} 天 {closing?'· 营业终了':''}</span>
-      <button className="statistics-close" aria-label="关闭营业统计" onClick={canBack&&!closing?closeAll:onClose}><X size={23}/></button>
-    </header>
+  return <WindowView className="closing-statistics" labelledBy={title} title={closing?undefined:'营业统计'} closeLabel="关闭营业统计" data={{statisticsPeriod:period,throughDay:day}} onBack={onClose}>
+    {closing&&<header className="statistics-heading">
+      <div><ReceiptText size={22}/><span>PTCG：可能是假的 <i>/</i> 打烊结算</span></div>
+      <span className="statistics-day-ticket">第 {day} 天 · 营业终了</span>
+      <button className="statistics-close" aria-label="关闭营业统计" onClick={onClose}><X size={23}/></button>
+    </header>}
     <div className="statistics-book">
       <aside className="statistics-bookmarks">
         <div className="statistics-seal" aria-hidden="true"><Coins size={44}/><i/><i/><i/></div>
@@ -42,14 +39,14 @@ export function DayStatistics({state,day,closing=false,onClose}:{state:GameState
         <div className="statistics-shop-stamp"><span>店铺 Lv.{levelOf(state)}</span>{period==='all'?<span>已累计开包 {state.packsOpened.toLocaleString('zh-CN')} 次</span>:null}</div>
       </aside>
       <section className="statistics-paper" id={panel} aria-label={label}>
-        <div className="statistics-paper-top"><div><h2 id={title}>{label}</h2></div><div className="statistics-period-nav"><button aria-label="上一统计周期" disabled={period==='all'||summary.start<=firstDay} onClick={()=>setAnchor(summary.start-1)}><ChevronLeft size={18}/></button><span>{periodLabel}</span><button aria-label="下一统计周期" disabled={period==='all'||summary.end>=day} onClick={()=>setAnchor(summary.start+summary.size)}><ChevronRight size={18}/></button></div></div>
+        <div className="statistics-paper-top"><div><h2 id={closing?title:undefined}>{label}</h2></div><div className="statistics-period-nav"><button aria-label="上一统计周期" disabled={period==='all'||summary.start<=firstDay} onClick={()=>setAnchor(summary.start-1)}><ChevronLeft size={18}/></button><span>{periodLabel}</span><button aria-label="下一统计周期" disabled={period==='all'||summary.end>=day} onClick={()=>setAnchor(summary.start+summary.size)}><ChevronRight size={18}/></button></div></div>
         <div className="statistics-paper-scroll" key={`${period}:${anchor}`}>
           <div className={`statistics-balance${summary.net<0?' is-loss':''}`}><span>{period==='day'?'当日结余':period==='all'?'累计结余':'本期结余'}</span><strong>{summary.recordedDays?signed(summary.net):'—'}</strong>{!summary.recordedDays?<p>暂无记录</p>:null}</div>
           <div className="statistics-totals"><span>收入 <b>{summary.recordedDays?money(summary.income):'—'}</b></span><span>支出 <b>{summary.recordedDays?money(summary.expenses):'—'}</b></span><span>已记录 {summary.recordedDays} 个营业日</span></div>
           {closing&&period==='day'&&anchor===day&&!!state.supply?.delivered&&<p className="next-collector">明早到货 · 林经理送来 {state.supply.delivered} 盒预订卡包，货款已付。</p>}
           {closing&&period==='day'&&anchor===day&&(state.collectorAccess||state.pickup)&&<p className="next-collector">
             {state.pickup?<><b>明早取卡 · {pickupText(state)}</b>　{displayName(state.pickup.card.name,state.pickup.card.language)} · 开门收款 {money(state.pickup.price)}</>:
-            <>明日求购 · {collectorRequest(state).name} 想收{collectorRequest(state).target}，加价 {collectorRequest(state).premium}% 起</>}
+            <>明日委托 · {collectorRequests(state).map(p=>p.name+'求购'+p.target).join('，')}</>}
           </p>}
           {summary.partial?<p className="statistics-partial"><ReceiptText size={15}/>此时段部分流水缺失</p>:null}
           <div className="statistics-rows" aria-label="分类收支">{(['income','expense'] as const).map(direction=>{

@@ -1,9 +1,10 @@
-const { app, BrowserWindow, Menu, dialog, net, protocol, session, shell, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, dialog, net, protocol, session, shell, ipcMain, screen } = require('electron');
 const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { mkdir, writeFile } = require('node:fs/promises');
 const { APP_URL, isAppUrl, serviceUrl, externalUrl } = require('./urls.cjs');
+const { setupDisplay } = require('./display.cjs');
 
 // A stable scheme keeps localStorage independent of the server's random port.
 protocol.registerSchemesAsPrivileged([{ scheme:'pokemart', privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true} }]);
@@ -52,13 +53,28 @@ async function start() {
     ]},
   ]));
   window = new BrowserWindow({
-    title:'PTCG：可能是假的',width:1440,height:1000,minWidth:1200,minHeight:720,
+    title:'PTCG：可能是假的',width:1440,height:900,
     backgroundColor:'#304e46',show:false,icon:path.join(app.getAppPath(),'desktop/icon.png'),
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true},
   });
+  // Keep menu accelerators active without letting Alt reveal the menu bar.
+  window.setMenuBarVisibility(false);
+  const display = setupDisplay(window, screen, path.join(app.getPath('userData'),'display.json'));
+  // On Windows, leaving fullscreen can show even a hidden test window.
+  if(testing) window.on('leave-full-screen',()=>setImmediate(()=>window?.hide()));
   window.once('ready-to-show',()=>{if(!testing)window.show();});
+  const fromGame = event => window && event.sender === window.webContents &&
+    event.senderFrame === window.webContents.mainFrame && isAppUrl(event.senderFrame.url);
+  ipcMain.handle('pokemart:get-display', event => {
+    if (!fromGame(event)) throw new Error('Invalid display request');
+    return display.getDisplay();
+  });
+  ipcMain.handle('pokemart:set-display', (event,value) => {
+    if (!fromGame(event)) throw new Error('Invalid display request');
+    return display.setDisplay(value);
+  });
   ipcMain.on('pokemart:quit',event=>{
-    if(window&&event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&isAppUrl(event.senderFrame.url))app.quit();
+    if(fromGame(event))app.quit();
   });
   window.webContents.setWindowOpenHandler(({url})=>{
     const target=externalUrl(url);if(target)shell.openExternal(target).catch(console.error);

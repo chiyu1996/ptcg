@@ -1,9 +1,14 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ActiveWindowContext, CurrentWindowContext, NavigationWindowContext, type WindowPane, type WindowOptions } from '../hooks/useWindow'
+import { ActiveWindowContext, RoomLeaveContext, CurrentWindowContext, NavigationWindowContext, type WindowPane, type WindowOptions } from '../hooks/useWindow'
+import { WindowHeader, type Desk } from './WindowHeader'
 import '../styles/components/window-host.css'
 
 const Register = createContext<((view: WindowPane) => () => void) | null>(null)
+
+function inlineBack(view?:WindowPane) {
+  return view && Array.from(view.backSteps).at(-1)
+}
 
 function describe(dialog: HTMLDialogElement, options: WindowOptions) {
   dialog.className = options.className
@@ -22,10 +27,12 @@ export function WindowView({ children, ...options }: WindowOptions & { children:
   const [view] = useState<WindowPane>(() => {
     const pane = document.createElement('div')
     pane.className = 'window-view'
-    return { pane, options, focus: null, scroll: 0, offsets: new Map() }
+    return { pane, options, focus: null, scroll: 0, offsets: new Map(), backSteps:new Set() }
   })
   useLayoutEffect(() => {
+    const changed = view.options.title !== options.title || view.options.hasSubpage !== options.hasSubpage
     view.options = options
+    if (changed) view.refresh?.()
     const dialog = view.pane.parentElement
     if (dialog instanceof HTMLDialogElement) {
       describe(dialog, options)
@@ -37,18 +44,24 @@ export function WindowView({ children, ...options }: WindowOptions & { children:
   return createPortal(<CurrentWindowContext.Provider value={view}>{children}</CurrentWindowContext.Provider>, view.pane)
 }
 
-export function WindowHost({ children, onHome }: { children: ReactNode; onHome: () => void }) {
+export function WindowHost({ children, onHome, desk }: { children: ReactNode; onHome: () => void; desk?:Desk }) {
+  const [leaving] = useState(()=>new Set<() => void>())
+  const [,refresh] = useReducer((n:number)=>n+1,0)
   const panel = useRef<HTMLDialogElement>(null)
   const [history, setHistory] = useState<WindowPane[]>([])
   const active = history.at(-1)
   const register = useMemo(() => (view: WindowPane) => {
+    view.refresh = refresh
     setHistory(entries => [...entries, view])
-    return () => setHistory(entries => entries.filter(entry => entry !== view))
+    return () => {
+      delete view.refresh
+      setHistory(entries => entries.filter(entry => entry !== view))
+    }
   }, [])
   const navigation = useMemo(() => ({
     canBack: history.length > 1,
     closeAll: () => {
-      // Shop-owned tools (e.g. the sale cabinet) can outlive the active page.
+      // Unwind child-owned state before returning to the scene.
       for (const view of [...history].reverse()) view.options.onBack?.()
       onHome()
     },
@@ -58,14 +71,16 @@ export function WindowHost({ children, onHome }: { children: ReactNode; onHome: 
     const dialog = panel.current!
     if (!active) {
       dialog.close()
-      dialog.replaceChildren()
+      dialog.querySelector(':scope > .window-view')?.remove()
       dialog.className = ''
       dialog.removeAttribute('aria-labelledby')
       return
     }
     const { pane, options, offsets } = active
     const opener = options.returnFocusTo ?? document.activeElement
-    dialog.replaceChildren(pane)
+    // React owns the persistent header. Only swap the content portal.
+    dialog.querySelector(':scope > .window-view')?.remove()
+    dialog.append(pane)
     describe(dialog, options)
     if (!dialog.open) dialog.showModal()
     const target = active.focus && pane.contains(active.focus) && !active.focus.matches(':disabled') ? active.focus :
@@ -93,7 +108,7 @@ export function WindowHost({ children, onHome }: { children: ReactNode; onHome: 
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
-        if (!event.repeat) (active?.backWithinPage ?? active?.options.onBack)?.()
+        if (!event.repeat) (inlineBack(active) ?? active?.options.onBack)?.()
         return
       }
       gesture()
@@ -115,26 +130,43 @@ export function WindowHost({ children, onHome }: { children: ReactNode; onHome: 
       dialog.removeEventListener('pointerup', gesture, true)
       for (const key of Object.keys(dialog.dataset)) delete dialog.dataset[key]
       if (opener instanceof HTMLElement) queueMicrotask(() => {
-        if (opener.isConnected && (!dialog.open || dialog.contains(opener))) opener.focus({ preventScroll: true })
+        if (opener.isConnected && (!dialog.open || dialog.querySelector(':scope > .window-view')?.contains(opener)))
+          opener.focus({ preventScroll: true })
       })
     }
   }, [active])
 
+  const header = active?.options
+  const back = active && (inlineBack(active) || navigation.canBack || header?.hasSubpage)
+    ? () => (inlineBack(active) ?? active.options.onBack)?.() : undefined
+  const select: Desk['select'] = next => {
+    if (!desk || desk.locked) return
+    for (const listener of leaving) listener()
+    // A counter action (e.g. a conversation) has no notebook root to retain.
+    for (const child of history.slice(desk.room ? 1 : 0).reverse()) child.options.onBack?.()
+    desk.select(next)
+  }
   return <Register.Provider value={register}>
+    <RoomLeaveContext.Provider value={leaving}>
     <NavigationWindowContext.Provider value={navigation}>
       <ActiveWindowContext.Provider value={active ?? null}>{children}</ActiveWindowContext.Provider>
     </NavigationWindowContext.Provider>
+    </RoomLeaveContext.Provider>
     <dialog ref={panel} onCancel={event => {
       event.preventDefault()
       event.stopPropagation()
-      const back = active?.backWithinPage ?? active?.options.onBack
+      const back = inlineBack(active) ?? active?.options.onBack
       back?.()
     }} onClick={event => {
       const dialog = event.currentTarget
       if (event.target !== dialog) return
       const { left, right, top, bottom } = dialog.getBoundingClientRect()
       if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)
-        (active?.backWithinPage ?? active?.options.onBackdrop)?.()
-    }}/>
+        (inlineBack(active) ?? active?.options.onBackdrop)?.()
+    }}>
+      {header?.title && <WindowHeader title={header.title} titleId={header.labelledBy}
+        desk={desk && {...desk,select}} back={back} closeLabel={header.closeLabel}
+        close={navigation.canBack||header.hasSubpage ? navigation.closeAll : () => (active?.options.onBack??onHome)()}/>}
+    </dialog>
   </Register.Provider>
 }

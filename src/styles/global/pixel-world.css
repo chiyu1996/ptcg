@@ -1,22 +1,22 @@
 /* One pixel world; card artwork and inspection textures keep their native resolution. */
 .game-shell.pixel-world {
-  --px-ink: #2b423e;
-  --px-line: #35584b;
+  --px-ink: var(--shop-ink);
+  --px-line: var(--shop-muted-ink);
   --px-paper: #fff2ce;
   --px-paper-dark: #e9d7a4;
-  --px-green: #486e52;
-  --px-moss: #779555;
+  --px-green: var(--shop-accent);
+  --px-moss: var(--shop-accent);
   --px-gold: #e7bd66;
   --px-red: #ad6354;
   --game-ink: var(--px-ink);
   --game-paper: var(--px-paper);
-  --green: #55794e;
+  --green: var(--shop-accent);
   --text: var(--px-ink);
-  --muted: #6a7456;
+  --muted: var(--shop-muted-ink);
   --radius: 0px;
   color: var(--px-ink);
   font-family: 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  background: #72927a;
+  background: var(--shop-ink);
 }
 .pixel-world button { transition: background-color .12s, color .12s, border-color .12s; }
 .pixel-world :is(button, input, select, .panel, .status-label, .info-strip, .search-field, .number-input, .progress-track) {
@@ -53,7 +53,7 @@
 .pixel-world .shop-sign:before, .pixel-world .shop-sign:after { background: #355047; border: 0; width: 6px; }
 .pixel-world .shop-sign h1 { font-size: 23px; letter-spacing: 2px; color: #fff2cf; }
 .pixel-world .shop-sign small { color: #c9d8af; letter-spacing: 3px; }
-.pixel-world .shop-sign button { border: 1px solid #71957a; background: #345645; border-radius: 0; }
+.pixel-world .shop-sign button { border: 0; background: var(--shop-accent-dark); border-radius: 8px; }
 .pixel-world .shop-level { background: #254d3c; border-color: #99b77e; border-radius: 0; }
 .pixel-world .hud-wallet { padding: 8px 13px; min-width: 247px; background: #fff2ce; border: 4px solid #3f604a; margin-top: 0; }
 .pixel-world .coin-seal { width: 38px; height: 38px; background: #edc373; border: 3px double #9d713a; border-radius: 0; box-shadow: none; }
@@ -70,7 +70,7 @@
 .pixel-world .speech-name { border-radius: 0; transform: none; border: 3px solid #365745; background: #527b5e; padding: 8px 12px; left: 13px; top: -20px; }
 .pixel-world .speech-name strong { font-size: 16px; }
 .pixel-world .speech-name>span { font-size: 10px; }
-.pixel-world .customer-speech .counter-dialogue { font-size: 21px; line-height: 1.8; min-height: 80px; margin: 10px 0 20px; color: #304f41; }
+.pixel-world .customer-speech .counter-dialogue { font-size: 21px; line-height: 1.8; min-height: 80px; margin: 10px 0 20px; color: var(--shop-ink); }
 .pixel-world .speech-footer { border-top: 2px dashed #c1c191; color: #6c7b54; }
 .pixel-world .speech-footer small { font-size: 10px; }
 .pixel-world .speech-tail { width: 20px; height: 16px; right: -20px; bottom: 28px; border: 0; background: #365745; clip-path: polygon(0 0, 8px 0, 8px 4px, 14px 4px, 14px 8px, 20px 8px, 20px 12px, 8px 12px, 8px 16px, 0 16px); transform: none; }
@@ -86,7 +86,7 @@
 .pixel-world .trade-item-name h2 { font-size: 21px; }
 .pixel-world .trade-facts { margin: 14px 0; gap: 8px; }
 .pixel-world .trade-facts dt { color: var(--shop-muted-ink); }
-.pixel-world .trade-facts dd { color: #405f43; }
+.pixel-world .trade-facts dd { color: var(--shop-ink); }
 .pixel-world .paper-price { border-color: #b5bb8b; border-width: 2px; }
 .pixel-world .paper-price>span, .pixel-world .paper-offer>label { color: var(--shop-muted-ink); }
 .pixel-world .paper-price strong { font-size: 38px; color: #3a6745; }

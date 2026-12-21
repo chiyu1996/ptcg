@@ -1,4 +1,5 @@
 {
+  "packInspectionFees": { "common": 1, "rare": 2, "double": 3, "art": 5, "super": 8, "special": 12, "gold": 18 },
   "appraisalLesson": { "askingSpread": 0.2, "minimumRate": 0.8 },
   "appraisalRange": { "minSpread": 0.03, "baseSpread": 0.36, "reductionPerLevel": 0.065 },
   "openingCollector": {

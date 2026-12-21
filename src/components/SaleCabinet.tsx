@@ -1,41 +1,80 @@
 import { ShoppingBag, X } from './PixelIcons'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ConditionCard } from './ConditionCard'
-import { Modal } from './Modal'
+import { ConsignmentTerms } from './ConsignmentTerms'
+import { useOnRoomLeave, useWindowBack } from '../hooks/useWindow'
+import { newId } from '../lib/crypto-random'
+import { displayGrade, displayAgency } from '../game/authenticity'
+import { recommendedCardQuote } from '../game/counter-pricing'
 import { money } from '../game/catalog'
 import { shelfCapacity } from '../game/progression'
 import { reservedShoppingUnits } from '../game/shopping'
 import { displayName } from '../lib/locale'
 import type { Listing } from '../game/types'
 import type { ViewProps } from '../ui-types'
-import { consignmentSettlement } from '../game/consignment'
+import { consignmentBasePrice, consignmentSettlement } from '../game/consignment'
 import { isSalePaused, usedCabinetCells } from '../game/sale-cabinet'
 
-function SaleSlot({listing:l,p}:{listing:Listing;p:ViewProps}) {
+function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editing:boolean;edit:(id?:string)=>void}) {
+  const trigger=useRef<HTMLButtonElement>(null)
+  const editor=useRef<HTMLFormElement>(null)
+  const [draft,setDraft]=useState<string>()
+  const price=Number(draft??l.price)
+  const minimum=l.consignment?consignmentBasePrice(l):1
+  const valid=Number.isSafeInteger(price)&&price>=minimum&&price<=1_000_000
+  const grade=l.card&&displayGrade(l.card)
   const reserved=reservedShoppingUnits(p.state,l.id)
   const paused=isSalePaused(l),name=displayName(l.name,l.card?.language)
   const terms=l.consignment&&!paused?consignmentSettlement(l):undefined
   const removeLabel=l.consignment?'退还':paused?'收回卡册':'下架'
+  const close=()=>{
+    setDraft(undefined)
+    edit()
+    trigger.current?.focus({preventScroll:true})
+  }
+  useWindowBack(editing?close:undefined)
+  useLayoutEffect(()=>{
+    if(editing)editor.current?.scrollIntoView({block:'nearest'})
+  },[editing])
   return <article className="cabinet-slot" data-paused={paused} data-listing-id={l.id}>
     <button className="cabinet-art" aria-label={`查看${paused?'停售':'在售'}${name}`} disabled={!l.card} onClick={()=>l.card&&p.detail(l.card)}>{l.card&&<ConditionCard card={l.card}/>}</button>
     <div className="cabinet-caption">
       <h3 title={name}>{name}</h3>
-      <small>{l.card?.grade?`${l.card.gradingAgency} ${l.card.grade} 分 · `:''}{l.consignment?`${l.consignment.owner} 寄售`:'单卡'} · 在架 {l.quantity}{reserved?` · 待结账 ${reserved}`:''}</small>
+      <small>{grade&&l.card?`${displayAgency(l.card)??'CCIC'} ${grade} 分 · `:''}{l.consignment?`${l.consignment.owner} 寄售`:'单卡'} · 在架 {l.quantity}{reserved?` · 待结账 ${reserved}`:''}</small>
       <strong>{paused?'假卡已停售':money(l.price)}</strong>
       {terms?<small>基准 {money(terms.basePrice)} · 按标价卖出可赚 {money(terms.shopIncome)}</small>:null}
     </div>
     <div className="cabinet-actions">
-      {!paused&&<button className="text-button" disabled={reserved>0} onClick={()=>p.reprice(l.id)}>{reserved?'已选中':'改价'}</button>}
+      {!paused&&<button ref={trigger} className="text-button" disabled={reserved>0} aria-expanded={editing}
+        onClick={()=>editing?close():edit(l.id)}>{reserved?'已选中':'改价'}</button>}
       <button className="text-button" aria-label={`${removeLabel}${name}`} disabled={reserved>0} onClick={()=>p.unlist(l.id)}><X size={11}/>{removeLabel}</button>
     </div>
+    {editing&&<form ref={editor} className="cabinet-editor" onSubmit={event=>{
+      event.preventDefault()
+      if(valid&&p.act({type:'REPRICE',listingId:l.id,price,id:newId()},'')){
+        p.notify('售价已更新')
+        close()
+      }
+    }}>
+      <label>新售价 ¥
+        <input type="number" autoFocus aria-label="新的每件售价" min={minimum} max={1000000} step={1}
+          onFocus={e=>e.target.select()} value={draft??l.price} onChange={e=>setDraft(e.target.value)}/>
+      </label>
+      {l.consignment?<ConsignmentTerms listing={l} price={price}/>:<small>
+        {grade&&l.card?'推荐价 '+money(recommendedCardQuote(l.card,p.state)):'参考价 '+money(l.basePrice)}
+      </small>}
+      {!valid&&<small role="alert">请输入 {money(minimum)} 至 ¥1,000,000 的整数。</small>}
+      <div>
+        <button type="button" className="button secondary" onClick={close}>取消</button>
+        <button className="button primary" disabled={!valid||!!reserved||paused}>保存售价</button>
+      </div>
+    </form>}
   </article>
 }
 
-export function SaleCabinet({p,close}:{p:ViewProps;close:()=>void}) {
-  return <Modal title="出售货柜" onClose={close} wide><CabinetStock p={p}/></Modal>
-}
-
-export function CabinetStock({p,tools}:{p:ViewProps;tools?:ReactNode}) {
+export function CabinetStock({p,add}:{p:ViewProps;add:()=>void}) {
+  const [editing,setEditing]=useState<string>()
+  useOnRoomLeave(()=>setEditing(undefined))
   const singles=p.state.listings.filter(l=>l.kind==='card').sort((a,b)=>Number(isSalePaused(b))-Number(isSalePaused(a)))
   const paused=singles.filter(isSalePaused).length
   const used=usedCabinetCells(p.state.listings),capacity=shelfCapacity(p.state)
@@ -45,10 +84,11 @@ export function CabinetStock({p,tools}:{p:ViewProps;tools?:ReactNode}) {
         <progress aria-label="货柜使用格数" value={used} max={capacity}/>
       </header>
       <section className="cabinet-section singles-cabinet" aria-label="出售单卡柜">
-        <div className="cabinet-stock">{singles.map(l=><SaleSlot key={l.id} listing={l} p={p}/>)}
-          {!singles.length&&<div className="cabinet-empty"><ShoppingBag size={26}/><strong>暂无在售单卡</strong>{tools&&<p>从卡册挑一张卡，按推荐价上架。</p>}</div>}
+        <div className="cabinet-stock">{singles.map(l=><SaleSlot key={l.id} listing={l} p={p} editing={editing===l.id} edit={setEditing}/>)}
+          {!singles.length&&<div className="cabinet-empty"><ShoppingBag size={26}/><strong>暂无在售单卡</strong>
+            <button className="button secondary" onClick={add}>去单卡收藏上架</button>
+          </div>}
         </div>
       </section>
-      {tools&&<footer className="cabinet-tools">{tools}</footer>}
     </section>
 }

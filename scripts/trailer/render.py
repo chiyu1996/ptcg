@@ -12,6 +12,7 @@ from PIL import Image
 from design import CACHE, OUT, SIZE, INK, GOLD, PAPER, RED, AA, badge, place, poster, sparkle, stamp, street, text, title
 
 FPS=60
+SALE=json.loads((CACHE/'sale.json').read_text(encoding='utf8'))
 
 
 def clip(x):
@@ -60,7 +61,7 @@ def shade(side):
 
 
 def dim(pic,side='bottom'):
-    pic.paste((7,29,32),(0,0,*SIZE),shade(side))
+    pic.paste((48,20,18),(0,0,*SIZE),shade(side))
 
 
 def caption(pic,label,t,accent=GOLD,y=907,size=84):
@@ -91,14 +92,14 @@ def end_card(t):
 def compose(t):
     if t<1:
         pic=camera('seller',0,1.24+.28*t,795,337)
-        place(pic,text('卖家开价  ¥660',91,GOLD),604,845+54*(1-pop(t)))
+        place(pic,text('卖家开价  '+SALE['price'],91,GOLD),604,845+54*(1-pop(t)))
     elif t<3:
         u=t-1
-        pic=camera('seller',3,1.80+.065*u,562,356)
+        pic=camera('seller',3,1.72+.055*u,541,390)
         dim(pic,'right')
         place(pic,text('这张卡',102),1300,367+55*(1-pop(u)))
         if u>.33:
-            emphasis(pic,'你敢收吗？',u-.33,1310,584)
+            emphasis(pic,'哪里不对？',u-.33,1310,584)
     elif t<4.20:
         u=t-3
         margin=round(90*ease(u/1.2))
@@ -109,7 +110,7 @@ def compose(t):
     elif t<6:
         u=t-4.2
         pic=camera('shop',2.6,1.0+.034*u,671,331)
-        caption(pic,'欢迎来到你的卡牌店',u,PAPER)
+        caption(pic,'今天，我当店长',u,PAPER)
     elif t<11:
         u=t-6
         at=u if u<1.6 else 1.6+min(1.95,u-1.6)*1.46+max(0,u-3.55)*1.06
@@ -124,13 +125,13 @@ def compose(t):
             place(pic,text('出货了！',129,GOLD),531,564,.84+.16*pop(u-.25),6)
     elif t<13.55:
         u=t-12.27
-        pic=camera('hero',u,1.75+.094*u,566,354)
+        pic=camera('hero',u,1.73+.072*u,554,390)
         dim(pic,'right')
         place(pic,badge('SAR   特别珍藏',46),1303,397)
         place(pic,text('月亮伊布 ex',110),1303,573+35*(1-pop(u)))
     elif t<15:
         u=t-13.55
-        pic=camera('album',u,1.25,576+107*u,364)
+        pic=camera('album',u,1.12,573+76*u,373)
         caption(pic,'好卡入册',u)
     elif t<17.52:
         u=t-15
@@ -144,20 +145,20 @@ def compose(t):
     elif t<21.33:
         u=t-19
         pic=camera('seller',u,1.03+.32*ease(u/2.32),794,339)
-        place(pic,badge('下一位，来卖卡的',56,PAPER),490,795+42*(1-pop(u)))
+        place(pic,badge('轮到这位卖家了',56,PAPER),490,795+42*(1-pop(u)))
     elif t<23:
         u=t-21.33
-        pic=camera('seller',3,1.26+.066*u,635,346)
-        caption(pic,'参考价才 ¥375？',u)
+        pic=camera('seller',3,1.10+.035*u,670,344)
+        caption(pic,'店里推荐价 '+SALE['quote']+'，你会收吗？',u,size=76)
     elif t<26.33:
         u=t-23
         z=ease((u-1)/1.5)
-        pic=camera('inspect',u,1.57+1.25*z,550-89*z,350-38*z)
+        pic=camera('inspect',u,1.51+1.25*z,525-143*z,355-69*z)
         caption(pic,'卡名怎么印反了？',u,PAPER)
     elif t<28:
         u=t-26.33
-        pic=camera('inspect',u+3.45,1.76+.22*u,795,306)
-        caption(pic,'这是假卡！',u,PAPER)
+        pic=camera('inspect',u+3.45,1.24+.07*u,640,376)
+        caption(pic,'选中「正面整张镜像」',u,GOLD,y=971,size=72)
     elif t<29.44:
         u=t-28
         pic=camera('bust',u,1.14+.12*u,699,318)
@@ -169,13 +170,13 @@ def compose(t):
     elif t<34:
         step=int(t-31)
         u=t-31-step
-        name,x,y,z=[('grading',640,360,1.24),('auction',624,363,1.12),('blind',597,428,1.16)][step]
-        pic=camera(name,u,z+.13*u,x,y)
+        name,x,y,z=[('grading',703,361,1.04),('auction',640,363,1.015),('blind',662,395,1.02)][step]
+        pic=camera(name,u,z+.055*u,x,y)
         place(pic,badge(['送评拿满分','后街竞拍','夜市福袋'][step],55),960,910+45*(1-pop(u)))
     elif t<36:
         u=t-34
-        pic=camera('tier'+str(1+2*int(u*2)),u%.5,1.24+.11*u,640,281)
-        caption(pic,'从街角旧铺，到云端殿堂',u,size=79)
+        pic=camera('report',u,1.03+.10*ease(u/2),820,326)
+        caption(pic,'开店 50 天，赚了多少？',u,size=79)
     else:
         pic=end_card(t-36)
     # Two short light leaks and a red impact frame, separated by several seconds.

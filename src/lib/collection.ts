@@ -21,9 +21,9 @@ export const DEFAULT_COLLECTION_FILTERS: CollectionFilters = { query: '', langua
 const names = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' })
 export const cardSeriesKey = (c: OwnedCard) => `${c.language}:${c.setId}`
 
-export function selectCollection(state: GameState, filters: CollectionFilters, gradedOnly = false): OwnedCard[] {
+export function selectCollection(state: GameState, filters: CollectionFilters, gradedOnly = false, source = state.cards): OwnedCard[] {
   const query = filters.query.trim().toLocaleLowerCase()
-  const rows = state.cards.map((card, index) => ({ card, index })).filter(({ card: c }) => {
+  const rows = source.map((card, index) => ({ card, index })).filter(({ card: c }) => {
     if ((gradedOnly || filters.grading === 'graded') && displayGrade(c) === undefined) return false
     if (filters.grading === 'ungraded' && displayGrade(c) !== undefined) return false
     if (filters.language !== 'all' && c.language !== filters.language) return false

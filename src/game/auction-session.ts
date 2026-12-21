@@ -31,7 +31,9 @@ export function nextRival(a: BlindAuction) {
   if (!s || s.calls || a.status !== 'active') return
   const lot = s.lots[s.index], price = a.currentBid + a.increment
   if (price > 1_000_000) return
-  const draw = randomStream(lot.uid + ':' + a.round + ':' + a.leader)
+  // Preserve the original roll for each seat even when its occupant changes.
+  const seat = a.bidders.findIndex(b=>b.name===a.leader)
+  const draw = randomStream(lot.uid + ':' + a.round + ':' + (['阿牧','莉娜','老陈'][seat] ?? a.leader))
   // Rotate the first paddle so all eligible guests get a turn.
   const first = (s.index + a.round) % a.bidders.length
   for (let k=0; k<a.bidders.length; k++) {

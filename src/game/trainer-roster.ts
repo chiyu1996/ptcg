@@ -1,9 +1,9 @@
 import catalog from '../data/trainer-sprites.json'
-import { COUNTER_TRAINER_IDS, NPC_TRAINER_IDS } from '../data/counter-trainers'
+import { BIDDER_PORTRAITS, COUNTER_TRAINER_IDS, NPC_PORTRAITS } from '../data/counter-trainers'
 import type { CounterCustomer, GameState, QueuedCustomer } from './types'
 
+// Legacy saves can still contain a cursor from the original 400-sprite roster.
 export const TRAINER_SPRITES=catalog.sprites
-const npcById=new Map(TRAINER_SPRITES.map(sprite=>[sprite.id,sprite]))
 export const COUNTER_TRAINERS=COUNTER_TRAINER_IDS.map(id=>{
   const file=id.slice('guest-'.length)+'.png'
   return {id,src:'/characters/guests/'+file,avatarSrc:'/characters/guests/avatars/'+file}
@@ -16,13 +16,13 @@ function hash(value:string) {
 }
 // Fixed shuffled order plus a saved cursor: no collisions inside a complete rotation.
 const rotation=[...COUNTER_TRAINERS].sort((a,b)=>hash(a.id+':trainer')-hash(b.id+':trainer')||a.id.localeCompare(b.id))
-const npcRotation=NPC_TRAINER_IDS.map(id=>npcById.get(id)!).sort((a,b)=>hash(`trainer-pool-v2:${a.id}`)-hash(`trainer-pool-v2:${b.id}`)||a.id.localeCompare(b.id))
 export const isTrainerSpriteId=(value:unknown):value is string=>typeof value==='string'&&guestById.has(value)
 export function trainerSpriteFor(visitorId:string,spriteId?:string) {
-  const guest=spriteId&&guestById.get(spriteId)
-  if(guest)return {...guest,label:'训练家来客',pose:'counter-portrait' as const}
-  const sprite=(spriteId?npcById.get(spriteId):undefined)??npcRotation[hash(visitorId)%npcRotation.length]
-  return {...sprite,src:`/trainers/${sprite.id}.png`,label:'训练家来客',pose:'counter-portrait' as const}
+  const npc=NPC_PORTRAITS.get(visitorId)
+  const portrait=npc
+    ? {id:npc,src:`/characters/npcs/${npc}.webp`,avatarSrc:`/characters/npcs/avatars/${npc}.webp`}
+    : guestById.get(BIDDER_PORTRAITS.get(visitorId)??spriteId??'')??rotation[hash(visitorId)%rotation.length]
+  return {...portrait,label:'训练家来客',pose:'counter-portrait' as const}
 }
 
 /** Upgrade only the reception queue. Story visitors still have their own fixed NPC ids. */

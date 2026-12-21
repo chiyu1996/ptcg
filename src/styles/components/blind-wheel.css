@@ -1,16 +1,16 @@
 .night-market[data-market-view=blind] { container:bag-market / inline-size; }
 .bag-agencies {
   display:flex; gap:5px; margin:8px 0 10px; padding:4px;
-  background:#142a2c; border:2px solid #425657; border-radius:9px;
+  background:var(--shop-paper); border-radius:12px;
 }
-.bag-agencies button {
-  flex:1; color:#e3ddbe; border:1px solid transparent; border-radius:5px;
+.night-market .bag-agencies button {
+  flex:1; color:var(--shop-ink); border:0; border-radius:9px;
   padding:6px 3px; background:transparent; font:bold 16px/1.2 Consolas,monospace;
 }
 .bag-agencies button small { font-size:12px; }
-.bag-agencies button:hover { background:#435654; }
-.bag-agencies button[aria-pressed=true] {
-  color:#402f24; background:#ffdb8e; border-color:#fff4c7; box-shadow:inset 0 -3px #d89a56;
+.night-market .bag-agencies button:enabled:hover { background:var(--shop-blush); }
+.night-market .bag-agencies button[aria-pressed=true], .night-market .bag-agencies button[aria-pressed=true]:enabled:hover {
+  color:var(--shop-paper); background:var(--shop-accent); opacity:1;
 }
 .pixel-world.cartoon-ui .night-market .agency-booth.blind-booth-stage {
   --ink:#412e2c; --brass:#dfaa6e; --cream:#ffedc3;
@@ -18,7 +18,7 @@
   display:grid; grid-template-columns:minmax(0,2.08fr) minmax(0,1fr);
   grid-template-rows:10% minmax(0,1fr) 9%; gap:1.7% 1.5%; padding:0 1.8% 1%;
   background:linear-gradient(90deg,#c49468 0 .5%,#fff7d4 .5% 1%,#f3d7a5 1% 99%,#d7a572 99%);
-  border:4px solid #352627; border-radius:20px;
+  border:0; border-radius:20px;
   box-shadow:inset 0 -6px #b77654,0 6px #102124;
 }
 .bag-marquee {
@@ -41,8 +41,8 @@
 .bag-window {
   min-width:0; display:grid; grid-template-rows:7% minmax(0,1.21fr) minmax(0,1fr);
   gap:1.15cqh; padding:.8cqh 1.15cqw 1.4cqh;
-  color:var(--cream); background:#182e35; border:3px solid var(--ink); border-radius:12px;
-  box-shadow:inset 0 0 0 3px #4b5b5b,inset 0 6px 0 #101d29,0 3px #c38e68,0 -2px #fff6cf;
+  color:var(--cream); background:#25253a; border-radius:12px;
+  box-shadow:inset 0 4px #19192c;
 }
 .bag-window-label,.bag-controls { display:flex; align-items:center; gap:1.6cqw; font-size:clamp(11px,2cqh,15px); }
 .bag-window-label { padding:0 .5cqw; font-variant-numeric:tabular-nums; }
@@ -79,8 +79,8 @@
 .bag-top-prizes :is(.card-image,.missing-image) { height:100%; width:100%; object-fit:contain; min-height:0; }
 .bag-top-prizes span { font:bold clamp(12px,2.6cqh,19px)/1 Consolas,monospace; }
 .bag-ranks {
-  display:grid; grid-template-rows:repeat(5,minmax(0,1fr)); background:#243f46;
-  border:1px solid #50666a; border-radius:5px; overflow:hidden;
+  display:grid; grid-template-rows:repeat(5,minmax(0,1fr)); background:#383248;
+  border:0; border-radius:5px; overflow:hidden;
 }
 .bag-ranks button {
   min-width:0; display:grid; grid-template-columns:14% 29% 1fr 17% auto;
@@ -88,8 +88,8 @@
   color:#fff1cf; border:0; text-align:left; padding:3px 1cqw; font-size:clamp(11px,min(2.25cqh,1.6cqw),15px);
   font-variant-numeric:tabular-nums; white-space:nowrap;
 }
-.bag-ranks button+button { border-top:1px solid #46636a; }
-.bag-ranks button:hover { background:#33565d; }
+.bag-ranks button+button { border-top:1px solid #544964; }
+.bag-ranks button:hover { background:#554059; }
 .bag-ranks b { color:#e3b8ff; }
 .bag-ranks button:is([data-rank="5"],[data-rank="6"]) b { color:#96d5ff; }
 .bag-ranks button[data-rank="7"] b { color:white; }
@@ -101,10 +101,10 @@
 .bag-controls span b { color:#ab3025; font:bold 1.3em Consolas,monospace; }
 .bag-controls button {
   display:flex; align-items:center; justify-content:center; gap:6px;
-  color:var(--cream); background:#344952; border:2px solid var(--ink); border-radius:6px;
-  padding:.85cqh 1.3cqw; box-shadow:inset 0 2px #637378,0 3px #a87555;
+  color:var(--shop-paper); background:var(--shop-accent); border:0; border-radius:9px;
+  padding:.85cqh 1.3cqw;
 }
-.bag-controls button:hover:not(:disabled) { background:#466369; }
+.bag-controls button:hover:not(:disabled) { background:var(--shop-accent-dark); }
 .bag-controls button:disabled { opacity:.62; }
 
 .bag-dispenser {

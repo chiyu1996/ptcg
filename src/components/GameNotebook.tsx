@@ -1,32 +1,23 @@
 import { useId, type ReactNode } from 'react'
 import { WindowView } from './WindowHost'
-import { useWindowNavigation } from '../hooks/useWindow'
-import { ArrowLeft, X, BookOpen, Coins, Gavel, LibraryBig, PackageOpen, ReceiptText, ShieldCheck, Store, TrendingUp, Wrench } from './PixelIcons'
-import { money } from '../game/catalog'
 import type { GameState, Page } from '../game/types'
 
-const LABELS:Record<Page,string>={shop:'PTCG：可能是假的',skills:'技能与成就',packs:'开包时刻',inventory:'我的收藏册',shelves:'店内货架',catalog:'宝可梦卡牌图鉴',grading:'评级委托',operations:'小店后街',business:'经营账本',workshop:'后台工作室',journey:'店铺与登顶主线'}
-type Room = Page | 'encyclopedia'
-const ROOM_ICONS: Record<Room,typeof Store> = {encyclopedia:BookOpen,shop:Store,skills:BookOpen,packs:PackageOpen,inventory:BookOpen,shelves:LibraryBig,catalog:BookOpen,grading:ShieldCheck,operations:Gavel,business:ReceiptText,workshop:Wrench,journey:TrendingUp}
+type NotebookPage = Exclude<Page,'operations'>
+const LABELS: Record<NotebookPage,string> = {
+  shop:'PTCG：可能是假的',skills:'成就册',packs:'开包时刻',inventory:'我的收藏册',
+  catalog:'宝可梦卡牌图鉴',grading:'评级委托',business:'经营账本',collectors:'收卡委托',
+  workshop:'后台工作室',journey:'店铺与登顶主线',
+}
+type Room = NotebookPage | 'encyclopedia'
 
-export function GamePage({title,scene,state,back,hasSubpage,children}:{title:string;scene:Room;state:GameState;back:()=>void;hasSubpage?:boolean;children:ReactNode}) {
-  const titleId=useId()
-  const RoomIcon=ROOM_ICONS[scene]
-  const {canBack,closeAll} = useWindowNavigation()
-  return <WindowView className="game-panel in-notebook standalone-game-page" data={{roomArt:scene}} labelledBy={titleId}
+export function GamePage({title,scene,back,hasSubpage,children}:{title:string;scene:Room;state:GameState;back:()=>void;hasSubpage?:boolean;children:ReactNode}) {
+  return <WindowView className="game-panel in-notebook standalone-game-page" data={{roomArt:scene}}
+    labelledBy={useId()} title={title} hasSubpage={hasSubpage} closeLabel={scene==='encyclopedia'?'关闭百科':'关闭'+title}
     onBack={back} onBackdrop={back}>
-    <header className="game-panel-heading">
-      {canBack&&!hasSubpage&&<button type="button" className="window-back" onClick={back}><ArrowLeft size={15}/>返回</button>}
-      <h2 id={titleId}><RoomIcon size={22}/>{title}</h2>
-      <span className="room-panorama" aria-hidden="true"/>
-      <span className="page-day">第 {state.day} 天 · {state.businessClosedDay===state.day?'夜间':'营业'}</span>
-      <span className="scene-cash"><Coins size={16}/>{money(state.cash)}</span>
-      <button className="panel-close" aria-label={scene==='encyclopedia'?'关闭百科':`关闭${title}`} title="关闭并回到柜台" onClick={canBack||hasSubpage?closeAll:back}><X size={17}/></button>
-    </header>
     <div className={`game-scene scene-${scene}`} data-game-scene={scene}><div className="scene-wall" aria-hidden="true"><i/><i/><i/></div><div className="scene-workspace">{children}</div></div>
   </WindowView>
 }
 
-export function GameNotebook({page,navigate,state,children}:{page:Page;navigate:(page:Page)=>void;state:GameState;children:ReactNode}) {
+export function GameNotebook({page,navigate,state,children}:{page:NotebookPage;navigate:(page:Page)=>void;state:GameState;children:ReactNode}) {
   return page==='shop'?null:<GamePage title={LABELS[page]} scene={page} state={state} back={()=>navigate('shop')}>{children}</GamePage>
 }

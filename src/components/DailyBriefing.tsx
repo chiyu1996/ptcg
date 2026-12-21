@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { WindowView } from './WindowHost'
-import { ArrowRight, ChevronLeft, ChevronRight, Coins, Gavel, Heart, Package, Sparkles, Store, Sun, TrendingUp, Wallet, X } from './PixelIcons'
+import { ArrowRight, ChevronLeft, ChevronRight, Coins, Gavel, Heart, Package, Sparkles, Store, Sun, TrendingUp, Wallet } from './PixelIcons'
 import { briefingSchedule, PAGE_DAYS, type AgendaItem } from '../game/briefing-schedule'
 import { money } from '../game/catalog'
 import { relocationRequirements } from '../game/premises'
@@ -39,18 +39,18 @@ export function DailyBriefing({ state, start, journey, onClose }: BriefingProps)
   const requirements = journey ? relocationRequirements(state) : []
   const canMove = requirements.length > 0 && requirements.every(item => item.met)
 
-  return <WindowView className="morning-dialog shop-diary" labelledBy={title} onBack={onClose}>
-    <header className="diary-header">
+  return <WindowView className="morning-dialog shop-diary" labelledBy={title} onBack={onClose} onBackdrop={onClose}
+    title={onClose?'经营日历':undefined} closeLabel="关闭日历">
+    {!onClose&&<header className="diary-header">
       <Sun size={26}/>
-      <h1 id={title}>{onClose ? '经营日历' : '今日简报'}</h1>
+      <h1 id={title}>今日简报</h1>
       <span className="diary-today">第 {state.day} 天</span>
       <div className="diary-finances">
         <span><Wallet size={16}/>资金 <b>{money(state.cash)}</b></span>
         <span><Sparkles size={16}/>声望 <b>{summary.reputation}</b></span>
         <span><Heart size={16}/>体力 <b>{summary.stamina}</b></span>
       </div>
-      {onClose && <button className="diary-close" aria-label="关闭日历" autoFocus onClick={onClose}><X size={16}/></button>}
-    </header>
+    </header>}
     <div className="diary-spread">
       <section className="diary-calendar" aria-label="经营日历">
         <div className="diary-nav">

@@ -3,9 +3,8 @@ import { unlockLevel } from './progression'
 import { shopTier,weeklyRent } from './shop-tiers'
 import type { GameAction, GameState, LedgerEntry, ResidentState, ResidentVisit } from './types'
 
-export const RESIDENT = { name:'周叔', sprite:'gentleman', visitorId:'resident-landlord-zhou', rent:300, interval:7 } as const
-export const SUPPLIER = { name:'林经理', sprite:'larry', visitorId:'official-supplier' } as const
-const peerPortraits:Record<string,string> = {季姐:'juniper',阿宽:'owner',老秦:'mrstone',阿桃:'lana',顾老板:'darach',林哥:'cheren'}
+export const RESIDENT = { name:'周叔', visitorId:'resident-landlord-zhou', rent:300, interval:7 } as const
+export const SUPPLIER = { name:'林经理', visitorId:'official-supplier' } as const
 const OPENING_ID='opening-day-zhou'
 export const residentOf = (state:GameState):ResidentState => state.resident??{lastRentDay:Math.floor((state.day-1)/RESIDENT.interval)*RESIDENT.interval,introducedLevel:unlockLevel(state),debt:0,visits:[]}
 
@@ -48,7 +47,7 @@ export function closingVisit(state:GameState,early=false) {
     return {kind:'supplier' as const,id:SUPPLIER.visitorId,...SUPPLIER}
   const peer=supply?.peer
   if(state.day>1&&peer?.day===state.day&&peer.lots.length)
-    return {kind:'peer' as const,id:peer.id,visitorId:'peer-'+peer.name,name:peer.name,sprite:peerPortraits[peer.name]??'baker',peer}
+    return {kind:'peer' as const,id:peer.id,visitorId:'peer-'+peer.name,name:peer.name,peer}
 }
 
 export type ClosingVisit=NonNullable<ReturnType<typeof closingVisit>>

@@ -1,22 +1,21 @@
+.holo-theater {
+  --room-dark: #421e2d;
+}
 .holo-theater[data-light=blue] {
   --pack-light: #62c5ff;
   --pack-edge: #1660ff;
-  --room-dark: #102450;
 }
 .holo-theater[data-light=aqua] {
   --pack-light: #61f6ff;
   --pack-edge: #008be9;
-  --room-dark: #073451;
 }
 .holo-theater[data-light=violet] {
   --pack-light: #df98ff;
   --pack-edge: #8b33fb;
-  --room-dark: #321558;
 }
 .holo-theater[data-light=gold] {
   --pack-light: #ffde63;
   --pack-edge: #ff9000;
-  --room-dark: #472416;
 }
 .holo-theater[data-light=prism] {
   --pack-light: #fff09c;
@@ -187,9 +186,13 @@
   to { transform: rotate(var(--direction)) translateY(60vmax) scaleY(1.4); opacity: 0; }
 }
 
+.pack-theater.holo-theater .pack-theater-stage::before { content: none; }
+.holo-theater[data-phase=sealed] .pack-theater-stage {
+  background: radial-gradient(ellipse at 50% 42%, #783348, var(--room-dark) 62%, #2b121f);
+}
 /* All rarity tiers use the treasure pack's rays, expanding ring and star field. */
 .holo-theater:not([data-treasure=true]):not([data-phase=sealed]) .pack-theater-stage {
-  background: radial-gradient(ellipse at 50% 44%, color-mix(in srgb, var(--pack-light) 45%, var(--room-dark)), var(--room-dark) 68%, #10192a);
+  background: radial-gradient(ellipse at 50% 44%, color-mix(in srgb, var(--pack-light) 26%, var(--room-dark)), var(--room-dark) 68%, #2b121f);
 }
 .holo-theater:not([data-treasure=true]) .treasure-rays {
   background: repeating-conic-gradient(from 6deg, transparent 0 7deg, var(--pack-light) 9deg, #fff 10deg, transparent 14deg 23deg);

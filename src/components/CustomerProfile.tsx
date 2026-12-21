@@ -1,8 +1,6 @@
-import type { CSSProperties } from 'react'
 import { BookOpen, Check, Clock3, Coins, Eye, X } from './PixelIcons'
 import { Modal } from './Modal'
 import { TrainerSpriteImage } from './TrainerSpriteImage'
-import { trainerSpriteFor } from '../game/trainer-roster'
 import { customerName } from '../game/reception'
 import { collectorLikes, negotiationLimit, psychologyOf } from '../game/customer-psychology'
 import { ownerOf, skillLevel } from '../game/owner'
@@ -26,17 +24,16 @@ function TraitGauge({ value, kind }: { value: number; kind: 'ability' | 'greed' 
 export function CustomerProfile({ state, guest: snapshot, onClose, returnFocusTo }: { state: GameState; guest: CounterCustomer; onClose: () => void; returnFocusTo?: HTMLElement | null }) {
   const r = state.reception
   const guest = [r?.active, r?.retail, ...(r?.completed ?? []), ...(r?.retailCompleted ?? [])].find(g => g?.id === snapshot.id) ?? snapshot
-  const traits = psychologyOf(guest), sprite = trainerSpriteFor(guest.id, guest.trainerSprite)
+  const traits = psychologyOf(guest)
   const card = guest.kind === 'buy' ? state.listings.find(l => l.id === guest.listingId)?.card : undefined
   const likesCurrent = collectorLikes(guest, card)
   const limit = negotiationLimit(guest, skillLevel(ownerOf(state).conversationXp))
   const ability = ['初学者', '略懂一二', '经验丰富', '眼光老练', '辨假行家'][guest.insight - 1]
   const greed = ['大方爽快', '比较随和', '精打细算', '相当计较', '寸利必争'][traits.greed - 1]
   const role = guest.kind === 'buy' ? '买家' : guest.kind === 'sell' ? '卖家' : '寄售委托人'
-  const style = { '--profile-sprite-width': 'bounds' in sprite?sprite.bounds[2]:80, '--profile-sprite-height': 'bounds' in sprite?sprite.bounds[3]:80 } as CSSProperties
   return <Modal title="来客档案" wide onClose={onClose} returnFocusTo={returnFocusTo}>
     <div className="customer-profile" data-guest-id={guest.id}>
-      <div className="profile-stage" style={style}>
+      <div className="profile-stage">
         <span className="profile-visitor-tag">{role}</span>
         <div className="profile-stage-window" aria-hidden="true"><i/><i/></div>
         <div className="profile-trainer"><TrainerSpriteImage visitorId={guest.id} spriteId={guest.trainerSprite} framing="avatar"/></div>

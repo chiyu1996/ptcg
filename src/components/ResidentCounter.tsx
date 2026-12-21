@@ -8,7 +8,8 @@ import { formatStory } from '../game/story/format'
 import { openingParagraphs, visits } from '../game/story/visits'
 import { newId } from '../lib/crypto-random'
 import { BOX_PACKS } from '../game/random'
-import type { GameAction, GameState, Page, ResidentVisit } from '../game/types'
+import type { GameAction, GameState, ResidentVisit } from '../game/types'
+import type { ViewProps } from '../ui-types'
 import '../styles/components/resident.css'
 
 const { resident, opening, appraisal, finance, upgrade, rent } = visits
@@ -18,7 +19,7 @@ interface ResidentProps {
   visit: ResidentVisit
   blocked: boolean
   act: (a: GameAction, text: string) => boolean
-  navigate: (page: Page) => void
+  navigate: ViewProps['navigate']
 }
 
 export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps) {
@@ -64,7 +65,7 @@ export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps
           <div className="resident-seal"><BookOpen size={24}/><span>{formatStory(upgrade.seal,{level:visit.level})}</span></div>
           <h2>{guide?.title??upgrade.fallback}</h2>{guide&&<p>{guide.text}</p>}
           <div className="resident-guide-progress"><span>{step+1} / {Math.max(1,guides.length)}</span></div>
-          {guide&&guide.page!=='operations'&&pageUnlocked(state,guide.page)&&<button className="button secondary" disabled={blocked} onClick={()=>navigate(guide.page)}>{upgrade.actions[guide.page]} <ArrowRight size={14}/></button>}
+          {guide&&guide.page!=='operations'&&pageUnlocked(state,guide.page)&&<button className="button secondary" disabled={blocked} onClick={()=>navigate(guide.page,guide.page==='inventory'?'stock':undefined)}>{upgrade.actions[guide.page]} <ArrowRight size={14}/></button>}
         </>
     }
   }

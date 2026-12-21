@@ -1,4 +1,6 @@
-import type { Card, CatalogSet, CounterCustomer, GameAction, GameState, OwnedCard, Page, Product, SetResponse } from './game/types'
+import type { Card, CatalogSet, CounterCustomer, GameAction, GameState, OwnedCard, Page, SetResponse } from './game/types'
+
+export type InventoryTab = 'cards' | 'cabinet' | 'stock'
 
 export interface ViewProps {
   state: GameState
@@ -10,13 +12,11 @@ export interface ViewProps {
   loading: boolean
   error: string
   retry: () => void
-  navigate: (page: Page) => void
-  buy: (product: Product) => void
+  navigate: (page: Page, inventoryTab?: InventoryTab) => void
   list: (item: OwnedCard) => boolean
   detail: (card: Card | OwnedCard) => void
   inspectCustomer: (guest: CounterCustomer, opener: HTMLElement) => void
   unlist: (id: string) => void
-  reprice: (id: string) => void
   notify: (text: string) => void
   shopBlocked: boolean
   act: (action: GameAction, message: string) => boolean

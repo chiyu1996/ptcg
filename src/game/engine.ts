@@ -7,12 +7,14 @@ import { bankingAction,settleBank } from './banking'
 import { GRADING_FEES, gradingSurcharge, postalRate } from './agency-pricing'
 import { packProduct, packSize, STARTER_SET } from './catalog'
 import type { GameAction, GameState, GradingJob, LedgerEntry, Listing, OwnedCard } from './types'
-import { recordInspection } from './inspection-record'
+import { inspectPackCards, recordInspection } from './inspection-record'
 import { conditionOf } from './condition'
 import { GRADING_INSTRUMENT, instrumentUnlocked } from './grading-instrument'
 import { CUSTOMERS } from './customers'
 import { levelOf, unlockLevel, gradingUnlocked } from './progression'
 import { canPlaceInCabinet, isSalePaused } from './sale-cabinet'
+import { cabinetPages, cabinetPositions, isCabinetLayout } from './cabinet-layout'
+import { shopTier } from './shop-tiers'
 import { gradingPause, syncCertificates } from './industry'
 import { ownPackCard, gradedCardValue } from './valuation'
 import { PRICING_REVISION } from './market-prices'
@@ -84,6 +86,11 @@ function record(state: GameState, actionId: string, entries: Omit<LedgerEntry, '
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   if (nightFinished(state) && action.type !== 'NEXT_DAY' && action.type !== 'RESET') return state
+  if (action.type === 'ARRANGE_CABINET') {
+    if (!action.id || state.processed.includes(action.id) ||
+        !isCabinetLayout(state.listings, shopTier(state).cabinet, action.positions)) return state
+    return { ...state, cabinetLayout: action.positions, processed: [...state.processed, action.id].slice(-500) }
+  }
   if(action.type==='CHECKOUT_BASKET'){
     const guest=state.reception?.active
     if(!guest||!action.id||state.processed.includes(action.id)||action.expectedTrade!==tradeRevision(guest))return state
@@ -103,7 +110,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     settled.listings.some(l => l.priceMode === 'auto' && l.price !== l.basePrice))
   const priced = syncPrices ? syncGradedListings(settled) : settled
   const next = priced.cards!==state.cards ? registerPrints(priced,priced.cards) : priced
-  return next === state ? state : syncFinance(syncResidentVisits(state,action.type==='RESET'?next:syncCertificates(state,recordMilestones(state,next,action.type))))
+  if (next === state) return state
+  const updated = syncFinance(syncResidentVisits(state,action.type==='RESET'?next:syncCertificates(state,recordMilestones(state,next,action.type))))
+  // Preserve manual positions through sales, restocking and shop upgrades.
+  if (updated.cabinetLayout && (updated.listings !== state.listings || updated.premises !== state.premises)) {
+    const pages = cabinetPages(updated.listings, shopTier(updated).cabinet, updated.cabinetLayout)
+    return { ...updated, cabinetLayout: cabinetPositions(pages) }
+  }
+  return updated
 }
 
 /** Use the same per-card settlement for the quote and the commit, including the remaining wallet. */
@@ -197,7 +211,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     case 'BOOK_PICKUP': {
       if(state.pickup||(state.businessOpenedDay!==undefined&&state.businessOpenedDay!==state.day)||state.businessClosedDay===state.day)return state
       const card=state.cards.find(c=>c.uid===action.uid)
-      const quote=card&&pickupQuote(state,card)
+      const quote=card&&pickupQuote(state,card,action.customer)
       if(!card||!quote||quote.price!==action.price)return state
       return {...state,pickup:{card,customer:quote.customer,price:quote.price,day:state.day+1},
         cards:state.cards.filter(c=>c.uid!==card.uid),...record(state,action.id,[])}
@@ -251,6 +265,13 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
         ...record(state, action.id, [{ text: `进货 ${p.name} ×${action.quantity}`, amount: -total, kind: 'purchase' }]),
       }
     }
+    case 'INSPECT_PACK_CARDS': {
+      const inspection=inspectPackCards(state,action.uids,action.total)
+      if (!inspection) return state
+      return { ...state,...inspection,...record(state,action.id,[
+        {kind:'open',text:`开包品相鉴定 · ${action.uids.length} 张`,amount:-action.total},
+      ]) }
+    }
     case 'OPEN': {
       const p = state.stock[action.productId]
       if (!p || p.kind !== 'pack' || !validQty(action.packs) || (action.packs > 5 && action.packs!==BOX_PACKS) || p.quantity < action.packs) return state
@@ -258,7 +279,10 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       const box=action.packs===BOX_PACKS, size=box?BOX_SIZE:packSize(p.setId!)
       if (box&&!action.pool?.length || action.cards.length !== size * action.packs || action.cards.some(c => !c.id || !c.image || c.language !== p.language || c.setId.toUpperCase() !== p.setId!.toUpperCase())) return state
       if (action.treasurePacks !== undefined && !validTreasurePacks(action.treasurePacks, action.packs, action.cards, size)) return state
-      const cards: OwnedCard[] = action.cards.map((c, i) => ownPackCard(c, state.randomSeed?`pack-${seedHash(state.randomSeed)}-${state.packsOpened+Math.floor(i/size)}-${i%size}`:`${action.id}-${i}`, state.day))
+      const cards: OwnedCard[] = action.cards.map((c, i) => {
+        const uid=state.randomSeed?`pack-${seedHash(state.randomSeed)}-${state.packsOpened+Math.floor(i/size)}-${i%size}`:`${action.id}-${i}`
+        return {...ownPackCard(c,uid,state.day), openingBatch:state.packsOpened+action.packs}
+      })
       const support=box?{amount:0,coveredPacks:0}:openingSupport(state,p,action.cards,action.packs)
       const free=Math.min(p.freePacks??0,action.packs)
       const cost=p.unitCost===undefined?undefined:Math.max(0,p.unitCost*(action.packs-free)-support.amount)

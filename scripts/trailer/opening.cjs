@@ -1,5 +1,5 @@
 const fs = require('node:fs')
-async function run({page,shot,wait}) {
+async function run({page,shot,wait,root}) {
   const click = name=>page.getByRole('button',{name,exact:typeof name==='string'}).first().click()
   // Project wordmark rendered at an integer multiple of its 48 x 13 grid.
   const logo=await page.evaluate(async()=>{
@@ -11,12 +11,12 @@ async function run({page,shot,wait}) {
     c.getContext('2d').drawImage(img,0,0,c.width,c.height)
     return c.toDataURL().split(',')[1]
   })
-  fs.writeFileSync('.cache/trailer/wordmark.png',Buffer.from(logo,'base64'))
-  const artUrl=await page.evaluate(async()=>{
+  fs.writeFileSync(root+'/wordmark.png',Buffer.from(logo,'base64'))
+  await page.evaluate(async()=>{
     const {createGame}=await import('/src/game/engine.ts')
     const {importSaveSlot}=await import('/src/game/save-slots.ts')
     const {openingContents}=await import('/src/game/random.ts')
-    const {cardImageUrl}=await import('/src/components/CardImage.tsx')
+    const {cardImageUrl}=await import('/src/lib/card-image.ts')
     const state={...createGame(),randomSeed:'film-1159'}
     const {cards}=await fetch('/data/ja-SV8a.json').then(r=>r.json())
     const first=openingContents(state,'pack:ja:SV8a',cards,20).cards.slice(0,10)
@@ -25,11 +25,7 @@ async function run({page,shot,wait}) {
       const img=new Image();img.src=cardImageUrl(card.image,true);await img.decode()
     }))
     importSaveSlot(JSON.stringify(state),'街角卡店')
-    return first.at(-1).image
   })
-  const {createBundledArt}=await import('../../server/bundled-art.mjs')
-  const art=await createBundledArt('public/card-art')(artUrl)
-  fs.writeFileSync('.cache/trailer/pull.webp',art.buffer)
   await page.reload()
   await click(/继续游戏/)
   await page.locator('.morning-open-sign').click()
@@ -45,7 +41,7 @@ async function run({page,shot,wait}) {
     await wait(640);await page.mouse.down()
     const start=Date.now()
     for(let j=1;j<=42;j++){
-      await page.mouse.move(x+w*j/42,y+h*.5)
+      await page.mouse.move(x+w*j/42,y+h*.5-35*Math.sin(j/42*Math.PI*.65))
       await wait(Math.max(0,790*j/42-(Date.now()-start)))
     }
     await page.mouse.up()
@@ -64,16 +60,16 @@ async function run({page,shot,wait}) {
       await page.mouse.move(x+w*(.48+.37*Math.sin(i*.11)),y+h*(.44-.28*Math.cos(i*.11)))
       await wait(12)
     }
-    console.log(await last.innerText(),await last.locator('button').getAttribute('aria-label'))
+    console.log(await last.innerText(),await last.locator('button[aria-label^="鉴赏"]').getAttribute('aria-label'))
   })
-  await last.locator('button').click()
+  await last.locator('button[aria-label^="鉴赏"]').click()
   await page.locator('.card-3d-solid').waitFor()
   await wait(520)
   await shot('hero',1.8)
   await page.keyboard.press('Escape')
   await click('关闭开包结果')
-  await page.keyboard.press('Escape')
   await click('查看收藏册')
+  await page.getByLabel('收藏排序').selectOption('price-desc')
   await page.waitForFunction(()=>[...document.querySelectorAll('.album-pocket img.card-image')].filter(i=>i.naturalWidth).length>=8)
   await wait(350)
   await shot('album',1.6)

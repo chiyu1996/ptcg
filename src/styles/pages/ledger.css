@@ -1,0 +1,112 @@
+/* Keep the calendar available while leafing through receipts or visiting the bank. */
+.pixel-world .finance-page .ledger-tabs {
+  display:flex;
+  align-items:stretch;
+  gap:6px;
+  padding:0;
+  margin:0 0 10px;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.pixel-world .finance-page .ledger-tabs button {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  padding:7px 16px;
+  margin:0;
+  background:var(--shop-paper);
+  color:var(--shop-ink);
+  border:0;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:700;
+}
+.pixel-world .finance-page .ledger-tabs button:hover { background:var(--shop-blush); }
+.pixel-world .finance-page .ledger-tabs button[aria-pressed=true] {
+  color:var(--shop-paper);
+  background:var(--shop-accent);
+  box-shadow:none;
+}
+.pixel-world .finance-page .ledger-tabs button[aria-pressed=true] strong { color:var(--shop-paper); }
+.pixel-world .finance-page .ledger-tabs .ledger-statistics { margin-left:auto; }
+.finance-ledger-book > [hidden] { display:none; }
+.finance-ledger-book .bank-book,
+.finance-ledger-book .day-transactions {
+  align-self:stretch;
+  align-content:start;
+  min-width:0;
+  max-height:clamp(342px,54dvh,635px);
+  overflow:auto;
+  scrollbar-width:thin;
+  padding-right:10px;
+  color:var(--shop-ink);
+}
+.finance-ledger-book .bank-book { font-size:14px; }
+.finance-ledger-book .bank-amounts { flex-wrap:wrap; }
+.finance-ledger-book .bank-book section {
+  border:0;
+  padding:10px 0;
+  background:transparent;
+}
+.finance-ledger-book .day-transactions h3 {
+  margin:0;
+  color:var(--shop-accent-dark);
+  font-size:18px;
+}
+.finance-ledger-book .day-transactions .daily-entry-list { max-height:none; overflow:visible; }
+.finance-ledger-book .daily-totals > span { min-width:0; overflow-wrap:anywhere; }
+.pixel-world .finance-page .finance-ledger-book :is(.finance-total,.chart-readout strong,.asset-explanation b,.calendar-period strong,.bank-book header b,.daily-entry-list article p) {
+  color:var(--shop-ink);
+}
+.pixel-world .finance-page .finance-ledger-book :is(.finance-range,.transaction-filters) {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.pixel-world .finance-page .finance-ledger-book :is(.bank-amounts,.finance-range,.calendar-navigation,.transaction-filters) button {
+  background:var(--shop-blush);
+  color:var(--shop-accent-dark);
+  border:0;
+  border-radius:8px;
+  box-shadow:none;
+}
+.pixel-world .finance-page .finance-ledger-book :is(.bank-amounts,.finance-range,.calendar-navigation,.transaction-filters) button:is(:enabled:hover,[aria-pressed=true]) {
+  background:var(--shop-accent);
+  color:var(--shop-paper);
+}
+.pixel-world .finance-page .finance-ledger-book :is(.calendar-navigation button,.revenue-day):disabled {
+  background:var(--shop-inactive-paper);
+  color:var(--shop-inactive-ink);
+  opacity:1;
+  border:0;
+}
+.pixel-world .finance-page .finance-ledger-book .revenue-day {
+  border:0;
+  border-radius:9px;
+  background:var(--shop-blush);
+  color:var(--shop-ink);
+}
+.pixel-world .finance-page .revenue-day.gain:enabled {
+  color:#266040;
+  background:#e3f1e4;
+}
+.pixel-world .finance-page .revenue-day.loss:enabled { color:var(--shop-accent-dark); }
+.pixel-world .finance-page .revenue-day:enabled:hover { outline:2px solid var(--shop-gold); outline-offset:-2px; }
+.pixel-world .finance-page :is(.daily-totals,.daily-entry-list article,.trend-chart) { border:0; background:transparent; }
+.pixel-world .finance-page .daily-entry-list article:nth-child(even) {
+  border-radius:8px;
+  background:color-mix(in srgb,var(--shop-blush) 50%,var(--shop-paper));
+}
+.pixel-world .finance-page .daily-entry-list article { padding-inline:8px; }
+.pixel-world .finance-page .chart-gridline { stroke:var(--shop-blush); }
+.pixel-world .finance-page .chart-data-line { stroke:var(--shop-accent); }
+.pixel-world .finance-page .chart-data-point { fill:var(--shop-accent); }
+.pixel-world .finance-page .chart-selection { stroke:var(--shop-muted-ink); }
+.pixel-world .finance-page .chart-selected-point { fill:var(--shop-gold); stroke:var(--shop-accent-dark); }
+.pixel-world .finance-page .chart-slider { accent-color:var(--shop-accent); }
+@media(max-height:800px) {
+  .finance-ledger-book .bank-book { gap:7px; }
+  .finance-ledger-book .bank-book section { padding-block:7px; }
+}
