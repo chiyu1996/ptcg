@@ -1,0 +1,115 @@
+.lender-visit {
+  position:fixed;
+  inset:0;
+  isolation:isolate;
+  display:flex;
+  overflow:auto;
+  padding:24px;
+  background:#211924;
+  color:var(--shop-ink);
+}
+.lender-shop {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:.45;
+}
+.lender-visit[data-bankrupt=true] .lender-shop {filter:grayscale(.8);opacity:.28}
+.lender-scene {
+  margin:auto;
+  width:min(960px,100%);
+  display:grid;
+  grid-template-columns:2fr 3fr;
+  gap:clamp(24px,4vw,64px);
+  align-items:center;
+}
+.lender-host {margin:0;min-width:0}
+.lender-host .guest-portrait {
+  height:clamp(260px,50dvh,430px);
+  filter:drop-shadow(5px 5px 0 #2316216b);
+  image-rendering:pixelated;
+}
+.lender-host figcaption,.lender-note {
+  position:relative;
+  border:3px solid var(--shop-ink);
+  border-radius:18px;
+  box-shadow:0 6px 0 #24151d66,var(--shop-shadow);
+  background:var(--shop-paper);
+}
+.lender-host figcaption {padding:26px 22px 18px}
+.lender-host strong {
+  position:absolute;
+  top:-20px;
+  left:18px;
+  padding:5px 20px;
+  background:var(--shop-gold);
+  border:3px solid var(--shop-ink);
+  border-radius:10px;
+  font-size:17px;
+}
+.lender-visit p {font-size:16px;line-height:1.75}
+.lender-note {min-width:0;overflow:hidden;padding:0 32px 28px}
+.lender-note header {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 -32px 20px;
+  padding:14px 32px;
+  background:var(--shop-accent);
+  color:var(--shop-paper);
+  font-weight:700;
+}
+.lender-note header span {margin-left:auto}
+.lender-visit[data-bankrupt=true] .lender-note header {background:var(--shop-ink)}
+.lender-note h1 {font-size:32px;line-height:1.4;margin-bottom:8px}
+.lender-amounts {
+  margin:16px 0;
+  border-block:2px dashed var(--shop-rule);
+}
+.lender-amounts div,.lender-summary {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.lender-amounts div {padding:8px 0}
+.lender-amounts div+div {border-top:1px solid #b896644d}
+.lender-amounts dt {flex-shrink:0}
+.lender-amounts dd {margin:0;font:700 19px var(--shop-figures);overflow-wrap:anywhere;text-align:right}
+.lender-amounts div:last-child {font-weight:700;color:var(--shop-accent-dark)}
+.lender-amounts div:last-child dd {font-size:26px}
+.lender-summary {font-size:15px;flex-wrap:wrap;color:var(--shop-muted-ink)}
+.lender-summary b {color:var(--shop-ink)}
+.lender-warning {font-weight:700;color:var(--shop-accent-dark)}
+.lender-note button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  margin-top:22px;
+  width:100%;
+  padding:13px;
+  font-size:17px;
+  font-weight:700;
+  color:var(--shop-paper);
+  background:var(--shop-accent);
+  box-shadow:0 4px 0 var(--shop-accent-dark);
+}
+.lender-note button:hover {filter:brightness(1.1)}
+.lender-note button:active {translate:0 3px;box-shadow:none}
+@media(max-width:760px) {
+  .lender-visit {padding:14px}
+  .lender-scene {grid-template-columns:minmax(0,1fr);gap:12px}
+  .lender-host {display:flex;align-items:end;margin-top:10px}
+  .lender-host .guest-portrait {width:24%;height:auto}
+  .lender-host figcaption {padding:22px 12px 10px}
+  .lender-host strong {top:-15px;font-size:14px;padding:3px 12px}
+  .lender-visit p {font-size:14px}
+  .lender-note {padding:0 16px 18px}
+  .lender-note header {margin:0 -16px 12px;padding:10px 16px}
+  .lender-note h1 {font-size:24px}
+  .lender-amounts div {padding:5px 0}
+}

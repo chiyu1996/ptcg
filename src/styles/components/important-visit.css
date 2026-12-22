@@ -1,0 +1,16 @@
+.pixel-world.cartoon-ui dialog.modal[open]:has(.important-visit) {
+  --desk-width: min(560px, 92vw);
+  height: fit-content;
+  min-height: 0;
+  max-height: 90dvh;
+}
+.pixel-world.cartoon-ui dialog.modal[open]:has(.important-visit) .desk-tabs { display: none; }
+.pixel-world.cartoon-ui dialog.modal[open]:has(.important-visit) .modal-content { flex: 0 1 auto; }
+@media (max-width: 540px) {
+  .pixel-world.cartoon-ui dialog.modal[open]:has(.important-visit) .page-day { display: none; }
+}
+.important-visit { padding: 6px 10px 10px; line-height: 1.65; }
+.important-visit h2 { margin: 0 0 12px; font-size: 20px; }
+.important-visit p { margin: 8px 0; }
+.important-visit b { color: #9d3824; white-space: nowrap; }
+.important-visit footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }

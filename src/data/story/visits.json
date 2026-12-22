@@ -28,17 +28,12 @@
     "seal": "周租",
     "due": "本次应付",
     "arrears": " · 含此前欠租",
-    "insufficient": "现金不足",
+    "insufficient": "现金不足。",
+    "terms": "今天打烊时自动扣租。现金不够，{lender}会借给你差额，周息 {rate}%。{days} 天后打烊前还不清本息，店铺就会破产。",
     "pay": "缴纳房租 {amount}",
     "paid": "房租已缴纳，账本已记下这笔开销。",
-    "defer": "暂缓缴租",
-    "deferred": "已记为欠租，可在经营账本补缴。"
-  },
-  "finance": {
-    "greeting": "搬进商场啦！来聊聊投资和贷款吧。",
-    "title": "投资和贷款",
-    "text": "商场的经营账本多了两项业务。卡市投资三天结算，有赚也有赔。周转不够时可以借一笔，七天后自动还款。",
-    "action": "打开经营账本"
+    "defer": "暂缓到今天打烊",
+    "deferred": "今天打烊时自动扣租，也可提前在经营账本缴清。"
   },
   "appraisal": {
     "greeting": "有人带着插画卡来卖，先看看卡面和卡背。",
@@ -51,7 +46,7 @@
     "fallback": "小店又成长了。",
     "actions": {
       "workshop": "去工作室",
-      "inventory": "去理货与预约",
+      "inventory": "去出售柜",
       "grading": "去评级",
       "packs": "去开包桌"
     }
@@ -104,8 +99,6 @@
     "panelLabel": "同行现货",
     "title": "{name}的现货 · 买下即入库",
     "partial": "已按盒购买，剩余现货可继续单买。",
-    "bulkOffer": "一次收下全部 {boxes} 盒再打{discount}折，省 ",
-    "bulkNote": "。单买后不再享受额外折扣。",
     "boughtOne": "{name} × 1 盒已入库。",
     "boughtAll": "已收下全部 {boxes} 盒，支付 {total}。",
     "declined": "同行已离店。",

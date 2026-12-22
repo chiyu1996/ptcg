@@ -85,6 +85,7 @@ async function run({page, shot, wait}) {
   await page.keyboard.press('Escape')
   await closeDay()
   await click('前往拍卖会')
+  await click('开始拍卖')
   await page.locator('.auction-bid-button:enabled').waitFor()
   await ready()
   await shot('auction', 1, async () => {

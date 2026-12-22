@@ -72,7 +72,8 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
     lens.style.transform=`translate(${g.left}px,${g.top}px)`
     projection.current.style.transform=`translate(${g.contentX}px,${g.contentY}px) scale(${config.zoom})`
     if(!deliberate)return
-    if(!seenFaces.current.has(side)){
+    const newFace=!seenFaces.current.has(side)
+    if(newFace){
       seenFaces.current.add(side);config.onInspectFace?.(side)
     }
     const radius=(g.diameter/2-3)/config.zoom
@@ -83,7 +84,9 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
       if(Math.hypot(hit.x-point.x,hit.y-point.y)>radius)continue
       reported.current.add(defect.id);found.push(defect.id)
     }
-    if(found.length)config.onDiscoverDefects?.(found)
+    // An empty report means both faces were examined without seeing a mark.
+    if(found.length || (newFace && seenFaces.current.size===2 && !reported.current.size))
+      config.onDiscoverDefects?.(found)
   },[])
   const schedule=useCallback(()=>{if(frame.current===null)frame.current=requestAnimationFrame(paint)},[paint])
   const hideLens=()=>{sample.current=undefined;scan.current=false;schedule()}

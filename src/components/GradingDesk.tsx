@@ -26,7 +26,7 @@ export function GradingDesk({ card, agencyId, service, canSubmit, discover, subm
   const recorded = condition.defects.filter(mark=>found.has(mark.id))
   const inspectFace = (face:CardFace) => setFaces(previous=>previous.includes(face)?previous:[...previous,face])
   const complete = faces.includes('front') && faces.includes('back')
-  const canEstimate = complete || recorded.length>0
+  const canEstimate = complete || card.inspectedDefectIds!==undefined
 
   return <Modal title="品相评级台" wide onClose={close}>
     <div className="grading-desk">

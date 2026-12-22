@@ -1,3 +1,4 @@
+import { emergencyOwed, LENDER_NAME } from './emergency-loan'
 import { money } from './catalog'
 import { collectorRequests, pickupText } from './collectors'
 import { dailyBriefing } from './daily-briefing'
@@ -8,7 +9,13 @@ import { featureUnlocked } from './unlocks'
 import { weeklySchedule } from './weekly-auction'
 import { displayName, simplifiedChinese } from '../lib/locale'
 
-export const PAGE_DAYS = 28
+export const PAGE_DAYS = 14
+const MONTH_DAYS = 28
+
+export function calendarPageStart(day: number) {
+  return Math.floor((day - 1) / PAGE_DAYS) * PAGE_DAYS + 1
+}
+
 export type AgendaItem = {
   day: number
   kind: 'shop' | 'bill' | 'auction' | 'market'
@@ -20,22 +27,18 @@ export type AgendaItem = {
  * Never prepare another business day to find out its market rolls. */
 export function briefingSchedule(state: GameState) {
   const summary = dailyBriefing(state)
-  const { day, pickup, supply, bank } = state
+  const { day, pickup, supply } = state
   const items: AgendaItem[] = []
   const add = (date: number, kind: AgendaItem['kind'], title: string, detail: string) =>
     items.push({ day: date, kind, title, detail })
 
   if (day === 1 && !state.supply?.introduced)
     add(day, 'shop', '今天的第一单', '跟周叔拆一盒赠品，从卡册上架一张卡。接待结束后收下供货商的名片。')
-  if (summary.debt) add(day, 'bill', summary.rentDue ? '今日收租' : '待补房租', `尚需支付 ${money(summary.debt)}`)
-  if (bank?.loan) {
-    const { due, remaining } = bank.loan
-    add(Math.max(day, due), 'bill', due > day ? '贷款到期' : '贷款待还', `待还 ${money(remaining)}`)
-  }
-  if (bank?.investment) add(bank.investment.due, 'bill', '投资到期', `卡市投资本金 ${money(bank.investment.principal)}，到期结算盈亏。`)
-  if (bank?.lastReturn?.day === day) {
-    const { profit } = bank.lastReturn
-    add(day, 'bill', '投资已结算', profit === 0 ? '本金已收回' : `${profit > 0 ? '盈利' : '亏损'} ${money(Math.abs(profit))}`)
+  if (summary.debt) add(day, 'bill', summary.rentDue ? '今日收租' : '待补房租', `尚需支付 ${money(summary.debt)}，打烊时自动扣款，缺口将转为高息借款。`)
+  for (const loan of state.emergencyLoans ?? []) {
+    const payment = money(emergencyOwed(loan.principal))
+    if(loan.due>day)add(day, 'bill', '应急借款', `第 ${loan.due} 天打烊前应还 ${payment}，还不清将破产。`)
+    add(loan.due, 'bill', LENDER_NAME+'收款', `当天接待结束后应还本息 ${payment}，还不清将破产。`)
   }
   for (const entry of summary.complaints) add(day, 'shop', '交易投诉', entry.text)
   if (pickup) add(pickup.day, 'shop', '开门取卡', `${pickupText(state)} · ${displayName(pickup.card.name, pickup.card.language)} · ${money(pickup.price)}`)
@@ -82,8 +85,8 @@ export function briefingSchedule(state: GameState) {
   for(const job of state.commissions?.jobs??[])upcomingJobs.set(job.dueDay,(upcomingJobs.get(job.dueDay)??0)+1)
   for(const [due,count] of upcomingJobs)add(due,'shop','工作室预约',`预计 ${count} 张返还卡册。`)
 
-  const page = Math.floor((day - 1) / PAGE_DAYS)
-  const last = (page + 2) * PAGE_DAYS
+  // Keep previews through next month and two months of ledger history.
+  const last = (Math.floor((day - 1) / MONTH_DAYS) + 2) * MONTH_DAYS
   for (let date = (Math.floor(day / RESIDENT.interval) + 1) * RESIDENT.interval; date <= last; date += RESIDENT.interval)
     add(date, 'bill', `店铺房租 · ${money(weeklyRent(state))}`, '按当前店铺租金计算，搬迁后金额会变化。')
   if (summary.weekly) {
@@ -94,7 +97,8 @@ export function briefingSchedule(state: GameState) {
     }
   }
   for (const entry of state.ledger) {
-    if (entry.day > day || entry.day < Math.max(1, day - PAGE_DAYS * 2)) continue
+    if (entry.day > day || entry.day < Math.max(1, day - MONTH_DAYS * 2)) continue
+    if (entry.kind === 'bank' && entry.id === 'repaid-' + entry.day) add(entry.day, 'bill', '应急借款已结清', entry.text)
     if (entry.kind === 'rent') add(entry.day, 'bill', '已缴房租', money(Math.abs(entry.amount)))
     if (entry.kind === 'relocation') add(entry.day, 'shop', '店铺搬迁', entry.text)
   }
@@ -110,5 +114,5 @@ export function briefingSchedule(state: GameState) {
     if (markets.length) kinds.add('market')
     return { date, notes, markets, kinds: [...kinds] }
   }
-  return { summary, page, dateInfo, upcoming }
+  return { summary, last, dateInfo, upcoming }
 }

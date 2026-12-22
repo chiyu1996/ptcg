@@ -1,3 +1,5 @@
+import { LenderVisit } from './components/LenderVisit'
+import { isBankrupt, LOAN_DAYS } from './game/emergency-loan'
 import { simplifiedChinese } from './lib/locale'
 import { CardArtworkDetail } from './components/CardArtworkDetail'
 import { featureUnlocked, pageUnlocked } from './game/unlocks'
@@ -10,6 +12,7 @@ import {
   X,
 } from './components/PixelIcons';
 import { useGame } from "./hooks/useGame";
+import { exposedSellerOffer } from "./game/reception";
 import { newId, randomRoll } from "./lib/crypto-random";
 import { useBackgroundMusic } from './hooks/useBackgroundMusic'
 import { useCatalog, useMarketCatalog } from "./hooks/useCatalog";
@@ -90,6 +93,8 @@ export default function App() {
 
 function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()=>void}) {
   const { state, commit, saveWarning, receipts, dismissReceipt } = useGame(active);
+  const [seenLoan,setSeenLoan]=useState<typeof state.emergencyLoans>()
+  const latestLoan=state.emergencyLoans?.at(-1)
   const receipt = receipts.find(r=>r.bulk) ?? receipts[0];
   const [leave,setLeave]=useState<'title'|'quit'|null>(null);
   const [manual,setManual]=useState(false)
@@ -140,7 +145,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const navigate = (next: Page|'settings', tab?:InventoryTab) => {
     if(next!=='settings'&&!pageUnlocked(state,next))return;
     if(nightFinished(state) && next!=='shop')return
-    // Closing all windows from a prize or card detail must also settle the night.
+    // Only explicit navigation away from an activity settles the night.
     if(page==='operations' && next!=='operations' && nightActivity(state) && !nightFinished(state)){
       if(commit({type:'EXIT_AFTER_HOURS',id:newId()}))setPage('shop')
       return
@@ -159,7 +164,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     setPage(destination)
   }
   const perform = (action: GameAction, success: string) => {
-    const ok = commit(action, hasReceipt => {
+    const ok = commit(action, (hasReceipt,next) => {
+      if(action.type==='ACCUSE_SELLER' && dialog?.type==='detail' && exposedSellerOffer(next)?.counterfeitPrice!==undefined)setDialog(null)
       if(hasReceipt){setToast('');clearTimeout(toastTimer.current);}
       else if(success&&!['LIST_CARD','LIST_PRODUCT','UNLIST','REPRICE','BUY','COUNTER_OFFER','COUNTER_ACCEPT','CHAT_CUSTOMER','APPRAISE_CARD','NEXT_CARD','NEXT_CUSTOMER','DECLINE_CARD','DISMISS_CUSTOMER','ACCEPT_CONSIGNMENT','BUY_VISITOR_CARD'].includes(action.type))notify(success);
     });
@@ -244,13 +250,17 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     } else notify("卡包库存不足。");
   };
 
+  if(isBankrupt(state)||(latestLoan?.due===state.day+LOAN_DAYS && seenLoan!==state.emergencyLoans)){
+    return <LenderVisit state={state} onContinue={()=>setSeenLoan(state.emergencyLoans)} exit={exit}/>
+  }
+
   return (
     <div className="app-shell game-shell pixel-world cartoon-ui at-counter" data-premises-tier={shopTier(state).tier}>
       <WindowHost desk={page==='operations'||nightFinished(state)||state.pendingDayReport!==undefined||
         (readyForEvent&&(reviewCard||arrival||needsDailyBriefing(state)))?undefined:{
           state, room:page==='shop'||page==='catalog'?undefined:page, select:navigate,
           locked:!!session||needsDailyBriefing(state),
-        }} onHome={() => {
+        }} onHome={page==='operations'?undefined:() => {
         setDialog(null); setSession(null); setLeave(null); setGrading(null)
         setManual(false); navigate('shop')
       }}>
@@ -312,7 +322,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
                     room==='collectors'?<Collectors {...props}/>:
                     room==='business'?<Finance {...props}/>:
                     room==='workshop'?<Operations {...props}/>:
-                    <Grading {...props} speed={mailSpeed} choose={chooseSpeed} grade={gradeCard}
+                    <Grading {...props} grade={gradeCard}
                       selectedAgency={selectedAgency} selectAgency={setSelectedAgency}/>}
                 </GameNotebook>}
             </Activity>

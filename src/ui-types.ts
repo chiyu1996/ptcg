@@ -1,6 +1,6 @@
 import type { Card, CatalogSet, CounterCustomer, GameAction, GameState, OwnedCard, Page, SetResponse } from './game/types'
 
-export type InventoryTab = 'cards' | 'cabinet' | 'stock'
+export type InventoryTab = 'cards' | 'cabinet'
 
 export interface ViewProps {
   state: GameState

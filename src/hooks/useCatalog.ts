@@ -37,9 +37,8 @@ export function useMarketCatalog() {
 export function useCatalog(setId: string) {
   const language = 'ja' as const
   const [sets, setSets] = useState<CatalogSet[]>(indexCache.get(language) ?? [])
-  const [data, setData] = useState<SetResponse | undefined>(setCache.get(`${language}:${setId}`))
-  const [loading, setLoading] = useState(!data)
-  const [error, setError] = useState('')
+  const key = `${language}:${setId}`
+  const [result, setResult] = useState<{key:string; data?:SetResponse; error?:string}>()
   const [indexError, setIndexError] = useState('')
   const [revision, setRevision] = useState(0)
   useEffect(() => {
@@ -55,19 +54,22 @@ export function useCatalog(setId: string) {
   }, [language, revision])
   useEffect(() => {
     const abort = new AbortController()
-    const key = `${language}:${setId}`
     const cached = setCache.get(key)
-    setData(cached); setError(''); setLoading(!cached)
-    if (cached && revision === 0) return
+    setResult({key,data:cached})
+    // Retrying a failed series must not force downloads for all later selections.
+    if (cached) return
     getCatalogJSON<SetResponse>(`/api/sets/${encodeURIComponent(setId)}?lang=${language}${revision > 0 ? '&refresh=1' : ''}`, `/data/${language}-${encodeURIComponent(setId)}.json`, abort.signal)
       .then(r => {
-        if (!r.set || r.set.language !== language || !Array.isArray(r.cards)) throw new Error('日文卡池资料格式异常')
+        if (abort.signal.aborted) return
+        if (!r.set || r.set.language !== language || r.set.id?.toUpperCase()!==setId.toUpperCase() || !Array.isArray(r.cards)) throw new Error('日文卡池资料格式异常')
         const response = { ...r, warning: r.warning ? simplifiedChinese(r.warning) : undefined, cards: r.cards.filter(c => c.image && c.language === language) }
-        setCache.set(key, response); setData(response); setLoading(false)
+        setCache.set(key, response); setResult({key,data:response})
       })
-      .catch(e => { if (!abort.signal.aborted) { setError(e.message); setLoading(false) } })
+      .catch(e => { if (!abort.signal.aborted) setResult({key,error:e.message}) })
     return () => abort.abort()
-  }, [language, setId, revision])
-  const currentData = data?.set.language === language && data.set.id.toUpperCase() === setId.toUpperCase() ? data : undefined
-  return { sets, data: currentData, loading: loading || (!currentData && !error), error, indexError, retry: () => setRevision(n => n + 1) }
+  }, [language, key, setId, revision])
+  // Read cached sets on the selection render itself. Never show the last request's error or cards.
+  const data = result?.key===key ? result.data : setCache.get(key)
+  const error = result?.key===key ? result.error ?? '' : ''
+  return { sets, data, loading: !data&&!error, error, indexError, retry: () => setRevision(n => n + 1) }
 }

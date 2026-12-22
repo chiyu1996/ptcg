@@ -21,6 +21,11 @@ function championshipHeadline(state: GameState, pool: Card[], recent: Set<string
   return { title, description, target: { kind: 'cardName' as const, key: card, label: card } }
 }
 
+function marketMultiplier(up: boolean, random: () => number) {
+  const trend = up ? market.rising : market.falling
+  return trend.base + Math.floor(random() * trend.steps) * trend.stepSize
+}
+
 export function prepareMarketEvents(state: GameState, pool: Card[], random: () => number, report?: MarketEvent) {
   const recent = state.business?.events ?? []
   const active = recent.filter(event => event.endDay >= state.day)
@@ -36,7 +41,6 @@ export function prepareMarketEvents(state: GameState, pool: Card[], random: () =
     ? { kind: 'pokemon', key: name, label: pokemonLabel(name) }
     : { kind: 'rarity', key: rarity.id, label: rarityLabel(rarity.codes, rarity.label) }) satisfies MarketTarget
   const up = random() < market.risingChance
-  const trend = up ? market.rising : market.falling
   const recentTitles = new Set(recent.map(event => event.title))
   const championship = up ? championshipHeadline(state, pool, recentTitles) : undefined
   const headline = championship ?? {
@@ -46,11 +50,29 @@ export function prepareMarketEvents(state: GameState, pool: Card[], random: () =
   }
   const daily: MarketEvent = {
     id: `market-${state.day}`, ...headline,
-    multiplier: trend.base + Math.floor(random() * trend.steps) * trend.stepSize,
+    multiplier: marketMultiplier(up, random),
     startDay: state.day, endDay: state.day + 1 + Math.floor(random() * 3),
   }
   active.push(daily)
   // Keep the published version for the full run, even after a config update.
   if (report && !active.some(event => event.id === report.id)) active.push(report)
+  // Pair narrow headlines with at most one broader trend, without displacing a published event.
+  if (daily.target.kind !== 'rarity' && rarities.length > 1 && active.length < 8 &&
+      !active.some(event => event.id.startsWith('market-rarity-'))) {
+    const choices = rarities.filter(tier => !active.some(e => e.target.kind === 'rarity' && e.target.key === tier.id))
+    if (choices.length) {
+      const draw = gameRandom(state, `market:rarity:${state.day}`)
+      const tier = choices[Math.floor(draw() * choices.length)]
+      const rising = draw() < market.risingChance
+      recentTitles.add(daily.title)
+      active.push({
+        id: `market-rarity-${state.day}`,
+        target: { kind: 'rarity', key: tier.id, label: rarityLabel(tier.codes, tier.label) },
+        multiplier: marketMultiplier(rising, draw),
+        ...marketNews('rarity', tier.label, rising, draw(), recentTitles),
+        startDay: state.day, endDay: state.day + market.supplementalRarityDays - 1,
+      })
+    }
+  }
   return active.slice(-8)
 }

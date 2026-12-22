@@ -1,4 +1,4 @@
-/* Keep the calendar available while leafing through receipts or visiting the bank. */
+/* Keep the calendar available while leafing through receipts. */
 .pixel-world .finance-page .ledger-tabs {
   display:flex;
   align-items:stretch;
@@ -32,7 +32,17 @@
 .pixel-world .finance-page .ledger-tabs button[aria-pressed=true] strong { color:var(--shop-paper); }
 .pixel-world .finance-page .ledger-tabs .ledger-statistics { margin-left:auto; }
 .finance-ledger-book > [hidden] { display:none; }
-.finance-ledger-book .bank-book,
+.finance-ledger-book .emergency-repayments {
+  display:grid;
+  gap:4px;
+  padding:10px 12px;
+  background:var(--shop-blush);
+  color:var(--shop-ink);
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.6;
+}
+.finance-ledger-book .emergency-repayments p { margin:0; font-size:inherit; }
 .finance-ledger-book .day-transactions {
   align-self:stretch;
   align-content:start;
@@ -43,13 +53,6 @@
   padding-right:10px;
   color:var(--shop-ink);
 }
-.finance-ledger-book .bank-book { font-size:14px; }
-.finance-ledger-book .bank-amounts { flex-wrap:wrap; }
-.finance-ledger-book .bank-book section {
-  border:0;
-  padding:10px 0;
-  background:transparent;
-}
 .finance-ledger-book .day-transactions h3 {
   margin:0;
   color:var(--shop-accent-dark);
@@ -57,7 +60,7 @@
 }
 .finance-ledger-book .day-transactions .daily-entry-list { max-height:none; overflow:visible; }
 .finance-ledger-book .daily-totals > span { min-width:0; overflow-wrap:anywhere; }
-.pixel-world .finance-page .finance-ledger-book :is(.finance-total,.chart-readout strong,.asset-explanation b,.calendar-period strong,.bank-book header b,.daily-entry-list article p) {
+.pixel-world .finance-page .finance-ledger-book :is(.finance-total,.chart-readout strong,.asset-explanation b,.calendar-period strong,.daily-entry-list article p) {
   color:var(--shop-ink);
 }
 .pixel-world .finance-page .finance-ledger-book :is(.finance-range,.transaction-filters) {
@@ -65,14 +68,14 @@
   background:transparent;
   box-shadow:none;
 }
-.pixel-world .finance-page .finance-ledger-book :is(.bank-amounts,.finance-range,.calendar-navigation,.transaction-filters) button {
+.pixel-world .finance-page .finance-ledger-book :is(.finance-range,.calendar-navigation,.transaction-filters) button {
   background:var(--shop-blush);
   color:var(--shop-accent-dark);
   border:0;
   border-radius:8px;
   box-shadow:none;
 }
-.pixel-world .finance-page .finance-ledger-book :is(.bank-amounts,.finance-range,.calendar-navigation,.transaction-filters) button:is(:enabled:hover,[aria-pressed=true]) {
+.pixel-world .finance-page .finance-ledger-book :is(.finance-range,.calendar-navigation,.transaction-filters) button:is(:enabled:hover,[aria-pressed=true]) {
   background:var(--shop-accent);
   color:var(--shop-paper);
 }
@@ -106,7 +109,3 @@
 .pixel-world .finance-page .chart-selection { stroke:var(--shop-muted-ink); }
 .pixel-world .finance-page .chart-selected-point { fill:var(--shop-gold); stroke:var(--shop-accent-dark); }
 .pixel-world .finance-page .chart-slider { accent-color:var(--shop-accent); }
-@media(max-height:800px) {
-  .finance-ledger-book .bank-book { gap:7px; }
-  .finance-ledger-book .bank-book section { padding-block:7px; }
-}

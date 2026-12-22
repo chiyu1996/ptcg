@@ -21,7 +21,10 @@ import { CounterTradeWindow } from '../components/CounterTradeWindow'
 import { useWindowActive } from '../hooks/useWindow'
 import { PoliceResponse } from '../components/PoliceResponse'
 import { SettlementTray } from '../components/SettlementTray'
-import { closingVisit, residentVisit, RESIDENT } from '../game/resident'
+import { closingVisit, lenderVisit, requiredVisit, residentVisit, RESIDENT } from '../game/resident'
+import { dueLoan, emergencyOwed, EMERGENCY_RATE, LENDER_NAME, LOAN_DAYS } from '../game/emergency-loan'
+import { Modal } from '../components/Modal'
+import '../styles/components/important-visit.css'
 import { FEATURE_LEVELS, featureUnlocked } from '../game/unlocks'
 import { nightFinished } from '../game/after-hours-visit'
 import { ResidentCounter } from '../components/ResidentCounter'
@@ -70,12 +73,14 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   const firstBox=state.day===1&&!state.packsOpened&&!state.cards.length&&!state.listings.length&&
     (state.stock['pack:ja:SV8a']?.freePacks??0)>=20
   const [earlyDay,setEarlyDay]=useState<number>()
+  const [showVisit,setShowVisit]=useState(false)
   const shopActive = useWindowActive()
   const finishedNight = nightFinished(state)
   const busy = !shopActive || p.shopBlocked
   const blocked = busy || finishedNight
   const mentor=residentVisit(state),supplier=closingVisit(state,earlyDay===state.day)
-  const special=mentor??supplier,host=supplier??RESIDENT,occupied=blocked||!!special
+  const lender=lenderVisit(state)
+  const special=mentor??supplier??lender,host=supplier??lender??RESIDENT,occupied=blocked||!!special||showVisit
   const [tradeVisit,setTradeVisit]=useState<string>()
   const { running, setRunning, active, guest, reception } = useReception(state, p.act, occupied, tradeVisit)
   const owner = ownerOf(state), card = counterCard(state), listing = state.listings.find(l => l.id === guest?.listingId)
@@ -92,11 +97,22 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   useEffect(()=>{if(!special&&finished)setTradeVisit(undefined)},[finished,special])
   const night=state.businessClosedDay===state.day
   const street=featureUnlocked(state,'afterHours')
+  const required=requiredVisit(state)
+  const shortfall=(state.resident?.debt??0)-state.cash
+  const due=dueLoan(state)
+  const owing=due?emergencyOwed(due.principal):0
+  const talk=()=>lender?setShowVisit(true):setTradeVisit(visitId)
   const closeDay=()=>{
-    if(closingVisit(state,true))setEarlyDay(state.day)
-    else p.closeDay()
+    if(!required)return p.closeDay()
+    if(required.kind==='supplier'||required.kind==='peer'){
+      p.notify(`有重要 NPC 光临，今天不可跳过。请先接待${required.name}。`)
+      setEarlyDay(state.day)
+      setTradeVisit(required.id)
+    }else setShowVisit(true)
   }
-  const presentation=special ? visitPresentation(special) : undefined
+  const presentation=special?.kind==='lender'
+    ? {label:'应急借款',title:LENDER_NAME+'来访',greeting:owing?`店长，七天到了。今天该还的本息是 ${money(owing)}。`:'今天的房租还差一点？这笔钱我可以垫上。'}
+    : special ? visitPresentation(special) : undefined
   return <div className="game-shop multi-counter-shop counter-scene shop-material" data-shop-tier={location.tier} data-stage={guest?.stage ?? 'idle'} data-motion={active ? 'running' : 'paused'} data-night={night}>
     <ShopEnvironment tier={location.tier}/>
     <div className="room-vignette"/>
@@ -117,27 +133,55 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
         <button type="button" className="open-calendar" disabled={finishedNight} aria-label={`查看经营日历，第 ${state.day} 天`} aria-haspopup="dialog" title="查看经营日历" onClick={p.calendar}>
           <Calendar size={22}/><strong>第 {String(state.day).padStart(2, '0')} 天{night?' · 夜':''}</strong>
         </button>
-        <button aria-label={night?'每日结算':'打烊'} disabled={finishedNight?busy:occupied} onClick={closeDay}>{finishedNight?'打烊结算':night?'结算':'打烊'} <ArrowRight size={15}/></button>
+        <button aria-label={night?'每日结算':'打烊'} disabled={busy} onClick={closeDay}>{finishedNight?'打烊结算':night?'结算':'打烊'} <ArrowRight size={15}/></button>
       </div>
     </header>
+    {showVisit&&required&&<Modal title="有重要 NPC 光临" onClose={()=>setShowVisit(false)}>
+      <section className="important-visit">
+        <h2>{required.name}{required.kind==='resident'&&due?'和'+LENDER_NAME:''}来访，今天不可跳过</h2>
+        {lender?.due?<>
+          <p>今天应还本息 <b>{money(owing)}</b>，可用现金 {money(state.cash)}。</p>
+          {state.cash<owing&&<p>还差 <b>{money(owing-state.cash)}</b>。现在结算会进入破产结局并保存，不能再借款偿还。</p>}
+          <footer>
+            <button className="button secondary" onClick={()=>setShowVisit(false)}>回到柜台</button>
+            <button className="button primary" onClick={()=>{
+              if(p.act({type:'COLLECT_LOAN',id:newId()},'应急借款已还清。'))setShowVisit(false)
+            }}>{state.cash<owing?'确认破产':'归还本息 '+money(owing)}</button>
+          </footer>
+        </>:lender?<>
+          <p>房租还差 <b>{money(shortfall)}</b>。可以先继续营业筹钱，或请{required.name}补足差额。</p>
+          <p>周息 {EMERGENCY_RATE}%，第 {state.day+LOAN_DAYS} 天打烊前应还 <b>{money(emergencyOwed(shortfall))}</b>。到期现金不足，小店将破产。</p>
+          <footer>
+            <button className="button secondary" onClick={()=>setShowVisit(false)}>继续营业</button>
+            <button className="button primary" onClick={()=>{
+              if(p.act({type:'COVER_RENT',id:newId()},''))setShowVisit(false)
+            }}>接待{required.name}并借入 {money(shortfall)}</button>
+          </footer>
+        </>:<>
+          <p>{mentor?'请先和周叔谈完，再回柜台打烊。':'请先接待完今天的顾客和供货商，再处理重要来访。'}</p>
+          {due&&<p>{LENDER_NAME}今天要收回本息 <b>{money(owing)}</b>，请留足还款现金。</p>}
+          <footer><button className="button primary" onClick={()=>{setShowVisit(false);setTradeVisit(mentor?.id)}}>{mentor?'接待周叔':'回到柜台'}</button></footer>
+        </>}
+      </section>
+    </Modal>}
     <ShopDisplay listings={state.listings} cabinet={location.cabinet} saved={state.cabinetLayout}
       arrange={positions=>p.act({type:'ARRANGE_CABINET',positions,id:newId()},'')}
       blocked={blocked} detail={p.detail} openInventory={tab=>p.navigate('inventory',tab)}/>
     {finishedNight ? <div className="counter-idle-note night-complete" role="status">今晚的活动已结束，点击「打烊结算」进入明天。</div> : <>
     <div className="counter-service-window" aria-label="单人接待窗口"><div className="service-window-interior" aria-hidden="true"/>
-    {special?<button className="counter-character character-negotiating resident-character" aria-label={`与${host.name}交谈`} disabled={blocked} onClick={()=>setTradeVisit(visitId)}><TrainerPortrait visitorId={host.visitorId} happy={special.kind==='upgrade'||special.kind==='opening'}/></button>:guest ? <button type="button" key={`portrait-${guest.id}`} className={`counter-character character-${guest.stage}${resolved&&!hasMoreCards(guest)?' character-leaving':''}${guest.result==='reported'?' character-reported':''}`} aria-label="查看顾客心理特征" title="人物档案" disabled={blocked} onClick={event=>p.inspectCustomer(guest,event.currentTarget)}>{guest.result==='reported'?<PoliceResponse guest={guest}/>:<TrainerPortrait visitorId={guest.id} spriteId={guest.trainerSprite} happy={happy}/>}</button> : null}
+    {special?<button className="counter-character character-negotiating resident-character" aria-label={`与${host.name}交谈`} disabled={blocked} onClick={talk}><TrainerPortrait visitorId={host.visitorId} spriteId={lender?'guest-009':undefined} happy={special.kind==='upgrade'||special.kind==='opening'}/></button>:guest ? <button type="button" key={`portrait-${guest.id}`} className={`counter-character character-${guest.stage}${resolved&&!hasMoreCards(guest)?' character-leaving':''}${guest.result==='reported'?' character-reported':''}`} aria-label="查看顾客心理特征" title="人物档案" disabled={blocked} onClick={event=>p.inspectCustomer(guest,event.currentTarget)}>{guest.result==='reported'?<PoliceResponse guest={guest}/>:<TrainerPortrait visitorId={guest.id} spriteId={guest.trainerSprite} happy={happy}/>}</button> : null}
     <div className="service-window-sill" aria-hidden="true"/></div>
     {special||guest?<section className={`customer-speech ${!special&&guest?.result === 'exposed' ? 'speech-warning' : ''}`} aria-label="顾客对话">
       <div className="speech-name"><span>{presentation?presentation.label:guest?.result==='reported'?'警方到场':guest ? guest.kind === 'buy' ? '来逛逛' : guest.kind === 'sell' ? '卖家来访' : '寄售委托' : '营业状态'}</span>{!special&&guest?<button className="speech-profile-trigger" aria-label={`查看${customerName(state,guest)}的人物档案`} disabled={blocked} onClick={event=>p.inspectCustomer(guest,event.currentTarget)}><strong>{customerName(state,guest)}</strong><UserRound size={13}/></button>:special?<strong>{host.name}</strong>:null}</div>
       <p className="counter-dialogue" role="status">{presentation?.greeting??guest?.message}</p>
       <span className="speech-tail"/>
     </section>:null}
-    {special||guest?<CounterTradeWindow visitId={special?.id??guest!.id} title={presentation?.title??`柜台交易 · ${customerName(state,guest!)}`} blocked={blocked} open={tradeOpen} onClose={()=>setTradeVisit(undefined)}>
+    {lender?null:special||guest?<CounterTradeWindow visitId={special?.id??guest!.id} title={presentation?.title??`柜台交易 · ${customerName(state,guest!)}`} blocked={blocked} open={tradeOpen} onClose={()=>setTradeVisit(undefined)}>
       {supplier?<SupplyCounter key={supplier.id} visit={supplier} p={p} blocked={blocked}/>:mentor?<ResidentCounter key={mentor.id} state={state} visit={mentor} blocked={blocked} act={p.act} navigate={(page,tab)=>{if(page==='packs')p.selectSet('SV8a');p.navigate(page,tab)}}/>:<>
         <GameCounter key={`trade-${guest?.id}`} state={state} act={p.act} blocked={blocked} closeDay={closeDay} afterHours={featureUnlocked(state,'afterHours')?() => p.navigate('operations'):undefined} restock={()=>p.navigate('inventory','cards')} detail={p.detail}/>
       </>}
     </CounterTradeWindow>:<div className="counter-idle-note"><span>{reception?.queue.length?'等候下一位':'今日接待完毕'}</span>{featureUnlocked(state,'afterHours')&&!reception?.queue.length?<button disabled={blocked} onClick={()=>p.navigate('operations')}>去后街 <ArrowRight size={15}/></button>:null}</div>}
-    {special&&!tradeOpen?<div className="counter-stock-actions"><button className="button primary" disabled={blocked} onClick={()=>setTradeVisit(visitId)}>继续与{host.name}交谈</button></div>:null}
+    {special&&!tradeOpen?<div className="counter-stock-actions"><button className="button primary" disabled={blocked} onClick={talk}>继续与{host.name}交谈</button></div>:null}
     {!special&&stockBuyer&&stockBuyer.id!==guest?.id?<button className="stock-alert" disabled={blocked} onClick={()=>p.navigate('inventory','cards')}><ShoppingBag size={17}/><span>出售柜缺货</span><b>补货 →</b></button>:null}
     <OwnerPocket owner={owner}/>
     {!special&&guest&&(card||listing)?<section className="counter-workmat settlement-tray" aria-label="柜台卡牌检查区">

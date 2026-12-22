@@ -30,7 +30,11 @@ const minimumPrize = (agency:AgencyId,revision?:string) => {
   if (revision === PRICING_REVISION) return perfectGradeValue(1,agency)
   return archivedCurve(revision) ? perfectGradeValue(1,agency,revision) : oldFloor[agency]
 }
-function rankForValue(agency:AgencyId,value:number,revision?:string,minimums=blindPricing.rankMinimums):BlindRank {
+function rankMinimumsFor(agency:AgencyId, prices:{rankMinimums:number[]; firstMinimumByAgency?:Partial<Record<AgencyId,number>>}=blindPricing) {
+  const first=prices.firstMinimumByAgency?.[agency]
+  return first===undefined?prices.rankMinimums:[first,...prices.rankMinimums.slice(1)]
+}
+function rankForValue(agency:AgencyId,value:number,revision?:string,minimums=rankMinimumsFor(agency)):BlindRank {
   if(revision!==PRICING_REVISION && !archivedCurve(revision)){
     if(value===oldFloor[agency])return 7
     const index=previousMinimums.findIndex(minimum=>value>=Math.round(minimum*oldMultiplier[agency]))
@@ -118,12 +122,13 @@ export function prepareBlindPool(state:GameState, pool:Card[], rolls:number[], s
   const seen=new Set<string>()
   const buckets=new Map(BLIND_RANKS.map(rank=>[rank,[] as {card:Card,value:number}[]]))
   const floor=perfectGradeValue(blindPricing.minimumRawPrice,agency)
+  const minimums=rankMinimumsFor(agency)
   for(const card of pool){
     if(!sourceOK(card)||seen.has(card.id))continue
     const value=gradedCardValue(card,10,agency)
     if(value<floor)continue
     seen.add(card.id)
-    buckets.get(rankForValue(agency,value,PRICING_REVISION))!.push({card,value})
+    buckets.get(rankForValue(agency,value,PRICING_REVISION,minimums))!.push({card,value})
   }
   // Draw the upper band first. Its actual cheapest slab determines how much
   // space to leave, so a high roll can admit more cards in the next band.
@@ -273,8 +278,9 @@ export function validBlindPool(pool: BlindPool, validCard: (card: OwnedCard) => 
         start=end
       }
     }
-    return !pool.rankVersion||pool.cards.every((c,i)=>
-      rankForValue(pool.agency!,c.value,c.pricingRevision,prices.rankMinimums)===slotRanks[i])
+    if(!pool.rankVersion)return true
+    const minimums=rankMinimumsFor(pool.agency!,prices)
+    return pool.cards.every((c,i)=>rankForValue(pool.agency!,c.value,c.pricingRevision,minimums)===slotRanks[i])
   })
 }
 

@@ -1,32 +1,36 @@
-.pixel-world.cartoon-ui dialog.modal:has(.trade-choices) {
-  width:min(520px,calc(100vw - 24px));
-  max-height:calc(100dvh - 32px);
-  overflow:auto;
+.trade-choices:popover-open {
+  position:fixed; inset:auto; margin:7px;
+  position-area:bottom span-all; justify-self:anchor-center;
+  position-try-order:most-height; position-try-fallbacks:flip-block;
+  width:min(372px, calc(100vw - 20px)); max-height:calc(100% - 14px);
+  display:grid; gap:7px; overflow:auto; overscroll-behavior:contain;
+  padding:12px; border:1px solid var(--shop-rule); border-radius:12px;
+  background:var(--shop-paper); color:var(--shop-ink); box-shadow:var(--shop-shadow);
+  font-size:13px; line-height:1.45; text-align:left;
 }
-.trade-choices { display:grid; gap:12px; font-size:15px; line-height:1.5; text-align:left; }
-.trade-choices p { margin:0; font-size:13px; color:var(--shop-muted-ink); line-height:1.7; }
-.trade-choices :is(.talk-item,.talk-levels,.talk-option,.trade-choice-actions) {
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px;
+.trade-choices p { margin:0; font-size:12px; color:var(--shop-muted-ink); line-height:1.5; }
+.trade-choices :is(.talk-item,.talk-levels,.trade-choice-actions) {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 8px;
 }
 .talk-item span { font-weight:700; color:var(--shop-wood); }
-.talk-levels { border-block:1px dashed var(--shop-rule); padding-block:8px; font-size:14px; }
-.trade-choices .talk-option {
-  padding:14px 12px; background:#fff2d2; border:2px solid var(--shop-rule);
-  color:var(--shop-ink); box-shadow:0 2px var(--shop-wood); text-align:left;
+.talk-levels { border-top:1px dashed var(--shop-rule); padding-top:6px; font-size:12px; }
+.trade-choices label {
+  display:flex; align-items:center; gap:5px; padding:7px 5px;
+  background:var(--shop-blush); border:1px solid transparent; border-radius:7px;
+  color:var(--shop-ink); font-size:12px; cursor:pointer;
 }
-.talk-option span { font-size:13px; font-weight:700; color:var(--shop-accent-dark); }
-.trade-choices .talk-option:hover,.trade-evidence label:hover { background:#ffe5aa; }
-.trade-choices .talk-option:active { translate:0 2px; box-shadow:none; }
-.trade-evidence { display:grid; gap:10px; }
-.trade-evidence > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.trade-evidence b { grid-column:1/-1; font-size:13px; color:var(--shop-wood); }
-.trade-evidence label {
-  display:flex; align-items:center; gap:6px; padding:10px 6px; background:#fff2d2;
-  border:2px solid var(--shop-rule); font-size:13px; cursor:pointer;
+.trade-choices .talk-option { padding:8px; flex-wrap:wrap; }
+.talk-option span { margin-left:auto; font-weight:700; color:var(--shop-accent-dark); }
+.trade-choices label:hover,.trade-choices label:has(:checked) { border-color:var(--shop-accent); }
+.trade-choices label:has(:checked) { color:var(--shop-accent-dark); background:var(--shop-paper); }
+.trade-choices input[type=radio] { margin:0; width:14px; height:14px; accent-color:var(--shop-accent); flex:none; }
+.trade-evidence { display:grid; gap:6px; }
+.trade-evidence > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.trade-evidence b { grid-column:1/-1; font-size:12px; color:var(--shop-wood); }
+.trade-choice-actions button { flex:1; min-height:32px; padding:6px 10px; font-size:13px; }
+.pixel-world.cartoon-ui .game-shop.shop-material .counter-trade-window .trade-choice-actions button.primary {
+  color:var(--shop-paper); background:var(--shop-accent);
 }
-.trade-evidence label:has(:checked) { background:var(--shop-blush); border-color:var(--shop-accent); color:var(--shop-accent-dark); }
-.trade-evidence input[type=radio] { margin:0; width:16px; height:16px; accent-color:var(--shop-accent); flex:none; }
-.trade-choice-actions button { flex:1; }
-@media (max-width:500px) {
+@media (max-width:375px) {
   .trade-evidence > div { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }

@@ -1,0 +1,30 @@
+.market-price {
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:2px 5px;
+  max-width:100%;
+  font-variant-numeric:tabular-nums;
+  line-height:1.3;
+  vertical-align:baseline;
+}
+.market-price > * { white-space:nowrap; }
+.market-base { color:var(--shop-muted-ink); font-weight:500; }
+.market-change { font-weight:700; }
+.market-price[data-trend=up] .market-change { color:#237048; }
+.market-price[data-trend=down] .market-change { color:#aa382a; }
+.pocket-price .market-price { font-size:clamp(11px,11cqw,13px); }
+.pixel-world .open-album .album-pocket .pocket-price .market-price strong {
+  font-size:clamp(13px,14cqw,18px);
+}
+.collection-room .cabinet-caption .cabinet-market {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:2px 5px;
+}
+.trade-inspection-content .trade-facts:has(.market-price) {
+  flex-wrap:wrap;
+  row-gap:5px;
+}
+.trade-facts dd .market-price { justify-content:flex-end; }

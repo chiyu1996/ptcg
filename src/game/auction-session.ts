@@ -6,7 +6,11 @@ import type { AuctionEvent, AuctionLot, BlindAuction, GameAction, GameState, Own
 type Action = Extract<GameAction, {type: 'AUCTION_TICK' | 'AUCTION_NEXT' | 'AUCTION_BID' | 'AUCTION_FOLD'}>
 export const callSeconds = [0, 4, 7, 10] as const
 
-export function startAuction(a: BlindAuction, state: GameState, value: (c:OwnedCard)=>number): BlindAuction {
+// Older saves have no explicit start flag. Never restart an auction in progress.
+export const auctionStarted = (a:BlindAuction) =>
+  a.started === true || a.status !== 'active' || a.round > 0 || (a.session?.step ?? 0) > 0
+
+export function prepareAuction(a: BlindAuction, state: GameState, value: (c:OwnedCard)=>number): BlindAuction {
   const random = gameRandom(state, 'auction:' + state.day)
   const cards = [...a.cards].sort((x,y) => value(x) - value(y))
   const lots = cards.map((card, index): AuctionLot => {
@@ -28,7 +32,7 @@ export function startAuction(a: BlindAuction, state: GameState, value: (c:OwnedC
 // is sampled, so reopening the room cannot reroll a decision.
 export function nextRival(a: BlindAuction) {
   const s = a.session
-  if (!s || s.calls || a.status !== 'active') return
+  if (!s || s.calls || a.status !== 'active' || !auctionStarted(a)) return
   const lot = s.lots[s.index], price = a.currentBid + a.increment
   if (price > 1_000_000) return
   // Preserve the original roll for each seat even when its occupant changes.
@@ -47,7 +51,7 @@ export function nextRival(a: BlindAuction) {
 
 export function advanceAuction(a: BlindAuction, action: Action, cash: number): BlindAuction {
   const s = a.session
-  if (!s || a.status !== 'active' || (action.step !== undefined && action.step !== s.step)) return a
+  if (!s || a.status !== 'active' || !auctionStarted(a) || (action.step !== undefined && action.step !== s.step)) return a
   const {index, lots, folded} = s
   const step = s.step + 1
   const history = (...entries: AuctionEvent[]) => [...s.history,...entries].slice(-40)

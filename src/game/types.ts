@@ -88,7 +88,7 @@ export interface CounterItem { id: string; listingId?: string; offerId?: string;
 export interface CustomerPsychology { version: 1; greed: number; impatient: boolean; favorite?: string }
 export interface QueuedCustomer { taste?:number; requestsAdvice?:boolean; wish?:{kind:"rarity"|"set"|"score"|"pokemon"; key:string; label:string}; id: string; kind: 'buy' | 'sell' | 'consign'; customer: number; insight: number; scrutiny: number; offerId?: string; wallet?: number; items?: CounterItem[]; basketReady?: boolean; trainerSprite?: string; psychology?: CustomerPsychology }
 export interface CounterCustomer extends QueuedCustomer { stage: 'arriving' | 'negotiating' | 'resolved'; listingId?: string; attempts: number; rapport: number; chatted: boolean; offer: number; playerOffer?: number; finalOffer?: boolean; message: string; result?: 'bought' | 'sold' | 'consigned' | 'declined' | 'exposed' | 'reported' | 'empty'; amount?: number; itemIndex?: number; autoHandled?: boolean }
-export interface OpeningTraffic { tier: number; reputation: number; charmLevel: number; sellers: number; consignors: number }
+export interface OpeningTraffic { tier: number; reputation: number; diminishingBonus?: boolean; charmLevel: number; sellers: number; consignors: number }
 export interface ReceptionState { day: number; queue: QueuedCustomer[]; active?: CounterCustomer; completed: CounterCustomer[]; retailQueue?: QueuedCustomer[]; retail?: CounterCustomer; retailCompleted?: CounterCustomer[]; openingTraffic?: OpeningTraffic }
 export type StaffRole = 'guide' | 'cashier' | 'restorer' | 'forger' | 'appraiser'
 export interface StaffMember { role: StaffRole; name: string; hiredDay: number; paidDay: number; skillXp?: number }
@@ -153,7 +153,7 @@ export interface AuctionSession {
   lots: AuctionLot[]; index: number; step: number; calls: number
   remaining: number[]; folded: boolean; history: AuctionEvent[]
 }
-export interface BlindAuction { id: string; title: string; clue: string; cards: OwnedCard[]; bidders: AuctionBidder[]; currentBid: number; increment: number; leader: string; round: number; status: 'active' | 'won' | 'lost'; log: string[]; session?: AuctionSession }
+export interface BlindAuction { id: string; title: string; clue: string; cards: OwnedCard[]; bidders: AuctionBidder[]; currentBid: number; increment: number; leader: string; round: number; status: 'active' | 'won' | 'lost'; log: string[]; session?: AuctionSession; started?: true }
 export interface BusinessState { day: number; events: MarketEvent[]; offers: VisitorOffer[]; auction: BlindAuction }
 export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'commission' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
 export interface ShopPremises { tier:number; movedDay:number; completedDay?:number }
@@ -221,7 +221,8 @@ export interface GameState {
   discoveries?: string[]
   pickup?: {card:OwnedCard; day:number; price:number; customer:number}
   dailyBulkSales?:{units:number;revenue:number}
-  bank?:import('./banking').Banking
+  bankrupt?:true
+  emergencyLoans?:import('./emergency-loan').EmergencyLoan[]
   certificateArchive?: CertificateRecord[]
   version: 1
   cash: number
@@ -313,6 +314,7 @@ export type BusinessAction =
   | { type: 'BUY_VISITOR_CARD'; offerId: string; price: number; id: string }
   | { type: 'ACCEPT_CONSIGNMENT'; offerId: string; id: string }
   | { type: 'DECLINE_OFFER'; offerId: string; id: string }
+  | { type: 'AUCTION_START'; auctionId: string; id: string }
   | { type: 'AUCTION_BID' | 'AUCTION_FOLD'; auctionId?: string; round?: number; step?: number; id: string }
   | { type: 'AUCTION_TICK' | 'AUCTION_NEXT'; auctionId: string; step: number; id: string }
   | { type: 'RESTORE_CARD'; uid: string; operator?: 'owner' | 'staff'; roll: number; id: string }
@@ -327,8 +329,8 @@ export type GameAction =
   | { type:'CANCEL_PICKUP'; uid:string; id:string }
   | { type:'STOCK_CARDS'; uids:string[]; id:string }
   | { type:'SELL_LOW_CARDS'; limit:number; uids:string[]; includeUnchecked:boolean; total:number; id:string }
-  | { type:'INVEST'|'BORROW'; amount:number;id:string }
-  | { type:'REPAY';id:string }
+  | { type:'COVER_RENT';id:string }
+  | { type:'COLLECT_LOAN';id:string }
   | { type: 'RECORD_CARD_DEFECTS'; uid: string; ids: string[]; id: string }
   | { type: 'INSPECT_PACK_CARDS'; uids: string[]; total: number; id: string }
   | { type:'UPGRADE_PREMISES'; fromTier:number; id:string }

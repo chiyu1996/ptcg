@@ -3,7 +3,7 @@ import { directSaleChance } from './trading'
 import {dailyTradeTotals} from './statistics'
 import {sellBulk} from './bulk-sale'
 import {displayName} from '../lib/locale'
-import { bankingAction,settleBank } from './banking'
+import { collectEmergencyLoan, coverShortfall, dueLoan, isBankrupt } from './emergency-loan'
 import { GRADING_FEES, gradingSurcharge, postalRate } from './agency-pricing'
 import { packProduct, packSize, STARTER_SET } from './catalog'
 import type { GameAction, GameState, GradingJob, LedgerEntry, Listing, OwnedCard } from './types'
@@ -39,7 +39,7 @@ import { reservedShoppingUnits, syncGradedListings } from './shopping'
 import { priceGradedListing, recommendedCardQuote } from './counter-pricing'
 import { merchandisingReducer } from './merchandising'
 import { consignmentBasePrice, consignmentReceipt, consignmentSettlement } from './consignment'
-import { residentReducer, syncResidentVisits } from './resident'
+import { lenderVisit, requiredVisit, residentReducer, syncResidentVisits } from './resident'
 import { addCardCost, allocateCardCosts, blendedCost } from './cost-basis'
 import { closeWeeklyDay, weeklyAuctionReducer } from './weekly-auction'
 import { premisesReducer } from './premises'
@@ -85,6 +85,7 @@ function record(state: GameState, actionId: string, entries: Omit<LedgerEntry, '
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
+  if (isBankrupt(state) && action.type !== 'RESET') return state
   if (nightFinished(state) && action.type !== 'NEXT_DAY' && action.type !== 'RESET') return state
   if (action.type === 'ARRANGE_CABINET') {
     if (!action.id || state.processed.includes(action.id) ||
@@ -103,7 +104,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   if (auction?.session && auction.leader === 'player' && auction.session.calls < 3 &&
       reduced.cash < auction.currentBid && reduced.cash < state.cash) return state
   const result = reduced.day>state.day ? returnCommissions(reduced) : reduced
-  const settled = result.day>state.day?settleBank(deliverOrders(result)):
+  const settled = result.day>state.day?deliverOrders(result):
     action.type==='PREPARE_BUSINESS'&&result.business?.day===state.day&&state.business?.day!==state.day?preparePeer(result):result
   // A card held during a price update keeps its ticket until the customer releases it.
   const syncPrices = settled.day !== state.day || (settled.reception !== state.reception &&
@@ -111,7 +112,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   const priced = syncPrices ? syncGradedListings(settled) : settled
   const next = priced.cards!==state.cards ? registerPrints(priced,priced.cards) : priced
   if (next === state) return state
-  const updated = syncFinance(syncResidentVisits(state,action.type==='RESET'?next:syncCertificates(state,recordMilestones(state,next,action.type))))
+  const covered = coverShortfall(next)
+  const updated = syncFinance(syncResidentVisits(state,action.type==='RESET'?covered:syncCertificates(state,recordMilestones(state,covered,action.type))))
   // Preserve manual positions through sales, restocking and shop upgrades.
   if (updated.cabinetLayout && (updated.listings !== state.listings || updated.premises !== state.premises)) {
     const pages = cabinetPages(updated.listings, shopTier(updated).cabinet, updated.cabinetLayout)
@@ -164,8 +166,8 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
   const peer=peerReducer(state,action)
   if(peer!==undefined)return peer
   if (action.type === 'RECORD_CARD_DEFECTS') return recordInspection(state,action.uid,action.ids)
-  const bank=bankingAction(state,action)
-  if(bank)return bank
+  if(action.type==='COLLECT_LOAN')return lenderVisit(state)?.due ? collectEmergencyLoan(state) : state
+  if(action.type==='COVER_RENT' && (!lenderVisit(state)||dueLoan(state)))return state
   const premises=premisesReducer(state,action)
   if(premises!==undefined)return premises
   const weekly=weeklyAuctionReducer(state,action)
@@ -226,8 +228,13 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       return stocked?{...stocked,...record(state,action.id,[])}:state
     }
     case 'CLOSE_BUSINESS': {
-      if(state.businessClosedDay===state.day||state.reception?.day!==state.day)return state
+      if(state.businessClosedDay===state.day||state.reception?.day!==state.day||requiredVisit(state))return state
       const r=state.reception
+      if(state.resident?.debt){
+        const paid=residentReducer(state,{type:'PAY_RENT',id:action.id+'-rent'})
+        if(!paid||paid.resident?.debt)return state
+        state=paid
+      }
       const closeGuest=(g:NonNullable<typeof r.active>)=>({...g,stage:'resolved' as const,result:g.stage==='resolved'?g.result:'declined' as const,message:counterStory.leave.closed,items:g.items?.map(i=>i.status==='pending'?{...i,status:'declined' as const}:i)})
       return {...state,businessClosedDay:state.day,reception:{...r,active:undefined,retail:undefined,queue:[],retailQueue:[],completed:[...r.completed,...(r.active?[closeGuest(r.active)]:[])],retailCompleted:[...(r.retailCompleted??[]),...(r.retail?[closeGuest(r.retail)]:[])]},business:state.business?{...state.business,offers:state.business.offers.map(o=>o.status==='open'?{...o,status:'declined' as const}:o)}:undefined,...record(state,action.id,[])}
     }
@@ -403,7 +410,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     }
     case 'NEXT_DAY': {
       if(state.pickup&&state.pickup.day<=state.day)return state
-      if(state.randomSeed&&state.businessClosedDay!==state.day)return state
+      if(dueLoan(state)||(state.randomSeed&&state.businessClosedDay!==state.day))return state
       let settled = settleNight(state,action.id)
       const totals = dailyTradeTotals(settled)
       const sold: Omit<LedgerEntry, 'id' | 'day'>[] = []

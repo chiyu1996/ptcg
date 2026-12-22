@@ -1,6 +1,7 @@
 import { recordFinance } from './accounting'
+import { dueLoan, LENDER_NAME } from './emergency-loan'
 import { unlockLevel } from './progression'
-import { shopTier,weeklyRent } from './shop-tiers'
+import { weeklyRent } from './shop-tiers'
 import type { GameAction, GameState, LedgerEntry, ResidentState, ResidentVisit } from './types'
 
 export const RESIDENT = { name:'周叔', visitorId:'resident-landlord-zhou', rent:300, interval:7 } as const
@@ -16,7 +17,6 @@ export function syncResidentVisits(before:GameState,next:GameState):GameState {
   if(next.day===1&&next.randomSeed&&before.businessOpenedDay===0&&next.businessOpenedDay===1&&next.supply?.introduced===false&&!visits.some(v=>v.kind==='opening')){
     visits.unshift({id:OPENING_ID,kind:'opening',day:1})
   }
-  if(shopTier(before).tier<3&&shopTier(next).tier>=3)visits.push({id:'guide-bank',kind:'finance',day:next.day})
   const periods=Math.max(0,Math.floor((next.day-lastRentDay)/RESIDENT.interval))
   if(periods){
     lastRentDay+=periods*RESIDENT.interval;debt+=periods*weeklyRent(before)
@@ -29,19 +29,28 @@ export function syncResidentVisits(before:GameState,next:GameState):GameState {
   return {...next,resident:{...r,debt,lastRentDay,visits}}
 }
 
-/** The fixed visitor waits until the current customer's entire batch is finished. */
+export function customersWaiting(state:GameState) {
+  const r=state.reception
+  return !!r && r.day===state.day && !!(r.queue.length||r.retailQueue?.length||
+    [r.active,r.retail].some(g=>g&&(g.stage!=='resolved'||g.items?.some(i=>i.status==='pending'))))
+}
+
+const guideVisit=(state:GameState)=>state.resident?.visits.find(v=>v.kind!=='rent')
+
+/** Opening and level tutorials still run early. Rent waits for the entire queue and supply visits. */
 export function residentVisit(state:GameState):ResidentVisit|undefined {
   const guest=state.reception?.active
   if(guest&&(guest.stage!=='resolved'||guest.items?.some(i=>i.status==='pending')))return
+  const guide=guideVisit(state)
+  if(guide)return guide
+  if(customersWaiting(state)||closingVisit(state,true))return
   return state.resident?.visits[0]
 }
 
-/** Supply visitors do not occupy a buyer slot. An early visit pauses both
- * counters until the owner decides, without discarding unfinished baskets. */
 export function closingVisit(state:GameState,early=false) {
   const r=state.reception
-  if(!r||r.day!==state.day||state.businessOpenedDay!==state.day||state.businessClosedDay===state.day||residentVisit(state))return
-  if(!early&&(r.queue.length||r.retailQueue?.length||[r.active,r.retail].some(g=>g&&(g.stage!=='resolved'||g.items?.some(i=>i.status==='pending')))))return
+  if(!r||r.day!==state.day||state.businessOpenedDay!==state.day||state.businessClosedDay===state.day||guideVisit(state))return
+  if(!early&&customersWaiting(state))return
   const {supply}=state
   if(state.randomSeed&&supply?.introduced===false)
     return {kind:'supplier' as const,id:SUPPLIER.visitorId,...SUPPLIER}
@@ -52,16 +61,37 @@ export function closingVisit(state:GameState,early=false) {
 
 export type ClosingVisit=NonNullable<ReturnType<typeof closingVisit>>
 
+/** Inspect the whole queue, even while an ordinary buyer occupies the counter. */
+export function requiredVisit(state:GameState) {
+  if(state.businessClosedDay===state.day)return
+  const visit=guideVisit(state)??state.resident?.visits[0]
+  const supplier=closingVisit(state,true)
+  if(supplier&&!customersWaiting(state))return supplier
+  if(visit)return {kind:'resident' as const,name:RESIDENT.name,id:visit.id}
+  if(supplier)return supplier
+  const due=dueLoan(state)
+  if(due||(state.resident?.debt??0)>state.cash)return {kind:'lender' as const,name:LENDER_NAME,
+    visitorId:'emergency-lender',id:'lender-'+state.day,due}
+}
+
+export function lenderVisit(state:GameState) {
+  const visit=requiredVisit(state)
+  if(visit?.kind==='lender' && state.businessOpenedDay===state.day &&
+    state.reception?.day===state.day && !customersWaiting(state))return visit
+}
+
 export function residentReducer(state:GameState,action:GameAction):GameState|undefined {
   if(action.type==='MEET_SUPPLIER'){
     if(!state.supply||closingVisit(state,true)?.kind!=='supplier')return state
     return {...state,supply:{...state.supply,introduced:true},processed:[...state.processed,action.id].slice(-500)}
   }
-  if(action.type!=='PAY_RENT'&&action.type!=='DEFER_RENT'&&action.type!=='ACK_GUIDANCE')return
+  if(action.type!=='PAY_RENT'&&action.type!=='COVER_RENT'&&action.type!=='DEFER_RENT'&&action.type!=='ACK_GUIDANCE')return
   const r=residentOf(state),visit=residentVisit(state)
   let next:GameState,entries:LedgerEntry[]=[]
-  if(action.type==='PAY_RENT'){
-    if(r.debt<=0||state.cash<r.debt)return state
+  if(action.type==='PAY_RENT'||action.type==='COVER_RENT'){
+    // COVER_RENT leaves only the shortfall for the engine to fund in this same action.
+    const canPay=action.type==='COVER_RENT' ? state.cash>=0 && state.cash<r.debt : state.cash>=r.debt
+    if(r.debt<=0||!canPay||r.visits.some(v=>v.kind==='rent')&&(customersWaiting(state)||closingVisit(state,true)))return state
     entries=[{id:`action-${action.id}`,day:state.day,kind:'rent',amount:-r.debt,text:`向${RESIDENT.name}缴纳店铺房租 · ¥${r.debt} · 当前每 7 天 ¥${weeklyRent(state)}`}]
     next={...state,cash:state.cash-r.debt,resident:{...r,debt:0,visits:r.visits.filter(v=>v.kind!=='rent')}}
   }else{

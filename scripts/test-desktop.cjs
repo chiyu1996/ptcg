@@ -127,6 +127,8 @@ async function close(){if(application){await application.close();application=und
     const nightFile=path.join(out,'night-market-save.json');await fs.writeFile(nightFile,JSON.stringify(nightSave));
     await page.getByRole('button',{name:'存档设置',exact:true}).click();await page.getByLabel('选择游戏存档').setInputFiles(nightFile);await page.getByRole('button',{name:'确认导入并继续经营',exact:true}).click();
     await dock(page,'小店后街').click();await page.getByRole('button',{name:'前往拍卖会',exact:true}).click();
+    await expect(page.locator('.warehouse-stage')).toHaveAttribute('data-auction-phase','preview');
+    await page.getByRole('button',{name:'开始拍卖',exact:true}).click();
     await expect(page.locator('.warehouse-stage')).toHaveAttribute('data-auction-phase','bidding');await shot(page,'08-auction-hall');
     const auctionBefore=await saved(page);await page.locator('.auction-bid-button').click();await expect(page.locator('.warehouse-stage')).toHaveAttribute('data-bid-motion','idle');await shot(page,'09-auction-paddles');
     await expect(page.getByRole('log',{name:'现场叫价记录'})).toContainText('你 08 号');

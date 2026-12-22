@@ -1,5 +1,5 @@
 import { knownFraud, displayGrade } from '../game/authenticity'
-import { Activity, useMemo, useRef, useState } from 'react'
+import { Activity, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { bulkQuote, bulkRules } from '../game/bulk-sale'
 import { newId } from '../lib/crypto-random'
 import type { OwnedCard } from '../game/types'
@@ -10,7 +10,8 @@ import { useOnRoomLeave, useWindowBack } from '../hooks/useWindow'
 import { CabinetStock } from '../components/SaleCabinet'
 import { ShelfAutomation } from '../components/ShelfAutomation'
 import { CardPriceHistory } from '../components/CardPriceHistory'
-import { recommendedCardQuote } from '../game/counter-pricing'
+import { cardQuoteDetails, hasCardEstimate } from '../game/counter-pricing'
+import { MarketPrice } from '../components/MarketPrice'
 import { canPlaceInCabinet } from '../game/sale-cabinet'
 import { displayName } from '../lib/locale'
 import type { InventoryTab, ViewProps } from '../ui-types'
@@ -46,30 +47,16 @@ function BulkSale({state,act,cards,filtered,close,input,setInput}:Pick<ViewProps
 }
 
 type Section = InventoryTab | 'graded'
-const labels = { cards:'单卡收藏', graded:'评级收藏', cabinet:'出售柜', stock:'理货与预约' } as const
-
-function StockPage({shop,cards}:{shop:ViewProps;cards:OwnedCard[]}) {
-  const {state,act}=shop
-  return <div className="album-stock">
-    <section className="album-slip">
-      <StockDesk shop={shop} cards={cards}/>
-      <div className="collector-note">
-        <span>{state.pickup ? '已预约 · 第 '+state.pickup.day+' 天取卡' : '收藏家预约 · 查看今日求购'}</span>
-        <button type="button" onClick={()=>shop.navigate('collectors')}>收卡委托 <ArrowUpRight size={14}/></button>
-      </div>
-    </section>
-    {featureUnlocked(state,'shelfAutomation')&&<section className="album-slip" aria-label="自动理货">
-      <h3>自动理货</h3>
-      <ShelfAutomation state={state} act={act}/>
-    </section>}
-  </div>
-}
+const labels = { cards:'单卡收藏', graded:'评级收藏', cabinet:'出售柜' } as const
 
 export default function Inventory(p: ViewProps & { initialTab?: InventoryTab }) {
   const [tab,setTab]=useState<Section>(p.initialTab??'cards')
   const [priceUid,setPriceUid]=useState<string>()
   const [limit,setLimit]=useState('10')
-  const [panel,setPanel]=useState<'bulk'|OwnedCard>()
+  const [panel,setPanel]=useState<'bulk'|'batch'|'automation'>()
+  const [risk,setRisk]=useState<OwnedCard>()
+  const listTrigger=useRef<HTMLButtonElement|null>(null)
+  const automation=featureUnlocked(p.state,'shelfAutomation')
   const trigger=useRef<HTMLElement|null>(null)
   const openPanel=(next:NonNullable<typeof panel>)=>{
     trigger.current=document.activeElement as HTMLElement
@@ -80,52 +67,67 @@ export default function Inventory(p: ViewProps & { initialTab?: InventoryTab }) 
     trigger.current?.focus({preventScroll:true})
   }
   useWindowBack(panel?closePanel:undefined)
-  useOnRoomLeave(()=>{setPanel(undefined);setPriceUid(undefined)})
+  useWindowBack(risk?()=>setRisk(undefined):undefined)
+  useLayoutEffect(()=>{
+    if(!risk&&listTrigger.current){
+      listTrigger.current.focus({preventScroll:true})
+      listTrigger.current=null
+    }
+  },[risk])
+  useOnRoomLeave(()=>{listTrigger.current=null;setRisk(undefined);setPanel(undefined);setPriceUid(undefined)})
   const priceCard=p.state.cards.find(c=>c.uid===priceUid)
-  const listCard=(card:OwnedCard)=>knownFraud(card)?openPanel(card):p.list(card)
+  const listCard=(card:OwnedCard,button:HTMLButtonElement)=>{
+    if(!knownFraud(card))return p.list(card)
+    listTrigger.current=button
+    setRisk(card)
+  }
   const graded=p.state.cards.filter(c=>displayGrade(c)!==undefined).length
-  const counts={cards:p.state.cards.length-graded,graded,cabinet:p.state.listings.filter(l=>l.kind==='card').length,stock:undefined}
+  const counts={cards:p.state.cards.length-graded,graded,cabinet:p.state.listings.filter(l=>l.kind==='card').length}
   const space=useMemo(()=>({cards:canPlaceInCabinet(p.state,false),graded:canPlaceInCabinet(p.state,true)}),[p.state])
   const navigation=<nav className="storage-labels" aria-label="卡册分类">
     {(Object.keys(labels) as Section[]).map(id=>{
       if(id==='graded'&&!featureUnlocked(p.state,'grading')&&!graded)return null
       return <button type="button" key={id} aria-pressed={tab===id} aria-label={labels[id]}
         onClick={()=>{setPanel(undefined);setTab(id)}}>
-        {labels[id]}{counts[id]!==undefined&&<small>{counts[id]}</small>}
+        {labels[id]}<small>{counts[id]}</small>
       </button>
     })}
   </nav>
   return <>
-    <CardAlbum state={p.state} source={p.state.cards} detail={p.detail}
-      tabs={[tab==='graded'?'graded':'cards']} navigation={navigation} hideFilters={tab==='cabinet'}
-      tools={()=>tab==='cards'&&<button className="button primary" aria-expanded={panel==='bulk'}
+    <CardAlbum state={p.state} source={p.state.cards} detail={p.detail} inert={!!risk}
+      tabs={[tab==='graded'?'graded':'cards']} navigation={navigation} hideFilters={tab==='cabinet'&&panel!=='batch'}
+      tools={()=>tab==='cabinet'?<>
+        <button className="button secondary" aria-expanded={panel==='batch'}
+          onClick={()=>panel==='batch'?closePanel():openPanel('batch')}>批量上架</button>
+        {automation&&<button className="button secondary" aria-expanded={panel==='automation'}
+          onClick={()=>panel==='automation'?closePanel():openPanel('automation')}>自动理货</button>}
+      </>:tab==='cards'&&<button className="button primary" aria-expanded={panel==='bulk'}
         onClick={()=>panel==='bulk'?closePanel():openPanel('bulk')}><Coins size={15}/>一键出售</button>}
       renderBody={(spread,cards,filtered)=><>
-        <Activity mode={tab==='cabinet'?'visible':'hidden'}>
+        <Activity mode={tab==='cabinet'&&!panel?'visible':'hidden'}>
           <CabinetStock p={p} add={()=>setTab('cards')}/>
         </Activity>
-        <Activity mode={tab==='stock'?'visible':'hidden'}>
-          <StockPage shop={p} cards={cards}/>
+        <Activity mode={panel==='batch'?'visible':'hidden'}>
+          <section className="album-slip cabinet-tool"><StockDesk shop={p} cards={cards}/></section>
         </Activity>
+        {automation&&<Activity mode={panel==='automation'?'visible':'hidden'}>
+          <section className="album-slip cabinet-tool" aria-label="自动理货">
+            <h3>自动理货</h3>
+            <ShelfAutomation state={p.state} act={p.act}/>
+          </section>
+        </Activity>}
         {(tab==='cards'||tab==='graded')&&<div className="album-workspace">
           {spread}
-          {panel==='bulk'?<BulkSale state={p.state} act={p.act} cards={cards} filtered={filtered}
-            input={limit} setInput={setLimit} close={closePanel}/>:panel&&<section className="album-slip album-risk" aria-label="确认上架已知假卡">
-            <h3>确认上架已知假卡？</h3>
-            <p>「{displayName(panel.name,panel.language)}」已确认是假卡。售出扣 5 点信誉，被买家识破扣 18 点信誉并立即停售。</p>
-            <div className="scene-modal-actions">
-              <button autoFocus className="button secondary" onClick={closePanel}>留在卡册</button>
-              <button className="button primary" onClick={()=>{if(p.list(panel))closePanel()}}>承担风险上架</button>
-            </div>
-          </section>}
+          {panel==='bulk'&&<BulkSale state={p.state} act={p.act} cards={cards} filtered={filtered}
+            input={limit} setInput={setLimit} close={closePanel}/>}
         </div>}
       </>}
-      price={card=><strong title="推荐售价">{money(recommendedCardQuote(card,p.state))}</strong>}
+      price={card=><MarketPrice quote={cardQuoteDetails(card,p.state)} unchecked={!hasCardEstimate(card)}/>}
       actions={(card,name)=>{
         const hasSpace=displayGrade(card)===undefined?space.cards:space.graded
         return <>
           <button className="collection-price-trend" aria-label={`查看${name}价格走势`} onClick={()=>setPriceUid(card.uid)}>走势</button>
-          <button className="pocket-list" disabled={!hasSpace} title={hasSpace?`上架 ${name}`:'柜位不足'} onClick={()=>listCard(card)}>
+          <button className="pocket-list" disabled={!hasSpace} title={hasSpace?`上架 ${name}`:'柜位不足'} onClick={event=>listCard(card,event.currentTarget)}>
             {hasSpace?<>上架<ArrowUpRight size={12}/></>:'柜位不足'}
           </button>
         </>
@@ -134,6 +136,14 @@ export default function Inventory(p: ViewProps & { initialTab?: InventoryTab }) 
         <h2>{tab==='graded'?'暂无评级卡':'暂无单卡收藏'}</h2>
         <button className="button primary" onClick={()=>p.navigate(tab==='graded'?'grading':'packs')}>{tab==='graded'?'查看评级委托':'前往开包桌'}</button>
       </>}/>
+    {risk&&<section className="album-risk" aria-label="确认上架已知假卡">
+      <h3>确认上架已知假卡？</h3>
+      <p>「{displayName(risk.name,risk.language)}」已确认是假卡。售出扣 5 点信誉，被买家识破扣 18 点信誉并立即停售。</p>
+      <div className="scene-modal-actions">
+        <button autoFocus className="button secondary" onClick={()=>setRisk(undefined)}>留在卡册</button>
+        <button className="button primary" onClick={()=>{if(p.list(risk))setRisk(undefined)}}>承担风险上架</button>
+      </div>
+    </section>}
     {priceCard?<CardPriceHistory key={priceCard.uid} card={priceCard} state={p.state} onClose={()=>setPriceUid(undefined)}/>:null}
   </>
 }

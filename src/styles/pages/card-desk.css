@@ -98,27 +98,32 @@
 }
 .collection-room .album-slip h3 { color:var(--shop-accent-dark); font-size:17px; margin:0; }
 .album-workspace .album-slip { flex:0 0 clamp(350px,31%,445px); }
-.album-workspace .album-risk { align-self:center; }
-.album-risk p { margin:12px 0; }
-.collection-room .album-stock {
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
-  gap:14px; min-height:0; flex:1; width:100%; max-width:1160px; margin-inline:auto;
+.scene-inventory .collection-room[inert] { isolation:isolate; }
+.scene-inventory .scene-workspace:has(> .album-risk)::after {
+  content:""; position:absolute; inset:0; z-index:1; background:#20141e80;
 }
-.album-stock .album-slip:only-child { width:min(100%,710px); justify-self:center; }
-.album-stock .stock-desk { gap:10px; color:var(--shop-ink); }
-.album-stock .stock-desk label { padding-block:4px; border:0; }
-.album-stock .stock-desk label b { color:var(--shop-accent); }
-.album-stock .stock-desk input { width:17px; height:17px; accent-color:var(--shop-accent); }
-.album-stock .collector-note { margin-top:14px; border:0; background:var(--shop-blush); color:var(--shop-ink); }
-.album-stock .collector-note button { background:none; color:var(--shop-accent-dark); }
-.album-stock .shelf-automation { color:var(--shop-ink); }
-.album-stock .shelf-automation fieldset { padding:0; border:0; }
-.album-stock .shelf-automation input { accent-color:var(--shop-accent); }
-.album-stock .shelf-automation :is(small,.automation-note) { font-size:12px; color:var(--shop-muted-ink); }
-.album-stock .automation-targets label { min-width:0; font-size:13px; }
-.album-stock .automation-targets input { color:var(--shop-ink); background:var(--shop-blush); border:0; }
-.pixel-world .album-stock .automation-targets { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.album-stock .shelf-automation button { width:100%; }
+.scene-inventory .album-risk {
+  position:absolute; inset:0; z-index:2; margin:auto;
+  width:min(440px,calc(100% - 32px)); height:fit-content; max-height:calc(100% - 24px);
+  overflow:auto; padding:22px 24px; border-radius:12px;
+  background:var(--shop-paper); color:var(--shop-ink); box-shadow:var(--shop-shadow);
+}
+.album-risk h3 { margin:0; color:var(--shop-stamp); font-size:18px; }
+.album-risk p { margin:12px 0; font-size:14px; line-height:1.7; overflow-wrap:anywhere; }
+.album-risk .scene-modal-actions { flex-wrap:wrap; }
+.collection-room .cabinet-tool { flex:1; width:min(100%,710px); margin-inline:auto; }
+.cabinet-tool .stock-desk { gap:10px; color:var(--shop-ink); }
+.cabinet-tool .stock-desk label { padding-block:4px; border:0; }
+.cabinet-tool .stock-desk label b { color:var(--shop-accent); }
+.cabinet-tool .stock-desk input { width:17px; height:17px; accent-color:var(--shop-accent); }
+.cabinet-tool .shelf-automation { color:var(--shop-ink); }
+.cabinet-tool .shelf-automation fieldset { padding:0; border:0; }
+.cabinet-tool .shelf-automation input { accent-color:var(--shop-accent); }
+.cabinet-tool .shelf-automation :is(small,.automation-note) { font-size:12px; color:var(--shop-muted-ink); }
+.cabinet-tool .automation-targets label { min-width:0; font-size:13px; }
+.cabinet-tool .automation-targets input { color:var(--shop-ink); background:var(--shop-blush); border:0; }
+.pixel-world .cabinet-tool .automation-targets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cabinet-tool .shelf-automation button { width:100%; }
 .pixel-world.cartoon-ui .game-panel .collection-room>.sale-cabinet {
   flex:1; border:0; border-radius:0; background:var(--shop-paper);
 }
@@ -233,8 +238,6 @@
   .collection-room .album-workspace { flex-direction:column; overflow:auto; }
   .collection-room .album-workspace .open-album { flex:0 0 360px; }
   .collection-room .album-workspace .album-slip { flex:0 0 auto; width:100%; }
-  .collection-room .album-stock { display:block; overflow:auto; }
-  .collection-room .album-stock .album-slip + .album-slip { margin-top:12px; }
 }
 .bulk-sale { display:grid; gap:16px; color:var(--shop-ink); }
 .bulk-sale label, .bulk-sale output { display: flex; gap: 10px; align-items: center; }

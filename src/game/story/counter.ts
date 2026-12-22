@@ -61,6 +61,7 @@ export const counterStory = {
   recommended: (offer: number) => formatStory(lines.arrival.recommended, { offer }),
   next: ({ kind, offer }: Offer) => formatStory(kind === 'buy' ? lines.offer.nextBuy : lines.offer.nextSell, { offer }),
   chat: (raise: boolean, offer: number) => raise ? formatStory(lines.bargain.raise, { offer }) : lines.bargain.chat,
+  agreeToPrice: (offer: number) => formatStory(lines.bargain.agreeToPrice, { offer }),
   finalOffer: (kind: Kind, offer: number) => formatStory(lines.bargain.final[kind], { offer }),
   admit: (price: number) => price ? formatStory(fake.admit, { price }) : fake.surrender,
   surrender: (price: number) => price ? formatStory(fake.paid, { price }) : fake.free,

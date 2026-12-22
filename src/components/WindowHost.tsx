@@ -1,13 +1,13 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ActiveWindowContext, RoomLeaveContext, CurrentWindowContext, NavigationWindowContext, type WindowPane, type WindowOptions } from '../hooks/useWindow'
+import { ActiveWindowContext, RoomLeaveContext, CurrentWindowContext, type WindowPane, type WindowOptions } from '../hooks/useWindow'
 import { WindowHeader, type Desk } from './WindowHeader'
 import '../styles/components/window-host.css'
 
 const Register = createContext<((view: WindowPane) => () => void) | null>(null)
 
-function inlineBack(view?:WindowPane) {
-  return view && Array.from(view.backSteps).at(-1)
+function inlineBack(view?:WindowPane, button=false) {
+  return view && Array.from(view.backSteps).reverse().find(step=>!button||step.showButton)?.run
 }
 
 function describe(dialog: HTMLDialogElement, options: WindowOptions) {
@@ -44,7 +44,7 @@ export function WindowView({ children, ...options }: WindowOptions & { children:
   return createPortal(<CurrentWindowContext.Provider value={view}>{children}</CurrentWindowContext.Provider>, view.pane)
 }
 
-export function WindowHost({ children, onHome, desk }: { children: ReactNode; onHome: () => void; desk?:Desk }) {
+export function WindowHost({ children, onHome, desk }: { children: ReactNode; onHome?: () => void; desk?:Desk }) {
   const [leaving] = useState(()=>new Set<() => void>())
   const [,refresh] = useReducer((n:number)=>n+1,0)
   const panel = useRef<HTMLDialogElement>(null)
@@ -58,14 +58,16 @@ export function WindowHost({ children, onHome, desk }: { children: ReactNode; on
       setHistory(entries => entries.filter(entry => entry !== view))
     }
   }, [])
-  const navigation = useMemo(() => ({
-    canBack: history.length > 1,
-    closeAll: () => {
-      // Unwind child-owned state before returning to the scene.
-      for (const view of [...history].reverse()) view.options.onBack?.()
-      onHome()
-    },
-  }), [history, onHome])
+  const canBack = history.length > 1
+  const close = () => {
+    // An activity owns its own exit. Dismissing its inspector cannot end the night.
+    if (!onHome || (!canBack && !active?.options.hasSubpage)) {
+      (active?.options.onBack ?? onHome)?.()
+      return
+    }
+    for (const view of [...history].reverse()) view.options.onBack?.()
+    onHome()
+  }
 
   useLayoutEffect(() => {
     const dialog = panel.current!
@@ -137,8 +139,8 @@ export function WindowHost({ children, onHome, desk }: { children: ReactNode; on
   }, [active])
 
   const header = active?.options
-  const back = active && (inlineBack(active) || navigation.canBack || header?.hasSubpage)
-    ? () => (inlineBack(active) ?? active.options.onBack)?.() : undefined
+  const back = active && (inlineBack(active,true) || canBack || header?.hasSubpage)
+    ? () => (inlineBack(active,true) ?? active.options.onBack)?.() : undefined
   const select: Desk['select'] = next => {
     if (!desk || desk.locked) return
     for (const listener of leaving) listener()
@@ -148,9 +150,7 @@ export function WindowHost({ children, onHome, desk }: { children: ReactNode; on
   }
   return <Register.Provider value={register}>
     <RoomLeaveContext.Provider value={leaving}>
-    <NavigationWindowContext.Provider value={navigation}>
       <ActiveWindowContext.Provider value={active ?? null}>{children}</ActiveWindowContext.Provider>
-    </NavigationWindowContext.Provider>
     </RoomLeaveContext.Provider>
     <dialog ref={panel} onCancel={event => {
       event.preventDefault()
@@ -166,7 +166,7 @@ export function WindowHost({ children, onHome, desk }: { children: ReactNode; on
     }}>
       {header?.title && <WindowHeader title={header.title} titleId={header.labelledBy}
         desk={desk && {...desk,select}} back={back} closeLabel={header.closeLabel}
-        close={navigation.canBack||header.hasSubpage ? navigation.closeAll : () => (active?.options.onBack??onHome)()}/>}
+        close={close}/>}
     </dialog>
   </Register.Provider>
 }

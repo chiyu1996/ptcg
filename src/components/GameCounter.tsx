@@ -13,7 +13,8 @@ import { displayName } from '../lib/locale'
 import { newId } from '../lib/crypto-random'
 import type { GameAction, GameState, OwnedCard } from '../game/types'
 
-import { recommendedCardQuote, recommendedSaleQuote } from '../game/counter-pricing'
+import { cardQuoteDetails, hasCardEstimate, recommendedSaleQuote } from '../game/counter-pricing'
+import { MarketPrice } from './MarketPrice'
 import { CounterQuoteTools } from './CounterQuoteTools'
 import { commissionPercent, consignmentBasePrice } from '../game/consignment'
 import { ConsignmentTerms } from './ConsignmentTerms'
@@ -40,14 +41,17 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const chatFirst=needsConsignmentChat(state,guest)
   const bargaining = ready && !guest.finalOffer&&!chatFirst&&!(consign&&card&&knownFraud(card))
   const asked = guest.offer
-  const quote = listing ? recommendedSaleQuote(listing,state).price : card ? recommendedCardQuote(card,state) : undefined
+  const unchecked = card && !hasCardEstimate(card)
+  const quote = card && !unchecked ? cardQuoteDetails(card,state) : undefined
+  const recommendation = listing && !unchecked ? recommendedSaleQuote(listing,state) : undefined
+  const floorApplies = quote && recommendation && recommendation.price > quote.price
   const opening=listing&&openingCardValue(state,guest,listing)
   const contractFloor=Math.max(buying?asked:1,listing?.consignment?consignmentBasePrice(listing):1)
   const canBid = Number.isSafeInteger(bid) && bid >= contractFloor && bid <= 1_000_000 && (buying || consign || bid <= state.cash && bid <= (offer?.asking ?? 0))
   const full = consign && !canPlaceInCabinet(state,!!card&&!!displayGrade(card))
   const acceptProblem = counterAcceptanceProblem(state,guest)
   const exposedOffer=exposedSellerOffer(state,guest),admitted=exposedOffer?.counterfeitPrice!==undefined
-  const reportGain=Math.min(REPORT_REPUTATION_GAIN,100-owner.reputation)
+  const reportGain=REPORT_REPUTATION_GAIN
   const outcome = guest.result === 'reported' ? '警方已带走卖家' : guest.result === 'bought' ? '收卡成功' : guest.result === 'sold' ? '交易完成' : guest.result === 'consigned' ? '寄售已上架' : guest.result === 'exposed' ? '假卡被识破' : '本次交易结束'
   const noPurchase = buying && guest.items?.length === 0
   const cost = buying && listing ? listingCost(listing) : undefined
@@ -55,7 +59,11 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
     <div className="clipboard-content">
     <div className="trade-summary">
     <div className="trade-item-name"><small>{opening?'首位收藏家 · 预算 '+money(guest.wallet??0):guest.wish&&!resolved ? guest.wish.label+' · 预算 '+money(guest.wallet??0) : buying ? '顾客想买' : consign ? '顾客想寄售' : '顾客想出售'}</small><h2>{card ? displayName(card.name, card.language) : listing ? displayName(listing.name) : '随便逛逛'}</h2></div>
-    {!noPurchase?<section className="trade-inspection-note" aria-label="估价与验卡结论"><div className="trade-inspection-content"><dl className="trade-facts"><div><dt>推荐价</dt><dd>{quote===undefined?'—':money(quote)}</dd></div><div><dt>{card ? '稀有度' : '商品类型'}</dt><dd>{card ? cardRarityLabel(card) : '扩充卡包'}</dd></div></dl>
+    {!noPurchase?<section className="trade-inspection-note" aria-label="估价与验卡结论"><div className="trade-inspection-content"><dl className="trade-facts">
+      <div><dt>推荐价</dt><dd>{unchecked?<strong title="放大检查卡牌正反面后可估价">？ 未验品</strong>:quote&&!floorApplies?<MarketPrice quote={quote}/>:recommendation?money(recommendation.price):'—'}</dd></div>
+      {floorApplies && quote.multiplier!==1 && <div><dt>行情</dt><dd><MarketPrice quote={quote}/></dd></div>}
+      <div><dt>{card ? '稀有度' : '商品类型'}</dt><dd>{card ? cardRarityLabel(card) : '扩充卡包'}</dd></div>
+    </dl>
     {card && (buying || knownFraud(card)) ? <p className={`paper-authenticity ${knownFraud(card) ? 'is-fake' : ''}`}>{card.slabExposed?'已识破虚假评级':authenticityLabel(card)}</p> : null}
     {!listing?.consignment&&!resolved?<dl className="desk-cost"><dt>{buying?'单件成本':consign?'寄售垫款':'按要价收购'}</dt><dd>{buying?cost===undefined?'未记录':`¥${cost.toLocaleString('zh-CN',{maximumFractionDigits:2})}`:money(consign?0:asked)}</dd></dl>:null}
     {card&&displayGrade(card)?<CertificateLookup key={card.uid} card={card} state={state}/>:null}
@@ -69,7 +77,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
     {resolved ? <div className="paper-outcome"><strong className={guest.result === 'exposed' ? 'outcome-warning' : ''}>{outcome}</strong>{guest.amount ? <span>{guest.amount > 0 ? '+' : '−'}{money(Math.abs(guest.amount))}</span> : null}</div> : <>
       {admitted ? <p className="counterfeit-admission"><ShieldAlert size={15}/>卖家已承认是假卡。</p> : <form className="paper-offer" onSubmit={e => { e.preventDefault(); if (bargaining && canBid && owner.stamina >= 6 && !full) act({ type:'COUNTER_OFFER',expectedTrade, price: bid, id: newId() }, '报价已递给顾客。') }}>
         <label htmlFor="counter-bid">{consign?'我的寄售基准报价':`我的${buying ? '售价' : '收购报价'}`}</label><div className="handwritten-input"><span>¥</span><input id="counter-bid" aria-label="柜台报价" type="number" min={contractFloor} max={1_000_000} value={bid} onChange={e => setBid(Number(e.target.value))} disabled={!ready} readOnly={!!guest.finalOffer}/><button aria-label="提出报价 · −6 体力" type="submit" disabled={!bargaining || !canBid || owner.stamina < 6 || full}><Handshake size={20}/><span>{guest.finalOffer?'已定价':'还价'}</span></button></div>
-        {buying && listing && !guest.finalOffer ? <CounterQuoteTools value={bid} change={setBid} recommendation={recommendedSaleQuote(listing, state)} disabled={!bargaining}/> : null}
+        {buying && listing && !guest.finalOffer ? <CounterQuoteTools value={bid} change={setBid} recommendation={recommendation} disabled={!bargaining}/> : null}
         {bargaining&&buying&&bid<asked?<p className="paper-contract" role="status">售价不能低于顾客出价 {money(asked)}</p>
           :bargaining&&opening&&bid===asked&&asked<(guest.wallet??0)?<p className="paper-contract">试试 +10% 再还价，争取收藏溢价。</p>:null}
         {owner.stamina<6?<p className="paper-contract">议价体力不足</p>:null}

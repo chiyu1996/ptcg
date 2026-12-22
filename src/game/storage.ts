@@ -1,4 +1,5 @@
-import {validBank} from './banking'
+import {retireBank, validLegacyBank} from './legacy-bank'
+import {validEmergencyLoans} from './emergency-loan'
 import { registerPrints } from './collectors'
 import { validSupply } from './supply'
 import { restoreAchievements, validAchievements } from './achievements'
@@ -59,7 +60,7 @@ export function validateSave(value: unknown): value is GameState {
     !s.discoveries.every(k=>typeof k==='string'&&k.startsWith('ja:')&&k.length<=300)))return false
   if(s.certificateArchive!==undefined&&!validCertificates(s.certificateArchive,s.day))return false
   if(s.dailyBulkSales!==undefined&&(!s.dailyBulkSales||Array.isArray(s.dailyBulkSales)||!Number.isSafeInteger(s.dailyBulkSales.units)||s.dailyBulkSales.units<0||!Number.isSafeInteger(s.dailyBulkSales.revenue)||s.dailyBulkSales.revenue<s.dailyBulkSales.units||s.dailyBulkSales.revenue>s.dailyBulkSales.units*999999||s.dailyBulkSales.revenue>s.revenue))return false
-  if(!validBank(s))return false
+  if(!validLegacyBank(s)||!validEmergencyLoans(s))return false
   if(s.gradingInstrument!==undefined&&typeof s.gradingInstrument!=='boolean')return false
   if(s.randomSeed!==undefined&&(typeof s.randomSeed!=='string'||!s.randomSeed||s.randomSeed.length>100))return false
   if(s.appraisalLessonDay!==undefined&&(!Number.isSafeInteger(s.appraisalLessonDay)||s.appraisalLessonDay<1||s.appraisalLessonDay>s.day))return false
@@ -169,7 +170,8 @@ function retireEmployees(state:GameState):GameState {
 }
 
 function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
-      parsed = retireEmployees(migrateWeeklyAuction(parsed))
+      const legacy = retireBank(parsed)
+      parsed = retireEmployees(migrateWeeklyAuction(legacy.shop))
       let migrated = false
       const restore = (card: OwnedCard): OwnedCard => {
         card=confirmOwnedCard(card)
@@ -195,7 +197,7 @@ function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
       const packs=repricePackStock(retired)
       const repriced=repriceSave(packs.state)
       if(repriced.state.blindPool)repriced.state={...repriced.state,blindPool:repairBlindTier(repriced.state.blindPool)}
-      const warning=[...(migrated?['已为旧收藏建立固定品相；已完成的历史评级保持原结果。']:[]),...(repriced.changed?['已更新单卡稀有度与人气定价、卡面倍率、系列加成和评级溢价。现金、成交记录与已约定售价保留。']:[]),...(packs.changed?['卡包进货价已更新，原有库存和历史收支保留。']:[]),...(state.listings.some(l=>l.kind==='product'&&state.stock[l.productId!]?.kind==='pack')?['在售卡包已退回开包库存。']:[]),...(Object.values(state.stock).some(p=>p.kind!=='pack')?['周边售卖已取消，库存与在架周边已按进货价退回资金，不计营业额或经验。']:[])].join(' ')
+      const warning=[...(legacy.retired?['旧投资本金已退回，旧贷款余额已免除。']:[]),...(migrated?['已为旧收藏建立固定品相；已完成的历史评级保持原结果。']:[]),...(repriced.changed?['已更新单卡稀有度与人气定价、卡面倍率、系列加成和评级溢价。现金、成交记录与已约定售价保留。']:[]),...(packs.changed?['卡包进货价已更新，原有库存和历史收支保留。']:[]),...(state.listings.some(l=>l.kind==='product'&&state.stock[l.productId!]?.kind==='pack')?['在售卡包已退回开包库存。']:[]),...(Object.values(state.stock).some(p=>p.kind!=='pack')?['周边售卖已取消，库存与在架周边已按进货价退回资金，不计营业额或经验。']:[])].join(' ')
       const shop=syncFinance(syncResidentVisits(repriced.state,repriced.state))
       return { state:restoreAchievements(assignTrainerRoster(refreshShoppingReception(migrateCustomerPsychology(shop)))), ...(warning?{warning}:{}) }
 }

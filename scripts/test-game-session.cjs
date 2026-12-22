@@ -224,11 +224,13 @@ async function advanced(s){
       await click('出售柜')
       await expect(button('出售柜')).toHaveAttribute('aria-pressed','true')
       await shot('cabinet')
-      await click('理货与预约')
+      await expect(button('理货与预约')).toHaveCount(0)
+      await click('自动理货')
       await expect(page.getByLabel('高价保护上限（含）')).toHaveValue('450')
       await page.getByLabel('高价保护上限（含）').fill('350')
       await click('保存理货指令')
       await expect(button('保存理货指令')).toBeDisabled()
+      await esc()
     }
     if(name==='后台工作室'){
       await expect(panel.locator('.workshop-makers button')).toHaveCount(3)
@@ -245,13 +247,7 @@ async function advanced(s){
     }
     if(name!=='经营账本')await esc()
   }
-  await click('投资和贷款')
-  await click(/借入/)
-  await click(/投资 ¥/)
-  await expect(page.locator('.bank-book')).toContainText('第 5 天结算')
-  await expect(page.locator('.bank-book')).toContainText('第 9 天到期')
-  await shot('bank')
-  await esc()
+  await expect(page.getByRole('button',{name:'投资和贷款'})).toHaveCount(0)
   await esc()
   await click('查看收藏册')
   await page.locator('[data-card-uid=scan] .collection-image').click()
@@ -293,9 +289,9 @@ async function advanced(s){
   await expect(page.locator('.closing-statistics')).toBeVisible()
   const stored=await save()
   expect(stored.gradingJobs[0]).toMatchObject({dueDay:5,fee:60})
-  expect(stored.bank.loan.remaining).toBe(1050)
+  expect(stored.bank).toBeUndefined()
   expect(stored.shelfThreshold).toBe(350)
-  console.log('Bank and grading verified')
+  console.log('Ledger and grading verified')
 }
 
 async function main(){

@@ -133,9 +133,6 @@ body:has(.game-shell) { overflow:hidden; }
 .opening-bench .pack-desk-tools > button:last-child:nth-child(odd) { grid-column:1/-1; }
 .grading-window + .grading-selection { margin-top:12px; }
 .grading-window .agency-stamps button { align-items:center; justify-content:center; min-height:36px; }
-.grading-window .commission-ticket > .mail-options { display:grid; gap:10px; }
-.grading-window .mail-options label { padding:8px 10px; line-height:1.45; }
-.grading-window .mail-options input { margin:0; flex:none; }
 
 /* Keep the fee and the action together, even on small desktop windows. */
 .pixel-world.cartoon-ui dialog[data-room-art=workshop] { width:min(1230px,90vw); height:min(730px,86dvh); }

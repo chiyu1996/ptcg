@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { BadgeCheck, Gavel, MessageCircle, ScanSearch } from './PixelIcons'
-import { AuctionHall, AuctionChat, Portrait } from './AuctionHall'
+import { AuctionBackdrop, AuctionHall, AuctionChat, Portrait } from './AuctionHall'
 import { MarketPrize } from './MarketPrize'
 import { ConditionCard } from './ConditionCard'
 import { Modal } from './Modal'
@@ -9,6 +9,7 @@ import { money } from '../game/catalog'
 import { auctioneer, warehouseChat, warehouseSpeech, warehouseWin } from '../game/story/auctions'
 import { warehouseEvents } from '../game/story/auction-events'
 import { marketValue } from '../game/business'
+import { auctionStarted } from '../game/auction-session'
 import { useAuctionClock } from '../hooks/useAuctionClock'
 import { displayName } from '../lib/locale'
 import { newId } from '../lib/crypto-random'
@@ -36,6 +37,16 @@ function BidChat({ board, day }: { board: BlindAuction; day: number }) {
 }
 
 type HallProps = AfterHoursMarketProps & {blocked:boolean}
+
+function StartPaddle({board,act,blocked}:Pick<HallProps,'act'|'blocked'>&{board:BlindAuction}) {
+  return <div className="bid-compose auction-preview">
+    <div><span>共 <b>{board.cards.length}</b> 张真卡</span><span>每口加价 <b>{money(board.increment)}</b></span></div>
+    <button type="button" className="auction-start" disabled={blocked}
+      onClick={()=>act({type:'AUCTION_START',auctionId:board.id,id:newId()},'')}>
+      <Gavel size={18}/>开始拍卖
+    </button>
+  </div>
+}
 
 export function WarehouseAuction(props: HallProps) {
   const {state} = props
@@ -65,6 +76,7 @@ function LegacyAuction({state,act,detail,blocked}: HallProps) {
   const board = pending ?? auction
   const { currentBid, cards, status, leader, round, increment } = board
   const active = status === 'active'
+  const preview = !auctionStarted(board)
   const nextBid = currentBid + increment
   const estimate = cards.reduce((sum, card) => sum + marketValue(card, state), 0)
   const bid = () => {
@@ -82,9 +94,10 @@ function LegacyAuction({state,act,detail,blocked}: HallProps) {
     : !round ? '起拍价' : leader === 'player' ? '你暂时领先' : `${leader} 领先`
 
   return <>
-    <section className="warehouse-stage auction-hall" data-auction-phase="bidding" data-bid-motion={pending ? 'player' : 'idle'} aria-label="星光拍卖会">
+    <section className="warehouse-stage auction-hall" data-auction-phase={preview?'preview':active?'bidding':'settled'} data-bid-motion={pending ? 'player' : 'idle'} aria-label="星光拍卖会">
       <div className="lot-screen">
         <div className="lot-theatre">
+          <AuctionBackdrop/>
           <div className="lot-price" aria-live="polite">
             <span>{priceLabel}</span>
             <strong key={currentBid}>{money(currentBid)}</strong>
@@ -110,7 +123,7 @@ function LegacyAuction({state,act,detail,blocked}: HallProps) {
           </span>)}
         </div>
         <BidChat board={board} day={state.day}/>
-        {active ? <div className="bid-compose">
+        {preview ? <StartPaddle board={board} act={act} blocked={blocked}/> : active ? <div className="bid-compose">
           <div><span>我的号牌 <b>08</b></span><span>每口加价 <b>{money(increment)}</b></span></div>
           <button className="bid-leave" disabled={blocked || !!pending} aria-label="放下号牌 · 退拍"
             onClick={() => act({type:'AUCTION_FOLD', auctionId:auction.id, round, id:newId()}, warehouseSpeech.folded)}>退拍</button>
@@ -139,6 +152,11 @@ const buyer = (name:string) => name === 'player' ? '你' : name
 
 function LiveMessages({board,session}: LiveProps) {
   const {index, lots, history} = session
+  if(!auctionStarted(board))return <div className="bid-line"><Portrait name={auctioneer}/>
+    <div><small>{auctioneer}</small><div className="bid-bubble">
+      可以先查看公开拍品。点击「开始拍卖」后才会倒计时，压轴拍品最后揭晓。
+    </div></div>
+  </div>
   return <>
     <div className="bid-line"><Portrait name={auctioneer}/>
       <div><small>{auctioneer}</small><div className="bid-bubble">
@@ -170,15 +188,16 @@ function LiveAuction(props: LiveProps & HallProps) {
   const active = lot.status === 'active', leading = leader === 'player'
   const next = currentBid + increment, finished = board.status !== 'active'
   const seconds = useAuctionClock(props)
+  const preview = !auctionStarted(board)
   const priceLabel = !active ? lot.winner ? `${buyer(lot.winner)} 拍得` : '本件流拍'
     : !round ? '起拍价' : `${buyer(leader)} 领先`
   const won = lots.filter(l=>l.winner==='player')
   const paddle = (type:'AUCTION_BID'|'AUCTION_FOLD') =>
     act({type,auctionId:id,round,step,id:newId()},'')
   return <AuctionHall title="星光拍卖会" index={index} label={priceLabel}
-    value={lot.status === 'unsold' ? '—' : money(currentBid)} phase={active ? 'bidding' : 'settled'}
+    value={lot.status === 'unsold' ? '—' : money(currentBid)} phase={preview?'preview':active?'bidding':'settled'}
     stamp={active ? undefined : lot.winner ? '落槌成交' : '流拍'}
-    status={active ? folded ? '本件快进中' : `${calls ? ['','第一次','第二次'][calls] : '落槌倒计时'} · ${seconds} 秒` : finished ? '本场结束' : '下一件即将登场'}
+    status={preview ? '拍品预览' : active ? folded ? '本件快进中' : `${calls ? ['','第一次','第二次'][calls] : '落槌倒计时'} · ${seconds} 秒` : finished ? '本场结束' : '下一件即将登场'}
     caption={<>
         <div><span><BadgeCheck size={16}/>{index+1} / {cards.length} · {displayName(card.name)}</span>
           <span>估值 <b>{money(lot.estimate)}</b></span></div>
@@ -188,7 +207,7 @@ function LiveAuction(props: LiveProps & HallProps) {
           <Portrait name={b.name}/><span>{b.name}<small>余 {money(remaining[i])}</small></span>
         </span>)}
     chat={<BidChat board={board} day={state.day}/>}
-    controls={active ? <div className="bid-compose">
+    controls={preview ? <StartPaddle board={board} act={act} blocked={blocked}/> : active ? <div className="bid-compose">
         <div><span>我的号牌 <b>08</b></span><span>每口加价 <b>{money(increment)}</b></span></div>
         <button className="bid-leave" disabled={blocked || leading || folded} title="放弃本件并快进到下一件"
           onClick={()=>paddle('AUCTION_FOLD')}>放弃本件</button>
@@ -206,12 +225,12 @@ function LiveAuction(props: LiveProps & HallProps) {
           {cards.map((item,i) => {
             const entry = lots[i]
             if (i === cards.length-1 && i > index) return <div key={item.uid} className="lot-mystery">
-              <div><b>?</b><span>神秘拍品</span></div><small>压轴</small>
+              <img src="/images/shop-rooms/cartoon/auction-mystery.webp" width="100%" draggable={false} alt="神秘拍品"/><small>压轴</small>
             </div>
             return <button key={item.uid} onClick={()=>detail(item)} aria-current={i===index}
               className={`lot-${entry.status}`} aria-label={`查看第 ${i+1} 件拍品 · ${displayName(item.name)}`}>
               <ConditionCard card={item} eager />
-              <span>{entry.status === 'sold' ? `已成交` : entry.status === 'unsold' ? '流拍' : i === index ? '竞拍中' : `第 ${i+1} 件`}</span>
+              <span>{entry.status === 'sold' ? '已成交' : entry.status === 'unsold' ? '流拍' : i === index&&!preview ? '竞拍中' : `第 ${i+1} 件`}</span>
             </button>
           })}
   </AuctionHall>

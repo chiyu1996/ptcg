@@ -2,7 +2,6 @@ import { useCounterBid } from '../hooks/useCounterBid'
 import { ArrowRight, MessageCircle, ScanSearch, ShieldAlert, X } from './PixelIcons'
 import { counterCard, customerName } from '../game/reception'
 import { authenticityLabel, ownerOf, skillLevel } from '../game/owner'
-import { marketValue } from '../game/business'
 import { money } from '../game/catalog'
 import { displayName } from '../lib/locale'
 import { newId } from '../lib/crypto-random'
@@ -11,7 +10,7 @@ import { CollectionTalk } from './CollectionTalk'
 import { ConditionCard } from './ConditionCard'
 import { ProductArt } from './ProductArt'
 
-import { recommendedSaleQuote } from '../game/counter-pricing'
+import { hasCardEstimate, recommendedCardQuote, recommendedSaleQuote } from '../game/counter-pricing'
 import { CounterQuoteTools } from './CounterQuoteTools'
 import { commissionPercent, consignmentBasePrice } from '../game/consignment'
 import { ConsignmentTerms } from './ConsignmentTerms'
@@ -23,7 +22,7 @@ export function OwnerStatus({state}:{state:GameState;act:CounterAct}){
   return <section className="owner-status" aria-label="店主能力与体力">
     <div className="owner-intro"><small>店主手册</small><strong>眼力与口才，都是本钱。</strong></div>
     <div className="owner-skill"><span>谈话 <b>Lv.{skillLevel(owner.conversationXp)}</b></span><small>{owner.conversationXp} 经验 · 交谈议价成长</small></div>
-    <div className="owner-stamina"><span>体力 <b data-owner-stamina>{owner.stamina} / 100</b></span><progress max={100} value={owner.stamina} aria-label="店主体力"/><small>信誉 <b data-owner-reputation>{owner.reputation} / 100</b> · 影响客流与出价</small></div>
+    <div className="owner-stamina"><span>体力 <b data-owner-stamina>{owner.stamina} / 100</b></span><progress max={100} value={owner.stamina} aria-label="店主体力"/><small>信誉 <b data-owner-reputation>{owner.reputation}</b> · 影响客流与出价</small></div>
   </section>
 }
 
@@ -35,7 +34,8 @@ export function CounterDesk({state,act,detail,blocked}:{state:GameState;act:Coun
   const offer=state.business?.offers.find(o=>o.id===guest.offerId),buying=guest.kind==='buy',consign=guest.kind==='consign'
   const ready=guest.stage==='negotiating'&&!blocked,resolved=guest.stage==='resolved'
   const name=card?displayName(card.name,card.language):listing?displayName(listing.name):'本次接待'
-  const range=card?money(marketValue(card,state)):listing?money(listing.basePrice):'—'
+  const unchecked=card && !hasCardEstimate(card)
+  const range=unchecked?'？ 未验品':card?money(recommendedCardQuote(card,state)):listing?money(listing.basePrice):'—'
   const asked=guest.offer
   const contractFloor=listing?.consignment?consignmentBasePrice(listing):1
   const canBid=Number.isSafeInteger(bid)&&bid>=contractFloor&&bid<=1_000_000&&(buying?(guest.wallet===undefined||bid<=guest.wallet):consign||bid<=state.cash&&bid<=(offer?.asking??0))
@@ -51,7 +51,7 @@ export function CounterDesk({state,act,detail,blocked}:{state:GameState;act:Coun
         <div className="counter-tools"><button className="button secondary" disabled={!ready||!card} onClick={()=>card&&detail(card)}><ScanSearch size={14}/>查看 3D 与放大镜</button>{card&&<CollectionTalk key={card.uid} className="button secondary" state={state} card={card} ready={ready&&offer?.counterfeitPrice===undefined} act={act}/>}</div>
         {consign?<p className="counter-explanation">寄售 3 天，不垫款。可谈寄售基准价，赚取基准价 {commissionPercent}% 佣金与转售差价。请先观察卡面和卡背。售假被识破同样影响店铺信誉。</p>:null}
         <div className="counter-price-row"><div><small>{buying?'顾客当前出价':consign?'客户寄售基准':'卖家当前要价'}</small><strong>{money(asked)}</strong></div><label>{consign?'我的寄售基准报价':`我的${buying?'售价':'收购报价'}`}<div><span>¥</span><input aria-label="柜台报价" type="number" min={contractFloor} max={1_000_000} value={bid} onChange={e=>setBid(Number(e.target.value))} disabled={!ready} readOnly={!!guest.finalOffer}/></div></label><button className="button secondary" disabled={!ready||guest.finalOffer||!canBid||owner.stamina<6} onClick={()=>act({type:'COUNTER_OFFER',price:bid,id:newId()},'已递交报价，请查看顾客回应。')}>提出报价 · −6 体力</button></div>
-        {buying&&listing?<CounterQuoteTools value={bid} change={setBid} recommendation={recommendedSaleQuote(listing,state)} disabled={!ready||!!guest.finalOffer}/>:null}
+        {buying&&listing?<CounterQuoteTools value={bid} change={setBid} recommendation={unchecked?undefined:recommendedSaleQuote(listing,state)} disabled={!ready||!!guest.finalOffer}/>:null}
         {buying&&listing?.consignment?<ConsignmentTerms listing={listing} price={bid}/>:null}
         {buying&&card?<p className="counter-risk"><ShieldAlert size={13}/>真伪未经证实也可能被识破；冒充真卡被识破时不成交，信誉 −18。</p>:null}
         <div className="counter-bottom-actions"><button className="button primary" disabled={!ready||(buying&&(asked<contractFloor||guest.wallet!==undefined&&asked>guest.wallet))||(!buying&&!consign&&state.cash<asked)} onClick={()=>act({type:'COUNTER_ACCEPT',id:newId()},'请查看本次交易结果。')}>{consign?'接受寄售':`接受${buying?'出价':'要价'} ${money(asked)}`}</button><button className="text-button" disabled={!ready} onClick={()=>act({type:'DISMISS_CUSTOMER',id:newId()},'本次交易结束。')}><X size={14}/>婉拒并送客</button>{owner.stamina<8?<span className="counter-exhausted">体力不足仍可直接成交。</span>:null}</div>

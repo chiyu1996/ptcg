@@ -19,11 +19,13 @@
     "returnRate": 0.7,
     "priceStep": 10,
     "rankMinimums": [10000, 3000, 1200, 625, 350, 200],
+    "firstMinimumByAgency": { "BGS": 12600 },
     "minimumRawPrice": 80,
     "rankGapPercent": 35,
     "previousPrices": [
       { "returnRate": 0.7, "priceStep": 10, "rankMinimums": [5000, 2500, 1000, 500, 350, 100] },
-      { "returnRate": 0.7, "priceStep": 10, "rankMinimums": [10000, 3000, 1200, 600, 350, 200], "minimumRawPrice": 50, "rankGapPercent": 30 }
+      { "returnRate": 0.7, "priceStep": 10, "rankMinimums": [10000, 3000, 1200, 600, 350, 200], "minimumRawPrice": 50, "rankGapPercent": 30 },
+      { "returnRate": 0.7, "priceStep": 10, "rankMinimums": [10000, 3000, 1200, 625, 350, 200], "minimumRawPrice": 80, "rankGapPercent": 35 }
     ]
   }
 }

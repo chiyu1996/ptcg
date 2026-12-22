@@ -20,7 +20,7 @@ export function visitPresentation(visit: ResidentVisit | ClosingVisit) {
     title: resident.title,
     greeting: visit.kind === 'upgrade'
       ? formatStory(upgrade.greeting, { level: visit.level })
-      : visits[visit.kind].greeting,
+      : visit.kind === 'finance' ? resident.title : visits[visit.kind].greeting,
   }
 }
 

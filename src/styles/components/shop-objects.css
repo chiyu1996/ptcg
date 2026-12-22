@@ -11,6 +11,13 @@
   bottom:calc(var(--settlement-bottom) + 4px); border:3px solid var(--shop-frame);
   clip-path:var(--cut-corners);
 }
+@media (max-width:760px) {
+  /* Anchor the tray to the full desk, not just the first mobile grid column. */
+  .pixel-world.cartoon-ui .counter-scene .settlement-tray {
+    position:absolute; grid-area:auto; margin:0;
+    left:50%; width:max(46%,144px); transform:translateX(-50%); padding-inline:6px;
+  }
+}
 .pixel-world.cartoon-ui .counter-scene .counter-stock-actions {
   left:49%; max-width:44%; gap:10px; bottom:calc(var(--settlement-bottom) + var(--settlement-height)/2);
   transform:translate(-50%,50%);

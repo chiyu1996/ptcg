@@ -5,7 +5,8 @@ import { ConsignmentTerms } from './ConsignmentTerms'
 import { useOnRoomLeave, useWindowBack } from '../hooks/useWindow'
 import { newId } from '../lib/crypto-random'
 import { displayGrade, displayAgency } from '../game/authenticity'
-import { recommendedCardQuote } from '../game/counter-pricing'
+import { cardQuoteDetails, hasCardEstimate } from '../game/counter-pricing'
+import { MarketPrice } from './MarketPrice'
 import { money } from '../game/catalog'
 import { shelfCapacity } from '../game/progression'
 import { reservedShoppingUnits } from '../game/shopping'
@@ -25,6 +26,8 @@ function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editin
   const grade=l.card&&displayGrade(l.card)
   const reserved=reservedShoppingUnits(p.state,l.id)
   const paused=isSalePaused(l),name=displayName(l.name,l.card?.language)
+  const quote=l.card&&!paused?cardQuoteDetails(l.card,p.state):undefined
+  const unchecked=l.card && !hasCardEstimate(l.card)
   const terms=l.consignment&&!paused?consignmentSettlement(l):undefined
   const removeLabel=l.consignment?'退还':paused?'收回卡册':'下架'
   const close=()=>{
@@ -41,7 +44,8 @@ function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editin
     <div className="cabinet-caption">
       <h3 title={name}>{name}</h3>
       <small>{grade&&l.card?`${displayAgency(l.card)??'CCIC'} ${grade} 分 · `:''}{l.consignment?`${l.consignment.owner} 寄售`:'单卡'} · 在架 {l.quantity}{reserved?` · 待结账 ${reserved}`:''}</small>
-      <strong>{paused?'假卡已停售':money(l.price)}</strong>
+      <strong>{paused?'假卡已停售':'标价 '+money(l.price)}</strong>
+      {quote && quote.multiplier!==1 && <small className="cabinet-market">行情 <MarketPrice quote={quote} unchecked={unchecked}/></small>}
       {terms?<small>基准 {money(terms.basePrice)} · 按标价卖出可赚 {money(terms.shopIncome)}</small>:null}
     </div>
     <div className="cabinet-actions">
@@ -61,7 +65,7 @@ function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editin
           onFocus={e=>e.target.select()} value={draft??l.price} onChange={e=>setDraft(e.target.value)}/>
       </label>
       {l.consignment?<ConsignmentTerms listing={l} price={price}/>:<small>
-        {grade&&l.card?'推荐价 '+money(recommendedCardQuote(l.card,p.state)):'参考价 '+money(l.basePrice)}
+        推荐价 {unchecked?'？ 未验品':money(quote?.price??l.basePrice)}
       </small>}
       {!valid&&<small role="alert">请输入 {money(minimum)} 至 ¥1,000,000 的整数。</small>}
       <div>

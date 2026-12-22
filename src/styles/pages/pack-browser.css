@@ -5,7 +5,11 @@
 .scene-packs .opening-bench {
   --bench-ink:var(--shop-ink);
   --bench-paper:var(--shop-paper);
+  /* Keep the rail, artwork and controls anchored as stock and unlock actions change. */
+  grid-template-rows:minmax(0,1fr);
+  height:clamp(456px,57dvh,540px);
 }
+.opening-bench .pack-series-rail { align-self:center; }
 .pixel-world.cartoon-ui .game-panel .opening-bench .pack-series-rail .pack-route {
   background:var(--shop-paper); border:0; border-radius:14px; box-shadow:none; padding:7px;
 }
@@ -46,6 +50,7 @@
 .pixel-world.cartoon-ui .game-panel .opening-bench .opening-stage { min-height:240px; background:transparent; }
 .pixel-world .opening-bench .opening-studio .mat-catalog {
   display:flex; justify-content:center; align-items:center; gap:10px; align-self:center;
+  width:min(100%,345px); min-height:40px;
   padding:10px 14px; color:var(--shop-accent-dark); background:var(--shop-paper);
   border:0; border-radius:10px; font-size:13px;
 }
@@ -55,6 +60,7 @@
 .opening-bench .mat-catalog span { font-variant-numeric:tabular-nums; }
 .pixel-world.cartoon-ui .game-panel .opening-bench .studio-grid .pack-controls {
   background:var(--shop-paper); color:var(--shop-ink);
+  min-height:0; overflow:auto; justify-content:flex-start;
   border:0; box-shadow:none;
   gap:clamp(7px,1.2dvh,13px); padding:clamp(14px,1.55vw,24px);
 }
@@ -62,7 +68,7 @@
 .opening-bench .studio-grid .pack-controls :is(h2,.pack-stock strong,.pack-order h3) { color:var(--shop-ink); }
 .opening-bench .pack-controls .box-configuration { background:var(--shop-blush); color:var(--shop-accent-dark); border-radius:9px; }
 .opening-bench .pack-controls .pack-shortage .text-button { color:var(--shop-accent-dark); }
-.opening-bench .pack-controls .pack-desk-tools { border:0; padding-top:2px; }
+.opening-bench .pack-controls .pack-desk-tools { border:0; padding-top:2px; margin-top:auto; }
 .opening-bench .pack-controls .pack-desk-tools button {
   justify-content:center; color:var(--shop-accent-dark); background:var(--shop-blush); border-radius:9px;
 }
@@ -104,12 +110,6 @@
 .pixel-world.cartoon-ui .game-panel .opening-bench :is(.pack-controls button,.mat-catalog):disabled {
   color:var(--shop-inactive-ink); background:var(--shop-inactive-paper); opacity:1; box-shadow:none;
 }
-@media(prefers-reduced-motion:no-preference) {
-  .opening-bench .opening-stage>.pack-product-image { animation:select-pack .2s ease-out; }
-  .opening-bench .pack-route-stop .pack-route-icon { transition:translate .13s ease-out; }
-  .opening-bench .pack-route-stop:is(:focus-visible,:hover) .pack-route-icon { translate:0 -3px; }
-}
-@keyframes select-pack { from { translate:0 -9px; rotate:-5deg; } }
 
 .pack-browser {
   display: grid;

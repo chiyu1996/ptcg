@@ -26,6 +26,7 @@
   "bargain": {
     "chat": "聊得挺投缘，价格上我们可以再商量。",
     "raise": "聊得投缘，我可以出 ¥{offer}。",
+    "agreeToPrice": "行，¥{offer} 我能接受。就按这个价卖给我吗？",
     "excessive": "开价太高，我只能让一点，¥{offer}。再高就难谈了。",
     "consign": "这个寄售基准太低了，我想按 ¥{offer} 寄售。",
     "counter": "这个价不太合适，我的还价是 ¥{offer}。",

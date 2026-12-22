@@ -7,7 +7,7 @@ import type { GameState, OwnedCard } from './types'
 
 export const PACK_INSPECTION_FEES: Readonly<Record<PullTierId, number>> = packInspectionFees
 
-// An empty record on a pristine card distinguishes a finished check from no inspection.
+// A manual check can miss marks. Paid inspection can still reveal them.
 export function fullyInspected(card: OwnedCard) {
   const ids = card.inspectedDefectIds
   return ids !== undefined && conditionOf(card).defects.every(d => ids.includes(d.id))
@@ -35,14 +35,15 @@ export function inspectPackCards(state: GameState, uids: string[], total: number
 }
 
 export function recordInspection(state: GameState, uid: string, ids: string[]): GameState {
-  if (!uid || !Array.isArray(ids) || !ids.length) return state
+  if (!uid || !Array.isArray(ids)) return state
   const scanned = new Set(ids)
   let changed = false
   function update(card: OwnedCard) {
     if (card.uid !== uid) return card
     const prior = new Set(card.inspectedDefectIds)
     const found = conditionOf(card).defects.filter(d => prior.has(d.id) || scanned.has(d.id)).map(d => d.id)
-    if (found.length === prior.size) return card
+    // Only an explicit two-face report ([]) can start a record without a valid discovery.
+    if (found.length === prior.size && (ids.length || card.inspectedDefectIds !== undefined)) return card
     changed = true
     return { ...card, inspectedDefectIds: found }
   }

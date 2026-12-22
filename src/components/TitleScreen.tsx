@@ -87,7 +87,7 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
     }} className={`title-menu ${mode!=='home'?'title-save-menu':''}`} aria-label={mode==='home'?'主菜单':'存档管理'}>
       <span className="title-menu-hanger" aria-hidden="true"/>
       {mode==='home'?<><div className="title-menu-crest" aria-hidden="true"><i/><i/><i/></div>
-        {latest?<button autoFocus={!homeItem} className="title-menu-button title-primary" onClick={()=>open(latest.id)}><Play size={19}/><span>继续游戏<small>{latest.name} · 第 {summaries.get(latest.id)!.day} 天</small></span><ArrowRight size={17}/></button>:null}
+        {latest?<button autoFocus={!homeItem} className="title-menu-button title-primary" onClick={()=>open(latest.id)}><Play size={19}/><span>{summaries.get(latest.id)?.bankrupt?'查看破产结局':'继续游戏'}<small>{latest.name} · 第 {summaries.get(latest.id)!.day} 天</small></span><ArrowRight size={17}/></button>:null}
         <button autoFocus={homeItem==='new'||(!latest&&!homeItem)} className={latest ? "title-menu-button" : "title-menu-button title-primary"} onClick={()=>{setMode('new');setError('')}}><Plus size={19}/><span>新建游戏</span><ArrowRight size={17}/></button>
         <button autoFocus={homeItem==='load'} className="title-menu-button" onClick={()=>{setMode('load');setError('')}}><BookOpen size={19}/><span>加载存档</span><ArrowRight size={17}/></button>
         <button className="title-menu-button title-quit" onClick={quit}><ArrowLeft size={18}/><span>退出游戏</span></button>
@@ -109,7 +109,7 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
               <span className="save-slot-number">0{i+1}</span>
               <span className="save-slot-info">
                 <strong>{slot.name}</strong>
-                <span>{info?.valid?`第 ${info.day} 天 · Lv.${info.level} · ${money(info.cash)}`:'存档损坏'}</span>
+                <span>{info?.valid?`第 ${info.day} 天 · ${info.bankrupt?'已破产':'Lv.'+info.level} · ${money(info.cash)}`:'存档损坏'}</span>
                 <small>{new Date(slot.updatedAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>
               </span>
               <Play size={17}/>

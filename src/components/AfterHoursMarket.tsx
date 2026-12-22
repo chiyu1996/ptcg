@@ -40,6 +40,7 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
     // A nested inspector, prize reveal or dispensing animation handles Escape first.
     const keydown=(event:KeyboardEvent)=>{
       if(event.key!=='Escape'||event.defaultPrevented||event.repeat||event.isComposing)return
+      if(event.composedPath().some(node=>node instanceof HTMLDialogElement)||document.querySelector('dialog[open]'))return
       event.preventDefault()
       back.current?.click()
     }

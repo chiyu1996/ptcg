@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { WindowView } from './WindowHost'
-import { useWindowActive, useWindowNavigation } from '../hooks/useWindow'
+import { useWindowActive } from '../hooks/useWindow'
 import { ScanSearch, X } from './PixelIcons'
 import { ConditionCard } from './ConditionCard'
 import { TearablePacket } from './PackOpening'
@@ -40,7 +40,6 @@ const rankLights = { 1:'prism', 2:'gold', 3:'violet', 4:'violet', 5:'blue', 6:'b
 type RevealPhase = 'sealed'|'extracting'|'back'|'flipping'|'revealed'
 
 export function BoxReveal({ card, jackpot, rank, arrival, replay, close, detail }: RevealProps) {
-  const { closeAll } = useWindowNavigation()
   const origin = useRef(replay ? undefined : arrival).current
   const title = useId()
   const visible = useWindowActive(title)
@@ -97,7 +96,7 @@ export function BoxReveal({ card, jackpot, rank, arrival, replay, close, detail 
   return <WindowView className={`box-reveal-dialog bag-reveal${revealed?' is-revealed':''}${lit?' holo-theater':''}`}
     data={{treasure, light:lit ? rankLights[rank] : undefined, revealPhase:phase}} labelledBy={title}
     onEnter={animateArrival} onGesture={resume} onBack={skipOrClose} onBackdrop={revealed?close:undefined}>
-    {revealed && <button className="box-reveal-close" aria-label="关闭福袋结果" title="关闭并回到柜台" onClick={closeAll}><X size={25}/></button>}
+    {revealed && <button className="box-reveal-close" aria-label="关闭福袋结果" title="回到福袋机" onClick={close}><X size={25}/></button>}
     <header className="box-reveal-heading">
       <span>{card.gradingAgency} · 10 分福袋</span>
       <h2 id={title} aria-live="polite">{revealed ? jackpot ? `恭喜抽中${label}！` : label : opened ? '福袋揭晓' : '拆开福袋'}</h2>

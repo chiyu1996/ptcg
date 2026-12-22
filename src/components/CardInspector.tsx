@@ -47,13 +47,16 @@ export function CardInspector({ card:original, showAuth, service, availabilityHi
   const deductions=card.grade?assessCondition(condition).deductions:[]
   const found=condition.defects.filter(defect=>card.grade||foundIds.has(defect.id))
   const discover=(ids:string[])=>{
+    if(!ids.length){
+      if(!card.grade && card.inspectedDefectIds===undefined)onDiscoverDefects?.([])
+      return
+    }
     const fresh=ids.filter(id=>!foundIds.has(id))
     if(!fresh.length)return
     setLocalIds(previous=>[...previous,...fresh])
     onDiscoverDefects?.(fresh)
   }
-  const score=card.grade??inspectionScore(found,(checked.front && checked.back) ||
-    (card.inspectedDefectIds!==undefined && !condition.defects.length))
+  const score=card.grade??inspectionScore(found,(checked.front && checked.back) || card.inspectedDefectIds!==undefined)
   const pending=checked.front?'待查背面':checked.back?'待查正面':'待检查'
   return <div className="card-inspector">
     <section className="inspection-visual" aria-label="卡牌品相检查">
@@ -78,7 +81,7 @@ export function CardInspector({ card:original, showAuth, service, availabilityHi
       </li>)}</ul>:null}
       {card.restoration?.length?<div className="repair-history"><strong>修复记录 · {card.restoration.length} 次</strong>{card.restoration.map(r=><p key={r.id}>第 {r.day} 天 · {r.outcome==='improved'?'瑕疵改善':r.outcome==='damaged'?'新增损伤':'未见改善'} · {money(r.fee)}</p>)}</div>:null}
       {card.gradingHistory?.length?<div className="repair-history"><strong>评级记录</strong>{card.gradingHistory.slice(-5).map((r,i)=><p key={i}>第 {r.day} 天 · {r.agency}{r.estimate!==undefined?` · 手动估分 ${r.estimate}`:''} · {r.status==='rejected'?`${r.reason==='counterfeit'?'假卡':'修复痕迹'}拒评`:`实评 ${r.grade} 分`} · {money(r.fee)}</p>)}</div>:null}
-      <div className="inspection-value"><span>参考价</span><strong>{money(marketPrice??card.value)}</strong></div>
+      <div className="inspection-value"><span>推荐价</span><strong>{score===undefined?'？ 未验品':money(marketPrice??card.value)}</strong></div>
       <PriceReferenceNote card={card} current={marketPrice}/>
       {list && (cabinetFull ? <p>出售柜已满</p> :
         <details className="inspection-consent" ref={consent} onToggle={event=>setConfirming(event.currentTarget.open)}>

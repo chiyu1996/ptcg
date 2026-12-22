@@ -1,11 +1,10 @@
-.collector-note,.print-progress,.next-collector {
+.print-progress,.next-collector {
   color:#345442; background:#f8edcb; border:1px solid #bea375; border-radius:5px;
   padding:10px 14px; font-size:13px; line-height:1.55;
 }
-.collector-note,.print-progress {
+.print-progress {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px;
 }
-.collector-note button { display:inline-flex; align-items:center; gap:5px; font-weight:bold; color:var(--shop-accent-dark); background:none; }
 .stock-desk { display:grid; gap:8px; color:#3b4b38 }
 .stock-desk p { margin:0; font-size:13px }
 .stock-desk label { display:flex; align-items:center; gap:10px; font-size:14px; min-width:0; padding:6px 0; border-bottom:1px dashed #beac87; cursor:pointer }

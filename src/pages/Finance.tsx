@@ -1,4 +1,4 @@
-import {amounts,bankOpen,owed} from '../game/banking'
+import { emergencyOwed, EMERGENCY_RATE, LENDER_NAME } from '../game/emergency-loan'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, ReceiptText } from '../components/PixelIcons'
 import { assetBreakdown, getFinanceDays } from '../game/finance'
@@ -10,14 +10,14 @@ import '../styles/pages/ledger.css'
 import { DayStatistics } from '../components/DayStatistics'
 import type { FinanceDay, LedgerEntry, PricePoint } from '../game/types'
 import type { ViewProps } from '../ui-types'
-import { residentOf, RESIDENT } from '../game/resident'
+import { RESIDENT, residentVisit } from '../game/resident'
 import { newId } from '../lib/crypto-random'
 
-const KIND_LABEL: Record<LedgerEntry['kind'],string>={bank:'投资和贷款',sale:'销售收入',purchase:'进货收卡',grading:'评级费用',open:'开包',commission:'工作室委托',restoration:'修复费用',auction:'拍卖支出','auction-sale':'送拍成交','auction-fee':'拍卖佣金',consignment:'寄售结算',refund:'库存退回',rest:'店主补给',incident:'交易纠纷',unlock:'卡包解锁',support:'新手开包补贴',dismissal:'福袋换店费',rent:'店铺房租',relocation:'搬迁装修'}
+const KIND_LABEL: Record<LedgerEntry['kind'],string>={bank:'资金往来',sale:'销售收入',purchase:'进货收卡',grading:'评级费用',open:'开包',commission:'工作室委托',restoration:'修复费用',auction:'拍卖支出','auction-sale':'送拍成交','auction-fee':'拍卖佣金',consignment:'寄售结算',refund:'库存退回',rest:'店主补给',incident:'交易纠纷',unlock:'卡包解锁',support:'新手开包补贴',dismissal:'福袋换店费',rent:'店铺房租',relocation:'搬迁装修'}
 const signed=(value:number)=>`${value>0?'+':value<0?'−':''}${money(Math.abs(value))}`
 
 export default function Finance(p: ViewProps) {
-  const [view, setView] = useState<'assets'|'bank'|'receipt'>('assets')
+  const [view, setView] = useState<'assets'|'receipt'>('assets')
   const opener = useRef<HTMLElement | null>(null)
   const show = (next:typeof view) => {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -27,8 +27,7 @@ export default function Finance(p: ViewProps) {
     setView('assets')
     requestAnimationFrame(()=>opener.current?.focus({preventScroll:true}))
   })
-  const [amount,setAmount]=useState(amounts[0])
-  const {investment,loan,lastReturn}=p.state.bank??{}
+  const loans=p.state.emergencyLoans??[]
   const [range,setRange]=useState(30),[selectedDay,setSelectedDay]=useState(p.state.day),[period,setPeriod]=useState(Math.floor((p.state.day-1)/28)),[expensesOnly,setExpensesOnly]=useState(false)
   const days=useMemo(()=>getFinanceDays(p.state),[p.state.finance,p.state.history,p.state.day,p.state.ledger,p.state.customerVisits])
   const dayMap=useMemo(()=>new Map(days.map(d=>[d.day,d])),[days])
@@ -52,34 +51,37 @@ export default function Finance(p: ViewProps) {
     if(first)select(first.day)
   }
   return <div className="finance-page page-enter">
-    {residentOf(p.state).debt>0?<div className="rent-ledger-note"><span>{RESIDENT.name}的租金账 · 待付房租 <b>{money(residentOf(p.state).debt)}</b></span><button className="button secondary" disabled={p.state.cash<residentOf(p.state).debt} onClick={()=>p.act({type:'PAY_RENT',id:newId()},'欠租已补缴，记入今日开销。')}>补缴房租</button></div>:null}
+    {assets.rent>0&&<div className="rent-ledger-note">
+      <span>{RESIDENT.name}的房租 <b>{money(assets.rent)}</b> 今天打烊时自动扣款。现金不足时，{LENDER_NAME}会借出差额，周息 {EMERGENCY_RATE}%。</span>
+      <button className="button secondary" disabled={p.state.cash<assets.rent||!!p.state.resident?.visits.some(v=>v.kind==='rent')&&residentVisit(p.state)?.kind!=='rent'} onClick={()=>p.act({type:'PAY_RENT',id:newId()},'房租已缴清，记入今日开销。')}>缴纳房租</button>
+    </div>}
     <header className="room-tools ledger-tabs">
       <button aria-pressed={view==='assets'} onClick={()=>show('assets')}>资产走势</button>
       <button className="ledger-slip" aria-pressed={view==='receipt'&&selectedDay===p.state.day} onClick={()=>{select(p.state.day);show('receipt')}}>
         <ReceiptText size={20}/>今日收支票据 <strong>净收益 {signed(todayNet)}</strong><ArrowUpRight size={15}/>
       </button>
-      {bankOpen(p.state)&&<button aria-pressed={view==='bank'} onClick={()=>show('bank')}>投资和贷款{loan&&loan.due<=p.state.day?' · 待还款':''}</button>}
       <button className="ledger-statistics" onClick={()=>setStatisticsOpen(true)}>营业统计 <ArrowUpRight size={15}/></button>
     </header>
     <div className="finance-ledger-book">
     <section hidden={view!=='assets'} className="panel asset-chart-panel" aria-label="净资产走势图">
       <div className="finance-panel-head"><div><span className="finance-eyebrow">净资产</span><strong className="finance-total">{money(assets.total)}</strong></div><div className="finance-range" aria-label="资产记录范围">{[{n:7,label:'近 7 天'},{n:30,label:'近 30 天'},{n:0,label:'全部'}].map(r=><button key={r.n} aria-pressed={range===r.n} onClick={()=>changeRange(r.n)}>{r.label}</button>)}</div></div>
       <TrendChart points={points} label="净资产走势" selectedDay={selectedDay} onSelectDay={select}/>
-      <details className="asset-explanation"><summary>资产明细</summary><div><span>现金 <b>{money(assets.cash)}</b></span><span>卡包库存 <b>{money(assets.products)}</b></span><span>自有单卡 <b>{money(assets.cards)}</b></span>{assets.investment>0&&<span>投资 <b>{money(assets.investment)}</b></span>}{assets.loan>0&&<span>待还 <b>−{money(assets.loan)}</b></span>}{assets.rent>0&&<span>欠租 <b>−{money(assets.rent)}</b></span>}</div></details>
+      <details className="asset-explanation">
+        <summary>资产明细{loans[0]&&<strong className="finance-loss"> · 第 {loans[0].due} 天应还 {money(emergencyOwed(loans[0].principal))}</strong>}</summary>
+        <div>
+          <span>现金 <b>{money(assets.cash)}</b></span>
+          <span>卡包库存 <b>{money(assets.products)}</b></span>
+          <span>自有单卡 <b>{money(assets.cards)}</b></span>
+          {assets.loan>0&&<span>应急借款本息 <b>−{money(assets.loan)}</b></span>}
+          {assets.rent>0&&<span>待付房租 <b>−{money(assets.rent)}</b></span>}
+        </div>
+        {loans.length>0&&<section className="emergency-repayments" aria-label="应急借款还款明细">
+          <strong>{LENDER_NAME}的应急借款 · 周息 {EMERGENCY_RATE}%</strong>
+          {loans.map(({principal,due})=><p key={due}>第 {due} 天到期 · 本金 {money(principal)} · 应还 <b>{money(emergencyOwed(principal))}</b></p>)}
+          <strong className="finance-loss">到期当天营业结束时上门收款，现金不足就会破产。</strong>
+        </section>}
+      </details>
     </section>
-      {view==='bank'&&bankOpen(p.state)&&(
-        <section className="bank-book" aria-label="投资和贷款">
-          <header>可用资金 <b>{money(p.state.cash)}</b></header>
-          <div className="bank-amounts">{amounts.map(n=><button key={n} aria-pressed={n===amount} onClick={()=>setAmount(n)}>{money(n)}</button>)}</div>
-          <section><h3>投资</h3>
-            {investment?<b>{money(investment.principal)} · 第 {investment.due} 天结算</b>:<button className="button primary" disabled={p.state.cash<amount||!!loan&&loan.due<=p.state.day} onClick={()=>p.act({type:'INVEST',amount,id:newId()},'')}>投资 {money(amount)} · 3 天 · −20% 至 +20%</button>}
-            {lastReturn&&<p>第 {lastReturn.day} 天投资盈亏 {signed(lastReturn.profit)}</p>}
-          </section>
-          <section><h3>贷款</h3>
-            {loan?<><p>第 {loan.due} 天到期 · 未还 {money(loan.remaining)}</p><button className="button secondary" disabled={p.state.cash<loan.remaining} onClick={()=>p.act({type:'REPAY',id:newId()},'')}>结清 {money(loan.remaining)}</button><p>到期自动扣款，余额不足时逐日抵扣。</p></>:<><p>7 天 · 利息 5% · 到期还 {money(owed(amount))}</p><button className="button secondary" onClick={()=>p.act({type:'BORROW',amount,id:newId()},'')}>借入 {money(amount)}</button></>}
-          </section>
-        </section>
-      )}
       {view==='receipt'&&(
       <section className="panel day-transactions" aria-label="每日收支明细">
         <h3 aria-live="polite">第 {selectedDay} 天 · 收支票据</h3>

@@ -36,7 +36,7 @@ export function WindowHeader({desk,title,titleId,back,close,closeLabel}: HeaderP
         <span className="page-day">第 {desk.state.day} 天 · {desk.state.businessClosedDay===desk.state.day?'夜间':'营业'}</span>
         <strong className="scene-cash"><Coins size={17}/>{money(desk.state.cash)}</strong>
       </>}
-      <button type="button" className="icon-button panel-close" aria-label={closeLabel??'关闭视窗'} title="关闭并回到柜台" onClick={close}><X size={18}/></button>
+      <button type="button" className="icon-button panel-close" aria-label={closeLabel??'关闭视窗'} title={desk?'关闭并回到柜台':'关闭视窗'} onClick={close}><X size={18}/></button>
     </header>
     {desk && <nav className="desk-tabs" aria-label="店务导航">
       {tabs.map(([id,label,Icon])=>{

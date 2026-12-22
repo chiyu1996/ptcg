@@ -21,7 +21,7 @@ import { PackRoute } from "../components/PackRoute";
 import { PackPullRates, PullTierBadge } from "../components/PackPullRates";
 import { LoadingState } from "../components/LoadingState";
 import type { ViewProps } from "../ui-types";
-import { canBuyPack, canOpenPack, curatedPack, CURATED_PACKS, packIndex, packProgressionOf, packUnlocked } from '../game/pack-catalog';
+import { canBuyPack, canOpenPack, curatedPack, curatedSet, CURATED_PACKS, packIndex, packProgressionOf, packUnlocked } from '../game/pack-catalog';
 import { newId } from '../lib/crypto-random';
 import { BOX_PACKS, BOX_SIZE } from '../game/random'
 import { cardValue } from '../game/valuation';
@@ -74,9 +74,11 @@ export default function Packs(
       .sort((a, b) => b.value - a.value)
       .slice(0, 6)
   }, [data, list])
-  const product = data ? packProduct(data.set) : undefined;
-  const stock = product ? (p.state.stock[product.id]?.quantity ?? 0) : 0;
   const selected = curatedPack(p.setId);
+  // The bench and its controls belong to the selected pack, not to its async card pool.
+  const seriesInfo = data?.set ?? (selected ? curatedSet(selected,p.language) : p.sets.find(s=>s.id===p.setId))
+  const product = seriesInfo ? packProduct(seriesInfo) : undefined;
+  const stock = product ? (p.state.stock[product.id]?.quantity ?? 0) : 0;
   const progress = packProgressionOf(p.state);
   const supply=supplyOf(p.state),remaining=boxesLeft(p.state)
   const trading=supply.introduced&&p.state.businessClosedDay!==p.state.day&&
@@ -91,7 +93,7 @@ export default function Packs(
   const due = supply.orders.reduce((total,order)=>order.setId===series ? total+order.boxes : total,0)
   const unit = (product?.cost ?? 0)*BOX_PACKS
   const max = unit ? Math.min(remaining,Math.floor(p.state.cash/unit)) : 0
-  const quote = buyable ? orderBoxes(p.state,series,boxes) : undefined
+  const quote = buyable && data ? orderBoxes(p.state,series,boxes) : undefined
   const after = p.state.cash-(quote?.order.total ?? 0)
   const submitOrder = () => {
     if (!quote) return
@@ -112,46 +114,48 @@ export default function Packs(
       <PackRoute p={p} />
       {legacy.length ? <label className="pack-legacy-stock"><span className="sr-only">选择旧库存卡包</span><select value={legacy.some(s => s.setId === p.setId) ? `pack:ja:${p.setId}` : ''} onChange={e => { const pack = p.state.stock[e.target.value]; if (pack?.setId && pack.language === 'ja') p.selectSet(pack.setId) }}><option value="" disabled>旧库存卡包</option>{legacy.map(s => <option key={s.id} value={s.id}>{displaySetName(s.name)} · {s.quantity} 包</option>)}</select></label> : null}
       </div>
-      {p.loading || p.error || !data ? (
+      {!seriesInfo ? (
         <LoadingState error={p.error} loading={p.loading} retry={p.retry} />
       ) : (
         <div className="studio-grid">
           <section className="opening-studio panel">
-            <div className="mat-heading"><Sparkles size={14}/>{selected?.theme ?? data.set.id}</div>
+            <div className="mat-heading"><Sparkles size={14}/>{selected?.theme ?? seriesInfo.id}</div>
             <div className="opening-stage">
-              <img
+              {data && <img
                 className="stage-card stage-left"
                 src={cardImageUrl(
                   data.cards.find((c) => c.localId === "223")?.image ??
                     data.cards[0]?.image,
                 )}
                 alt="系列卡图预览"
-              />
+              />}
               <PackArt
-                key={`${p.language}:${p.setId}`}
-                image={data.set.image}
-                setId={data.set.id}
-                name={selected?.name ?? displaySetName(data.set.name)}
+                image={seriesInfo.image}
+                setId={seriesInfo.id}
+                name={selected?.name ?? displaySetName(seriesInfo.name)}
               />
-              <img
+              {data && <img
                 className="stage-card stage-right"
                 src={cardImageUrl(
                   data.cards.find((c) => c.localId === "217")?.image ??
                     data.cards.at(-1)?.image,
                 )}
                 alt="系列卡图预览"
-              />
+              />}
             </div>
-            <button type="button" className="mat-catalog" aria-label="查看完整卡池"
-              disabled={!playable} onClick={e => openList('catalog', e.currentTarget)}>
-              <Grid2X2 size={15}/>完整卡池
-              <progress aria-label="图鉴收录进度" value={collected} max={data.cards.length||1}/>
-              <span>已收录 {collected} / {data.cards.length}</span>
+            <button type="button" className="mat-catalog" aria-label={p.error?'重新载入':'查看完整卡池'}
+              aria-busy={p.loading} title={p.error || undefined} disabled={!playable&&!p.error}
+              onClick={e => p.error ? p.retry() : openList('catalog', e.currentTarget)}>
+              <Grid2X2 size={15}/>{p.error?'卡池加载失败 · 重新载入':<>
+                完整卡池
+                <progress aria-label="图鉴收录进度" value={data?collected:undefined} max={data?.cards.length||1}/>
+                <span>{data?`已收录 ${collected} / ${data.cards.length}`:'载入中…'}</span>
+              </>}
             </button>
           </section>
           <section className="pack-controls panel">
-            <span className="pack-spec">{data.set.id} · {BOX_PACKS} 包 / 盒 · {size} 张 / 包</span>
-            <h2>{selected?.name ?? displaySetName(data.set.name)}</h2>
+            <span className="pack-spec">{seriesInfo.id} · {BOX_PACKS} 包 / 盒 · {size} 张 / 包</span>
+            <h2>{selected?.name ?? displaySetName(seriesInfo.name)}</h2>
             <div className="pack-stock">
               <Box size={19} />
               <div>
@@ -190,20 +194,20 @@ export default function Packs(
                     </div>
                     <button className="button primary" disabled={!quote} onClick={submitOrder}>确认预订{quote?' '+money(quote.order.total):''}</button>
                   </div>
-                  <p role="status" data-warning={!quote||after<SUGGESTED_CASH_RESERVE}>
-                    {quote ? `明早送达 · 付款后 ${money(after)}${after<SUGGESTED_CASH_RESERVE?' · 周转金偏低':''}` :
+                  <p role="status" data-warning={!p.loading&&(!quote||after<SUGGESTED_CASH_RESERVE)}>
+                    {!data ? p.error?'请重新载入卡池':'正在整理卡池…' : quote ? `明早送达 · 付款后 ${money(after)}${after<SUGGESTED_CASH_RESERVE?' · 周转金偏低':''}` :
                       !max ? '现金不足' : `请填写 1 至 ${max} 之间的整盒数量`}
                   </p>
                 </>}
               </section>}
             {supply.introduced&&selected && !unlocked && <div className="pack-license">
               <span>{openable&&stock>0?'现货可开 · ':''}{!next ? `前置系列 · ${CURATED_PACKS[packIndex(selected.id) - 1]?.name}` : p.state.cash < selected.unlockCost ? `资金缺口 ${money(selected.unlockCost - p.state.cash)}` : '开放本系列订货 · 每日额度 +1 盒'}</span>
-              <button className="button primary" disabled={!next || !trading || p.state.cash < selected.unlockCost} onClick={() => p.act({ type: 'UNLOCK_PACK', setId: selected.id, id: newId() }, `${selected.name} 已开放订货`)}>
+              <button className="button primary" disabled={!data || !next || !trading || p.state.cash < selected.unlockCost} onClick={() => p.act({ type: 'UNLOCK_PACK', setId: selected.id, id: newId() }, `${selected.name} 已开放订货`)}>
                 <LockKeyhole size={15}/>供货升至 Lv.{packIndex(selected.id)+1} · {money(selected.unlockCost)}
               </button>
             </div>}
             {!selected && !openable && <p className="coverage-warning">仅供图鉴查阅</p>}
-            {data.partial ? (
+            {data?.partial ? (
               <p className="coverage-warning">
                 卡池未完整 · {data.cards.length} 张可抽取
               </p>

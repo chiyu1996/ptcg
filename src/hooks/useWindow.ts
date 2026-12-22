@@ -21,15 +21,12 @@ export interface WindowPane {
   focus: HTMLElement | null
   scroll: number
   offsets: Map<HTMLElement, { top: number; left: number }>
-  backSteps: Set<() => void>
+  backSteps: Set<{ run: () => void; showButton: boolean }>
   refresh?: () => void
 }
 
 export const CurrentWindowContext = createContext<WindowPane | null>(null)
 export const ActiveWindowContext = createContext<WindowPane | null>(null)
-export const NavigationWindowContext = createContext<{ canBack: boolean; closeAll: () => void } | null>(null)
-
-export const useWindowNavigation = () => useContext(NavigationWindowContext)!
 export function useWindowActive(labelledBy?: string) {
   const current = useContext(CurrentWindowContext), active = useContext(ActiveWindowContext)
   return labelledBy ? active?.options.labelledBy === labelledBy : current === active
@@ -37,18 +34,18 @@ export function useWindowActive(labelledBy?: string) {
 
 // Register by lifetime, not render order. The most recently opened inline
 // operation handles Back before its parent, even when their callbacks change.
-export function useWindowBack(back?: () => void) {
+export function useWindowBack(back?: () => void, {showButton=true}={}) {
   const current = useContext(CurrentWindowContext)
   const handler = useRef(back)
   const enabled = !!back
   useLayoutEffect(() => { handler.current = back })
   useLayoutEffect(() => {
     if (!current || !enabled) return
-    const step = () => handler.current?.()
+    const step = {run: () => handler.current?.(), showButton}
     current.backSteps.add(step)
     current.refresh?.()
     return () => { current.backSteps.delete(step); current.refresh?.() }
-  }, [current, enabled])
+  }, [current, enabled, showButton])
 }
 
 export const RoomLeaveContext = createContext<Set<() => void> | null>(null)

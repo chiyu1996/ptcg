@@ -6,6 +6,15 @@
 .mail-options .mail-fee-note{grid-column:1/-1;color:#814719;font-size:12px;line-height:1.4}
 .grading-room .commission-ticket, .grading-room .grading-tray-card { color:var(--shop-ink); }
 .grading-room .commission-ticket h2, .grading-room .grading-tray-card>span { color:var(--shop-accent); }
+.grading-rates {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0;
+  color:var(--shop-ink); font-size:13px; line-height:1.4;
+}
+.grading-rates > div + div { border-left:1px dashed var(--shop-rule); padding-left:14px; }
+.grading-rates dd { margin:2px 0 0; font:700 19px var(--shop-figures); color:var(--shop-accent-dark); }
+.grading-archive { margin-bottom:12px; border-bottom:1px dashed var(--shop-rule); padding:0 0 8px; }
+.grading-archive summary { cursor:pointer; color:var(--shop-accent-dark); font-weight:700; }
+.grading-archive .certificate-lookup { max-width:380px; }
 .pixel-world.cartoon-ui .game-panel .grading-room .grading-window { overflow:hidden; }
 .pixel-world.cartoon-ui .game-panel .grading-room .grading-window .agency-stamps {
   background:var(--shop-paper); border:0; flex-wrap:wrap; gap:8px;
@@ -42,12 +51,3 @@ button.mark-jump:hover,button.mark-jump:focus-visible{background:var(--shop-blus
 .card-inspector .authenticity-panel strong{white-space:nowrap}
 .recommend-pick{font-size:14px;background:#fff3cb;color:#493832;border:3px solid #704836;padding:6px 10px;max-width:340px}
 .counter-stock-actions{align-items:center;white-space:nowrap}
-.bank-book{color:#49382e;display:grid;gap:12px}
-.bank-book header{display:flex;justify-content:space-between;align-items:center}
-.bank-book header b{font-size:20px;color:#275949}
-.bank-amounts{display:flex;gap:8px}
-.bank-amounts button{flex:1;padding:8px;color:#49382e;background:#f5dfac;border:2px solid #936b45}
-.bank-amounts button[aria-pressed=true]{color:#ffdc91;background:#264e42;border-color:#173932}
-.bank-book section{border:2px solid #bc9963;background:#faedcb;padding:14px 16px;display:grid;gap:8px}
-.bank-book h3,.bank-book p{margin:0}
-.bank-book p{font-size:14px}

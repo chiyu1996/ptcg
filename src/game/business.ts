@@ -14,7 +14,7 @@ import { canPlaceInCabinet } from './sale-cabinet'
 import { industryStory } from './industry'
 import { marketCardName, marketPokemon, prepareMarketEvents } from './market-events'
 import { warehouseEvents, warehouseOpening } from './story/auction-events'
-import { advanceAuction, startAuction } from './auction-session'
+import { advanceAuction, auctionStarted, prepareAuction } from './auction-session'
 import { validAuctionSession } from './auction-validation'
 import { gameRandom } from './random'
 import { drawBidders } from './auction-bidders'
@@ -26,7 +26,7 @@ import { allocateCardCosts } from './cost-basis'
 import { prepareReception } from './reception'
 import { validAuthenticity } from './owner'
 import { afterHoursOpen, normalizeTrueAuction } from './after-hours'
-import { activityAvailable, recordNightVisit } from './after-hours-visit'
+import { activityAvailable, nightActivity, recordNightVisit } from './after-hours-visit'
 import { classifyPullCard, PULL_TIERS } from './pull-rates'
 import type { AgencyId, BusinessState, Card, GameAction, GameState, LedgerEntry, MarketTarget, OwnedCard, VisitorOffer } from './types'
 
@@ -69,11 +69,15 @@ export function matchesMarket(card: OwnedCard, target: MarketTarget) {
 export function marketEvents(card: OwnedCard, state: GameState) {
   return (state.business?.events ?? []).filter(e => e.startDay <= state.day && e.endDay >= state.day && matchesMarket(card,e.target))
 }
+export function marketAdjustment(card: OwnedCard, state: GameState, base = card.value) {
+  const factor = marketEvents(card,state).reduce((v,e) => v * e.multiplier,1)
+  const multiplier = Math.max(market.minimumMultiplier,Math.min(market.maximumMultiplier,factor))
+  return { base, multiplier, price: Math.max(1, Math.round(base * multiplier)) }
+}
 export function marketValue(card: OwnedCard, state: GameState) {
   if(card.fakeSlab&&!card.slabExposed)card=displayedCard(card)
   else if(card.authenticity?.assessment==='counterfeit'&&!card.authenticity.certified)return Math.max(1,Math.round(card.value*market.counterfeitMultiplier))
-  const factor = marketEvents(card,state).reduce((v,e) => v * e.multiplier,1)
-  return Math.max(1,Math.round(card.value * Math.max(market.minimumMultiplier,Math.min(market.maximumMultiplier,factor))))
+  return marketAdjustment(card,state).price
 }
 export function listingValue(listing: GameState['listings'][number], state: GameState) {
   return listing.card ? marketValue(listing.card,state) : listing.basePrice
@@ -196,7 +200,7 @@ export function businessReducer(state: GameState, action: GameAction): GameState
     if(!business)return state
     const prepared = normalizeTrueAuction(business)
     const marketState = {...state,business:prepared}
-    prepared.auction = startAuction(prepared.auction,state,c=>marketValue(c,marketState))
+    prepared.auction = prepareAuction(prepared.auction,state,c=>marketValue(c,marketState))
     return finish(prepareReception(prepareAppraisalLesson(state,prepared)),action.id)
   }
   if(['BUY_VISITOR_CARD','ACCEPT_CONSIGNMENT','DECLINE_OFFER'].includes(action.type)){
@@ -217,10 +221,15 @@ export function businessReducer(state: GameState, action: GameAction): GameState
       return finish({...state,business:update({status:'accepted'}),listings:[...state.listings,{id:offer.id,kind:'card',card:c,name:c.name,quantity:1,price:offer.asking,basePrice:c.value,image:c.image,consignment:{owner:offer.seller,commission:CONSIGNMENT_COMMISSION,expiresDay:state.day+3,agreedPrice:offer.asking}}]},action.id,[{kind:'consignment',amount:0,text:`接受 ${offer.seller} 的 ${displayName(c.name)} 寄售 · 基准价 ¥${offer.asking} · 基准价 ${commissionPercent}% 佣金 · 第 ${state.day+3} 天到期`}])
     }
   }
-  if(action.type==='AUCTION_BID'||action.type==='AUCTION_FOLD'||action.type==='AUCTION_TICK'||action.type==='AUCTION_NEXT'){
+  if(action.type==='AUCTION_START'||action.type==='AUCTION_BID'||action.type==='AUCTION_FOLD'||action.type==='AUCTION_TICK'||action.type==='AUCTION_NEXT'){
     const business=state.business,a=business?.auction
     if(!business||business.day!==state.day||!a||a.status!=='active'||unlockLevel(state)<2||!afterHoursOpen(state)||!activityAvailable(state,'auction'))return state
     if(action.auctionId!==undefined&&action.auctionId!==a.id||'round' in action&&action.round!==undefined&&action.round!==a.round)return state
+    if(action.type==='AUCTION_START'){
+      if(nightActivity(state)!=='auction'||action.auctionId!==a.id||auctionStarted(a))return state
+      return finish({...state,business:{...business,auction:{...a,started:true}}},action.id)
+    }
+    if(!auctionStarted(a))return state
     if(a.session){
       const auction=advanceAuction(a,action,state.cash)
       if(auction===a)return state

@@ -20,6 +20,7 @@ type AlbumProps = {
   source: OwnedCard[]
   tabs: readonly [AlbumTab, ...AlbumTab[]]
   navigation?: ReactNode
+  inert?: boolean
   hideFilters?: boolean
   renderBody?: (spread:ReactNode, cards:OwnedCard[], filtered:boolean)=>ReactNode
   detail: (card:OwnedCard)=>void
@@ -53,7 +54,7 @@ function AlbumPocket({card,detail,actions,price}:Pick<AlbumProps,'detail'|'actio
 }
 
 // Filtering, pagination and focus belong to this instance. The caller owns all card operations.
-export function CardAlbum({state,source,tabs,navigation,hideFilters,renderBody,detail,actions,price,tools,empty}:AlbumProps) {
+export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,renderBody,detail,actions,price,tools,empty}:AlbumProps) {
   const [selectedTab,setTab]=useState<AlbumTab>(tabs[0])
   const [pageByTab,setPageByTab]=useState({cards:1,graded:1})
   const tab=tabs.includes(selectedTab)?selectedTab:tabs[0]
@@ -106,7 +107,7 @@ export function CardAlbum({state,source,tabs,navigation,hideFilters,renderBody,d
       <BookPager page={sheet} pages={pages} onChange={setPage} label="收藏册翻页"/>
     </section>
   )
-  return <div className="collection-room page-enter" onKeyDown={handleKeys}>
+  return <div className="collection-room page-enter" inert={inert} onKeyDown={handleKeys}>
     <header className="room-tools album-toolbar">
       {navigation??<nav className="storage-labels" aria-label="卡册分类">{([{id:'cards',name:'单卡收藏'},{id:'graded',name:'评级收藏'}] as const).filter(t=>tabs.includes(t.id)).map(t=><button key={t.id} aria-pressed={tab===t.id} onClick={()=>{setTab(t.id);setPage(1)}}>{t.name}<small>{source.filter(c=>t.id==='graded'?displayGrade(c)!==undefined:displayGrade(c)===undefined).length}</small></button>)}</nav>}
       {!hideFilters&&<>

@@ -21,7 +21,7 @@ export function StockDesk({shop,cards}:{shop:ShopTools;cards:OwnedCard[]}) {
   const fits=!!stockBatch(state,ids,'preview')
   return <section className="stock-desk">
       <h3>批量上架</h3>
-      <p>推荐价 ¥10–125 的未评级真卡，勾选后一起上架。</p>
+      <p>上架价 ¥10–125 的未评级真卡，未验品按裸卡行情标价。</p>
       {suggested.map(({card,value})=><label key={card.uid}>
         <input type="checkbox" checked={!skip.includes(card.uid)} onChange={e=>setSkip(e.target.checked?skip.filter(uid=>uid!==card.uid):[...skip,card.uid])}/>
         <span>{nameOf(card)} · {card.setId} #{card.localId}</span><b>{money(value)}</b>
