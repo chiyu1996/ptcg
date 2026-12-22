@@ -1,6 +1,7 @@
 import type { GameState } from './types'
 import { SHOP_TIERS, shopTier } from './shop-tiers'
 
+/** Retained for validating and migrating old saves. New shops upgrade with cash only. */
 export const LEVEL_THRESHOLDS = [0, 1000, 3000, 7000, 15000, 30000, 60000]
 export const LEVEL_NAMES = SHOP_TIERS.map(shop => shop.name)
 export const levelOf = (state: GameState) => shopTier(state).level

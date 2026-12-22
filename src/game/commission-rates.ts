@@ -25,6 +25,9 @@ export const COMMISSION_RATES = {
   },
 } as const
 
+/** 虚假评级卡砖统一做成最高分标签，避免把评分变成无意义的选项。 */
+export const FAKE_SLAB_GRADE = 10 as const
+
 export const commissionCapacity = (kind:CommissionKind, tier:CommissionTier) =>
   COMMISSION_RATES[tier].capacity * (kind==='crack' ? 2 : 1)
 
@@ -38,8 +41,8 @@ export function commissionFee(base:number, kind:CommissionKind, tier:CommissionT
   return rate.repairBase+Math.round(base*rate.repairPercent/100)+(kind==='crackRepair'?rate.crackFee:0)
 }
 
-export function commissionTargetPrice(card:OwnedCard,kind:CommissionKind,agency:AgencyId='PSA',grade=10) {
-  return kind==='fakeSlab'?gradedCardValue(card,grade,agency):cardValue(card)
+export function commissionTargetPrice(card:OwnedCard,kind:CommissionKind,agency:AgencyId='PSA',_grade=10) {
+  return kind==='fakeSlab'?gradedCardValue(card,FAKE_SLAB_GRADE,agency):cardValue(card)
 }
 
 /** No slab premium. A buyer taking a cracked card in bulk sees the full condition. */

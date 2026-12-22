@@ -43,10 +43,11 @@ type PhysicalPrint = Pick<Card,'setId'|'language'> & Partial<OwnedCard>
 export function printClue(card:PhysicalPrint,face?:CardFace):PrintClue|undefined {
   if(!card.uid || !card.authenticity?.counterfeit)return
   if(card.uid.startsWith('mentor-')&&!card.authenticity.forged)return face==='back'?undefined:'mirror'
+  // Workshop disguise removes the obvious print defects. The card remains
+  // counterfeit and keeps the hidden customer and grading detection risk.
+  if(card.authenticity.forged)return
   const verifiedBack=!!cardBackFor(card).image
-  const printTier=card.fakeSlab?card.fakeSlab.originalTier:card.forgeTier
-  const key=card.authenticity.forged ? 'disguise:'+ (printTier??'normal') : 'print'
-  const roll=seedHash(key+':'+card.uid)
+  const roll=seedHash('print:'+card.uid)
   if(card.authenticity.quality===1){
     if(face==='back')return verifiedBack?backClues[roll%backClues.length]:undefined
     return 'mirror'

@@ -7,10 +7,9 @@ import { useOnRoomLeave, useWindowBack } from '../hooks/useWindow'
 import { AGENCIES } from '../game/business'
 import { money } from '../game/catalog'
 import {
-  COMMISSION_RATES, commissionCapacity, commissionDays, commissionFee, commissionProblem,
+  COMMISSION_RATES, FAKE_SLAB_GRADE, commissionCapacity, commissionDays, commissionFee, commissionProblem,
   commissionQuote, commissionRemaining, commissionTargetPrice,
 } from '../game/commissions'
-import { gradeStep, validAgencyScore } from '../game/grading-instrument'
 import { featureUnlocked } from '../game/unlocks'
 import type { AgencyId, CommissionKind, CommissionTier, GameState, OwnedCard } from '../game/types'
 import { newId } from '../lib/crypto-random'
@@ -44,7 +43,7 @@ function TermsNote({kind}:{kind:CommissionKind}) {
   return <div className="workshop-note">
     {kind==='crack' || kind==='crackRepair' ? <p>拆壳取消原评级和溢价，注销本卡原有效证书。再次送评会获得新编号。</p> : null}
     {kind==='repair' || kind==='crackRepair' ? <p>按正常裸卡基础价计费，已含材料。每张最多修复 3 次，一次只改善一处瑕疵，不保证升分。每次都留痕，遭拒评不退评级费。</p> : null}
-    {forge.includes(kind) ? <p>按目标展示参考价计费。伪装仍有破绽，不会获得有效证书。顾客识破扣 18 声望，蒙混成交扣 5 声望。</p> : null}
+    {forge.includes(kind) ? <p>{kind==='disguise'?'伪装会清除卡面和卡背的明显印刷破绽，但仍可能被顾客或评级机构识破。':'固定制作 10 分虚假评级卡砖，证书编号不会登记。'} 不会获得有效证书。顾客识破扣 18 声望，蒙混成交扣 5 声望。</p> : null}
   </div>
 }
 
@@ -74,7 +73,6 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
   const [tier,setTier] = useState<CommissionTier>('normal')
   const [uids,setUids] = useState<string[]>([])
   const [agency,setAgency] = useState<AgencyId>('PSA')
-  const [grade,setGrade] = useState(10)
   const [picking,setPicking] = useState(false)
   const [confirm,setConfirm] = useState(false)
   const [error,setError] = useState('')
@@ -87,7 +85,7 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
   }
   useWindowBack(confirm ? cancel : undefined)
   useOnRoomLeave(()=>{setPicking(false);setConfirm(false);setError('')})
-  const request = {kind,tier,uids,...(kind==='fakeSlab'?{agency,grade}:{})}
+  const request = {kind,tier,uids,...(kind==='fakeSlab'?{agency,grade:FAKE_SLAB_GRADE}:{})}
   const quote = commissionQuote(state,request)
   const remaining = commissionRemaining(state,kind,tier)
   const days = commissionDays(kind,tier)
@@ -134,12 +132,8 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
         <div className="workshop-filters">
           <h3>委托单 · {services[kind]}</h3>
           {kind==='fakeSlab'&&<>
-            <label>展示机构<select value={agency} onChange={e=>{
-              const next=e.target.value as AgencyId
-              setAgency(next)
-              if(!validAgencyScore(grade,next))setGrade(10)
-            }}>{AGENCIES.map(a=><option key={a.id}>{a.id}</option>)}</select></label>
-            <label>展示分数<select value={grade} onChange={e=>setGrade(Number(e.target.value))}>{Array.from({length:1+9/gradeStep(agency)},(_,i)=>10-i*gradeStep(agency)).map(n=><option key={n}>{n}</option>)}</select></label>
+            <label>展示机构<select value={agency} onChange={e=>setAgency(e.target.value as AgencyId)}>{AGENCIES.map(a=><option key={a.id}>{a.id}</option>)}</select></label>
+            <span className="workshop-fixed-grade" aria-label="固定展示分数">展示分数 <b>{FAKE_SLAB_GRADE} 分</b></span>
           </>}
         </div>
         <div className="workshop-list">
@@ -162,7 +156,7 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
     </div>
     {confirm ? <footer key="confirm" className="workshop-total workshop-confirm" aria-label="确认委托">
       <div>
-        <strong>{label} · {services[kind]}{kind==='fakeSlab'?' · '+agency+' '+grade+' 分':''} · {uids.length} 张 · {due}</strong>
+        <strong>{label} · {services[kind]}{kind==='fakeSlab'?' · '+agency+' '+FAKE_SLAB_GRADE+' 分':''} · {uids.length} 张 · {due}</strong>
         <small>{risk} · 付款后余额 {money(state.cash-quote.total)}</small>
       </div>
       {(error||quote.reason)&&<span role="alert">{error||quote.reason}</span>}
@@ -177,7 +171,7 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
     {picking&&<CardPicker title={'委托选卡 · '+services[kind]} state={state} source={available} detail={p.detail}
       actionLabel="提交" selected={selected} onPick={card=>toggle(card.uid)} onDone={()=>setPicking(false)}
       emptyMessage={emptyMessage} summary={<> · 委托费 {money(quote.total)}{uids.length>0&&quote.reason&&<span role="alert"> · {quote.reason}</span>}</>}
-      price={card=><strong title="委托费用">{money(commissionFee(commissionTargetPrice(card,kind,agency,grade),kind,tier))}</strong>}/>}
+      price={card=><strong title="委托费用">{money(commissionFee(commissionTargetPrice(card,kind,agency,FAKE_SLAB_GRADE),kind,tier))}</strong>}/>}
   </>
 }
 

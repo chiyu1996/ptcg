@@ -3,7 +3,6 @@ import { GEM_PREMIUM, GRADING_TIERS, gradingSurcharge, perfectGradeValue, postal
 import { money } from '../game/catalog'
 import { CURATED_PACKS } from '../game/pack-catalog'
 import { STARTER_SUPPORT_LIMIT, STARTER_VALUE_FLOOR, SUGGESTED_CASH_RESERVE } from '../game/pack-support'
-import { LEVEL_NAMES, LEVEL_THRESHOLDS } from '../game/progression'
 import { PULL_TIERS, TREASURE_PACK_CHANCE } from '../game/pull-rates'
 import { COMMISSION_RATES } from '../game/commission-rates'
 import { SKILL_THRESHOLDS } from '../game/owner'
@@ -95,7 +94,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
     id: 'first-day', category: 'start', title: '第一天，怎样经营小店？',
     summary: '先零售、再开包，为小店留下周转资金。', keywords: '新手 初始资金 起步 赚钱 破产 入门',
     sections: [
-      { heading: '小店的第一笔家底', paragraphs: ['新店拥有 ¥5,000 和两盒赠品，共 40 包。点桌上的卡包去开包，点卡册管理单卡和上架。在「收藏册 → 出售柜」可直接改价或下架。点账本查看收支，奖杯打开成就册。点左上角的体力条可查看店长技能。点「委托」信封查看网上求购。Lv.3 可开放评级放大镜，Lv.4 开放工作室工具箱。按 Esc 或点 × 回到柜台。'] },
+      { heading: '小店的第一笔家底', paragraphs: ['新店拥有 ¥2,000 和两盒赠品，共 40 包。点桌上的卡包去开包，点卡册管理单卡和上架。在「收藏册 → 出售柜」可直接改价或下架。点账本查看收支，奖杯打开成就册。点左上角的体力条可查看店长技能。点「委托」信封查看网上求购。Lv.2 可一键开盒和开包品相鉴定，Lv.3 可开放评级放大镜，Lv.4 开放工作室工具箱。按 Esc 或点 × 回到柜台。'] },
       { heading: '推荐的营业顺序', steps: ['跟周叔打过招呼，拆一盒赠品，再到卡册挑卡上架。', '回到柜台，逐位接待买家、收卡卖家和寄售客户，每张卡单独议价、结账。', '接待完顾客，收下林经理的名片，预订明天要拆的卡盒。', '整理库存后打烊进入夜间，再选择结束今天并结算。'], note: `开包并不保证赚钱。建议保留 ${money(SUGGESTED_CASH_RESERVE)} 周转资金，避免一次把钱全部用于开包或解锁。` },
     ], related: ['day', 'trade', 'support'],
   },
@@ -111,10 +110,10 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
   },
   {
     id: 'levels', category: 'start', title: '店铺等级与解锁',
-    summary: '每搬一次店升一级，逐步开放工作室和评级机构。', keywords: '升级 经验 营业额 门槛 出售柜 容量',
+    summary: '每搬一次店升一级，支付搬迁费用即可逐步开放更多功能。', keywords: '升级 现金 搬迁费用 出售柜 容量',
     sections: [
-      { heading: '等级如何增长？', paragraphs: [`柜台销售与预约取卡的收入增加等额店铺经验和累计营业额。寄售只按店铺赚取的差价与佣金计算。一键出售按实际回款计入营业额，当天每满 ${money(bulk.revenuePerXp)} 获得 1 经验。进货、解锁卡包、新手补贴都不会增加经验。出售柜大小由地点决定。散卡、每摞卡包各占 2×3 格，评级卡占 3×4 格。累计经验达到门槛后，还需满足租约条件并在开门前签约搬迁。每搬一站升一级，经验保留。`], table: { headers: ['搬迁后等级', '店铺', '所需累计经验'], rows: LEVEL_THRESHOLDS.map((xp, index) => [`Lv.${index + 1}`, LEVEL_NAMES[index], xp.toLocaleString('zh-CN')]) } },
-      { heading: '主要功能门槛', steps: ['Lv.2：打烊后的拍卖与福袋。', 'Lv.3：一键开盒。累计营业额达到 ¥3,000 后可从 CCIC 开始送评。', 'Lv.4：拆壳、修复、PCG、自动补货与定价。Lv.5：制假师和 CGC。', 'Lv.6：BGS；Lv.7：PSA。'], note: '卡包路线使用独立的付费许可，不能用店铺等级跳过解锁费。百科随店铺等级开放，升级后周叔会介绍新本领。' },
+      { heading: '等级如何增长？', paragraphs: ['店铺按路线逐站升级，下一站只需准备足够的搬迁费用。升级后出售柜容量、每日客流和可用功能会随店铺等级提升。不能跳过中间店铺，但已经支付过的店铺不会重复收费。'], table: { headers: ['搬迁后等级', '店铺', '搬迁费用'], rows: SHOP_TIERS.map(shop => [`Lv.${shop.level}`, shop.name, money(shop.fee)]) } },
+      { heading: '主要功能门槛', steps: ['Lv.2：一键开盒、开包品相鉴定、打烊后的拍卖与福袋。', 'Lv.3：累计营业额达到 ¥3,000 后可从 CCIC 开始送评。', 'Lv.4：拆壳、修复、PCG、自动补货与定价。Lv.5：制假师和 CGC。', 'Lv.6：BGS；Lv.7：PSA。'], note: '卡包路线使用独立的付费许可，不能用店铺等级跳过解锁费。百科随店铺等级开放，升级后周叔会介绍新本领。' },
     ], related: ['journey', 'restoration', 'grading', 'pack-route'],
   },
   {
@@ -122,7 +121,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
     summary:'从街角旧铺出发，逐站搬迁到豪华大厦顶层。',keywords:'主线 通关 登顶 豪华大厦 楼层 店铺 背景 柜台 搬迁 装修 租金',
     sections:[
       {heading:'每一站，都是新的风景',paragraphs:['主线目标是把卡牌小店开到豪华大厦的 60 层顶层。点击柜台招牌旁的「店铺搬迁」，或早报上的「店铺与登顶主线」，查看整条路线与每家店的像素预览。各站有不同的墙面、窗景、陈列柜和前景柜台，保留原来的正面柜台视角与高清卡牌。'],table:{headers:['地点','搬迁后等级','搬迁装修费','每七天房租','出售柜尺寸','买家加成'],rows:SHOP_TIERS.map(t=>[t.area,`Lv.${t.level}`,money(t.fee),money(t.rent),`${t.cabinet.columns}×${t.cabinet.rows}`,`+${t.guests}`])}},
-      {heading:'开门前，拿到新店的钥匙',paragraphs:['先结清欠租，达到下一站的经营经验、声望与累计营业额条件，再于营业前支付一次装修搬迁费。只能逐站签约，不能跳级或退回旧店；所有店铺随时可以预览。营业中可以查看路线，实际搬迁需等下一日开门前。', '搬迁费用记入实际付款日的开销，不增加营业额、经验或可出售资产。出售柜空间立即扩容；客流加成从下一次生成名单生效，买家总数最高 24 位。已经生成的客人、钱包与卡牌不会重抽。下个七日租期按新店周租收费，已出的账单金额保持原样。'],note:'旧存档保留原店址、租金和已有功能。没有店址记录时从街角旧铺开始。'},
+      {heading:'拿到新店的钥匙',paragraphs:['准备好下一站的搬迁费用即可签约升级。只能逐站签约，不能跳级或退回旧店；所有店铺随时可以预览。搬迁费用记入实际付款日的开销。出售柜空间立即扩容，客流加成从下一次生成名单生效。已经生成的客人、钱包与卡牌不会重抽。下个七日租期按新店周租收费，已出的账单金额保持原样。'],note:'旧存档保留原店址、租金和已有功能。'},
       {heading:'抵达顶层以后',paragraphs:['签约云端殿堂时完成主线，记录抵达日期。你可以继续自由经营、收集卡牌，已完成的主线不会重复扣款或因刷新丢失。']},
     ],related:['levels','resident','finance'],
   },
@@ -204,7 +203,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
     summary: '七档日版路线，从日常补充包到高价经典包。', keywords: '进货 补货 价格 成本 零售 许可 林经理 同行 供货商 电话 额度 老盒 系列 伊布 太晶',
     sections: [
       { heading: '同行清货', paragraphs: [`第 ${peer.firstDay} 天起，每天有 ${percent(peer.visitChance)} 的机会遇到同行上门。现货包含老盒和特价货，每款限量 1–${peer.maxBoxes} 盒，按官方进货价的 ${peer.minPricePercent}%–${peer.maxPricePercent}% 出售。整批一次买下再打${PEER_BULK_DISCOUNT}折，单买后不再享受整批折扣。`, '买下的现货可以立即拆，不占官方订货额度，也不会解锁对应系列的长期订货权限。'] },
-      { heading: '官方供货', paragraphs: ['首日结束接待时收下林经理的名片，在「开包」里选系列，在「电话订货」填写盒数并点「确认预订」。今天预付，明早到货。起初每天可订 1 盒，所有系列共用额度，每天重置。', '每次付费升级多订 1 盒，并开放下一档系列。升级不赠送卡包，也不增加营业额或经验。'], table: { headers: ['系列', '每包进货', '参考零售', '解锁费', '张数'], rows: CURATED_PACKS.map(pack => [`${pack.name} · ${pack.id}`, money(pack.cost), money(pack.retail), pack.unlockCost ? money(pack.unlockCost) : '免费', `${pack.size} 张`]) } },
+      { heading: '官方供货', paragraphs: ['首日结束接待时收下林经理的名片，在「开包」里选系列，在「电话订货」填写盒数并点「确认预订」。今天预付，明早到货。供货 Lv.1 每天可订 5 盒，所有系列共用额度，每天重置。', '店铺每升一级，供货额度同步增加 5 盒。下一系列仍需在电话订货处支付开放费用，已经开放的系列可持续订货。'], table: { headers: ['系列', '每包进货', '参考零售', '解锁费', '张数'], rows: CURATED_PACKS.map(pack => [`${pack.name} · ${pack.id}`, money(pack.cost), money(pack.retail), pack.unlockCost ? money(pack.unlockCost) : '免费', `${pack.size} 张`]) } },
       { heading: '参考价格的边界', paragraphs: ['卡包价格参考日版发行价和可核实的老包市场快照；进货成本与解锁费为游戏参数。发行价不等于当前现货价，海外报价不等于国内成交价。当前仅日版可以进货和开包。'], note: '完整图鉴中的其他日文系列可供浏览，不代表都已开放进货。旧存档保留已有日版封包开包许可；繁中封包只能查看或出售。' },
     ], related: ['opening', 'support', 'finance'],
   },
@@ -254,7 +253,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
     id: 'forgery', category: 'owner', title: '制假师与游戏内伪装',
     summary: '假卡伪装和虚假评级卡砖共用每日名额。', keywords: '委托 假卡 伪装 制假 评级 卡砖',
     sections: [
-      { heading: '两类委托', paragraphs: ['已识破的自有假卡可委托伪装。虚假评级卡砖可选择展示机构和分数，不改变真实评级，不会获得有效证书。两种业务都会留下可发现的破绽。', '服务费按目标展示参考价计算。顾客识破扣 18 声望，蒙混成交扣 5 声望。'], table: {
+      { heading: '两类委托', paragraphs: ['已识破的自有假卡可委托伪装。伪装会清除卡面和卡背的明显印刷破绽，但顾客和评级机构仍可能识破。虚假评级卡砖固定制作成所选机构的 10 分标签，不改变真实评级，也不会获得有效证书。', '服务费按目标展示参考价计算。顾客识破扣 18 声望，蒙混成交扣 5 声望。'], table: {
         headers:['师傅','每日名额','等待','每张费用','识破倍率'],
         rows:tiers.map(r=>[r.label,String(r.capacity),r.days+' 天',money(r.forgeBase)+(r.forgePercent?' ＋ '+r.forgePercent+'%':''),'×'+r.forgeDetection]),
       } },
@@ -385,7 +384,7 @@ export function visibleEncyclopediaArticles(state:GameState):EncyclopediaArticle
   const clean=(text:string)=>text.split(/(?<=[。！？；])/u).filter(s=>!unavailable?.test(s)).join('')
   return ENCYCLOPEDIA_ARTICLES.filter(a=>level>=(minimum[a.id]??1)&&(a.id!=='grading'||featureUnlocked(state,'grading'))).map(a=>{
     let article:EncyclopediaArticle={...a,sections:a.sections.map(s=>({...s}))}
-    if(a.id==='levels')article={...article,summary:'销售积累经验，营业前签约搬迁才能升级。',sections:[article.sections[0],{heading:'目前学会的经营本领',steps:UNLOCK_GUIDES.filter(g=>g.level<=level).map(g=>`Lv.${g.level}：${g.title}。`),note:'尚未解锁的工具暂不显示；升级后周叔会在柜台指导。卡包许可仍需独立付费解锁。'}]}
+    if(a.id==='levels')article={...article,summary:'支付搬迁费用即可逐站升级店铺。',sections:[article.sections[0],{heading:'目前学会的经营本领',steps:UNLOCK_GUIDES.filter(g=>g.level<=level).map(g=>`Lv.${g.level}：${g.title}。`),note:'尚未解锁的工具暂不显示；升级后周叔会在柜台指导。卡包许可仍需独立付费解锁。'}]}
     if(a.id==='blind-box'&&!featureUnlocked(state,'grading')){
       article.summary='每池 100 袋，含 4 份大奖。抽完大奖后可提醒老板补货。'
       article.sections[0]={heading:'有限奖池',paragraphs:['达到 Lv.2 且当日全部客户结束后开放。各家进度独立。每池有同一机构的 100 张封装 10 分真卡，每次随机得到一张未抽出的卡，每张剩余卡的本次概率相等。可以随时查看剩余卡与已抽卡。']}

@@ -24,7 +24,7 @@ function BulkSale({state,act,cards,filtered,close,input,setInput}:Pick<ViewProps
   const [includeUnchecked,setIncludeUnchecked]=useState(false)
   const [keepOne,setKeepOne]=useState(false)
   const limit=Number(input)
-  const {rows,total,marketTotal,available,budget,experience,deferred,kept}=useMemo(
+  const {rows,total,marketTotal,available,budget,deferred,kept}=useMemo(
     ()=>bulkQuote(state,limit,cards,includeUnchecked,keepOne),[state,limit,cards,includeUnchecked,keepOne])
   const sell=()=>{
     if(rows.length&&act({type:'SELL_LOW_CARDS',id:newId(),limit,total,includeUnchecked,uids:rows.map(r=>r.card.uid)},''))close()
@@ -40,7 +40,7 @@ function BulkSale({state,act,cards,filtered,close,input,setInput}:Pick<ViewProps
       <div>参考价{bulkRules.rate===0.5?'五折':`${Number((bulkRules.rate*100).toFixed(6))}%`}回收，每张最低 ¥{bulkRules.minPrice}。每回收 ¥{bulkRules.revenuePerXp} 得 1 经验。<br/>今日剩余额度 {money(available)} / {money(budget)}，优先收低价卡。</div>
       {deferred>0&&<small>额度不足，{deferred} 张留在卡册。可上架出售或明天再来。</small>}
       <output aria-live="polite"><span>可回收 <b>{rows.length} 张</b></span><span>预计收入 <b>{money(total)}</b></span></output>
-      <div>本批参考价合计 {money(marketTotal)} · 预计经验 +{experience}</div>
+      <div>本批参考价合计 {money(marketTotal)}</div>
       <div className="scene-modal-actions"><button className="button secondary" onClick={close}>取消</button>
         <button className="button primary" disabled={!rows.length} onClick={sell}><Coins size={16}/>确认出售 {rows.length} 张</button></div>
     </section>

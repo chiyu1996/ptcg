@@ -1,11 +1,15 @@
 import { CURATED_PACKS, packProgressionOf, packUnlocked, supplyTerms } from './pack-catalog'
+import { shopTier } from './shop-tiers'
 import { createPeerOffer, receiveBoxes, validPeer } from './peer-supply'
 import { BOX_PACKS } from './random'
 import type { GameState } from './types'
 
 type Supply=NonNullable<GameState['supply']>
 export const supplyOf=(s:GameState):Supply=>s.supply??{introduced:true,ordered:0,orders:[]}
-export const dailyBoxes=(s:GameState)=>packProgressionOf(s).unlocked
+// The shop route and the paid pack route both preserve the highest supply level
+// reached. Five boxes are available per supply level.
+export const supplyLevel=(s:GameState)=>Math.max(packProgressionOf(s).unlocked,shopTier(s).tier)
+export const dailyBoxes=(s:GameState)=>supplyLevel(s)*5
 export const boxesLeft=(s:GameState)=>dailyBoxes(s)-supplyOf(s).ordered
 export const onOrder=(s:GameState)=>s.supply?.orders.reduce((sum,o)=>sum+o.total,0)??0
 

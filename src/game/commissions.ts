@@ -1,6 +1,6 @@
 import { recordFinance } from './accounting'
 import { confirmOwnedCard, fakeSlabFor } from './authenticity'
-import { COMMISSION_RATES, commissionCapacity, commissionDays, commissionFee, commissionTargetPrice } from './commission-rates'
+import { COMMISSION_RATES, FAKE_SLAB_GRADE, commissionCapacity, commissionDays, commissionFee, commissionTargetPrice } from './commission-rates'
 import { assessCondition, conditionOf, reduceWear } from './condition'
 import { addCardCost } from './cost-basis'
 import { validAgencyScore } from './grading-instrument'
@@ -78,12 +78,12 @@ function cardProblem(card:OwnedCard,kind:CommissionKind):string {
 }
 
 export function commissionQuote(state:GameState,request:CommissionRequest) {
-  const {kind,tier,uids,agency='PSA',grade=10}=request
+  const {kind,tier,uids,agency='PSA',grade}=request
   const rows:{card:OwnedCard;fee:number;reason:string}[]=[]
   if(!validSelection(kind,tier)||!Array.isArray(uids))
     return {total:0,remaining:0,dueDay:state.day,reason:'委托选项无效',rows}
   const remaining=commissionRemaining(state,kind,tier),dueDay=state.day+commissionDays(kind,tier)
-  const targetOK=kind!=='fakeSlab'||validTarget(agency,grade)
+  const targetOK=kind!=='fakeSlab'||(grade===undefined||grade===FAKE_SLAB_GRADE)&&validTarget(agency,FAKE_SLAB_GRADE)
   let reason=!targetOK?'所选机构或分数无效':!uids.length?'请选择卡片':
     new Set(uids).size!==uids.length?'不能重复选择同一张卡':''
   const owned=new Map(uids.length?state.cards.map(c=>[c.uid,c] as const):[])
@@ -121,7 +121,7 @@ function makeJob(state:GameState,action:CommissionAction,card:OwnedCard,fee:numb
   }
   if(kind==='disguise')results.push('伪装完成')
   if(kind==='fakeSlab'){
-    job.label=fakeSlabFor(card,action.agency??'PSA',action.grade??10,state)
+    job.label=fakeSlabFor(card,action.agency??'PSA',FAKE_SLAB_GRADE,state)
     if(card.forgeTier)job.label.originalTier=card.forgeTier
     results.push('已加虚假标签 '+job.label.agency+' '+job.label.grade+' 分')
   }

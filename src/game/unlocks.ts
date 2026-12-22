@@ -2,7 +2,7 @@ import guides from '../data/story/guides.json'
 import { gradingUnlocked, unlockLevel } from './progression'
 import type { GameState, Page } from './types'
 
-export const FEATURE_LEVELS = { afterHours:2, packInspection:2, instantBox:3, grading:3, restoration:4, shelfAutomation:4, forger:5 } as const
+export const FEATURE_LEVELS = { afterHours:2, packInspection:2, instantBox:2, grading:3, restoration:4, shelfAutomation:4, forger:5 } as const
 export type Feature = keyof typeof FEATURE_LEVELS
 export const featureUnlocked = (state:GameState,feature:Feature) => unlockLevel(state)>=FEATURE_LEVELS[feature]&&(feature!=='grading'||gradingUnlocked(state))
 export const pageUnlocked = (state:GameState,page:Page) => page==='operations'?featureUnlocked(state,'afterHours'):page==='workshop'?featureUnlocked(state,'restoration'):page==='grading'?featureUnlocked(state,'grading'):true

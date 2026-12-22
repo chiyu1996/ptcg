@@ -25,7 +25,7 @@ import { canBuyPack, canOpenPack, curatedPack, curatedSet, CURATED_PACKS, packIn
 import { newId } from '../lib/crypto-random';
 import { BOX_PACKS, BOX_SIZE } from '../game/random'
 import { cardValue } from '../game/valuation';
-import { boxesLeft, orderBoxes, supplyOf } from '../game/supply'
+import { boxesLeft, dailyBoxes, orderBoxes, supplyLevel, supplyOf } from '../game/supply'
 import { SUGGESTED_CASH_RESERVE } from '../game/pack-support'
 import { printKey } from '../game/collectors'
 import '../styles/pages/pack-browser.css'
@@ -184,7 +184,7 @@ export default function Packs(
             {!supply.introduced ? <p className="box-configuration">接待结束后，找林经理开通订货</p> :
               buyable && <section className="pack-order" aria-label="电话订货">
                 <h3><ShoppingBag size={16}/>电话订货 <span>{money(unit)} / 盒</span></h3>
-                <p>供货 Lv.{progress.unlocked} · 今日共用额度剩 {remaining} / {progress.unlocked} 盒</p>
+                <p>供货 Lv.{supplyLevel(p.state)} · 今日共用额度剩 {remaining} / {dailyBoxes(p.state)} 盒</p>
                 {!trading ? <p>{p.state.businessClosedDay===p.state.day?'今日已打烊，明早可订货':'开始营业后可订货'}</p> : !remaining ? <p>今日额度已用完</p> : <>
                   <div className="pack-order-controls">
                     <div className="pack-quantity">
@@ -201,9 +201,9 @@ export default function Packs(
                 </>}
               </section>}
             {supply.introduced&&selected && !unlocked && <div className="pack-license">
-              <span>{openable&&stock>0?'现货可开 · ':''}{!next ? `前置系列 · ${CURATED_PACKS[packIndex(selected.id) - 1]?.name}` : p.state.cash < selected.unlockCost ? `资金缺口 ${money(selected.unlockCost - p.state.cash)}` : '开放本系列订货 · 每日额度 +1 盒'}</span>
+              <span>{openable&&stock>0?'现货可开 · ':''}{!next ? `前置系列 · ${CURATED_PACKS[packIndex(selected.id) - 1]?.name}` : p.state.cash < selected.unlockCost ? `资金缺口 ${money(selected.unlockCost - p.state.cash)}` : '开放本系列订货 · 每日额度 +5 盒'}</span>
               <button className="button primary" disabled={!data || !next || !trading || p.state.cash < selected.unlockCost} onClick={() => p.act({ type: 'UNLOCK_PACK', setId: selected.id, id: newId() }, `${selected.name} 已开放订货`)}>
-                <LockKeyhole size={15}/>供货升至 Lv.{packIndex(selected.id)+1} · {money(selected.unlockCost)}
+                <LockKeyhole size={15}/>开放下一系列 · {money(selected.unlockCost)}
               </button>
             </div>}
             {!selected && !openable && <p className="coverage-warning">仅供图鉴查阅</p>}

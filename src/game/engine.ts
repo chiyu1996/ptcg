@@ -64,7 +64,7 @@ export function visitsRemaining(state: GameState, listing: Listing) {
 export function createGame(): GameState {
   const pack = packProduct(STARTER_SET)
   return syncFinance({
-    version: 1, cash: 5000, day: 1, businessOpenedDay:0, xp: 0, legacyUnlockLevel: 1, revenue: 0, packsOpened: 0, packProgression: { unlocked: 1 }, premises:{tier:1,movedDay:1},
+    version: 1, cash: 2000, day: 1, businessOpenedDay:0, xp: 0, legacyUnlockLevel: 1, revenue: 0, packsOpened: 0, packProgression: { unlocked: 1 }, premises:{tier:1,movedDay:1},
     supply:{introduced:false,ordered:0,orders:[]},
     stock: Object.fromEntries([
       { ...pack, quantity: 2*BOX_PACKS, freePacks:2*BOX_PACKS, unitCost: 0 },
@@ -246,7 +246,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       if (!next || action.setId !== next.id || state.cash < next.unlockCost) return state
       return { ...state, cash: state.cash - next.unlockCost,
         packProgression: { ...progress, unlocked: progress.unlocked + 1 },
-        ...record(state, action.id, [{ text: `官方供货服务升至 Lv.${progress.unlocked+1} · ${next.name}`, amount: -next.unlockCost, kind: 'unlock' }]),
+        ...record(state, action.id, [{ text: `开放官方供货系列 · ${next.name}`, amount: -next.unlockCost, kind: 'unlock' }]),
       }
     }
     case 'ORDER_BOXES': {
