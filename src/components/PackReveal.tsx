@@ -1,11 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { WindowView } from './WindowHost'
-import { useWindowActive, useWindowNavigation } from '../hooks/useWindow'
+import { useWindowActive } from '../hooks/useWindow'
 import { money } from '../game/catalog'
 import { curatedPack } from '../game/pack-catalog'
 import { BOX_PACKS } from '../game/random'
 import { PULL_TIERS, TREASURE_TIERS } from '../game/pull-rates'
 import { featureUnlocked, FEATURE_LEVELS } from '../game/unlocks'
+import { fullyInspected, PACK_INSPECTION_FEES } from '../game/inspection-record'
+import { conditionOf } from '../game/condition'
+import { inspectionScore } from '../lib/inspection-score'
+import { newId } from '../lib/crypto-random'
+import { PackInspection } from './PackInspection'
 import { nextDeal, extractionDuration, revealPacks, sortedBox, type OpeningSession } from '../lib/pack-reveal'
 import type { CardTurnStyle } from '../lib/card-turn-sound'
 import type { OwnedCard } from '../game/types'
@@ -19,7 +24,7 @@ import { PullTierBadge } from './PackPullRates'
 import { CardBackArtwork } from './CardBackArtwork'
 import { CardSheen } from './CardSheen'
 import '../styles/components/box-spread.css'
-import { ArrowLeft, Check, Sparkles, X } from './PixelIcons'
+import { Check, Sparkles } from './PixelIcons'
 import '../styles/components/pack-reveal.css'
 import '../styles/components/holo-deal.css'
 import '../styles/components/pack-light.css'
@@ -55,9 +60,11 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
   const sounds = usePackSounds({style:turnStyle})
   const [instant,setInstant]=useState(false)
   const canOpenAll=featureUnlocked(shop.state,'instantBox')
+  const canInspect=featureUnlocked(shop.state,'packInspection')
+  const [batchOpen,setBatchOpen]=useState(false)
+  const [inspectionNotice,setInspectionNotice]=useState('')
   const title=useId()
   const visible=useWindowActive(title)
-  const {closeAll}=useWindowNavigation()
   const [phase,setPhase]=useState<'sealed'|'extracting'|'opened'>('sealed')
   const [dealt,setDealt]=useState(0)
   const dealtThrough=useRef(0)
@@ -65,7 +72,15 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
   const lastFlip=useRef<{uid:string;time:number}|null>(null)
   const [packIndex,setPackIndex]=useState(0)
   const packs=useMemo(()=>revealPacks(session.cards,session.packs,session.pool),[session])
+  const owned=useMemo(()=>{
+    const byId=new Map<string,OwnedCard>()
+    for (const card of shop.state.cards) {
+      if (card.openingBatch===shop.state.packsOpened) byId.set(card.uid,card)
+    }
+    return byId
+  },[shop.state.cards,shop.state.packsOpened])
   const spread=useRef<HTMLDivElement>(null)
+  const continueButton=useRef<HTMLButtonElement>(null)
   const cards=useMemo(()=>instant?sortedBox(packs):packs[packIndex],[instant,packs,packIndex])
   const columns=Math.min(5,cards.length)
   const ready=instant?cards.length:dealt
@@ -73,6 +88,19 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
   const flipped=ready-waitingCount
   const complete=flipped===cards.length
   const allDone=complete&&(instant||packIndex===packs.length-1)
+  const wholeBatch=allDone && packs.length>1
+  const pendingInspection=useMemo(()=>{
+    if (!canInspect || !complete) return []
+    return (wholeBatch ? packs.flat() : cards).filter(({card})=>{
+      const current=owned.get(card.uid)
+      return current && !fullyInspected(current)
+    })
+  },[canInspect,complete,wholeBatch,packs,cards,owned])
+  function payForInspection(uids:string[],total:number) {
+    const ok=shop.act({type:'INSPECT_PACK_CARDS',uids,total,id:newId()},'')
+    setInspectionNotice(ok ? '已鉴定 '+uids.length+' 张 · 支付 '+money(total) : '鉴定失败，请检查余额和卡牌状态')
+    return ok
+  }
   const treasure=!instant && !!session.treasurePacks?.includes(packIndex)
   const best=cards.reduce((rank,c)=>Math.max(rank,PULL_TIERS.findIndex(t=>t.id===c.tier)),0)
   const light=treasure?'prism':cards.some(c=>c.manual)?'gold':best>=3?'violet':best>=1?'aqua':'blue'
@@ -109,6 +137,7 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
   }
   function advanceOnSpace(event: KeyboardEvent) {
     if (event.key !== ' ' || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return
+    if ((event.target as HTMLElement).closest('.pack-inspect-one,.pack-inspect-batch')) return
     event.preventDefault()
     if (event.repeat || phase === 'extracting') return
     if (phase === 'sealed') return tearOpen()
@@ -140,19 +169,15 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
     return ()=>window.clearTimeout(timer)
   },[visible,phase,cards,dealt,revealed,treasure,instant,sounds])
   function next(){
+    setInspectionNotice('')
     dealtThrough.current=0
     setDealt(0);setPackIndex(packIndex+1);setPhase('sealed')
   }
   const shown=phase==='opened'
   const total=cards.reduce((sum,c)=>sum+c.card.value,0)
   return <WindowView className="pack-theater holo-theater" data={{instant,phase,treasure:treasure && phase!=='sealed',light}} labelledBy={title}
-    onGesture={()=>sounds.current?.resume()} onKey={advanceOnSpace} onBack={close}>
-    <header className="pack-theater-top">
-      <button type="button" className="window-back" onClick={close}><ArrowLeft size={15}/>返回</button>
-      <div><span className="pack-theater-series">{displaySetName(session.name)}</span><h2 id={title}>{instant?'整盒已开启':shown?'开包结果':'开包时刻'}</h2></div>
-      <div className="pack-theater-session">{session.packs} 包 <i/> {session.cards.length} 张</div>
-      <button type="button" className="pack-theater-close" aria-label="关闭开包结果" title="关闭并回到柜台" onClick={closeAll}><X size={22}/></button>
-    </header>
+    onGesture={()=>sounds.current?.resume()} onKey={advanceOnSpace} onBack={close} closeLabel="关闭开包结果"
+    title={`${instant?'整盒已开启':shown?'开包结果':'开包时刻'} · ${displaySetName(session.name)}　${session.packs} 包 / ${session.cards.length} 张`}>
     <div className="pack-theater-stage">
       {phase!=='sealed' && <OpeningSky key={packIndex} treasure={treasure}/>}
       <div className="pack-theater-layout" data-view={shown?'summary':'reveal'}>
@@ -163,8 +188,11 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
         </div>
         {!shown?<PackOpening key={packIndex} session={session} card={cards[0].card} extracting={phase==='extracting'} open={open} onTear={progress=>sounds.current?.tear(progress)}/>:
         <div className="box-area" key={instant?'box':packIndex}><div ref={spread} className="box-spread" data-rows={Math.ceil(cards.length/columns)} aria-label="开出的卡牌" style={{'--columns':columns} as CSSProperties}>
-          {cards.map(({card,tier,manual,packIndex:sourcePack},i)=>{
+          {cards.map(({card:original,tier,manual,packIndex:sourcePack},i)=>{
+            const card=owned.get(original.uid)??original
             const up=i<ready&&(!manual||revealed.has(card.uid))
+            const inspected=up&&canInspect&&fullyInspected(card)
+            const fee=PACK_INSPECTION_FEES[tier]
             const waiting=i<ready&&manual&&!up
             const hit=up&&(!instant||manual)&&TREASURE_TIERS.includes(tier)
             const prism=(waiting||hit)&&!!session.treasurePacks?.includes(sourcePack)
@@ -188,6 +216,12 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
                 </button>
                 {(waiting||hit)&&<i className="foil-frame" aria-hidden="true"/>}
                 {hit&&<OpeningEffects tier={tier}/>}
+                {inspected ? <span className="pack-inspect-score">估分 {inspectionScore(conditionOf(card).defects,true)}</span> :
+                  up&&canInspect&&(manual||tier==='super')&&<button type="button" className="pack-inspect-one"
+                    disabled={shop.state.cash<fee}
+                    aria-label={'鉴定 '+displayName(card.name,card.language)+' '+money(fee)}
+                    title={shop.state.cash<fee?'余额不足':'检查正反面，记录瑕疵并估分'}
+                    onClick={()=>payForInspection([card.uid],fee)}>鉴定 {money(fee)}</button>}
               </div>
               {waiting&&<div className="box-prompt">移入 / 点击 / 空格</div>}
               {up&&<div className="box-caption"><PullTierBadge card={card}/><b>{money(card.value)}</b></div>}
@@ -200,10 +234,17 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
       {shown&&<strong>{complete?(instant?'整盒合计 ':'本包合计 ')+money(total):'已翻开 '+flipped+' / '+cards.length}</strong>}
       {instant&&waitingCount>0&&<span>还有 {waitingCount} 张高罕卡待翻</span>}
       {allDone&&packs.length>1&&<span>{!instant&&'整盒 '+money(session.cards.reduce((v,c)=>v+c.value,0))+' · '}新收录 {session.newPrints.length} 种</span>}
+      {inspectionNotice&&<span>{inspectionNotice}</span>}
     </div><div className="pack-theater-controls">
+      {shown&&canInspect&&complete&&<button type="button" className="pack-inspect-batch"
+        disabled={!pendingInspection.length} onClick={()=>setBatchOpen(true)}>
+        {pendingInspection.length?'一键鉴定':'已全部鉴定'}
+      </button>}
       {!instant&&packs.length>1&&!allDone&&<button type="button" className="pack-skip" disabled={!canOpenAll||phase==='extracting'} onClick={openAll}>一键开启全部{!canOpenAll&&' · Lv.'+FEATURE_LEVELS.instantBox+' 解锁'}</button>}
       {phase==='sealed'&&<button type="button" className="pack-theater-primary" aria-keyshortcuts="Space" onClick={tearOpen}>拆开卡包</button>}
-      {shown&&complete&&<button type="button" className="pack-theater-primary" aria-keyshortcuts="Space" onClick={allDone?close:next}>{allDone?'完成':'下一包'} <Check size={16}/></button>}
+      {shown&&complete&&<button ref={continueButton} type="button" className="pack-theater-primary" aria-keyshortcuts="Space" onClick={allDone?close:next}>{allDone?'完成':'下一包'} <Check size={16}/></button>}
     </div></footer>
+    {batchOpen&&<PackInspection items={pendingInspection} cash={shop.state.cash} scope={wholeBatch?'本次开包':'本包'}
+      returnFocusTo={continueButton.current} close={()=>setBatchOpen(false)} pay={payForInspection}/>}
   </WindowView>
 }

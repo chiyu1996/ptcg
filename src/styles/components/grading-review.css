@@ -2,17 +2,16 @@
 .grading-review .grading-sheet { min-width: 0; gap: 10px; font-size: 13px; }
 .grading-review h3 { overflow-wrap: anywhere; }
 .grading-review p { margin: 0; line-height: 1.55; }
-.grading-review .review-scores { display: flex; border-block: 1px dashed #b2aa87; padding-block: 9px; }
+.grading-review .review-scores { display: flex; border-radius:10px; background:var(--shop-blush); padding-block:9px; }
 .grading-review .review-scores span { flex: 1; text-align: center; font-size: 12px; }
-.grading-review .review-scores span + span { border-left: 1px solid #c7ba91; }
-.grading-review .review-scores strong { display: block; color: #426446; font-size: 26px; line-height: 1.2; }
+.grading-review .review-scores strong { display: block; color: var(--shop-accent); font-size: 26px; line-height: 1.2; }
 .grading-review .review-defects > div, .grading-review .review-defects span { display: flex; align-items: center; gap: 5px; justify-content: space-between; }
-.grading-review .review-defects span { font-size: 12px; color: #536454; }
+.grading-review .review-defects span { font-size: 12px; color: var(--shop-muted-ink); }
 .grading-review .review-defects ul { margin: 6px 0 0; padding: 0; list-style: none; max-height: min(21vh, 192px); overflow: auto; scrollbar-width: thin; }
-.grading-review .review-defects button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 4px; color: inherit; font-size: 12px; background: transparent; border: none; border-bottom: 1px solid #d9d1ae; cursor: pointer; }
-.grading-review .review-defects button:is(:hover, :focus-visible, [aria-pressed=true]) { background: #f3e2b8; box-shadow: inset 0 0 0 1px #b59961; }
+.grading-review .review-defects button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 4px; color: inherit; font-size: 12px; background: transparent; border:0; border-radius:8px; cursor: pointer; }
+.grading-review .review-defects button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--shop-blush); }
 .grading-review .review-defects button b { padding: 3px 5px; min-width: 45px; border-radius: 4px; color: #386247; background: #dae7c7; font-size: 11px; }
-.grading-review .review-defects button[data-missed=true] b { background: #913e2a; color: #fff7e7; }
+.grading-review .review-defects button[data-missed=true] b { background: var(--shop-accent); color: var(--shop-paper); }
 .grading-review .review-defects small { margin-left: auto; font-size: 11px; }
 .grading-review .review-tip { color: #804921; }
 .grading-review .card-3d-solid .defect-pin:not([data-focused=true]) { display: inline; stroke: #dd5227; }

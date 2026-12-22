@@ -13,13 +13,14 @@ export function useGame(session?:{slotId:string;state:GameState;warning?:string}
   const [saveWarning, setSaveWarning] = useState(initial.warning)
   const [receipts, setReceipts] = useState<TransactionReceipt[]>([])
   const ref = useRef(state)
-  const commit = useCallback((action: GameAction, onCommitted?: (hasReceipt: boolean) => void) => {
+  const commit = useCallback((action: GameAction, onCommitted?: (hasReceipt: boolean, next: GameState) => void) => {
     const before = ref.current
     const next = gameReducer(before, action)
     if (next === ref.current) return false
-    if(action.type==='NEXT_DAY'||action.type==='ACK_GRADING_REVIEW'){
+    if(next.bankrupt||action.type==='NEXT_DAY'||action.type==='ACK_GRADING_REVIEW'){
       try{if(session)persistSaveSlot(session.slotId,next);else localStorage.setItem(SAVE_KEY,JSON.stringify(next));setSaveWarning(undefined)}
       catch{
+        if(next.bankrupt){setSaveWarning('破产结局未能保存，请检查本机存储空间后再次结清借款。');return false}
         if(action.type==='NEXT_DAY'){setSaveWarning('每日结算未能保存，请检查本机存储空间后再次结算。');return false}
         setSaveWarning('评级提醒的已读状态未能保存，将在下次日结时重试。')
       }
@@ -32,7 +33,7 @@ export function useGame(session?:{slotId:string;state:GameState;warning?:string}
       ...added,
     ])
     if (action.type === 'RESET') { setReceipts([]); setSaveWarning(undefined) }
-    onCommitted?.(added.length > 0)
+    onCommitted?.(added.length > 0, next)
     return true
   }, [])
   useEffect(()=>{commit({type:'RETIRE_MERCHANDISE',id:'retire-merchandise-v1'})},[commit])

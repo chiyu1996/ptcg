@@ -1,4 +1,5 @@
 {
+  "packInspectionFees": { "common": 1, "rare": 2, "double": 3, "art": 5, "super": 8, "special": 12, "gold": 18 },
   "appraisalLesson": { "askingSpread": 0.2, "minimumRate": 0.8 },
   "appraisalRange": { "minSpread": 0.03, "baseSpread": 0.36, "reductionPerLevel": 0.065 },
   "openingCollector": {
@@ -10,7 +11,8 @@
   },
   "sellerWallet": { "base": 100, "variation": 1901, "multiplier": 1.25, "tierBonus": 0.3 },
   "buyer": {
-    "initialOffer": 0.82, "ceilingBase": 0.94, "perInsight": 0.025,
+    "initialOffer": 1, "uninspectedOffer": 0.9, "minimumOffer": 0.95, "negotiationMargin": 0.085,
+    "ceilingBase": 0.94, "perInsight": 0.025,
     "neutralReputation": 70, "perReputation": 0.002, "favoriteMultiplier": 1.6,
     "greedAdjustments": [0.5, 0.18, 0, -0.055, -0.11],
     "adviceChance": 0.3

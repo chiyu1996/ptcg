@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
-import { useWindowBack } from '../hooks/useWindow'
-import { ArrowLeft, Clock3, LockKeyhole } from './PixelIcons'
+import { useWindowActive } from '../hooks/useWindow'
+import { ArrowLeft, ArrowRight, Clock3, Coins, LockKeyhole } from './PixelIcons'
+import { money } from '../game/catalog'
 import { afterHoursOpen } from '../game/after-hours'
 import { activityAvailable, nightActivity, nightFinished, type NightActivity } from '../game/after-hours-visit'
 import { newId } from '../lib/crypto-random'
@@ -28,40 +29,67 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
   const room=nightActivity(state), finished=nightFinished(state)
   const schedule=weeklySchedule(state.day)
   const back=useRef<HTMLButtonElement>(null)
+  const active=useWindowActive()
   const exit=()=>{
     if(room&&!finished&&act({type:'EXIT_AFTER_HOURS',id:newId()},'')===false)return
     onExit?.()
   }
-  useWindowBack(room ? exit : undefined)
   useLayoutEffect(()=>{back.current?.focus({preventScroll:true})},[room])
+  useLayoutEffect(()=>{
+    if(!active||finished)return
+    // A nested inspector, prize reveal or dispensing animation handles Escape first.
+    const keydown=(event:KeyboardEvent)=>{
+      if(event.key!=='Escape'||event.defaultPrevented||event.repeat||event.isComposing)return
+      if(event.composedPath().some(node=>node instanceof HTMLDialogElement)||document.querySelector('dialog[open]'))return
+      event.preventDefault()
+      back.current?.click()
+    }
+    document.addEventListener('keydown',keydown)
+    return ()=>document.removeEventListener('keydown',keydown)
+  },[active,finished])
   if(finished)return null
   const left=(r?.queue.length??0)+(r?.retailQueue?.length??0)+unfinished(r?.active)+unfinished(r?.retail)
   const enter=(activity:NightActivity)=>{
     if(open&&activityAvailable(state,activity))act({type:'ENTER_AFTER_HOURS',activity,id:newId()},'')
   }
   const canSubmit = !room && state.cards.some(card=>weeklyCardEligible(card,schedule.week))
-  return <section className="night-market" aria-label="闭店市场" data-after-hours-open={open} data-market-view={room??'street'}>
+  const destinations = [
+    { id:'auction', label:'前往拍卖会', ready:state.business?.day===state.day, note:state.business?.day===state.day?'举牌竞拍':'拍品准备中' },
+    { id:'weekly', label:'主题送拍', ready:canSubmit, note:canSubmit?`今日主题 · ${schedule.theme.title}`:`${schedule.theme.title} · 暂无合适的卡` },
+    { id:'blind', label:'前往福袋店', ready:!!state.blindPool, note:state.blindPool?`${money(state.blindPool.price)} / 袋`:'福袋准备中' },
+  ] as const
+  return <section className="night-market night-page" aria-label="小店后街" data-after-hours-open={open} data-market-view={room??'street'}>
     <nav className="night-locations" aria-label="市场地点">
-      {room&&<button ref={back} data-night-target="back" onClick={exit}><ArrowLeft size={17}/>退出回店</button>}
-      <span><Clock3 size={15}/>{room?titles[room]:`第 ${state.day} 夜`}</span>
-      <small>{room?'退出后只能打烊':'每晚只能参加一项活动'}</small>
+      <div className="night-place">
+        <button ref={back} data-night-target="back" onClick={exit}><ArrowLeft size={16}/>{room?'退出回店':'返回店铺'}</button>
+        <div className="night-caption">
+          <h1>{room?titles[room]:'小店后街'}</h1>
+          <span><Clock3 size={14}/>第 {state.day} {open?'夜':'天'}</span>
+          {open?<small>{room?'退出后只能结算':'每晚只能参加一项活动'}</small>:
+            <small role="status"><LockKeyhole size={13}/>打烊后开放{left?` · ${left} 位客人待接待`:''}</small>}
+        </div>
+      </div>
+      <div className="night-funds">
+        <span className="night-wallet"><Coins size={19}/>{money(state.cash)}</span>
+        {!room&&open&&props.finishDay&&<button className="night-settle" aria-label="结束今天并结算 →" onClick={props.finishDay}>结束今天并结算 <ArrowRight size={15}/></button>}
+      </div>
     </nav>
-    {!open&&<div className="night-closed" role="status"><LockKeyhole size={18}/><span>打烊后开放{left?` · ${left} 位客人待接待`:''}</span></div>}
-    {!room&&<div className="night-activities" aria-label="后街活动">
-      <button className="night-activity-logo" data-night-target="auction" disabled={!open||state.business?.day!==state.day} onClick={()=>enter('auction')} aria-label="前往拍卖会">
-        <img src="/images/after-hours-auction.svg" alt={titles.auction}/><strong>举牌竞拍</strong>
-      </button>
-      <button className="night-activity-logo" data-night-target="weekly" disabled={!open||!canSubmit} onClick={()=>enter('weekly')} aria-label="主题送拍" aria-describedby="night-theme">
-        <span id="night-theme">今日主题 · {schedule.theme.title}</span>
-        <img src="/images/after-hours-consign.svg" alt={titles.weekly}/><strong>{canSubmit?'送拍我的卡':'暂无符合主题的卡'}</strong>
-      </button>
-      <button className="night-activity-logo" data-night-target="blind" disabled={!open||!state.blindPool} onClick={()=>enter('blind')} aria-label="前往福袋店">
-        <img src="/images/after-hours-blind.svg" alt={titles.blind}/><strong>前往福袋店</strong>
-      </button>
+    {!room&&<div className="night-storefronts" role="group" aria-label="后街活动">
+      <img src="/images/shop-rooms/cartoon/night.webp" className="night-scenery" alt="" fetchPriority="high"/>
+      {destinations.map(({id,label,ready,note})=>{
+        const disabled=!open||!ready
+        return <button key={id} className="night-door" data-night-target={id} disabled={disabled}
+          onClick={()=>enter(id)} aria-label={label} aria-describedby={`night-${id}-note`}>
+          <span className="night-sign">
+            <strong>{titles[id]}</strong>
+            <small id={`night-${id}-note`}>{note}</small>
+            {disabled?<LockKeyhole size={18}/>:<ArrowRight size={18}/>}
+          </span>
+        </button>
+      })}
     </div>}
     {room==='auction'&&<WarehouseAuction key={state.business?.auction.id??state.day} {...props} blocked={!open}/>}
     {room==='weekly'&&<WeeklyAuction key={state.day} {...props} blocked={!open}/>}
     {room==='blind'&&<BlindBoxBooth key={state.blindPool?.id??state.day} {...props} blocked={!open}/>}
-    {!room&&open&&props.finishDay&&<footer className="night-finish"><button className="button primary" onClick={props.finishDay}>结束今天并结算 →</button></footer>}
   </section>
 }

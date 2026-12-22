@@ -1,7 +1,7 @@
 import { locations } from '../data/story/journey.json'
 import type { GameState, ShopPremises } from './types'
 
-/** Signing the lease raises the shop level. XP alone never changes the premises. */
+/** Signing the next lease raises the shop level after its relocation fee is paid. */
 export const SHOP_TIERS = [
   { tier:1, ...locations[1], level:1, fee:0, reputation:0, revenue:0, rent:300, cabinet:{ columns:42, rows:6 }, guests:0 },
   { tier:2, ...locations[2], level:2, fee:6000, reputation:35, revenue:1200, rent:500, cabinet:{ columns:46, rows:6 }, guests:1 },

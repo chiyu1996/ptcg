@@ -10,13 +10,13 @@ import { Modal } from './Modal'
 import { BadgeCheck, Check } from './PixelIcons'
 import '../styles/components/grading-desk.css'
 
-export function GradePreview({condition, agency}:{condition:CardCondition; agency:AgencyId}) {
+function GradePreview({condition, agency}:{condition:CardCondition; agency:AgencyId}) {
   const {min,max} = gradeRange(condition, agency)
   return <span className="grade-preview">预估 {min===max?min:`${min}–${max}`} 分</span>
 }
 
-export function GradingDesk({ card, agencyId, service, instrument, canSubmit, discover, submit, close }: {
-  service:ReactNode; card: OwnedCard; agencyId: AgencyId; instrument: boolean; canSubmit: boolean
+export function GradingDesk({ card, agencyId, service, canSubmit, discover, submit, close }: {
+  service:ReactNode; card: OwnedCard; agencyId: AgencyId; canSubmit: boolean
   discover: (ids: string[]) => void; submit: (assessment: GradingAssessment) => void; close: () => void
 }) {
   const [faces, setFaces] = useState<CardFace[]>([])
@@ -26,7 +26,7 @@ export function GradingDesk({ card, agencyId, service, instrument, canSubmit, di
   const recorded = condition.defects.filter(mark=>found.has(mark.id))
   const inspectFace = (face:CardFace) => setFaces(previous=>previous.includes(face)?previous:[...previous,face])
   const complete = faces.includes('front') && faces.includes('back')
-  const canEstimate = complete || recorded.length>0
+  const canEstimate = complete || card.inspectedDefectIds!==undefined
 
   return <Modal title="品相评级台" wide onClose={close}>
     <div className="grading-desk">
@@ -49,11 +49,7 @@ export function GradingDesk({ card, agencyId, service, instrument, canSubmit, di
           <span><BadgeCheck size={16}/>邮寄送评 · {agencyId}</span>
           {canEstimate&&<GradePreview condition={{...condition,defects:recorded}} agency={agencyId}/>}
         </button>
-        {instrument?<button className="button secondary grade-submit" disabled={!canSubmit} onClick={()=>submit({method:'instrument'})}>
-          <span>评级仪自动送评 · {agencyId}</span>
-          <GradePreview condition={condition} agency={agencyId}/>
-        </button>:null}
-        <details className="grading-usage"><summary>使用指引</summary><p>移动放大镜检查正反面，滚轮可调倍率。手动送评只根据已发现的瑕疵预估，漏检可能让实评分低于预估。评级仪会检查整张卡。各机构按自己的标准给分。</p></details>
+        <details className="grading-usage"><summary>使用指引</summary><p>移动放大镜检查正反面，滚轮可调倍率。检查完两面后即可邮寄送评。预估分数只考虑已发现的瑕疵，漏检可能让实评分低于预估。各机构按自己的标准给分。</p></details>
       </section>
     </div>
   </Modal>

@@ -7,6 +7,7 @@
     "pokemonChance": 0.5,
     "risingChance": 0.5,
     "championshipChance": 0.3,
+    "supplementalRarityDays": 2,
     "rising": { "base": 1.2, "steps": 4, "stepSize": 0.1 },
     "falling": { "base": 0.65, "steps": 3, "stepSize": 0.05 },
     "museumMultiplier": 1.3,

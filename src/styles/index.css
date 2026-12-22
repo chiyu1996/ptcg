@@ -19,3 +19,5 @@
 @import './global/pixel-windows.css';
 @import './components/shop-objects.css';
 @import './global/shop-design.css';
+@import './components/achievement-ledger.css';
+@import './global/copyright-notice.css';

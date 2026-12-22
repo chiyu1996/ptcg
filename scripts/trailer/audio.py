@@ -6,7 +6,7 @@ import numpy as np
 
 SR = 48_000
 LENGTH = 40
-OUT = Path(__file__).resolve().parents[2] / ".cache/trailer/mix.wav"
+OUT = Path(__file__).resolve().parents[2] / ".cache/trailer/evidence/mix.wav"
 TAU = 2 * np.pi
 rng = np.random.default_rng(92647)
 music, fx, room = np.zeros((3, SR * LENGTH, 2))
@@ -252,6 +252,8 @@ def actions():
     # Loupe, scanner, then a half-second pause before the counterfeit stamp.
     glide(25, 399, 942, .15, .171)
     glide(25.17, 946, 886, .16, .14)
+    card(26.37, 1)
+    hit(26.94, .065, 1700, 5500, .093, .1)
     for i in range(3):
         glide(27 + .126 * i, 780, 795, .083, .206, send=.07, decay=.4)
     stamp(28, 1.82)

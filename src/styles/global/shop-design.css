@@ -1,13 +1,15 @@
 /* Shared shop materials. Room artwork and trim still follow the player's building. */
 :root {
-  --shop-ink:#263f38;
-  --shop-muted-ink:#515f46;
+  --shop-ink:#41272e;
+  --shop-muted-ink:#705052;
   --shop-brown-ink:#684f31;
   --shop-inactive-ink:#514c40;
   --shop-inactive-paper:#e4dbc2;
-  --shop-paper:#fff1cc;
+  --shop-paper:#fffaf3;
   --shop-gold:#edbc65;
-  --shop-green:#265945;
+  --shop-accent:#b52736;
+  --shop-accent-dark:#841d32;
+  --shop-blush:#f9e1da;
   --shop-wood:#915637;
   --shop-stamp:#963f35;
   --shop-edge:#362731;
@@ -17,7 +19,7 @@
   --shop-tap:90ms;
   --shop-open:175ms;
   --shop-planks:repeating-linear-gradient(0deg,#704533 0 3px,#a96540 3px 6px,#93593b 6px 38px,#874d32 38px 40px);
-  --shop-lines:repeating-linear-gradient(0deg,transparent 0 27px,#a3784320 27px 28px);
+  --shop-shadow:0 12px 36px #34152140;
 }
 .pixel-world.cartoon-ui {
   --ui-paper:var(--shop-paper);
@@ -26,51 +28,16 @@
 }
 .pixel-world.cartoon-ui dialog[open]::backdrop { background:#171723a8; backdrop-filter:none; }
 .pixel-world.cartoon-ui dialog.game-panel {
-  --station:var(--shop-green);
-  --felt:#486657;
-  border-color:var(--shop-trim);
-  box-shadow:0 0 0 3px var(--shop-edge),0 7px 0 3px #261e29;
+  --felt:#692e39;
+  border:0; border-radius:16px;
+  box-shadow:var(--shop-shadow);
 }
 .pixel-world dialog[data-room-art=skills] { --room-row:54.54545%; }
-.pixel-world.cartoon-ui dialog.game-panel[data-room-art=skills] {height:min(690px,86dvh);width:min(1220px,91vw)}
-.pixel-world.cartoon-ui dialog.game-panel[data-room-art=skills]:has(.skill-ledger>section:nth-child(3)) {height:min(900px,86dvh)}
-.pixel-world.cartoon-ui dialog.game-panel[data-room-art=business] {height:min(755px,86dvh)}
-.pixel-world.cartoon-ui dialog.game-panel[data-room-art=grading] {height:min(810px,86dvh)}
-.pixel-world.cartoon-ui dialog:is([data-room-art=skills],[data-room-art=workshop],[data-room-art=business]) {
-  --station:#604031; --felt:#6c4d3d;
-}
-.pixel-world.cartoon-ui dialog[data-room-art=grading] { --station:#284854; --felt:#3a565c; }
-.pixel-world.cartoon-ui dialog[data-room-art=operations] { --station:#40324c; --felt:#373249; }
-.pixel-world.cartoon-ui dialog[data-room-art=encyclopedia] { --station:#823f38; --felt:#5a4241; }
-.pixel-world.cartoon-ui dialog.game-panel .game-panel-heading {
-  position:relative; isolation:isolate; flex:none; border-radius:0; overflow:hidden;
-}
-.pixel-world .game-panel-heading h2 {display:flex; align-items:center; gap:10px}
-.pixel-world .game-panel-heading h2 > svg {color:var(--shop-gold)}
-.pixel-world .game-panel-heading .page-day {white-space:nowrap}
-.pixel-world.cartoon-ui dialog.game-panel .game-panel-heading,
-.pixel-world.cartoon-ui dialog.modal .modal-heading {
-  color:var(--shop-paper); background:var(--station,var(--shop-green));
-  border-bottom:3px solid var(--shop-gold);
-  box-shadow:inset 0 3px #fff5ab30,inset 0 -3px #16132240;
-  min-height:52px; padding:5px var(--shop-spacing); gap:14px;
-}
-.pixel-world.cartoon-ui dialog .window-view :is(.game-panel-heading,.modal-heading) h2 {
-  color:var(--shop-paper); font-size:clamp(17px,1.34vw,22px); letter-spacing:.07em;
-}
-.pixel-world.cartoon-ui .window-view .game-panel-heading .page-day {
-  color:var(--shop-paper); font-size:14px; font-weight:650;
-}
-.pixel-world.cartoon-ui dialog.game-panel .game-panel-heading .scene-cash {
-  font:700 16px var(--shop-figures); color:#ffda83; background:#20172250;
-  border:0; border-left:3px solid var(--shop-gold); border-radius:0; padding:6px 12px;
-}
-.pixel-world.cartoon-ui dialog.game-panel .room-panorama { height:clamp(36px,5.4dvh,60px); }
 .pixel-world.cartoon-ui dialog.game-panel .game-scene .scene-wall {
-  background:repeating-linear-gradient(90deg,#1c20221a 0 2px,transparent 2px 6px),var(--felt);
+  background:var(--felt);
 }
 .pixel-world.cartoon-ui dialog.game-panel .scene-wall::before { opacity:.86; }
-.pixel-world.cartoon-ui dialog.game-panel .scene-wall::after { display:block; }
+.pixel-world.cartoon-ui dialog.game-panel .scene-wall::after { display:none; }
 .pixel-world.cartoon-ui dialog.game-panel .scene-workspace { scrollbar-color:var(--shop-rule) #2d3032; scrollbar-width:thin; }
 .pixel-world.cartoon-ui dialog.modal .modal-content { background-color:var(--shop-paper); color:var(--shop-ink); }
 .pixel-world.cartoon-ui dialog :is(.button,.window-back,.icon-button,.panel-close,.settings-action) {
@@ -101,52 +68,60 @@
 }
 .pixel-world.cartoon-ui .revenue-day:disabled {opacity:1;border-style:dashed}
 .pixel-world.cartoon-ui .toast[popover] {
-  inset:auto auto 9px 50%; transform:translateX(-50%); margin:0; padding:5px 12px;
+  inset:auto auto calc(9px + var(--notice-height, 0px)) 50%; transform:translateX(-50%); margin:0; padding:5px 12px;
   max-width:min(560px,88vw); border-radius:0; background:var(--shop-ink); color:var(--shop-paper);
   border:2px solid var(--shop-gold); pointer-events:none; font-size:14px; animation:none;
 }
 .pixel-world.cartoon-ui .toast[popover] .icon-button {color:inherit;pointer-events:auto}
 .pixel-world .settings-stamp {
-  display:flex; justify-content:space-between; align-items:baseline; padding:0 0 12px;
-  color:var(--shop-wood); border-bottom:2px dashed var(--shop-rule); font-size:13px;
+  display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; align-items:baseline; padding:0 0 6px;
+  color:var(--shop-muted-ink); font-size:13px;
 }
 .pixel-world .settings-stamp strong {color:var(--shop-ink);font-size:17px}
-.pixel-world.cartoon-ui .modal-content:has(.settings-stamp) {background-image:var(--shop-lines)}
 .pixel-world.cartoon-ui .modal-content .settings-action {
-  background:#fffae4; border:0; border-bottom:3px solid #d3b685; border-radius:0; padding:14px; margin-top:10px;
+  color:var(--shop-accent-dark); background:var(--shop-paper); border:0; border-radius:12px; padding:14px; margin-top:10px;
 }
-.pixel-world.cartoon-ui .modal-content button.settings-action:hover {background:#f5d98f;filter:none}
+.pixel-world.cartoon-ui .modal-content button.settings-action {background:var(--shop-blush)}
+.pixel-world.cartoon-ui .modal-content button.settings-action:is(:hover,:focus-visible) {background:var(--shop-accent);color:var(--shop-paper);filter:none}
 .pixel-world.cartoon-ui .modal-content .settings-action strong {font-size:15px;color:var(--shop-ink)}
-.pixel-world.cartoon-ui .modal-content button.settings-action:last-child strong {color:var(--shop-stamp)}
-.pixel-world .inspection-consent {border-block:1px dashed var(--shop-rule);padding:7px 0}
-.pixel-world .inspection-consent summary {color:var(--shop-green);font-weight:700;cursor:pointer;padding:4px}
+.pixel-world.cartoon-ui .modal-content button.settings-action strong {color:inherit}
+.pixel-world.cartoon-ui .modal-content button.settings-action:last-child {background:var(--shop-paper);color:var(--shop-accent-dark)}
+.pixel-world.cartoon-ui .modal-content button.settings-action:last-child:is(:hover,:focus-visible) {background:var(--shop-accent-dark);color:var(--shop-paper)}
+.pixel-world .modal-content .settings-action.music-volume input {accent-color:var(--shop-accent)}
+.pixel-world .display-settings {flex-wrap:wrap;row-gap:6px}
+.pixel-world .display-settings label {display:flex;align-items:center;gap:8px;cursor:pointer}
+.pixel-world .display-settings strong {margin:0;white-space:nowrap}
+.pixel-world .display-resolution {flex:1}
+.pixel-world .display-fullscreen input {width:18px;height:18px;margin:0;accent-color:var(--shop-accent);cursor:pointer}
+.pixel-world.cartoon-ui .display-settings select {
+  margin-left:auto; padding:6px 9px; min-width:175px; border:0; border-radius:8px;
+  background:var(--shop-blush); color:var(--shop-ink); font-size:14px; cursor:pointer;
+}
+.pixel-world .display-settings small {width:100%;text-align:right;color:var(--shop-accent-dark)}
+.pixel-world .inspection-consent {padding:7px 0}
+.pixel-world .inspection-consent summary {color:var(--shop-accent);font-weight:700;cursor:pointer;padding:4px}
 .pixel-world .inspection-consent p {color:var(--shop-stamp)}
 .pixel-world .inspection-consent button {width:100%;margin-top:6px}
-.pixel-world .card-inspector .inspection-details {background:var(--shop-lines),#fff7da}
-.pixel-world.cartoon-ui .card-inspector .inspection-visual {
-  border-radius:0; border:4px solid var(--shop-wood);
-  background:repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 4px),#27453e;
-  outline:1px dashed #d3b68599;outline-offset:-13px;
-}
+.pixel-world .card-inspector .inspection-details {background:#fff7da}
 .pixel-world .card-inspector .card-meta .pull-tier-badge {
   margin:0 0 0 4px; font-size:12px; color:var(--shop-ink); padding:1px 7px;
   border:0; border-left:4px solid var(--tier-color); background:#f7e7be;
 }
 .pixel-world .shop-diary .diary-header, .pixel-world .closing-statistics .statistics-heading {
-  border-bottom:3px solid var(--shop-gold); background-color:var(--shop-green);
+  border:0; background:var(--shop-accent); color:var(--shop-paper);
 }
 .pixel-world .diary-today,.pixel-world .statistics-day-ticket {
-  font-weight:bold; letter-spacing:.055em; border-inline:2px dotted var(--shop-gold);padding:3px 10px;
+  font-weight:bold; letter-spacing:.055em; border:0; padding:4px 10px; background:var(--shop-accent-dark); color:var(--shop-paper); border-radius:9px;
 }
 @media (prefers-reduced-motion:no-preference) {
   .pixel-world dialog[open] .window-view > :is(.game-scene,.modal-content,.statistics-book,.diary-pages) {
-    animation:shop-enter var(--shop-open) ease-out;
+    animation:shop-enter 100ms ease-out;
   }
-  .pixel-world .journey-arrived > span,.pixel-world .badge-pages [data-earned=true]>span {
+  .pixel-world .journey-arrived > span,.pixel-world .achievement-list [data-earned=true] .achievement-star {
     animation:shop-stamp 240ms ease-out;
   }
 }
-@keyframes shop-enter {from{opacity:.65;translate:0 5px}to{opacity:1;translate:0}}
+@keyframes shop-enter {from{opacity:.75}to{opacity:1}}
 @keyframes shop-stamp {from{scale:1.16;opacity:.4}to{scale:1;opacity:1}}
 @media (prefers-reduced-motion:reduce) {
   .pixel-world *, .pixel-world *::before, .pixel-world *::after {
@@ -154,88 +129,50 @@
   }
 }
 
-/* Bookmarks, paper sheets and the wooden award cabinet. */
-.pixel-world .records-book {margin:clamp(4px,2vh,22px) auto;width:min(1080px,98%)}
-.pixel-world .records-book:has(.skill-ledger>section:nth-child(3)) {margin-block:0}
-.pixel-world .records-book nav {gap:10px;padding:8px 12px;border-color:var(--shop-edge)}
-.pixel-world .records-book nav button {clip-path:var(--cut-corners)}
-.pixel-world .records-book nav button:hover {color:var(--shop-ink);background:var(--shop-paper)}
-.pixel-world .records-book .skill-ledger {max-width:none;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pixel-world .skill-ledger section {border:3px solid #724833;box-shadow:0 4px #35272a;background:var(--shop-lines),var(--shop-paper)}
-.pixel-world .skill-ledger section>header {color:var(--shop-green)}
-.pixel-world .skill-ledger .skill-row summary {min-height:46px}
-.skill-ledger .skill-row summary:hover {background:#ffdb8366}
-.pixel-world .skill-rarity-scale>div {padding:4px 7px}
-.pixel-world .skill-rarity-scale [data-current=true] {background:var(--shop-green); color:var(--shop-paper)}
-.pixel-world .skill-rarity-scale [data-current=true] :is(dt,dd) {color:inherit}
-.pixel-world dialog :is(.pool-dex,.records-book,.journey-progress) progress {accent-color:var(--shop-green)}
-.trophy-display {
-  display:flex; align-items:center;gap:18px;margin:12px 0 16px;padding:12px 15px;
-  border:3px solid #4f332c; background:var(--shop-planks);box-shadow:inset 0 4px #4d2e3059,inset 0 -3px #e5ac60;
+.pixel-world dialog :is(.mat-catalog,.pool-dex,.journey-progress) progress {
+  appearance:none; border:0; overflow:hidden; border-radius:6px;
+  background:var(--shop-blush); color:var(--shop-accent);
 }
-.trophy-display img {width:25%;image-rendering:pixelated}
-.trophy-display>div {flex:1}
-.trophy-display button {
-  width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;
-  background:#493033;color:var(--shop-paper);padding:5px 8px;margin:3px 0;
-}
-.trophy-display button:hover {background:#265945}
-.trophy-display button i {font:18px/1.1 sans-serif;color:#bea57c}
-.trophy-display button i[data-earned=true] {color:#ffcf4b}
-.trophy-display button b {font:13px var(--shop-figures)}
-.badge-target {display:grid;grid-template-columns:1fr 2fr auto; align-items:center; text-align:left;
-  background:none;width:100%;padding:10px 0;gap:6px;color:var(--shop-ink)}
-.badge-target:hover {color:var(--shop-stamp)}
-.badge-target progress {grid-column:1/-1;width:100%;height:8px;accent-color:var(--shop-green)}
-.pixel-world .badge-pages article[data-earned=true] {background:#ffedb4;border-color:var(--shop-gold)}
-.pixel-world .badge-pages article>span {clip-path:var(--cut-corners)}
+.pixel-world dialog .journey-progress progress,
+.pixel-world dialog .mat-catalog:hover:enabled progress { color:var(--shop-gold); background:#ffffff38; }
+.pixel-world dialog :is(.mat-catalog,.pool-dex,.journey-progress) progress::-webkit-progress-bar { background:transparent }
+.pixel-world dialog :is(.mat-catalog,.pool-dex,.journey-progress) progress::-webkit-progress-value { background:currentColor }
+.pixel-world dialog :is(.mat-catalog,.pool-dex,.journey-progress) progress::-moz-progress-bar { background:currentColor }
 .pixel-world .finance-page .ledger-slip {
-  display:flex; align-items:center; gap:12px; margin-right:auto; padding:9px 15px;
-  background:var(--shop-paper); color:var(--shop-ink); border-inline:3px dotted var(--shop-rule);
-  font-weight:bold; font-size:14px;
+  margin-right:auto;
 }
-.ledger-slip strong {color:var(--shop-stamp);font-family:var(--shop-figures)}
-.pixel-world .ledger-slip:hover {background:#ffdf99}
+.ledger-slip strong {color:var(--shop-accent-dark);font-family:var(--shop-figures)}
 .pixel-world.cartoon-ui .game-panel .finance-ledger-book {
-  border:5px solid #624133;border-radius:0;box-shadow:0 5px #412c27, inset 0 0 0 3px var(--shop-rule);
+  background:var(--shop-paper);color:var(--shop-ink);border:0;border-radius:15px;box-shadow:none;
 }
-.pixel-world.cartoon-ui .finance-ledger-book .asset-chart-panel {background:var(--shop-lines),#fff5d6}
-.pixel-world .finance-ledger-book .calendar-period {color:var(--shop-stamp)}
-.pixel-world .finance-page .revenue-day[aria-pressed=true] {outline:2px solid var(--shop-stamp);outline-offset:-3px}
+.pixel-world .finance-ledger-book .calendar-period {color:var(--shop-accent-dark)}
+.pixel-world .finance-page .revenue-day[aria-pressed=true] {outline:2px solid var(--shop-accent);outline-offset:-2px}
 .pixel-world .shop-diary .diary-page>header strong,.pixel-world .statistics-shop-stamp {
-  color:var(--shop-stamp);border:2px solid currentColor;transform:rotate(-3deg);padding:4px 9px;
+  color:var(--shop-accent-dark);background:var(--shop-blush);border:0;border-radius:8px;padding:5px 10px;
 }
-.pixel-world .shop-diary .diary-page {background-image:var(--shop-lines)}
-.pixel-world .statistics-shop-stamp {background:var(--shop-paper);border-color:var(--shop-rule)}
-.pixel-world .statistics-shop-stamp>span {color:var(--shop-stamp);font-size:12px}
-.pixel-world .statistics-balance {border-bottom:2px dashed var(--shop-rule)}
+.pixel-world .statistics-shop-stamp>span {color:var(--shop-accent-dark);font-size:12px}
 .pixel-world .statistics-paper .statistics-balance strong {font-family:var(--shop-figures)}
 
 /* Service counter, mail slips and the back-room roster. */
 .pixel-world.cartoon-ui .game-panel .grading-window {
-  background:linear-gradient(90deg,#102d32af,#18304638),var(--shop-room-art) center 27.27273%/auto 1200%;
-  image-rendering:pixelated; border-radius:0; border-color:#2b393f;
+  background:linear-gradient(90deg,#461e2a9c,#6425382c),var(--shop-room-art) center 27.27273%/auto 1200%;
+  image-rendering:pixelated; border-radius:12px; border:0;
 }
 .pixel-world.cartoon-ui .game-panel .grading-window .scene-speech {
-  background:var(--shop-paper);color:var(--shop-ink);border:2px solid var(--shop-edge);border-radius:0;
+  background:var(--shop-paper);color:var(--shop-ink);border:0;border-radius:12px;
 }
 .grading-attendant .scene-speech p {margin-top:5px; font-size:13px;line-height:1.55}
 .pixel-world.cartoon-ui .game-panel .commission-ticket {
-  background:var(--shop-lines),var(--shop-paper);border:0;border-left:5px dashed var(--shop-rule);border-radius:0;
+  background:var(--shop-paper);border:0;border-radius:10px;
 }
-.pixel-world.cartoon-ui .game-panel .agency-stamps {background:var(--shop-planks); border-radius:0}
-.pixel-world.cartoon-ui .game-panel .agency-stamps button[aria-pressed=true] {
-  background:#8b3f32; border-color:#fbd184;transform:rotate(-2deg);
-}
-.pixel-world.cartoon-ui .game-panel .grading-selection {border-radius:0; background:#fff2d4;border-color:#674638}
 .grading-order {display:flex;gap:4px}
 .grading-order button {background:#eadab8;color:#523b32;padding:5px 10px;font-size:13px}
-.grading-order [aria-pressed=true] {background:var(--shop-green);color:var(--shop-paper)}
+.grading-order [aria-pressed=true] {background:var(--shop-accent);color:var(--shop-paper)}
 .pixel-world.cartoon-ui .game-panel .backstreet-room .staff-panel {
   background:var(--shop-planks); border-color:#512f27;
 }
 .pixel-world.cartoon-ui .backstreet-room .staff-panel .staff-member {
-  background:var(--shop-lines),var(--shop-paper);position:relative;border:none;box-shadow:0 4px #472a22;
+  background:var(--shop-paper);position:relative;border:none;box-shadow:0 4px #472a22;
 }
 .staff-member::before {
   content:'';position:absolute;width:52px;height:13px;top:-5px;left:calc(50% - 26px);
@@ -243,23 +180,17 @@
 }
 .pixel-world .staff-member .staff-trainer-portrait {height:clamp(88px,15vh,172px)}
 .staff-member .staff-decision {display:flex; gap:12px;align-items:center}
-.pixel-world .staff-member.is-working .staff-status {color:var(--shop-green)}
+.pixel-world .staff-member.is-working .staff-status {color:var(--shop-accent)}
 .pixel-world .journey-heading small {color:#edce93;font-size:12px}
-.pixel-world .journey-lease {background-image:var(--shop-lines)}
 .pixel-world .journey-arrived>span {display:inline-block}
 .pixel-world .night-market .night-activity-logo:disabled {opacity:1}
 .pixel-world .night-market .night-activity-logo:disabled img {opacity:.68}
 .pixel-world .night-market .night-activity-logo:enabled:hover {filter:brightness(1.16)}
 @media(prefers-reduced-motion:no-preference) {
-  .pixel-world .journey-preview,.pixel-world .diary-page,.pixel-world .statistics-balance strong {animation:shop-enter var(--shop-open) ease-out}
+  .pixel-world .journey-preview,.pixel-world .diary-page,.pixel-world .statistics-balance strong {animation:shop-enter 100ms ease-out}
 }
 @media(max-height:800px) {
-  .pixel-world .records-book {margin:0 auto}
-  .pixel-world .skill-ledger .skill-row summary {min-height:35px}
   .pixel-world .game-panel .grading-window {padding-top:12px}
   .pixel-world .game-panel .grading-selection {padding-block:8px}
   .pixel-world .journey-heading small {display:none}
-}
-@media(max-width:1040px) {
-  .pixel-world .records-book .skill-ledger {grid-template-columns:1fr}
 }

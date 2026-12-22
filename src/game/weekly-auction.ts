@@ -2,12 +2,15 @@ import {displayName, simplifiedChinese} from '../lib/locale'
 import { cardPokemonNames } from '../lib/card-names'
 import { weekly } from '../data/balance/auctions.json'
 import { recordFinance } from './accounting'
+import { recordSale } from './achievements'
 import { afterHoursOpen } from './after-hours'
 import { activityAvailable, nightActivity } from './after-hours-visit'
 import { marketValue } from './business'
 import { classifyPullCard } from './pull-rates'
 import { popularityOf } from './market-prices'
 import { gameRandom } from './random'
+import { drawBidders } from './auction-bidders'
+import { BIDDER_NAMES } from '../data/auction-bidders'
 import { featureUnlocked } from './unlocks'
 import { weeklyEvents, weeklyThemes } from './story/auction-events'
 import type { GameAction, GameState, LedgerEntry, OwnedCard, WeeklyAuction, WeeklyLot } from './types'
@@ -18,7 +21,13 @@ export const suggestedWeeklyReserve = (card:OwnedCard,state:GameState) =>
 // Finished lots and budgets already drawn in older saves keep their original terms.
 const maximumBudget = Math.max(weekly.previousBudgetCap,weekly.budget.base+weekly.budget.spread)
 export const WEEKLY_LOT_LIMIT = 3
+// Old auction logs use this exact seat order.
 export const WEEKLY_BIDDERS = ['阿牧','莉娜','老陈','小枫','小葵','阿哲','柚子','小夏','阿岚','小林','阿诚','千寻','小遥','阿澈','小光','阿岳','小满','阿森','小悠','小雪','阿渡','小禾','阿青','小铃']
+export function weeklyBidders(state:GameState) {
+  const auction=state.weeklyAuction
+  if(auction?.day===state.day)return auction.bidderNames??WEEKLY_BIDDERS
+  return drawBidders(state,'weekly',WEEKLY_BIDDERS.length)
+}
 export const WEEKLY_THEMES = [
   {...weeklyThemes.eevee,id:'eevee'},
   {...weeklyThemes.pikachu,id:'pikachu'},
@@ -82,6 +91,7 @@ const message=(a:WeeklyAuction,text:string)=>[...a.log,text].slice(-40)
 export function advanceWeeklyAuction(state:GameState):GameState {
   const a=state.weeklyAuction
   if(!a||a.phase!=='running')return state
+  const names=a.bidderNames??WEEKLY_BIDDERS
   const index=a.lots.findIndex(l=>l.status==='active'),lot=a.lots[index]
   if(!lot)return state
   const increment=Math.max(1,Math.round(lot.estimate*weekly.incrementShare)),target=lot.bidder===undefined?lot.reserve:lot.currentBid+increment
@@ -93,7 +103,7 @@ export function advanceWeeklyAuction(state:GameState):GameState {
   const id=`weekly-${a.week}-step-${a.step}`
   if(bidder!==undefined){
     const changed={...lot,currentBid:target,bidder,bids:lot.bids+1,calls:0,cursor:(bidder+1)%WEEKLY_BIDDERS.length}
-    const log=message(a,weeklyEvents.bid(bidder,WEEKLY_BIDDERS[bidder],target))
+    const log=message(a,weeklyEvents.bid(bidder,names[bidder],target))
     return finish({...state,weeklyAuction:{...a,step:a.step+1,lots:a.lots.map((l,i)=>i===index?changed:l),log}},id)
   }
   if(lot.calls<2){
@@ -103,13 +113,16 @@ export function advanceWeeklyAuction(state:GameState):GameState {
   }
   const sold=lot.bidder!==undefined,gross=sold?lot.currentBid:0,fee=sold?Math.ceil(gross*WEEKLY_COMMISSION):0,net=gross-fee
   const lots=a.lots.map((l,i):WeeklyLot=>i===index?{...l,status:sold?'sold':'unsold',calls:3,gross,fee,net}:{...l})
-  const next=lots.find(l=>l.status==='queued');if(next)next.status='active'
+  const next=lots.findIndex(l=>l.status==='queued')
+  if(next>=0)lots[next]={...lots[next],status:'active'}
   const cardName=displayName(lot.card.name)
   const log=message(a,sold?weeklyEvents.sold(cardName,gross,fee,net):weeklyEvents.unsold(cardName))
-  const weeklyAuction:WeeklyAuction={...a,step:a.step+1,lots,phase:next?'running':'finished',log}
+  const weeklyAuction:WeeklyAuction={...a,step:a.step+1,lots,phase:next>=0?'running':'finished',log}
   const reputation=sold&&state.owner&&lot.card.authenticity?.counterfeit?{...state.owner,reputation:Math.max(0,state.owner.reputation-5)}:state.owner
-  return finish({...state,weeklyAuction,cash:state.cash+net,revenue:state.revenue+net,xp:state.xp+net,owner:reputation,cards:sold?state.cards:[...state.cards,lot.card]},id,
-    sold?[{kind:'auction-sale',amount:gross,text:`主题拍卖 · ${displayName(lot.card.name)} · ${WEEKLY_BIDDERS[lot.bidder!]}拍得`},{kind:'auction-fee',amount:-fee,text:`主题拍卖 · ${displayName(lot.card.name)} · ${WEEKLY_COMMISSION*100}% 成交佣金`}]:[])
+  const settled=finish({...state,weeklyAuction,cash:state.cash+net,revenue:state.revenue+net,xp:state.xp+net,owner:reputation,cards:sold?state.cards:[...state.cards,lot.card]},id,
+    sold?[{kind:'auction-sale',amount:gross,text:`主题拍卖 · ${displayName(lot.card.name)} · ${names[lot.bidder!]}拍得`},{kind:'auction-fee',amount:-fee,text:`主题拍卖 · ${displayName(lot.card.name)} · ${WEEKLY_COMMISSION*100}% 成交佣金`}]:[])
+  // Both manual bids and automatic closing settle each lot here, on the auction day.
+  return sold?recordSale(settled,gross,lot.card,'weekly'):settled
 }
 
 /** Submitted cards remain shop assets; unstarted lots return when their event day ends. */
@@ -134,7 +147,7 @@ export function weeklyAuctionReducer(state:GameState,action:GameAction):GameStat
   if(action.type==='SUBMIT_WEEKLY_CARD'){
     const card=state.cards.find(c=>c.uid===action.uid)
     if(!card||!weeklyCardEligible(card,schedule.week)||a&&a.phase!=='registering'||(a?.lots.length??0)>=WEEKLY_LOT_LIMIT||!integer(action.reserve,1,1_000_000))return state
-    const auction:WeeklyAuction=a??{week:schedule.week,day:schedule.day,phase:'registering',lots:[],step:0,log:[]}
+    const auction:WeeklyAuction=a??{bidderNames:weeklyBidders(state),week:schedule.week,day:schedule.day,phase:'registering',lots:[],step:0,log:[]}
     const lot:WeeklyLot={card,reserve:action.reserve,estimate:marketValue(card,state),status:'queued',ceilings:[],currentBid:0,bids:0,calls:0,cursor:0}
     return finish({...state,cards:state.cards.filter(c=>c.uid!==card.uid),weeklyAuction:{...auction,lots:[...auction.lots,lot],log:message(auction,weeklyEvents.submitted(displayName(card.name),action.reserve))}},action.id)
   }
@@ -164,6 +177,8 @@ export function weeklyAuctionReducer(state:GameState,action:GameAction):GameStat
 
 export function validWeeklyAuction(a:WeeklyAuction,day:number,validCard:(card:OwnedCard)=>boolean):boolean {
   if(!a||!integer(a.week,1)||!integer(a.day,1)||!['registering','running','finished'].includes(a.phase)||!integer(a.step,0,400)||!Array.isArray(a.log)||a.log.length>40||!a.log.every(t=>typeof t==='string')||!Array.isArray(a.lots)||a.lots.length>WEEKLY_LOT_LIMIT||new Set(a.lots.map(l=>l?.card?.uid)).size!==a.lots.length)return false
+  const names=a.bidderNames
+  if(names!==undefined&&(!Array.isArray(names)||names.length!==WEEKLY_BIDDERS.length||new Set(names).size!==names.length||!names.every(name=>BIDDER_NAMES.includes(name))))return false
   const legacy=a.day===a.week*7
   if(legacy ? a.week>Math.ceil(day/7) : a.day!==a.week||a.day>day)return false
   if(a.phase==='running'&&(a.day!==day||!a.lots.length)||a.phase==='registering'&&a.day<day||a.phase==='finished'&&a.day>day)return false

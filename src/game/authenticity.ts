@@ -26,16 +26,28 @@ const frontClues = ['mirror',...localClues] as const
 const backClues = ['wrong-back','inverted-back','mirrored-back'] as const
 const allClues = [...frontClues,...backClues] as const
 export type PrintClue = typeof allClues[number]
+export type AccusationReason = PrintClue | 'certificate-missing' | 'certificate-mismatch'
+export const accusationReasons:Record<AccusationReason,string> = {
+  mirror:'正面整张镜像',
+  'mirror-title':'卡名局部镜像',
+  'repeat-title':'卡名重复印刷',
+  'wrong-back':'卡背版本不符',
+  'inverted-back':'卡背上下颠倒',
+  'mirrored-back':'卡背左右镜像',
+  'certificate-missing':'证书查无记录',
+  'certificate-mismatch':'证书与卡牌不符',
+}
 type PhysicalPrint = Pick<Card,'setId'|'language'> & Partial<OwnedCard>
 
 // Derive from the physical copy, including pre-workshop saves. Catalog prints lack a uid.
 export function printClue(card:PhysicalPrint,face?:CardFace):PrintClue|undefined {
   if(!card.uid || !card.authenticity?.counterfeit)return
   if(card.uid.startsWith('mentor-')&&!card.authenticity.forged)return face==='back'?undefined:'mirror'
+  // Workshop disguise removes the obvious print defects. The card remains
+  // counterfeit and keeps the hidden customer and grading detection risk.
+  if(card.authenticity.forged)return
   const verifiedBack=!!cardBackFor(card).image
-  const printTier=card.fakeSlab?card.fakeSlab.originalTier:card.forgeTier
-  const key=card.authenticity.forged ? 'disguise:'+ (printTier??'normal') : 'print'
-  const roll=seedHash(key+':'+card.uid)
+  const roll=seedHash('print:'+card.uid)
   if(card.authenticity.quality===1){
     if(face==='back')return verifiedBack?backClues[roll%backClues.length]:undefined
     return 'mirror'

@@ -5,9 +5,9 @@
   gap: 8px;
   order: 1;
   padding: 7px 9px;
-  border-left: 3px solid #45755c;
-  background: #e5e6c5;
-  color: #304e3d;
+  border-radius: 10px;
+  background: var(--shop-blush);
+  color: var(--shop-ink);
 }
 .mentor-appraisal p {
   margin: 0;
@@ -19,15 +19,15 @@
   align-items: center;
   gap: 4px;
   padding: 7px 9px;
-  border: 1px solid #274431;
-  border-radius: 5px;
-  background: #365e49;
-  color: #fff6d9;
+  border: 0;
+  border-radius: 9px;
+  background: var(--shop-accent);
+  color: var(--shop-paper);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
-.mentor-appraisal button:hover { background: #274431; }
+.mentor-appraisal button:hover, .authenticity-panel .accuse-seller:hover { background: var(--shop-accent-dark); }
 .trade-inspection-tools .accuse-seller { color:#802b20; white-space:nowrap; }
 .trade-inspection-tools .accusation-result, .authenticity-panel .accusation-result { margin:0; font-size:12px; line-height:1.45; color:inherit; }
 .authenticity-panel:has(.mentor-appraisal) { flex-wrap: wrap; }

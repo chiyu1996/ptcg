@@ -1,23 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, BadgeCheck, Gavel, ScanSearch } from './PixelIcons'
 import { AuctionHall, AuctionChat, Portrait } from './AuctionHall'
 import { ConditionCard } from './ConditionCard'
 import { Modal } from './Modal'
+import { BookPager } from './SceneFurniture'
 import { useWindowActive } from '../hooks/useWindow'
 
 import { marketValue } from '../game/business'
 import { money } from '../game/catalog'
 import { auctioneer } from '../game/story/auctions'
-import { WEEKLY_BIDDERS, WEEKLY_COMMISSION, WEEKLY_LOT_LIMIT, suggestedWeeklyReserve, weeklyCardEligible, weeklySchedule } from '../game/weekly-auction'
+import { weeklyBidders, WEEKLY_COMMISSION, WEEKLY_LOT_LIMIT, suggestedWeeklyReserve, weeklyCardEligible, weeklySchedule } from '../game/weekly-auction'
 import { newId } from '../lib/crypto-random'
 import { displayName } from '../lib/locale'
 import type { AfterHoursMarketProps } from './AfterHoursMarket'
 import '../styles/components/weekly-auction.css'
 
 const SPEEDS=[1,3,8] as const
+const PAGE_SIZE=8
 export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{blocked:boolean}) {
   const schedule=weeklySchedule(state.day),a=state.weeklyAuction?.day===state.day?state.weeklyAuction:undefined
-  const [selecting,setSelecting]=useState(false),[selected,setSelected]=useState(''),[reserve,setReserve]=useState(''),[focus,setFocus]=useState(0),[visibleCards,setVisibleCards]=useState(16)
+  const [selecting,setSelecting]=useState(false),[selected,setSelected]=useState(''),[reserve,setReserve]=useState(''),[focus,setFocus]=useState(0)
+  const [descending,setDescending]=useState(true),[page,setPage]=useState(1)
   const [speed,setSpeed]=useState<(typeof SPEEDS)[number]>(1),[paused,setPaused]=useState(false)
   const latest=useRef({a,act});latest.current={a,act}
   const running=a?.phase==='running',finished=a?.phase==='finished',today=schedule.day===state.day
@@ -31,23 +34,33 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
     },1200/speed)
     return()=>clearInterval(timer)
   },[visible,running,paused,speed,blocked])
-  const eligible=running||finished?[]:state.cards.filter(c=>weeklyCardEligible(c,schedule.week))
-  const choice=eligible.find(c=>c.uid===selected)??eligible[0]
+  const eligible=useMemo(()=>running||finished?[]:state.cards.filter(c=>weeklyCardEligible(c,schedule.week))
+    .map(card=>({card,estimate:marketValue(card,state)}))
+    .sort((a,b)=>descending?b.estimate-a.estimate:a.estimate-b.estimate),[state,schedule.week,running,finished,descending])
+  const pages=Math.max(1,Math.ceil(eligible.length/PAGE_SIZE)),sheet=Math.min(page,pages)
+  const choice=eligible.find(({card})=>card.uid===selected)
   const lots=a?.lots??[], active=lots.findIndex(l=>l.status==='active')
   const index=active>=0?active:Math.min(focus,Math.max(0,lots.length-1)), lot=lots[index]
+  const bidders=weeklyBidders(state)
   const leader=lot?.bidder
   const sold=lots.filter(l=>l.status==='sold'),net=sold.reduce((n,l)=>n+(l.net??0),0)
   const canStart=today&&!blocked&&!!lots.length&&!running&&!finished
-  const pickCard=(uid:string)=>{setSelected(uid);const card=eligible.find(c=>c.uid===uid);setReserve(card?String(suggestedWeeklyReserve(card,state)):'')}
-  const openSubmission=()=>{if(choice)pickCard(choice.uid);setVisibleCards(16);setSelecting(true)}
+  const pickCard=({card}:typeof eligible[number])=>{
+    setSelected(card.uid)
+    setReserve(String(suggestedWeeklyReserve(card,state)))
+  }
+  const openSubmission=()=>{
+    if(!choice&&eligible.length){pickCard(eligible[0]);setPage(1)}
+    setSelecting(true)
+  }
   const submit=()=>{
     if(!choice)return
-    if(act({type:'SUBMIT_WEEKLY_CARD',week:schedule.week,uid:choice.uid,reserve:Number(reserve),id:newId()},'卡牌已送拍，开场前可以撤回。')!==false){setSelecting(false);setFocus(lots.length)}
+    if(act({type:'SUBMIT_WEEKLY_CARD',week:schedule.week,uid:choice.card.uid,reserve:Number(reserve),id:newId()},'卡牌已送拍，开场前可以撤回。')!==false){setSelecting(false);setFocus(lots.length);setSelected('')}
   }
   const phase=a?.phase??'registering', registration=phase==='registering'
   const amount=lot?.status==='sold'?lot.gross:lot?.currentBid||lot?.reserve
   const priceLabel=registration?'今日送拍主题':lot?.status==='unsold'?'已流拍':lot?.status==='sold'?'落槌成交':
-    leader===undefined?'保留价':WEEKLY_BIDDERS[leader]+' 领先'
+    leader===undefined?'保留价':bidders[leader]+' 领先'
   const firstSeat=leader===undefined?0:Math.floor(leader/3)*3
   const withdraw=()=>{
     if(lot)act({type:'WITHDRAW_WEEKLY_CARD',week:schedule.week,uid:lot.card.uid,id:newId()},'送拍卡已撤回收藏册。')
@@ -64,7 +77,7 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
           :<button onClick={()=>detail(lot.card)}><ScanSearch size={16}/>查看拍品</button>)}
       </>}
       status={registration?'等待送拍':finished?'本场结束':paused?'已暂停':`第 ${index+1} / ${lots.length} 件`}
-      seats={WEEKLY_BIDDERS.slice(firstSeat,firstSeat+3).map((name,i)=>
+      seats={bidders.slice(firstSeat,firstSeat+3).map((name,i)=>
         <span key={name} className={firstSeat+i===leader?'is-leading':''}><Portrait name={name}/>
           <span>{name}<small>{String(firstSeat+i+1).padStart(2,'0')} 号</small></span>
         </span>)}
@@ -72,7 +85,7 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
         <div className="bid-line"><Portrait name={auctioneer}/><div><small>{auctioneer}</small>
           <div className="bid-bubble">{registration?
             <>今天征集<b>{schedule.theme.title}</b>。从卡册选 1–3 张卡，逐张设置保留价。成交收取 {WEEKLY_COMMISSION*100}% 佣金，流拍免费退回。</>:
-            <>本场共 {lots.length} 件拍品，{WEEKLY_BIDDERS.length} 位藏家参与竞价。</>}</div>
+            <>本场共 {lots.length} 件拍品，{bidders.length} 位藏家参与竞价。</>}</div>
         </div></div>
         {a?.log.map((line,i)=>{
           const offer=/^(\d+)号 (.+?) · 出价 ¥(\d+)$/.exec(line)
@@ -106,6 +119,40 @@ export function WeeklyAuction({state,act,detail,blocked}:AfterHoursMarketProps&{
         </button>
       })}
     </AuctionHall>
-    {selecting?<Modal title={`今日送拍 · ${schedule.theme.title}`} onClose={()=>setSelecting(false)} wide><div className="weekly-submission"><div className="weekly-picker" aria-label="可送拍的收藏">{eligible.length?eligible.slice(0,visibleCards).map(card=><button key={card.uid} aria-pressed={choice?.uid===card.uid} onClick={()=>pickCard(card.uid)}><ConditionCard card={card}/><span>{displayName(card.name)}</span><b>{money(marketValue(card,state))}</b></button>):<p>暂无符合今日条件的卡牌</p>}{eligible.length>visibleCards?<button className="weekly-picker-more" onClick={()=>setVisibleCards(n=>n+16)}>再翻 16 张（还有 {eligible.length-visibleCards} 张）</button>:null}</div><div className="weekly-submission-terms"><h3>{schedule.theme.condition}</h3><p>{schedule.theme.description}</p>{choice?<><strong>{displayName(choice.name)}</strong><label>设置保留价<input type="number" min="1" max="1000000" step="1" value={reserve} aria-label="送拍保留价" onChange={e=>setReserve(e.target.value)}/></label><button className="weekly-recommend" onClick={()=>pickCard(choice.uid)}>建议起拍 {money(suggestedWeeklyReserve(choice,state))}</button><p>成交佣金 {WEEKLY_COMMISSION*100}% · 流拍免费退卡</p><button className="night-action" disabled={lots.length>=WEEKLY_LOT_LIMIT||!Number.isSafeInteger(Number(reserve))||Number(reserve)<1||Number(reserve)>1_000_000} onClick={submit}>确认送拍 <ArrowRight size={17}/></button></>:<p>仅接收自有且已确认真实的卡牌。</p>}</div></div></Modal>:null}
+    {selecting&&<Modal title={`今日送拍 · ${schedule.theme.title}`} onClose={()=>setSelecting(false)} wide>
+      <div className="weekly-submission">
+        <section className="weekly-candidates" aria-label="可送拍的收藏">
+          <header>
+            <strong>符合主题 · {eligible.length} 张</strong>
+            <select aria-label="送拍估值排序" value={descending?'desc':'asc'}
+              onChange={event=>{setDescending(event.target.value==='desc');setPage(1)}}>
+              <option value="desc">估值从高到低</option>
+              <option value="asc">估值从低到高</option>
+            </select>
+          </header>
+          <div className="weekly-picker">
+            {eligible.slice((sheet-1)*PAGE_SIZE,sheet*PAGE_SIZE).map(item=>
+              <button key={item.card.uid} aria-pressed={selected===item.card.uid}
+                onClick={()=>{if(item.card.uid!==selected)pickCard(item)}}>
+                <ConditionCard card={item.card}/>
+                <span>{displayName(item.card.name)}</span><b>{money(item.estimate)}</b>
+              </button>)}
+            {!eligible.length&&<p>暂无符合今日条件的卡牌</p>}
+          </div>
+          <BookPager page={sheet} pages={pages} onChange={setPage} label="送拍选卡翻页"/>
+        </section>
+        <div className="weekly-submission-terms">
+          <h3>{schedule.theme.condition}</h3><p>{schedule.theme.description}</p>
+          {choice?<><strong>{displayName(choice.card.name)} · 估值 {money(choice.estimate)}</strong>
+            <label>设置保留价<input type="number" min="1" max="1000000" step="1"
+              value={reserve} aria-label="送拍保留价" onChange={e=>setReserve(e.target.value)}/></label>
+            <button className="weekly-recommend" onClick={()=>pickCard(choice)}>建议起拍 {money(suggestedWeeklyReserve(choice.card,state))}</button>
+            <p>成交佣金 {WEEKLY_COMMISSION*100}% · 流拍免费退卡</p>
+            <button className="night-action" disabled={blocked||lots.length>=WEEKLY_LOT_LIMIT||!Number.isSafeInteger(Number(reserve))||Number(reserve)<1||Number(reserve)>1_000_000}
+              onClick={submit}>确认送拍 <ArrowRight size={17}/></button>
+          </>:<p>仅接收自有且已确认真实的卡牌。</p>}
+        </div>
+      </div>
+    </Modal>}
   </>
 }

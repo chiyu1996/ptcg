@@ -8,7 +8,9 @@ const { setTimeout: delay } = require('node:timers/promises')
 const root = path.resolve(__dirname, '..')
 const web = process.argv.includes('--web'), portable = process.argv.includes('--portable')
 const dev = process.argv.includes('--development')
-const output = path.join(root,'.cache','session-'+(web?'web':portable?'portable':'desktop'))
+const run = 'session-'+(web?'web':portable?'portable':'desktop')+'-'+Date.now()
+const archive = path.join(root,'test','shop-ui')
+const output = path.join(archive,'screenshots',run)
 const release = process.env.PTCG_RELEASE_DIR || path.join(root,'release')
 const errors = []
 let page, profile, quit, application
@@ -33,7 +35,7 @@ async function launch(){
     quit=()=>context.close()
     page=context.pages()[0]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.goto('http://127.0.0.1:5188/')
+    await page.goto(process.env.PTCG_TEST_WEB_URL || 'http://127.0.0.1:5188/',{waitUntil:'domcontentloaded',timeout:90000})
   }else if(portable){
     const exe=path.join(release,'PTCG-Portable-'+require('../package.json').version+'-x64.exe')
     const child=spawn(exe,['--remote-debugging-port=0','--remote-debugging-address=127.0.0.1'],{env,windowsHide:true,stdio:'ignore'})
@@ -99,8 +101,9 @@ async function play(){
   await click('打开一盒')
   await click('拆开卡包')
   const slots=page.locator('.box-slot')
-  await expect(page.locator('.box-slot:is([data-up=true],[data-waiting=true])')).toHaveCount(10,{timeout:15000})
+  await expect(slots).toHaveCount(10,{timeout:15000})
   for(const slot of await slots.all()){
+    await expect(slot.locator('.box-hover > button:first-child')).toBeEnabled()
     if(await slot.getAttribute('data-waiting')!=='true')continue
     await expect(slot.locator('.foil-frame')).toBeVisible()
     await slot.locator('.box-hover').hover()
@@ -118,15 +121,16 @@ async function play(){
   })
   expect(fits).toBe(true)
   await page.locator('.box-hover button').first().click()
-  await expect(page.locator('.authenticity-panel')).toHaveCount(0)
+  await expect(page.locator('.card-inspector .accuse-seller')).toHaveCount(0)
   await scan()
-  await expect(page.locator('[data-inspected-estimate]')).toBeVisible()
   await expect(page.locator('.card-3d-controls')).toHaveCount(0)
   await page.locator('.card-3d-scene').press('Space')
   await expect(page.locator('.card-3d-solid')).toHaveAttribute('data-visible-face','back')
+  await scan()
+  await expect(page.locator('[data-inspected-estimate]')).toBeVisible()
   await esc()
   await click('关闭开包结果')
-  await esc()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
   await click('查看收藏册')
   await expect.poll(()=>page.locator('.album-pocket img.card-image').evaluateAll(images=>images.filter(img=>img.complete&&img.naturalWidth>0).length),{timeout:12000}).toBe(8)
   if(!web){
@@ -145,15 +149,15 @@ async function play(){
   await shot('quote')
   const [units,total]=await page.locator('.bulk-sale output b').evaluateAll(nodes=>nodes.map(n=>Number(n.textContent.replace(/\D/g,''))))
   await click(/确认出售/)
-  await expect(page.locator('.bulk-sale output b').first()).toHaveText('¥'+total.toLocaleString('zh-CN'))
-  await expect(page.locator('.bulk-sale strong')).toContainText('利润')
+  const receipt=page.locator('.trade-profit-toast[data-bulk=true]')
+  await expect(receipt).toContainText('成交 ¥'+total.toLocaleString('zh-CN'))
+  await expect(receipt.locator('strong')).toContainText(/利润|亏损/)
+  await expect(page.locator('.bulk-sale')).toHaveCount(0)
   await shot('receipt')
-  await click('完成')
   await esc()
   await click('打烊')
   await click('收下名片，回柜台')
   await click('打烊')
-  if(await page.locator('.game-panel[open]').count())await esc()
   await click('每日结算')
   await expect(page.locator('.statistics-trade-counts')).toContainText('售出 '+units)
   const closed=await save()
@@ -180,15 +184,14 @@ async function advanced(s){
   s.randomSeed='ui-55'
   s.xp=s.revenue=7000
   s.cash=15000
-  s.premises={tier:3,movedDay:1}
+  s.premises={tier:4,movedDay:1}
   s.resident={lastRentDay:0,debt:0,introducedLevel:4,visits:[]}
-  s.appraisalLessonDay=1
   const raw={...s.cards[0],uid:'scan',condition:{version:1,defects:[{id:'edge',kind:'dent',face:'back',severity:2,x:50,y:50,size:3,angle:0}]}}
   s.cards=[...s.cards,{...raw,uid:'slab',grade:8,gradingAgency:'CCIC'},raw]
   const stock=s.cards.shift()
   s.listings=[{id:'fixture-card',name:stock.name,kind:'card',card:stock,quantity:1,basePrice:stock.value,price:50}]
   s.reception={day:2,queue:[{id:'buyer',kind:'buy',customer:1,insight:2,taste:2,wallet:125,scrutiny:.9,requestsAdvice:true}],completed:[]}
-  s.staff={members:[{role:'cashier',name:'收银员',hiredDay:1,paidDay:2}],day:2,highPriceThreshold:300,uses:{}}
+  s.shelfThreshold=450
   await page.getByLabel('选择导入存档文件').setInputFiles({name:'store.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(s))})
   await click('确认导入')
   await click(/加载存档：store/)
@@ -196,12 +199,10 @@ async function advanced(s){
   await click('暂停迎客')
   await checkShopObjects(7)
   await click('继续迎客')
-  const recommend=page.getByLabel('从货架推荐卡牌')
+  const recommend=page.getByLabel('从出售柜推荐卡牌')
   await expect(recommend).toBeVisible()
   await expect(page.locator('.customer-speech')).toContainText('预算 ¥125')
-  const door=await page.locator('.backstreet-door').boundingBox()
-  const cashier=await page.locator('.retail-counter-lane').boundingBox()
-  expect(cashier.x).toBeGreaterThan(door.x+door.width)
+  await expect(page.locator('.retail-counter-lane')).toHaveCount(0)
   await shot('request')
   await recommend.selectOption('fixture-card')
   await expect(page.locator('.trade-item-name')).toContainText('预算 ¥125')
@@ -209,26 +210,44 @@ async function advanced(s){
   await click('接受出价')
   await click('暂停迎客')
   await click('收起交易窗口')
-  for(const name of ['店内货架','后台工作室','技能与成就','卡片评级','查看店铺与登顶主线','经营账本']){
+  for(const name of ['＋ 补货','后台工作室','成就册','卡片评级','查看店铺与登顶主线','经营账本']){
     await click(name)
     await delay(250)
-    const panel=page.locator('dialog.game-panel[open]')
-    const info=await panel.evaluate(el=>{
-      const work=el.querySelector('.scene-workspace')
+    const panel=page.locator('dialog[open]')
+    const info=await panel.locator('.scene-workspace:visible').evaluate(work=>{
       return {width:work.clientWidth,overflow:work.scrollWidth-work.clientWidth,height:work.clientHeight,scroll:work.scrollHeight-work.clientHeight}
     })
     console.log(name,info)
     if(info.overflow>2)errors.push(name+' horizontal overflow')
-    if(name==='店内货架')await shot('shelves')
+    if(name==='＋ 补货'){
+      await expect(button('单卡收藏')).toHaveAttribute('aria-pressed','true')
+      await click('出售柜')
+      await expect(button('出售柜')).toHaveAttribute('aria-pressed','true')
+      await shot('cabinet')
+      await expect(button('理货与预约')).toHaveCount(0)
+      await click('自动理货')
+      await expect(page.getByLabel('高价保护上限（含）')).toHaveValue('450')
+      await page.getByLabel('高价保护上限（含）').fill('350')
+      await click('保存理货指令')
+      await expect(button('保存理货指令')).toBeDisabled()
+      await esc()
+    }
+    if(name==='后台工作室'){
+      await expect(panel.locator('.workshop-makers button')).toHaveCount(3)
+      await expect(panel.locator('.workshop-nav button').filter({hasText:'制假师'})).toBeDisabled()
+      await click('仅拆壳')
+      await click('从收藏册选卡')
+      await panel.locator('.pocket-pick').first().click()
+      await click('完成选卡')
+      await click('核对委托')
+      await expect(page.locator('.workshop-confirm')).toContainText('立即返还')
+      await esc()
+      await click('委托记录')
+      await expect(panel.locator('.workshop-book')).toContainText('在途 · 0 张')
+    }
     if(name!=='经营账本')await esc()
   }
-  await click('投资和贷款')
-  await click(/借入/)
-  await click(/投资 ¥/)
-  await expect(page.locator('.bank-book')).toContainText('第 5 天结算')
-  await expect(page.locator('.bank-book')).toContainText('第 9 天到期')
-  await shot('bank')
-  await esc()
+  await expect(page.getByRole('button',{name:'投资和贷款'})).toHaveCount(0)
   await esc()
   await click('查看收藏册')
   await page.locator('[data-card-uid=scan] .collection-image').click()
@@ -241,8 +260,12 @@ async function advanced(s){
   await expect(page.locator('.card-3d-solid')).toHaveAttribute('data-visible-face','back')
   await expect(page.locator('.card-3d-back .defect-pin[data-focused=true]').first()).toBeVisible()
   await shot('inspection')
-  await button('估值明细').hover()
+  await click('估值明细')
   await expect(page.locator('.price-reference-body')).toBeVisible()
+  await esc()
+  await page.locator('.desk-tabs [data-room="grading"]').click()
+  await click('最近入册')
+  await page.locator('[data-card-uid=scan] .card-art-button').click()
   await page.locator('.mail-options label').last().click()
   await click('邮寄送评')
   await scan()
@@ -250,6 +273,7 @@ async function advanced(s){
   await scan()
   await click(/邮寄送评 · CCIC/)
   await expect(page.locator('.grading-desk')).toHaveCount(0)
+  await page.locator('.desk-tabs [data-room="inventory"]').click()
   await click(/评级收藏/)
   await page.locator('[data-card-uid=slab] .collection-image').click()
   await expect(page.locator('.condition-verdict')).toContainText('CCIC')
@@ -259,18 +283,21 @@ async function advanced(s){
   await click('继续与季姐交谈')
   await click('婉拒同行')
   await click('打烊')
-  if(await page.locator('.game-panel[open]').count())await esc()
+  await expect(page.locator('.night-page')).toBeVisible()
+  await esc()
   await click('每日结算')
   await expect(page.locator('.closing-statistics')).toBeVisible()
   const stored=await save()
-  expect(stored.gradingJobs[0]).toMatchObject({dueDay:5,fee:270})
-  expect(stored.bank.loan.remaining).toBe(1050)
-  console.log('Bank and grading verified')
+  expect(stored.gradingJobs[0]).toMatchObject({dueDay:5,fee:60})
+  expect(stored.bank).toBeUndefined()
+  expect(stored.shelfThreshold).toBe(350)
+  console.log('Ledger and grading verified')
 }
 
 async function main(){
   await fs.mkdir(output,{recursive:true})
-  profile=await fs.mkdtemp(path.join(output,'profile-'))
+  await fs.mkdir(path.join(archive,'logs'),{recursive:true})
+  profile=await fs.mkdtemp(path.join(archive,'logs',run+'-profile-'))
   try{
     await launch()
     const closed=await play()

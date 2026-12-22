@@ -63,12 +63,15 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
     a.href=url;a.download=`ptcg-${slot.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
   return <main className="title-screen pixel-world cartoon-ui" aria-label="游戏标题页">
-    <img className="title-world" src="/images/shop-rooms/title-street.png" alt="" fetchPriority="high"/>
+    <img className="title-world" src="/images/shop-rooms/cartoon/title-street.webp" alt="" fetchPriority="high"/>
     <header className="title-brand">
       <h1><img className="title-wordmark" src="/images/ptcg.svg" alt="PTCG" width="240" height="65"/><span>：可能是假的</span></h1>
       <p>宝可梦卡牌开包与卡店经营模拟器</p>
     </header>
-    <img className="title-visitor title-visitor-one" src="/trainers/standing/red.png" alt=""/><img className="title-visitor title-visitor-two" src="/trainers/standing/cynthia.png" alt=""/>
+    <div className="title-visitors" aria-hidden="true">
+      <img className="title-visitor" src="/characters/title/collector.webp" width="273" height="720" alt=""/>
+      <img className="title-visitor" src="/characters/title/binder.webp" width="301" height="720" alt=""/>
+    </div>
     <section ref={menu} onKeyDown={event=>{
       if(event.defaultPrevented||event.nativeEvent.isComposing)return
       if(event.key==='Escape'&&mode!=='home'){
@@ -84,7 +87,7 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
     }} className={`title-menu ${mode!=='home'?'title-save-menu':''}`} aria-label={mode==='home'?'主菜单':'存档管理'}>
       <span className="title-menu-hanger" aria-hidden="true"/>
       {mode==='home'?<><div className="title-menu-crest" aria-hidden="true"><i/><i/><i/></div>
-        {latest?<button autoFocus={!homeItem} className="title-menu-button title-primary" onClick={()=>open(latest.id)}><Play size={19}/><span>继续游戏<small>{latest.name} · 第 {summaries.get(latest.id)!.day} 天</small></span><ArrowRight size={17}/></button>:null}
+        {latest?<button autoFocus={!homeItem} className="title-menu-button title-primary" onClick={()=>open(latest.id)}><Play size={19}/><span>{summaries.get(latest.id)?.bankrupt?'查看破产结局':'继续游戏'}<small>{latest.name} · 第 {summaries.get(latest.id)!.day} 天</small></span><ArrowRight size={17}/></button>:null}
         <button autoFocus={homeItem==='new'||(!latest&&!homeItem)} className={latest ? "title-menu-button" : "title-menu-button title-primary"} onClick={()=>{setMode('new');setError('')}}><Plus size={19}/><span>新建游戏</span><ArrowRight size={17}/></button>
         <button autoFocus={homeItem==='load'} className="title-menu-button" onClick={()=>{setMode('load');setError('')}}><BookOpen size={19}/><span>加载存档</span><ArrowRight size={17}/></button>
         <button className="title-menu-button title-quit" onClick={quit}><ArrowLeft size={18}/><span>退出游戏</span></button>
@@ -106,7 +109,7 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
               <span className="save-slot-number">0{i+1}</span>
               <span className="save-slot-info">
                 <strong>{slot.name}</strong>
-                <span>{info?.valid?`第 ${info.day} 天 · Lv.${info.level} · ${money(info.cash)}`:'存档损坏'}</span>
+                <span>{info?.valid?`第 ${info.day} 天 · ${info.bankrupt?'已破产':'Lv.'+info.level} · ${money(info.cash)}`:'存档损坏'}</span>
                 <small>{new Date(slot.updatedAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>
               </span>
               <Play size={17}/>

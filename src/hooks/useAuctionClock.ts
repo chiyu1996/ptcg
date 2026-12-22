@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { callSeconds, nextRival } from '../game/auction-session'
+import { auctionStarted, callSeconds, nextRival } from '../game/auction-session'
 import type { AuctionSession, BlindAuction, GameAction } from '../game/types'
 import { newId } from '../lib/crypto-random'
 import { useWindowActive } from './useWindow'
@@ -20,9 +20,10 @@ export function useAuctionClock({board,session,act,blocked}: AuctionClockProps) 
   const [seconds,setSeconds] = useState(10)
   const {index,calls,folded,step} = session
   const {id,round,status} = board
+  const started = auctionStarted(board)
   const rival = nextRival(board)
   useEffect(() => {
-    if (!visible || blocked || status !== 'active') return
+    if (!visible || blocked || !started || status !== 'active') return
     const changing = calls === 3
     const start = callSeconds[calls]
     const delay = folded ? (changing ? 1000 : rival ? 160 : 280)
@@ -39,6 +40,6 @@ export function useAuctionClock({board,session,act,blocked}: AuctionClockProps) 
       act({type:changing ? 'AUCTION_NEXT' : 'AUCTION_TICK', auctionId:id, step, id:newId()}, '')
     }, delay)
     return () => { window.clearTimeout(timer); window.clearInterval(countdown) }
-  },[visible,blocked,id,index,round,calls,status,rival,folded,step])
+  },[visible,blocked,started,id,index,round,calls,status,rival,folded,step])
   return seconds
 }

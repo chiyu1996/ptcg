@@ -32,6 +32,7 @@ const owners=['季姐','阿宽','老秦','阿桃','顾老板','林哥']
 const { reasons } = visits.peer
 const olderStart = packIndex(terms.olderSetsStartAt)
 const bulkTenths = Number((terms.bulkMultiplier * 10).toFixed(2))
+export const PEER_BULK_SAVINGS = (1-terms.bulkMultiplier).toLocaleString('zh-CN',{style:'percent',maximumFractionDigits:2})
 export const PEER_BULK_DISCOUNT = '零一二三四五六七八九十'[bulkTenths] ?? String(bulkTenths)
 const priceOf=(cost:number,discount:number)=>Math.round(cost*BOX_PACKS*discount/100)
 const bulkPrice=(subtotal:number)=>Math.round(subtotal*terms.bulkMultiplier)

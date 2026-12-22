@@ -1,4 +1,5 @@
 import { marketValue } from './business'
+import { emergencyOwed } from './emergency-loan'
 import { onOrder } from './supply'
 import { emptyFinanceDay, FINANCE_DAYS, initialFinance } from './accounting'
 import type { GameState, OwnedCard, PricePoint } from './types'
@@ -6,20 +7,23 @@ import { retainFinanceDays } from './statistics-ledger'
 
 export const PRICE_DAYS = 180
 
-export function assetBreakdown(state: GameState) {
-  const products = Object.values(state.stock).reduce((n,p) => n + p.quantity * p.basePrice,onOrder(state))
-    + state.listings.filter(l => l.kind === 'product').reduce((n,l) => n + l.quantity * (state.stock[l.productId!]?.basePrice ?? l.basePrice),0)
+export function ownedAssetCards(state: GameState) {
   const owned = [...state.cards, ...state.listings.flatMap(l => l.card && !l.consignment ? [l.card] : []), ...state.gradingJobs.map(j=>j.card)]
   owned.push(...(state.commissions?.jobs.map(job=>job.card)??[]))
   owned.push(...(state.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[]))
+  if(state.pickup) owned.push(state.pickup.card)
+  return owned
+}
+
+export function assetBreakdown(state: GameState) {
+  const products = Object.values(state.stock).reduce((n,p) => n + p.quantity * p.basePrice,onOrder(state))
+    + state.listings.filter(l => l.kind === 'product').reduce((n,l) => n + l.quantity * (state.stock[l.productId!]?.basePrice ?? l.basePrice),0)
   // A held slab only contributes its net realizable value until its fee is paid.
   const unpaid = state.gradingJobs.reduce((sum,job)=>sum+(job.balanceDue??0),0)
-  const cards = owned.reduce((n,c) => n + marketValue(c,state),0)
-    + (state.pickup?marketValue(state.pickup.card,state):0) - unpaid
-  const investment=state.bank?.investment?.principal??0
-  const loan=state.bank?.loan?.remaining??0
+  const cards = ownedAssetCards(state).reduce((n,c) => n + marketValue(c,state),0) - unpaid
+  const loan=state.emergencyLoans?.reduce((sum, note)=>sum+emergencyOwed(note.principal),0)??0
   const rent=state.resident?.debt??0
-  return { cash:state.cash, products, cards, investment, loan, rent, total:state.cash + products + cards + investment - loan - rent }
+  return { cash:state.cash, products, cards, loan, rent, total:state.cash + products + cards - loan - rent }
 }
 
 export function getFinanceDays(state: GameState) { return (state.finance ?? initialFinance(state)).days }

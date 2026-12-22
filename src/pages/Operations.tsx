@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react'
-import { Clock3, LockKeyhole, ReceiptText, Sparkles, Wrench } from '../components/PixelIcons'
+import { useMemo, useRef, useState } from 'react'
+import { CardPicker } from '../components/CardAlbum'
+import { Clock3, Plus, X, LockKeyhole, ReceiptText, Sparkles, Wrench } from '../components/PixelIcons'
 import { ConditionCard } from '../components/ConditionCard'
 import { TrainerSpriteImage } from '../components/TrainerSpriteImage'
-import { Modal } from '../components/Modal'
+import { useOnRoomLeave, useWindowBack } from '../hooks/useWindow'
 import { AGENCIES } from '../game/business'
 import { money } from '../game/catalog'
 import {
-  COMMISSION_RATES, commissionCapacity, commissionDays, commissionFee, commissionProblem,
+  COMMISSION_RATES, FAKE_SLAB_GRADE, commissionCapacity, commissionDays, commissionFee, commissionProblem,
   commissionQuote, commissionRemaining, commissionTargetPrice,
 } from '../game/commissions'
-import { gradeStep, validAgencyScore } from '../game/grading-instrument'
 import { featureUnlocked } from '../game/unlocks'
 import type { AgencyId, CommissionKind, CommissionTier, GameState, OwnedCard } from '../game/types'
 import { newId } from '../lib/crypto-random'
@@ -43,7 +43,7 @@ function TermsNote({kind}:{kind:CommissionKind}) {
   return <div className="workshop-note">
     {kind==='crack' || kind==='crackRepair' ? <p>拆壳取消原评级和溢价，注销本卡原有效证书。再次送评会获得新编号。</p> : null}
     {kind==='repair' || kind==='crackRepair' ? <p>按正常裸卡基础价计费，已含材料。每张最多修复 3 次，一次只改善一处瑕疵，不保证升分。每次都留痕，遭拒评不退评级费。</p> : null}
-    {forge.includes(kind) ? <p>按目标展示参考价计费。伪装仍有破绽，不会获得有效证书。顾客识破扣 18 声望，蒙混成交扣 5 声望。</p> : null}
+    {forge.includes(kind) ? <p>{kind==='disguise'?'伪装会清除卡面和卡背的明显印刷破绽，但仍可能被顾客或评级机构识破。':'固定制作 10 分虚假评级卡砖，证书编号不会登记。'} 不会获得有效证书。顾客识破扣 18 声望，蒙混成交扣 5 声望。</p> : null}
   </div>
 }
 
@@ -73,12 +73,19 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
   const [tier,setTier] = useState<CommissionTier>('normal')
   const [uids,setUids] = useState<string[]>([])
   const [agency,setAgency] = useState<AgencyId>('PSA')
-  const [grade,setGrade] = useState(10)
-  const [query,setQuery] = useState('')
-  const [limit,setLimit] = useState(24)
+  const [picking,setPicking] = useState(false)
   const [confirm,setConfirm] = useState(false)
   const [error,setError] = useState('')
-  const request = {kind,tier,uids,...(kind==='fakeSlab'?{agency,grade}:{})}
+  const review = useRef<HTMLButtonElement>(null)
+  const pick = useRef<HTMLButtonElement>(null)
+  const cancel = () => {
+    setConfirm(false)
+    setError('')
+    requestAnimationFrame(()=>review.current?.focus({preventScroll:true}))
+  }
+  useWindowBack(confirm ? cancel : undefined)
+  useOnRoomLeave(()=>{setPicking(false);setConfirm(false);setError('')})
+  const request = {kind,tier,uids,...(kind==='fakeSlab'?{agency,grade:FAKE_SLAB_GRADE}:{})}
   const quote = commissionQuote(state,request)
   const remaining = commissionRemaining(state,kind,tier)
   const days = commissionDays(kind,tier)
@@ -88,8 +95,7 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
   const label = COMMISSION_RATES[tier].label + (forge.includes(kind)?'制假师':'修复师')
   const inTransit = state.commissions?.jobs.filter(job=>forge.includes(job.kind)===forge.includes(kind)).length??0
   const available = useMemo(()=>state.cards.filter(card=>!commissionProblem(state,card,kind)),[state,kind])
-  const search = query.trim().toLowerCase()
-  const matches = search ? available.filter(c=>cardLabel(c).toLowerCase().includes(search)) : available
+  const emptyMessage = kind==='repair'?'暂无可修复的未评级瑕疵卡':kind==='disguise'?'暂无可伪装的已识别假卡':kind==='fakeSlab'?'暂无可制作虚假评级卡砖的卡牌':'暂无符合条件的评级卡'
   const quota = kind==='crackRepair' ? '今日剩余拆壳 '+commissionRemaining(state,'crack',tier)+' 张 · 修复 '+commissionRemaining(state,'repair',tier)+' 张' : '今日剩余 '+remaining+' / '+commissionCapacity(kind,tier)+' 张'
   const toggle = (uid:string) => {
     setError('')
@@ -105,9 +111,10 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
     setConfirm(false)
     setUids([])
     setError('')
+    requestAnimationFrame(()=>pick.current?.focus({preventScroll:true}))
   }
   return <>
-    <div className="workshop-desk">
+    <div className="workshop-desk" onClickCapture={()=>setConfirm(false)} onChangeCapture={()=>setConfirm(false)}>
       <section className="workshop-makers" aria-label="选择师傅">
         <h3>选择师傅 <small>在途共 {inTransit} 张</small></h3>
         {tiers.map(rank=>{
@@ -121,57 +128,50 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
         })}
         <TermsNote kind={kind}/>
       </section>
-      <section className="workshop-stock" aria-label="选择委托卡牌">
+      <section className="workshop-stock" aria-label="委托单">
         <div className="workshop-filters">
-          <h3>可委托 {available.length} 张</h3>
-          <input type="search" aria-label="搜索委托卡牌" placeholder="卡名、系列或编号" value={query} onChange={e=>{setQuery(e.target.value);setLimit(24)}}/>
+          <h3>委托单 · {services[kind]}</h3>
           {kind==='fakeSlab'&&<>
-            <label>展示机构<select value={agency} onChange={e=>{
-              const next=e.target.value as AgencyId
-              setAgency(next)
-              if(!validAgencyScore(grade,next))setGrade(10)
-            }}>{AGENCIES.map(a=><option key={a.id}>{a.id}</option>)}</select></label>
-            <label>展示分数<select value={grade} onChange={e=>setGrade(Number(e.target.value))}>{Array.from({length:1+9/gradeStep(agency)},(_,i)=>10-i*gradeStep(agency)).map(n=><option key={n}>{n}</option>)}</select></label>
+            <label>展示机构<select value={agency} onChange={e=>setAgency(e.target.value as AgencyId)}>{AGENCIES.map(a=><option key={a.id}>{a.id}</option>)}</select></label>
+            <span className="workshop-fixed-grade" aria-label="固定展示分数">展示分数 <b>{FAKE_SLAB_GRADE} 分</b></span>
           </>}
         </div>
         <div className="workshop-list">
-          {!matches.length && <p>{search?'未找到匹配的卡牌。':kind==='repair'?'卡册里暂无可修复的未评级瑕疵卡。':kind==='disguise'?'卡册里暂无可伪装的已识别假卡。':kind==='fakeSlab'?'卡册里暂无符合条件的卡牌。':'卡册里暂无符合条件的评级卡。'}</p>}
-          {matches.slice(0,limit).map(card=>{
-            const base=commissionTargetPrice(card,kind,agency,grade)
-            return <article key={card.uid} data-selected={selected.has(card.uid)}>
-              <button className="workshop-preview" aria-label={'鉴赏 '+cardLabel(card)} onClick={()=>p.detail(card)}><ConditionCard card={card}/></button>
-              <label>
-                <strong>{displayName(card.name,card.language)}</strong>
-                <small>{card.setId} #{card.localId} · {card.fakeSlab?card.fakeSlab.agency+' '+card.fakeSlab.grade+' 分':card.grade?(card.gradingAgency??'CCIC')+' '+card.grade+' 分':'已修 '+(card.restoration?.length??0)+'/3'}</small>
-                <b>{money(commissionFee(base,kind,tier))}</b>
-                <input type="checkbox" aria-label={'选择 '+cardLabel(card)} checked={selected.has(card.uid)} onChange={()=>toggle(card.uid)}/>
-              </label>
-            </article>
-          })}
-          {matches.length>limit&&<button className="button secondary" onClick={()=>setLimit(limit+24)}>再看 {Math.min(24,matches.length-limit)} 张</button>}
+          {quote.rows.map(({card,fee})=><article key={card.uid} data-card-uid={card.uid}>
+            <button className="workshop-preview" aria-label={'鉴赏 '+cardLabel(card)} onClick={()=>p.detail(card)}><ConditionCard card={card}/></button>
+            <div>
+              <strong>{displayName(card.name,card.language)}</strong>
+              <small>{card.setId} #{card.localId} · {card.fakeSlab?card.fakeSlab.agency+' '+card.fakeSlab.grade+' 分':card.grade?(card.gradingAgency??'CCIC')+' '+card.grade+' 分':'已修 '+(card.restoration?.length??0)+'/3'}</small>
+              <b>{money(fee)}</b>
+            </div>
+            <button className="workshop-remove" aria-label={'撤回 '+cardLabel(card)} onClick={()=>toggle(card.uid)}><X size={14}/></button>
+          </article>)}
+          <button className="workshop-pick" ref={pick} aria-label="从收藏册选卡" onClick={()=>setPicking(true)}>
+            <span><img src="/images/shop-tools/album.svg" alt=""/><Plus size={16}/></span>
+            <strong>{uids.length?'继续选卡':'从收藏册选卡'}</strong>
+            <small>{available.length?'可委托 '+available.length+' 张':emptyMessage}</small>
+          </button>
         </div>
       </section>
     </div>
-    <footer className="workshop-total">
+    {confirm ? <footer key="confirm" className="workshop-total workshop-confirm" aria-label="确认委托">
+      <div>
+        <strong>{label} · {services[kind]}{kind==='fakeSlab'?' · '+agency+' '+FAKE_SLAB_GRADE+' 分':''} · {uids.length} 张 · {due}</strong>
+        <small>{risk} · 付款后余额 {money(state.cash-quote.total)}</small>
+      </div>
+      {(error||quote.reason)&&<span role="alert">{error||quote.reason}</span>}
+      <button className="button secondary" autoFocus onClick={cancel}>修改委托</button>
+      <button className="button primary" disabled={!!quote.reason||!uids.length} onClick={submit}>支付 {money(quote.total)} 并委托</button>
+    </footer> : <footer key="summary" className="workshop-total">
       <div><strong>已选 {uids.length} 张 · 合计 {money(quote.total)}</strong><small>{quota} · {due}</small></div>
       {uids.length>0&&<button className="text-button" onClick={()=>setUids([])}>清空选择</button>}
       {uids.length>0&&quote.reason&&<span role="alert">{quote.reason}</span>}
-      <button className="button primary" disabled={!uids.length||!!quote.reason} onClick={()=>{setError('');setConfirm(true)}}>核对委托</button>
-    </footer>
-    {confirm&&<Modal title="确认委托" onClose={()=>setConfirm(false)}>
-      <section className="workshop-confirm">
-        <h3>{label} · {services[kind]}{kind==='fakeSlab'?' · '+agency+' '+grade+' 分':''}</h3>
-        <p>{quota} · {due}</p>
-        {quote.rows.map(({card,fee,reason})=><div key={card.uid}>
-          <b>{cardLabel(card)}</b><strong>{money(fee)}</strong>
-          <small>{reason||risk}</small>
-        </div>)}
-        <TermsNote kind={kind}/>
-        <p>合计 {uids.length} 张 · 余额 {money(state.cash)}</p>
-        {(error||quote.reason)&&<p role="alert">{error||quote.reason}</p>}
-        <button className="button primary modal-action" disabled={!!quote.reason||!uids.length} onClick={submit}>支付 {money(quote.total)} 并委托</button>
-      </section>
-    </Modal>}
+      <button className="button primary" ref={review} disabled={!uids.length||!!quote.reason} onClick={()=>{setError('');setConfirm(true)}}>核对委托</button>
+    </footer>}
+    {picking&&<CardPicker title={'委托选卡 · '+services[kind]} state={state} source={available} detail={p.detail}
+      actionLabel="提交" selected={selected} onPick={card=>toggle(card.uid)} onDone={()=>setPicking(false)}
+      emptyMessage={emptyMessage} summary={<> · 委托费 {money(quote.total)}{uids.length>0&&quote.reason&&<span role="alert"> · {quote.reason}</span>}</>}
+      price={card=><strong title="委托费用">{money(commissionFee(commissionTargetPrice(card,kind,agency,FAKE_SLAB_GRADE),kind,tier))}</strong>}/>}
   </>
 }
 

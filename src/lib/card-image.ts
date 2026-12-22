@@ -1,6 +1,7 @@
 export function cardImageUrl(src?: string, highResolution = false) {
   if (!src || !src.startsWith('https://')) return src
   const url = src.startsWith('https://assets.tcgdex.net/') ? src.replace(/\/(?:low|high)\.webp$/, highResolution ? '/high.webp' : '/low.webp') : src
+  if (import.meta.env.VITE_STATIC_SITE === 'true') return url
   return `/api/image?url=${encodeURIComponent(url)}`
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, BookOpen, Check, Coins, PackageOpen } from './PixelIcons'
 import { money } from '../game/catalog'
+import { EMERGENCY_RATE, LENDER_NAME, LOAN_DAYS } from '../game/emergency-loan'
 import { RESIDENT, residentOf } from '../game/resident'
 import { shopTier, weeklyRent } from '../game/shop-tiers'
 import { guidesForLevels, pageUnlocked } from '../game/unlocks'
@@ -8,17 +9,18 @@ import { formatStory } from '../game/story/format'
 import { openingParagraphs, visits } from '../game/story/visits'
 import { newId } from '../lib/crypto-random'
 import { BOX_PACKS } from '../game/random'
-import type { GameAction, GameState, Page, ResidentVisit } from '../game/types'
+import type { GameAction, GameState, ResidentVisit } from '../game/types'
+import type { ViewProps } from '../ui-types'
 import '../styles/components/resident.css'
 
-const { resident, opening, appraisal, finance, upgrade, rent } = visits
+const { resident, opening, appraisal, upgrade, rent } = visits
 
 interface ResidentProps {
   state: GameState
   visit: ResidentVisit
   blocked: boolean
   act: (a: GameAction, text: string) => boolean
-  navigate: (page: Page) => void
+  navigate: ViewProps['navigate']
 }
 
 export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps) {
@@ -50,12 +52,7 @@ export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps
           <h2>{shopTier(state).name}</h2>
           <p>{money(weeklyRent(state))} / {RESIDENT.interval} 天</p>
           <div className="paper-price"><span>{rent.due}{debt>weeklyRent(state)?rent.arrears:''}</span><strong>{money(debt)}</strong></div>
-          {state.cash<debt&&<p className="paper-contract">{rent.insufficient}</p>}
-        </>
-      case 'finance':
-        return <>
-          <h2>{finance.title}</h2><p>{finance.text}</p>
-          <button className="button secondary" disabled={blocked} onClick={()=>{if(acknowledge())navigate('business')}}>{finance.action}</button>
+          <p className="paper-contract">{state.cash<debt&&<strong>{rent.insufficient}</strong>}{formatStory(rent.terms,{lender:LENDER_NAME,rate:EMERGENCY_RATE,days:LOAN_DAYS})}</p>
         </>
       case 'appraisal':
         return <><h2>{appraisal.title}</h2><p>{appraisal.text}</p></>
@@ -64,7 +61,7 @@ export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps
           <div className="resident-seal"><BookOpen size={24}/><span>{formatStory(upgrade.seal,{level:visit.level})}</span></div>
           <h2>{guide?.title??upgrade.fallback}</h2>{guide&&<p>{guide.text}</p>}
           <div className="resident-guide-progress"><span>{step+1} / {Math.max(1,guides.length)}</span></div>
-          {guide&&guide.page!=='operations'&&pageUnlocked(state,guide.page)&&<button className="button secondary" disabled={blocked} onClick={()=>navigate(guide.page)}>{upgrade.actions[guide.page]} <ArrowRight size={14}/></button>}
+          {guide&&guide.page!=='operations'&&pageUnlocked(state,guide.page)&&<button className="button secondary" disabled={blocked} onClick={()=>navigate(guide.page,guide.page==='inventory'?'cabinet':undefined)}>{upgrade.actions[guide.page]} <ArrowRight size={14}/></button>}
         </>
     }
   }

@@ -1,0 +1,16 @@
+.pack-inspection {display:grid;gap:14px;color:#26463c;font-size:14px}
+.pack-inspection p {margin:0;line-height:1.65;color:#605540}
+.inspection-selection,.inspection-total {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.inspection-selection label,.inspection-rarities label {display:flex;align-items:center;gap:10px;cursor:pointer}
+.pack-inspection input[type=checkbox] {width:17px;height:17px;margin:0;accent-color:#245b46;cursor:pointer}
+.inspection-selection label,.inspection-rarities b {font-weight:800}
+.inspection-rarities {border:1px solid #cdb687;background:#fff6df;max-height:42dvh;overflow:auto}
+.inspection-rarities label {padding:10px 12px;font-variant-numeric:tabular-nums}
+.inspection-rarities label+label {border-top:1px solid #dccaa2}
+.inspection-rarities label:has(:checked) {background:#e3eccd}
+.inspection-rarities label:hover {box-shadow:inset 3px 0 #29644b}
+.inspection-rarities b {flex:1;overflow-wrap:anywhere}
+.inspection-rarities span {font-size:13px;color:#59533c}
+.inspection-rarities strong {min-width:4em;text-align:right}
+.inspection-total strong {font-size:19px}
+.pack-inspection .button {width:100%;min-height:42px}

@@ -2,7 +2,7 @@ import { visits } from '../game/story/visits'
 import { formatStory } from '../game/story/format'
 import { money } from '../game/catalog'
 import { curatedPack } from '../game/pack-catalog'
-import { PEER_BULK_DISCOUNT, peerTotal } from '../game/peer-supply'
+import { PEER_BULK_SAVINGS, peerTotal } from '../game/peer-supply'
 import { BOX_PACKS } from '../game/random'
 import type { ClosingVisit } from '../game/resident'
 import { newId } from '../lib/crypto-random'
@@ -36,7 +36,6 @@ export function SupplyCounter({visit,p,blocked}:{visit:ClosingVisit;p:ViewProps;
   }
   const {peer}=visit
   const boxes=peer.lots.reduce((sum,l)=>sum+l.boxes,0)
-  const subtotal=peer.lots.reduce((sum,l)=>sum+l.boxes*l.price,0)
   const total=peerTotal(peer)
   return <aside className="trade-clipboard resident-clipboard supply-counter" aria-label={offer.panelLabel}>
     <div className="clipboard-content">
@@ -56,12 +55,13 @@ export function SupplyCounter({visit,p,blocked}:{visit:ClosingVisit;p:ViewProps;
           </div>
         })}
       </div>
-      {peer.partial?<p>{offer.partial}</p>:<p>{formatStory(offer.bulkOffer,{boxes,discount:PEER_BULK_DISCOUNT})}<b>{money(subtotal-total)}</b>{offer.bulkNote}</p>}
+      {peer.partial&&<p>{offer.partial}</p>}
     </div>
     <div className="resident-decisions">
       {!peer.partial&&<button type="button" className="game-button accept-trade" disabled={blocked||state.cash<total}
         onClick={()=>act({type:'BUY_PEER',offerId:peer.id,all:true,id:newId()},formatStory(offer.boughtAll,{boxes,total:money(total)}))}>
-        <PackageCheck size={17}/>全部收下 · {money(total)}{state.cash<total?`（还差 ${money(total-state.cash)}）`:''}
+        <PackageCheck size={17}/><span>全部收下 {money(total)}<strong className="peer-saving">(-{PEER_BULK_SAVINGS})</strong></span>
+        {state.cash<total&&<small>还差 {money(total-state.cash)}</small>}
       </button>}
       <button type="button" className="text-button" disabled={blocked} onClick={()=>act({type:'DECLINE_PEER',offerId:peer.id,id:newId()},offer.declined)}>{peer.partial?offer.declineRest:offer.decline}</button>
     </div>

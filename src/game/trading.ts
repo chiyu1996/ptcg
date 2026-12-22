@@ -1,5 +1,12 @@
 import trading from '../data/balance/trading.json'
 
+// Keep the existing low-reputation penalty. Above neutral, the bonus starts
+// at half the old rate and tapers off for both traffic and offers.
+export function customerReputationEffect(reputation: number) {
+  const delta = reputation - trading.buyer.neutralReputation
+  return delta <= 0 ? delta : delta / (2 + delta / 100)
+}
+
 export function buyerWallet(seed: number, tier: number, basketValue: number) {
   const rule = trading.buyerWallet
   const floor = rule.base + tier ** 2 * (rule.perTierSquared + seed % rule.tierVariation)

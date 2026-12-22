@@ -85,6 +85,7 @@ async function run({page, shot, wait}) {
   await page.keyboard.press('Escape')
   await closeDay()
   await click('前往拍卖会')
+  await click('开始拍卖')
   await page.locator('.auction-bid-button:enabled').waitFor()
   await ready()
   await shot('auction', 1, async () => {
@@ -94,12 +95,10 @@ async function run({page, shot, wait}) {
   await open(7, 122, 222860, 82500, 3156500)
   await closeDay()
   await click('前往福袋店')
-  await page.locator('.blind-buy-button:enabled').waitFor()
-  await click(/PSA 10/)
+  await page.locator('.bag-crank:enabled').waitFor()
   await ready()
   await shot('blind', 1, async () => {
-    await page.locator('.blind-buy-button').click()
-    await click('拆开福袋')
+    await page.locator('.bag-crank').click()
     await page.mouse.move(0, 0)
   })
 }

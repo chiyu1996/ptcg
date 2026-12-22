@@ -4,10 +4,14 @@ import { TrainerSpriteImage } from './TrainerSpriteImage'
 import { auctioneer } from '../game/story/auctions'
 import '../styles/components/auction-hall.css'
 
+export function AuctionBackdrop() {
+  return <img src="/images/shop-rooms/cartoon/auction-hall.webp" width="100%" height="100%" draggable={false} alt=""/>
+}
+
 export function Portrait({ name }: { name: string }) {
   const host = name === auctioneer
   return <span className={`bid-portrait${host ? ' is-host' : ''}`}>
-    <TrainerSpriteImage framing="bust" visitorId={host ? 'warehouse-auctioneer' : `auction-rival-${name}`} />
+    <TrainerSpriteImage framing="avatar" visitorId={host ? 'warehouse-auctioneer' : `auction-rival-${name}`} />
   </span>
 }
 
@@ -22,7 +26,7 @@ export function AuctionChat({ children, revision, quiet=false }: {children:React
 
 type HallProps = {
   title:string; index:number; label:string; value:string; stamp?:string
-  phase:'bidding'|'settled'|'registering'; sale?:{phase:string;step:number}
+  phase:'preview'|'bidding'|'settled'|'registering'; sale?:{phase:string;step:number}
   caption:ReactNode; seats:ReactNode; status:ReactNode; controls:ReactNode; chat:ReactNode; children:ReactNode
 }
 export function AuctionHall({title,index,label,value,stamp,phase,sale,caption,seats,status,controls,chat,children}:HallProps) {
@@ -31,6 +35,7 @@ export function AuctionHall({title,index,label,value,stamp,phase,sale,caption,se
     data-bid-motion="idle" aria-label={title} data-lot={index+1}>
     <div className="lot-screen">
       <div className="lot-theatre">
+        <AuctionBackdrop/>
         <div className="lot-price" aria-live="polite">
           <span>{label}</span><strong key={value}>{value}</strong>
         </div>

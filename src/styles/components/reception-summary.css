@@ -1,0 +1,36 @@
+.pixel-world.cartoon-ui .game-shop.shop-material .shop-queue-control > .queue-summary {
+  position:relative;
+  clip-path:none;
+  cursor:help;
+}
+.queue-summary:focus-visible { outline:2px solid var(--shop-gold); outline-offset:2px }
+.pixel-world .game-shop .shop-queue-control:has(.queue-summary:is(:hover,:focus)) { z-index:30 }
+.queue-summary .traffic-tooltip {
+  position:absolute;
+  top:100%;
+  right:0;
+  z-index:1;
+  visibility:hidden;
+  display:grid;
+  gap:3px;
+  box-sizing:border-box;
+  width:min(288px,calc(100vw - 36px));
+  padding:12px 14px;
+  background:var(--shop-paper);
+  color:var(--shop-ink);
+  border:0; border-radius:12px;
+  box-shadow:var(--shop-shadow);
+  font-size:13px;
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+  white-space:normal;
+  text-align:left;
+  text-shadow:none;
+}
+.queue-summary:is(:hover,:focus):not([data-dismissed=true]) .traffic-tooltip { visibility:visible }
+.traffic-tooltip .traffic-row { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+.traffic-tooltip strong { margin-bottom:3px; padding-bottom:5px; color:var(--shop-accent); font-size:15px }
+.traffic-tooltip .traffic-mix { margin-top:3px; padding-top:6px; color:var(--shop-ink); font-weight:700 }
+.traffic-tooltip .traffic-status { color:var(--shop-accent); font-weight:700 }
+.traffic-tooltip small { margin-top:3px; color:#654c3e; font-size:12px }

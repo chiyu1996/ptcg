@@ -7,6 +7,7 @@ const price = (n: unknown) => integer(n, 1, 1_000_000)
 
 /** Called after the shared auction, bidder and card fields have been validated. */
 export function validAuctionSession(a: BlindAuction): boolean {
+  if (a.started !== undefined && a.started !== true) return false
   const s = a.session
   if (s === undefined) return true // Older auctions sold the entire batch at once.
   if (!s || !Array.isArray(s.lots) || s.lots.length !== a.cards.length ||

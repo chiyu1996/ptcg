@@ -1,3 +1,4 @@
+import { isBankrupt } from './emergency-loan'
 import { createGame, levelOf } from './engine'
 import { parseSave, SAVE_KEY } from './storage'
 import type { GameState } from './types'
@@ -69,6 +70,6 @@ export function deleteSaveSlot(id:string,store:LocalStore=localStorage) {
 export function saveSlotSummary(slot:SaveSlot) {
   try {
     const result=parseSave(slot.raw)
-    return {day:result.state.day,cash:result.state.cash,level:levelOf(result.state),xp:result.state.xp,cards:result.state.cards.length,valid:true}
-  } catch { return {day:0,cash:0,level:0,xp:0,cards:0,valid:false} }
+    return {day:result.state.day,cash:result.state.cash,level:levelOf(result.state),xp:result.state.xp,cards:result.state.cards.length,valid:true,...(isBankrupt(result.state)?{bankrupt:true}:{})}
+  } catch { return {day:0,cash:0,level:0,xp:0,cards:0,valid:false,bankrupt:false} }
 }

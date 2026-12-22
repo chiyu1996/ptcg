@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-CACHE = Path('.cache/trailer')
-OUT = Path('release/trailer')
+CACHE = Path('.cache/trailer/evidence')
+OUT = Path('release/trailer-evidence')
 OUT.mkdir(parents=True, exist_ok=True)
 SIZE = (1920, 1080)
-INK, PAPER, GOLD, RED = '#102729', '#fff8dc', '#ffd452', '#ff5346'
+INK, PAPER, GOLD, RED = '#391e19', '#fff8dc', '#ffd452', '#ff5346'
 AA = Image.Resampling.LANCZOS
 
 
@@ -106,7 +106,7 @@ def poster():
     yy,xx=np.mgrid[0:1080,0:1920]
     a=np.arctan2(yy-485,xx-1350)
     hot=np.clip((xx+yy*.31-992)/350,0,1)[...,None]
-    colors=np.array([14,58,61])*(1-hot)+np.array([210,65,44])*hot
+    colors=np.array([78,22,27])*(1-hot)+np.array([211,66,37])*hot
     glow=np.exp(-(((xx-1330)/650)**2+((yy-460)/520)**2))
     colors += (glow[...,None]+.22*(np.sin(a*24)>0)[...,None])*[47,83,34]
     im=Image.fromarray(np.uint8(np.clip(colors,0,255)))
@@ -119,13 +119,13 @@ def poster():
         pts=[(1350+math.cos(a+delta)*r,485+math.sin(a+delta)*r) for r,delta in [(585,0),(1750,.02),(1750,-.025)]]
         d.polygon(pts,(255,230,164,74))
     place(im,card(Image.open('public/images/card-back-japanese.jpg'),494,-16),1600,532)
-    place(im,card(Image.open(CACHE/'pull.webp'),594,9),1280,540)
-    place(im,stamp('假卡？',105),1639,748,angle=-20)
+    place(im,card(ImageOps.mirror(Image.open(CACHE/'seller.webp')),594,9),1280,540)
+    place(im,stamp('验卡',105),1639,748,angle=-20)
     place(im,logo(),263,151,.36)
     place(im,text('可能是假的',57),614,150)
     place(im,text('这张卡',185),456,381,angle=3)
-    place(im,text('你敢收吗',207,GOLD),520,628,angle=3)
-    place(im,badge('开包  ×  验卡  ×  经营卡店',54,PAPER),487,875,angle=3)
+    place(im,text('哪儿假？',207,GOLD),520,628,angle=3)
+    place(im,badge('卡店开发日记  ·  找出破绽',54,PAPER),487,875,angle=3)
     for x,y,r in [(150,250,32),(814,293,49),(864,360,20),(1021,864,45),(945,923,21),(1517,77,42),(1772,508,27)]:
         sparkle(im,x,y,r)
     return im
@@ -133,8 +133,8 @@ def poster():
 
 @lru_cache(None)
 def street():
-    img=Image.open('public/images/shop-rooms/title-street.png').convert('RGB').resize(SIZE,Image.Resampling.NEAREST)
-    return Image.blend(img,Image.new('RGB',SIZE,'#072e34'),.38)
+    img=ImageOps.fit(Image.open('public/images/shop-rooms/cartoon/title-street.webp').convert('RGB'),SIZE,method=AA)
+    return Image.blend(img,Image.new('RGB',SIZE,'#421e1a'),.38)
 
 
 @lru_cache(None)

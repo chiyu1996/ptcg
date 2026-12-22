@@ -1,5 +1,5 @@
-import { displayedCard } from './authenticity'
-import { estimatedAgencyGrade, marketValue } from './business'
+import { displayedCard, displayGrade } from './authenticity'
+import { estimatedAgencyGrade, marketAdjustment } from './business'
 import { cardValue, gradedCardValue } from './valuation'
 import type { GameState, Listing, OwnedCard } from './types'
 import { PRICING_REVISION } from './market-prices'
@@ -12,19 +12,33 @@ export function adjustCounterQuote(current: number, percent: 10 | -10) {
   return wholePrice(wholePrice(current) * (1 + percent / 100))
 }
 
-function currentQuote(card: OwnedCard, value: number, state: GameState) {
-  return wholePrice(marketValue({ ...card, value, authenticity: undefined }, state))
+// An empty record means the owner checked both faces and saw no damage.
+export function hasCardEstimate(card: OwnedCard) {
+  return displayGrade(card) !== undefined || card.inspectedDefectIds !== undefined
 }
 
-export function recommendedCardQuote(card: OwnedCard, state: GameState) {
+function rawValueAtScore(card: OwnedCard, score: number) {
+  // Only an official grade earns the slab premium.
+  return gradedCardValue(card, Math.min(9, score))
+}
+
+export function rawCardQuoteAtScore(card: OwnedCard, state: GameState, score: number) {
+  return wholePrice(marketAdjustment(card,state,rawValueAtScore(card,score)).price)
+}
+
+/** An unchecked card still needs a market reference for its default shelf ticket. */
+export function cardQuoteDetails(card: OwnedCard, state: GameState) {
   card = displayedCard(card)
   let value = card.grade ? gradedCardValue(card, card.grade, card.gradingAgency) : cardValue(card)
   if (!card.grade && card.inspectedDefectIds?.length) {
-    // The slab premium belongs to an official grade. A visual inspection can
-    // discount a raw card using only the wear the player has already found.
-    value = gradedCardValue(card, Math.min(9, estimatedAgencyGrade(card)))
+    value = rawValueAtScore(card, estimatedAgencyGrade(card))
   }
-  return currentQuote(card,value,state)
+  const quote = marketAdjustment(card,state,value)
+  return { ...quote, price: wholePrice(quote.price) }
+}
+
+export function recommendedCardQuote(card: OwnedCard, state: GameState) {
+  return cardQuoteDetails(card,state).price
 }
 
 /** Keep the buyer's base value separate from the market-adjusted price on the shelf. */
@@ -47,6 +61,6 @@ export function recommendedSaleQuote(listing: Listing, state: GameState) {
   if (!card) return { price: wholePrice(listing.basePrice), basis: '卡包参考零售价' }
   const price = Math.max(listing.consignment?consignmentBasePrice(listing):1,recommendedCardQuote(card,state))
   const shown=displayedCard(card)
-  const basis = shown.grade ? `${shown.gradingAgency ?? 'CCIC'} ${shown.grade} 分 · 当前行情` : card.inspectedDefectIds?.length?'已检品相 · 当前行情':'未评级流通价 · 当前行情'
+  const basis = shown.grade ? `${shown.gradingAgency ?? 'CCIC'} ${shown.grade} 分 · 当前行情` : hasCardEstimate(card)?'已检品相 · 当前行情':'未评级流通价 · 当前行情'
   return { price, basis:listing.consignment?`${basis} · 不低于寄售基准`:basis }
 }

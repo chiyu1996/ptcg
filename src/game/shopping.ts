@@ -1,13 +1,13 @@
 import { buyer, openingCollector } from '../data/balance/trading.json'
 import { counterStory } from './story/counter'
-import { chatRapport } from './trading'
-import { priceGradedListing, recommendedCardQuote } from './counter-pricing'
+import { chatRapport, customerReputationEffect } from './trading'
+import { hasCardEstimate, MAX_COUNTER_QUOTE, priceGradedListing, rawCardQuoteAtScore, recommendedCardQuote } from './counter-pricing'
 import {judgeCard} from './taste'
 import {cardPokemonNames} from '../lib/card-names'
 import {cardRarityLabel} from './pull-rates'
 import {displaySetName} from '../lib/locale'
 import { ownerOf, skillLevel } from './owner'
-import { marketValue, listingValue } from './business'
+import { marketValue } from './business'
 import { consignmentBasePrice } from './consignment'
 import { isSalePaused } from './sale-cabinet'
 import { collectorLikes, collectorMultiplier, greedAdjustment } from './customer-psychology'
@@ -40,11 +40,38 @@ function openingBasket(state:GameState,guest:QueuedCustomer,available:Listing[])
   return {...guest,wallet,basketReady:true,psychology:{version:1,greed:2,impatient:false,favorite},
     items:[{id:guest.id+'-0',listingId:listing.id,card,status:'pending'}]}
 }
-export function listingCeiling(state:GameState,guest:QueuedCustomer,listing:Listing,rapport=0) {
+export function buyerPrices(state:GameState,guest:QueuedCustomer,listing:Listing,rapport=0) {
+  const budget=Math.min(guest.wallet??Infinity,MAX_COUNTER_QUOTE)
   const opening=openingCardValue(state,guest,listing)
-  if(opening)return Math.min(guest.wallet??Infinity,Math.round(opening*openingCollector.premium))
-  const reference=listing.card?marketValue({...listing.card,authenticity:undefined},state)*judgeCard(state,guest,listing.card).factor:listingValue(listing,state)
-  return Math.min(guest.wallet??Infinity,Math.max(1,Math.round(reference*(buyer.ceilingBase+guest.insight*buyer.perInsight+rapport+(ownerOf(state).reputation-buyer.neutralReputation)*buyer.perReputation+greedAdjustment(guest))*collectorMultiplier(guest,listing.card))))
+  if(opening)return {offer:Math.min(budget,opening),ceiling:Math.min(budget,Math.round(opening*openingCollector.premium))}
+
+  const card=listing.card
+  // Legacy visitors without a taste roll cannot independently appraise a
+  // card. Keep their original pricing instead of using the hidden true score.
+  const useGuestEstimate=card&&state.randomSeed&&guest.taste&&!listing.consignment&&!hasCardEstimate(card)
+  let quote=listing.basePrice,appraisal=listing.basePrice
+  if(card){
+    const {score,factor}=judgeCard(state,guest,card)
+    // Without a shop estimate, price only what this visitor noticed. A
+    // perfect raw card can earn a premium during negotiation, not up front.
+    quote=useGuestEstimate?rawCardQuoteAtScore(card,state,score):recommendedCardQuote(card,state)
+    appraisal=useGuestEstimate&&score<=9?quote:marketValue({...card,authenticity:undefined},state)*factor
+  }
+  const reference=Math.min(listing.price,quote)
+  const reputationBonus=customerReputationEffect(ownerOf(state).reputation)*buyer.perReputation
+  const rate=buyer.ceilingBase+guest.insight*buyer.perInsight+reputationBonus+greedAdjustment(guest)
+  // A favorable inspection can earn a premium, but a low hidden grade must
+  // not collapse the bid. Rapport still helps even at the minimum rate.
+  const fair=reference*(Math.max(buyer.minimumOffer,rate+buyer.negotiationMargin)+rapport)
+  const willing=Math.max(appraisal*(rate+rapport),fair)*collectorMultiplier(guest,listing.card)
+  // Match the +10% shortcut at half-yuan boundaries (625 × 1.10 → 688).
+  const ceiling=Math.min(budget,Math.max(Math.ceil(reference*buyer.minimumOffer),Math.round(willing+1e-9)))
+  const target=listing.consignment?listing.price:Math.round(reference*(useGuestEstimate?buyer.uninspectedOffer:buyer.initialOffer))
+  return {offer:Math.min(target,ceiling),ceiling}
+}
+
+export function listingCeiling(state:GameState,guest:QueuedCustomer,listing:Listing,rapport=0) {
+  return buyerPrices(state,guest,listing,rapport).ceiling
 }
 function eligibleShelves(state:GameState,guest:QueuedCustomer) {
   const active=guest as CounterCustomer

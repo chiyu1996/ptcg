@@ -1,11 +1,11 @@
 /* Rounded, tactile game UI. Scenery, trainer sprites and card textures keep their native art. */
 .pixel-world.cartoon-ui {
-  --ui-ink: #314f43;
-  --ui-outline: #425d4b;
+  --ui-ink: var(--shop-ink);
+  --ui-outline: #663941;
   --ui-paper: #fff8e6;
-  --ui-cream: #f5e8bf;
-  --ui-green: #406749;
-  --ui-mint: #dce9cd;
+  --ui-cream: #ffede0;
+  --ui-green: var(--shop-accent);
+  --ui-mint: var(--shop-blush);
   --ui-gold: #f4cc77;
   --ui-rust: #bc7156;
   --game-paper: var(--ui-paper);
@@ -14,14 +14,13 @@
   font-family: 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
 }
 
-/* Controls have a solid lower edge, with no glow on selection. */
+/* Shared controls */
 .pixel-world.cartoon-ui :is(button, select, .search-field, .number-input) { border-radius: 12px; }
 .pixel-world.cartoon-ui :is(input, progress, .progress-track) { border-radius: 8px; }
 .pixel-world.cartoon-ui :is(.button, .game-button, .night-action, .night-inspect, .night-fold, .journey-move) {
-  border: 2px solid var(--ui-outline);
-  border-bottom-width: 4px;
+  border: 0;
   border-radius: 14px;
-  box-shadow: inset 0 2px 0 #fff5;
+  box-shadow: none;
   font-weight: 700;
   transition: background-color .12s, border-color .12s, translate .12s;
 }
@@ -29,13 +28,13 @@
   translate: 0 2px;
 }
 .pixel-world.cartoon-ui :is(.button.primary, .accept-trade, .night-action, .journey-move) {
-  background: var(--ui-green); border-color: #365840; color: #fff9e4;
+  background: var(--ui-green); border-color: var(--shop-accent-dark); color: #fff9e4;
 }
 .pixel-world.cartoon-ui :is(.button.secondary, .night-inspect) {
-  background: var(--ui-paper); border-color: #aaa981; color: var(--ui-ink);
+  background: var(--ui-paper); border-color: var(--shop-blush); color: var(--ui-ink);
 }
-.pixel-world.cartoon-ui :is(.button.primary, .accept-trade, .night-action):hover:enabled { background: #355c43; }
-.pixel-world.cartoon-ui .button.secondary:hover:enabled { background: #f5e8bf; }
+.pixel-world.cartoon-ui :is(.button.primary, .accept-trade, .night-action):hover:enabled { background: var(--shop-accent-dark); }
+.pixel-world.cartoon-ui .button.secondary:hover:enabled { background: var(--shop-blush); }
 .pixel-world.cartoon-ui :is(button, input, select, summary):focus-visible {
   outline: 3px solid #ba7a39; outline-offset: 3px; box-shadow: none;
 }
@@ -54,7 +53,7 @@
 .pixel-world.cartoon-ui .counter-scene .shop-sign h1 { font-size: 19px; letter-spacing: 1px; }
 .pixel-world.cartoon-ui .counter-scene .shop-sign button { border-radius: 11px; }
 .pixel-world.cartoon-ui .counter-scene .shop-sign .shop-location {
-  background: #3f6249; border: 1px solid #9bae7b; border-radius: 13px;
+  background: #3f6249; border: 1px solid var(--shop-accent-dark); border-radius: 13px;
 }
 .pixel-world.cartoon-ui .counter-scene .hud-wallet {
   border: 3px solid #647b4d; border-radius: 999px; min-width: 235px;
@@ -77,10 +76,10 @@
 .pixel-world.cartoon-ui .counter-scene .owner-pocket>summary {
   width: fit-content; padding: 3px 9px; border-radius: 999px; background: #fff5d9e8;
 }
-.pixel-world.cartoon-ui .owner-pocket>summary progress { appearance: none; border: 0; overflow: hidden; background: #d8dfbb; }
-.pixel-world.cartoon-ui .owner-pocket>summary progress::-webkit-progress-bar { border-radius: 999px; background: #d8dfbb; }
-.pixel-world.cartoon-ui .owner-pocket>summary progress::-webkit-progress-value { border-radius: 999px; background: #759963; }
-.pixel-world.cartoon-ui .owner-pocket>summary progress::-moz-progress-bar { border-radius: 999px; background: #759963; }
+.pixel-world.cartoon-ui .owner-pocket>summary progress { appearance: none; border: 0; overflow: hidden; background: var(--shop-blush); }
+.pixel-world.cartoon-ui .owner-pocket>summary progress::-webkit-progress-bar { border-radius: 999px; background: var(--shop-blush); }
+.pixel-world.cartoon-ui .owner-pocket>summary progress::-webkit-progress-value { border-radius: 999px; background: var(--shop-accent); }
+.pixel-world.cartoon-ui .owner-pocket>summary progress::-moz-progress-bar { border-radius: 999px; background: var(--shop-accent); }
 .pixel-world.cartoon-ui .owner-pocket-content { border: 2px solid #708662; border-radius: 18px; background: var(--ui-paper); margin-top: 6px; }
 .pixel-world.cartoon-ui .counter-scene .shop-queue-control { top: 86px; }
 .pixel-world.cartoon-ui .counter-scene .shop-queue-control>span,
@@ -125,7 +124,7 @@
   background: #d5ddacb8; border-radius: 3px; transform: rotate(-5deg); pointer-events: none;
 }
 .pixel-world.cartoon-ui .counter-scene .handwritten-input {
-  border: 2px solid #afb98b; border-radius: 12px; background: #f3efd8;
+  border: 2px solid #dfc3bb; border-radius: 12px; background: #f3efd8;
 }
 .pixel-world.cartoon-ui .counter-scene .handwritten-input>button { border-radius: 9px; background: #dce7bf; border-width: 1px; }
 .pixel-world.cartoon-ui .counter-scene .counter-quote-tools>button { border-radius: 8px; background: #f5e9bd; }
@@ -152,7 +151,7 @@
 .pixel-world.cartoon-ui .counter-scene .game-dock>button:nth-child(3n) { background: #f7ddaf; }
 .pixel-world.cartoon-ui .counter-scene .game-dock>button:first-child { background: #557f61; color: #fff7dc; border-color: #345540; }
 .pixel-world.cartoon-ui .counter-scene .game-dock>button:hover { background: #f7d994; }
-.pixel-world.cartoon-ui .counter-scene .game-dock>button:first-child:hover { background: #668d69; }
+.pixel-world.cartoon-ui .counter-scene .game-dock>button:first-child:hover { background: var(--shop-accent-dark); }
 .pixel-world.cartoon-ui .counter-scene .game-dock>button:active { translate: 0 2px; }
 
 /* Curved window shell with a paper lining, rather than an admin title bar. */
@@ -163,10 +162,10 @@
 }
 .pixel-world.cartoon-ui :is(.game-panel, .modal, .closing-statistics)::backdrop { background: #1d342e80; }
 .pixel-world.cartoon-ui :is(.panel-close, .modal-heading>.icon-button, .statistics-close) {
-  border: 2px solid #925e49; border-bottom-width: 4px; border-radius: 50%;
-  background: #c48064; color: #fff7e4; width: 34px; height: 34px; flex: 0 0 34px;
+  border: 0; border-radius: 8px;
+  background: var(--shop-paper); color: var(--shop-accent-dark); width: 34px; height: 34px; flex: 0 0 34px;
 }
-.pixel-world.cartoon-ui :is(.panel-close, .modal-heading>.icon-button, .statistics-close):hover { background: #b36f56; }
+.pixel-world.cartoon-ui :is(.panel-close, .modal-heading>.icon-button, .statistics-close):hover { background: var(--shop-blush); }
 .pixel-world.cartoon-ui .game-panel .game-scene { background: none; border-radius: 22px 22px 0 0; }
 .pixel-world.cartoon-ui .game-panel .scene-wall {
   background: radial-gradient(circle at 1px 1px, #5b775f12 1px, transparent 1.5px) 0 0 / 18px 18px, #d8e1c4;
@@ -178,7 +177,7 @@
 .pixel-world.cartoon-ui .game-panel .scene-wall:after,
 .pixel-world.cartoon-ui .game-panel .scene-wall>i { display: none; }
 .pixel-world.cartoon-ui .game-panel .scene-workspace { padding-top: 14px; }
-.pixel-world.cartoon-ui .game-panel .room-tools { color: #486344; }
+.pixel-world.cartoon-ui .game-panel .room-tools { color: var(--shop-ink); }
 .pixel-world.cartoon-ui .game-panel .room-tools>span { color: #6f7b54; }
 .pixel-world.cartoon-ui .game-panel .room-tools :is(select, .search-field) {
   background: #fff8e6; border: 2px solid #a8b18a; border-radius: 999px;
@@ -247,7 +246,7 @@
 .pixel-world.cartoon-ui .game-panel .album-spine i { border-radius: 8px; border-width: 1px 1px 3px; background: #d6d7bd; }
 .pixel-world.cartoon-ui .game-panel .book-pager .button { border-radius: 999px; }
 .pixel-world.cartoon-ui .game-panel .sale-cabinet { border: 4px solid #806344; border-radius: 24px; overflow: hidden; background: #aa845a; }
-.pixel-world.cartoon-ui .game-panel .cabinet-heading { background: var(--shop-green); border-bottom: 3px solid #806344; }
+.pixel-world.cartoon-ui .game-panel .cabinet-heading { background: var(--shop-accent); border-bottom: 3px solid #806344; }
 .pixel-world.cartoon-ui .game-panel .cabinet-slot { border: 0; border-bottom: 3px solid #d3b27d; border-radius: 14px; background: #fff4d8; }
 .pixel-world.cartoon-ui .game-panel .cabinet-empty { border: 1px dashed #ead6aa; border-radius: 16px; }
 .pixel-world.cartoon-ui .game-panel .singles-cabinet { border-bottom-width: 5px; border-color: #806344; }
@@ -264,14 +263,14 @@
 .pixel-world.cartoon-ui .game-panel .commission-ticket { border: 1px solid #c4b18b; border-radius: 14px 14px 24px 10px; background: var(--ui-paper); }
 .pixel-world.cartoon-ui .game-panel .agency-stamps { background: #aa8d61; border-width: 2px; border-radius: 0 0 18px 18px; }
 .pixel-world.cartoon-ui .game-panel .agency-stamps button { border: 2px solid #876f4b; border-radius: 16px; background: #f4e3ba; }
-.pixel-world.cartoon-ui .game-panel .agency-stamps button[aria-pressed=true] { background: #567a5e; border-color: #fff1b8; color: #fff7dd; box-shadow: none; }
+.pixel-world.cartoon-ui .game-panel .agency-stamps button[aria-pressed=true] { background: var(--shop-accent); border-color: #fff1b8; color: #fff7dd; box-shadow: none; }
 .pixel-world.cartoon-ui .game-panel .grading-mail-slot { border-radius: 14px; }
 .pixel-world.cartoon-ui .game-panel .grading-selection { border: 2px solid #b2aa7d; border-radius: 24px; background: #f8edcf; }
 .pixel-world.cartoon-ui .game-panel :is(.business-tabs, .staff-service-tabs) { gap: 12px; }
 .pixel-world.cartoon-ui .game-panel .business-tabs button { border: 2px solid #9c9c78; border-radius: 999px; background: #f7edcf; color: #4b6348; }
 .pixel-world.cartoon-ui .game-panel .business-tabs button.active { border-color: #a48c55; background: #f8d993; box-shadow: none; }
 .pixel-world.cartoon-ui .game-panel .staff-panel { border: 2px solid #a5976e; border-radius: 24px; background: #e7dbb5; }
-.pixel-world.cartoon-ui .game-panel .staff-service-tabs button[aria-pressed=true] { background: #587b5b; border-color: #3e6248; color: #fff7df; box-shadow: none; }
+.pixel-world.cartoon-ui .game-panel .staff-service-tabs button[aria-pressed=true] { background: var(--shop-accent); border-color: var(--shop-accent-dark); color: #fff7df; box-shadow: none; }
 .pixel-world.cartoon-ui .game-panel .staff-member { border: 1px solid #c7b68d; border-top: 5px solid #9cb18a; border-radius: 18px; background: #fff9e8; }
 .pixel-world.cartoon-ui .game-panel :is(.staff-service, .staff-workbench>.shelf-automation) { border: 2px solid #c4b48c; border-radius: 24px; background: var(--ui-paper); }
 .pixel-world.cartoon-ui .game-panel .restoration-layout { border: 2px solid #b3a079; border-radius: 26px; background: #f5e8c8; }
@@ -314,19 +313,10 @@
 .pixel-world.cartoon-ui .statistics-book { background: #e2cf9f; }
 .pixel-world.cartoon-ui :is(.statistics-day-ticket, .statistics-period-nav button) { border-radius: 999px; }
 .pixel-world.cartoon-ui .statistics-seal { border-radius: 20px; border-width: 2px; }
-.pixel-world.cartoon-ui .statistics-tabs button { border: 2px solid #ad905b; border-bottom-width: 4px; border-radius: 16px; box-shadow: none; }
-.pixel-world.cartoon-ui .statistics-tabs button[aria-pressed=true] { outline: 0; background: var(--shop-green); border-color: #536d45; box-shadow: none; }
+.pixel-world.cartoon-ui .statistics-tabs button { border: 0; border-radius: 10px; box-shadow: none; }
+.pixel-world.cartoon-ui .statistics-tabs button[aria-pressed=true] { outline: 0; background: var(--shop-accent); border-color: var(--shop-accent-dark); box-shadow: none; }
 .pixel-world.cartoon-ui .statistics-paper { border: 2px solid #bba170; border-radius: 20px 20px 28px 12px; box-shadow: 3px 4px 0 #bba170; }
-.pixel-world.cartoon-ui .trade-profit-dialog {
-  border: 3px solid #5e7653; border-bottom-width: 7px; outline: 0; border-radius: 30px 30px 38px 20px;
-  background: var(--ui-paper); box-shadow: 0 5px 0 #304b3d55; animation: cartoon-window-open .2s ease-out both;
-}
-.pixel-world.cartoon-ui .trade-profit-ribbon { border: 2px solid #3e5a40; border-radius: 999px; background: #5b7e59; }
-.pixel-world.cartoon-ui .trade-profit-dialog:before,
-.pixel-world.cartoon-ui .trade-profit-dialog:after { border-radius: 50%; width: 7px; height: 7px; background: #e8c77f; border: 0; }
 .pixel-world.cartoon-ui .game-panel .see-pool { border-radius: 0; }
-.pixel-world.cartoon-ui .trade-profit-emblem { border-radius: 50%; background: #f5d58b; border-color: #c5a05e; }
-.pixel-world.cartoon-ui .trade-profit-confirm { border-radius: 14px; border-bottom-width: 5px; }
 .pixel-world.cartoon-ui .trade-profit-toast { border-radius: 18px; overflow: hidden; }
 .pixel-world.cartoon-ui .profile-stage-caption { border-radius: 16px; }
 .pixel-world.cartoon-ui :is(.profile-visitor-tag, .profile-identity>span, .profile-favorite[data-liked-current=true], .character-profile-hint) { border-radius: 999px; }
@@ -345,7 +335,7 @@
 .pixel-world.cartoon-ui .journey-route li>button>b { border-radius: 50%; }
 .pixel-world.cartoon-ui .journey-preview { border-radius: 22px; outline: 0; }
 .pixel-world.cartoon-ui .destination-heading>strong { border-radius: 999px; }
-.pixel-world.cartoon-ui .destination-bottom { border: 2px solid #ad9d73; border-radius: 20px 20px 26px 10px; }
+.pixel-world.cartoon-ui .destination-bottom { border: 0; border-radius: 14px; }
 .pixel-world.cartoon-ui .morning-journey-button { border-radius: 14px; }
 
 @keyframes cartoon-window-open { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
@@ -360,5 +350,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pixel-world.cartoon-ui :is(.button, .game-button, .night-action, .night-inspect, .night-fold, .journey-move, .game-dock>button) { transition: none; }
-  .pixel-world.cartoon-ui :is(.closing-statistics, .trade-profit-dialog) { animation: none; }
+  .pixel-world.cartoon-ui .closing-statistics { animation: none; }
 }

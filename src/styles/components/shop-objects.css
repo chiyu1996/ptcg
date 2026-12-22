@@ -11,6 +11,13 @@
   bottom:calc(var(--settlement-bottom) + 4px); border:3px solid var(--shop-frame);
   clip-path:var(--cut-corners);
 }
+@media (max-width:760px) {
+  /* Anchor the tray to the full desk, not just the first mobile grid column. */
+  .pixel-world.cartoon-ui .counter-scene .settlement-tray {
+    position:absolute; grid-area:auto; margin:0;
+    left:50%; width:max(46%,144px); transform:translateX(-50%); padding-inline:6px;
+  }
+}
 .pixel-world.cartoon-ui .counter-scene .counter-stock-actions {
   left:49%; max-width:44%; gap:10px; bottom:calc(var(--settlement-bottom) + var(--settlement-height)/2);
   transform:translate(-50%,50%);
@@ -49,40 +56,31 @@
   -webkit-text-stroke:3px var(--object-ink); paint-order:stroke fill;
 }
 .shop-objects button:is(:hover,:focus-visible) span { color:var(--object-gold) }
-.room-displays { position:absolute; inset:0 0 auto; height:calc(100% - var(--window-bottom) + 12px) }
-.room-displays button { border-radius:6px }
-.room-displays button:is(:hover,:focus-visible) {
-  backdrop-filter:brightness(1.2) saturate(1.14);
-  box-shadow:inset 0 0 0 3px #ffdf79,0 0 15px #ffca4a99;
-}
-.room-displays button span {
-  position:absolute; bottom:0; transform:translateY(25%);
-  background:#402a23; clip-path:var(--cut-corners); padding:3px 12px;
-  box-shadow:inset 0 0 0 2px #d5a859;
-}
-@media (max-height:800px) {
-  .room-displays button span { bottom:6px; transform:none }
-}
-@media (max-height:720px) {
-  .room-displays button span { bottom:12px }
-}
-.room-displays button span::before { content:'◆'; font-size:.75em; color:var(--object-gold); margin-right:6px }
 .desk-objects { position:absolute; left:0; right:0; bottom:var(--settlement-bottom); height:var(--settlement-height) }
 .desk-objects button {
-  width:min(8.35vw,calc(var(--settlement-height) * .94)); height:94%;
-  bottom:4%; transform:translateX(-50%); gap:2px;
+  width:min(8vw,calc(var(--settlement-height) * .94)); height:90%;
+  bottom:6%; transform:translateX(-50%); gap:2px;
 }
 .desk-objects img {
   width:100%; height:calc(100% - 24px); object-fit:contain; object-position:center bottom;
   image-rendering:pixelated; filter:drop-shadow(2px 4px 0 #39201a44);
 }
-.desk-objects .desk-album { left:7%; bottom:9% }
-.desk-objects .desk-grading { left:18.8% }
-.desk-objects .desk-workshop { left:77%; bottom:7% }
+.desk-objects .desk-packs { left:4.8% }
+.desk-objects .desk-packs img { height:min(76%,8vw) }
+.desk-objects .desk-album { left:13% }
+.desk-objects .desk-grading { left:21.2% }
+.desk-objects:not(:has(.desk-grading)) .desk-album { left:18% }
+
+.desk-objects .desk-collectors { left:77% }
 .desk-objects .desk-ledger { left:86% }
-.desk-objects .desk-trophy { left:95%; bottom:8% }
-.desk-objects:not(:has(.desk-workshop)) .desk-ledger { left:81% }
-.desk-objects:not(:has(.desk-workshop)) .desk-trophy { left:93% }
+.desk-objects .desk-trophy { left:95% }
+.desk-objects:has(.desk-workshop) :is(.desk-collectors,.desk-workshop,.desk-ledger,.desk-trophy) {
+  width:min(6.55vw,calc(var(--settlement-height) * .88));
+}
+.desk-objects:has(.desk-workshop) .desk-collectors { left:75.5% }
+.desk-objects .desk-workshop { left:82.5% }
+.desk-objects:has(.desk-workshop) .desk-ledger { left:89.5% }
+.desk-objects:has(.desk-workshop) .desk-trophy { left:96.5% }
 .desk-objects button:is(:hover,:focus-visible) img {
   transform:translateY(-5px);
   filter:drop-shadow(2px 0 #ffe381) drop-shadow(-2px 0 #ffe381) drop-shadow(0 2px #ffe381) drop-shadow(0 -2px #ffe381) drop-shadow(0 6px 0 #39201a55);
