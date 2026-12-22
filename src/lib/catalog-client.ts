@@ -1,5 +1,12 @@
 import { simplifiedChinese } from './locale'
 
+export type CatalogSources = { primary: string; backup?: string }
+
+export function catalogSources(apiUrl: string, dataUrl: string, preferLocal = false, staticSite = import.meta.env.VITE_STATIC_SITE === 'true'): CatalogSources {
+  if (staticSite) return { primary: dataUrl }
+  return preferLocal ? { primary: dataUrl, backup: apiUrl } : { primary: apiUrl, backup: dataUrl }
+}
+
 export async function getJSON<T>(url: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal, headers: { Accept: 'application/json' } })
   const isJSON = /^application\/(?:[\w.-]+\+)?json(?:\s*;|$)/i.test(res.headers.get('content-type') ?? '')
@@ -15,10 +22,11 @@ export async function getJSON<T>(url: string, signal: AbortSignal): Promise<T> {
   }
 }
 
-export async function getCatalogJSON<T>(url: string, backup: string, signal: AbortSignal): Promise<T> {
+export async function getCatalogJSON<T>(url: string, backup: string | undefined, signal: AbortSignal): Promise<T> {
   try { return await getJSON<T>(url, signal) }
   catch (primaryError) {
     if (signal.aborted) throw primaryError
+    if (!backup) throw primaryError
     try { return await getJSON<T>(backup, signal) }
     catch (backupError) {
       if (signal.aborted) throw backupError
