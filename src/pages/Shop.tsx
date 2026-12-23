@@ -1,7 +1,7 @@
 import { visitPresentation, visits } from '../game/story/visits'
 import { recommendationChoices } from '../game/shopping'
 import { displayName } from '../lib/locale'
-import { ArrowRight, Calendar, Check, Coins, Gavel, Heart, MessageCircle, Pause, Play, Search, Settings2, ShoppingBag, Sparkles } from '../components/PixelIcons'
+import { ArrowRight, Calendar, Check, Coins, Gavel, Heart, MessageCircle, Pause, Play, Settings2, ShoppingBag, Sparkles } from '../components/PixelIcons'
 import { levelOf } from '../game/engine'
 import { shopTier } from '../game/shop-tiers'
 import { ownerOf, SKILL_THRESHOLDS, skillLevel } from '../game/owner'
@@ -33,25 +33,25 @@ import { ResidentCounter } from '../components/ResidentCounter'
 import { SupplyCounter } from '../components/SupplyCounter'
 import { LockKeyhole, UserRound } from '../components/PixelIcons'
 import { canPlaceInCabinet } from '../game/sale-cabinet'
+import { FeatureGuide } from '../components/FeatureGuide'
 import { displayGrade, knownFraud } from '../game/authenticity'
 import { cardQuoteDetails, hasCardEstimate } from '../game/counter-pricing'
 import type { ViewProps } from '../ui-types'
 import '../styles/components/multi-counter.css'
 import '../styles/pages/shop-counter.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function OwnerPocket({ owner }: { owner: ShopOwner }) {
   const [showHints,setShowHints] = useState(false)
   const skills = [
-    { name: '品鉴', Icon: Search, xp: owner.appraisalXp ?? 0, hint: '「聊聊收藏」报分 +4 XP。升级后，顾客更容易接受估分。' },
-    { name: '交易', Icon: MessageCircle, xp: owner.conversationXp, hint: '议价 +6 XP，交谈 +4 XP。升级可增加议价空间和报价次数。' },
+    { name: '交易', Icon: MessageCircle, xp: owner.conversationXp, hint: '议价 +6 XP。升级可增加议价空间和报价次数。' },
     { name: '魅力', Icon: Sparkles, xp: owner.charmXp ?? 0, hint: '每位客人首次成交 +2 XP。升至 Lv.3 和 Lv.5 时，每日买家各增 1 位。' },
   ]
   return <details className="owner-pocket" aria-label="店长技能与体力">
     <summary title="店长技能">
       <Heart size={14}/><span>体力 <b data-owner-stamina>{owner.stamina}</b></span>
       <progress max={100} value={owner.stamina} aria-label="店主体力"/>
-      <span>信誉 <b data-owner-reputation>{owner.reputation}</b></span>
+      <span>声望 <b data-owner-reputation>{owner.reputation}</b></span>
       <span className="owner-expand" aria-hidden="true">▾</span>
     </summary>
     <div className="owner-pocket-content">
@@ -80,6 +80,7 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   const [earlyDay,setEarlyDay]=useState<number>()
   const [showVisit,setShowVisit]=useState(false)
   const [restockOpen,setRestockOpen]=useState(false)
+  const backstreetDoor=useRef<HTMLButtonElement>(null)
   const shopActive = useWindowActive()
   const finishedNight = nightFinished(state)
   const busy = !shopActive || p.shopBlocked
@@ -103,7 +104,9 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   const restockEmptyMessage=hasRestockCard?'出售柜已满，暂时无法补货。':'卡册里没有可上架的卡牌。'
   const openRestock=()=>setRestockOpen(true)
   const restockVisitId=guest?.id??stockBuyer?.id
-  const autoVisit=mentor?.kind==='opening'?mentor.id:supplier?.id
+  const autoVisit=mentor?.kind==='opening'
+    ? mentor.id
+    : supplier?.id ?? (!special&&guest&&(card||listing)?guest.id:undefined)
   useEffect(()=>{setTradeVisit(autoVisit)},[autoVisit])
   useEffect(()=>{if(!special&&finished)setTradeVisit(undefined)},[finished,special])
   const night=state.businessClosedDay===state.day
@@ -127,10 +130,11 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   return <div className="game-shop multi-counter-shop counter-scene shop-material" data-shop-tier={location.tier} data-stage={guest?.stage ?? 'idle'} data-motion={active ? 'running' : 'paused'} data-night={night}>
     <ShopEnvironment tier={location.tier}/>
     <div className="room-vignette"/>
-    {!finishedNight && <button className="backstreet-door" aria-label="小店后街" aria-describedby="street-status" disabled={blocked||!street} data-open={night&&street} onClick={()=>p.navigate('operations')}>
+    {!finishedNight && <button ref={backstreetDoor} className="backstreet-door" aria-label="小店后街" aria-describedby="street-status" disabled={blocked||!street} data-open={night&&street} onClick={()=>p.navigate('operations')}>
       {street?<Gavel size={19}/>:<LockKeyhole size={16}/>}<span>后街</span>
-      <small id="street-status">{!street?`Lv.${FEATURE_LEVELS.afterHours} 开放`:night?'前往 →':'打烊后开放'}</small>
+      <small id="street-status">{!street?`Lv.${FEATURE_LEVELS.afterHours} 开放`:night?'已开放':'打烊后开放'}</small>
     </button>}
+    <FeatureGuide key="afterHours-door" state={state} guide="afterHours" targetRef={backstreetDoor} act={p.act} when={street&&night}/>
     <header className="game-hud">
       <div className="shop-sign">
         <button onClick={p.settings} aria-label="存档设置" title="存档设置"><Settings2 size={22}/></button>
@@ -205,10 +209,10 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
     <div className="shop-queue-control"><ReceptionSummary state={state}/><button onClick={() => setRunning(v => !v)} aria-label={running ? '暂停迎客' : '继续迎客'} aria-pressed={!running}>{running ? <Pause size={13}/> : <Play size={13}/>}<span>{running ? '暂停迎客' : '继续迎客'}</span></button></div>
     </>}
     <div className="counter-furniture" aria-hidden="true"><div className="counter-top"><i/><i/><i/></div><div className="counter-front"><span className="counter-emblem">PM<span>TRADING CARD SHOP</span></span></div></div>
-    <ShopObjects state={state} navigate={p.navigate} blocked={blocked}/>
+    <ShopObjects state={state} navigate={p.navigate} blocked={blocked} act={p.act}/>
     {restockOpen&&<CardPicker title="从卡册补货" state={state} source={restockSource} detail={p.detail}
       price={card=><MarketPrice quote={cardQuoteDetails(card,state)} unchecked={!hasCardEstimate(card)}/>}
       emptyMessage={restockEmptyMessage} actionLabel="上架"
-      onPick={card=>{if(p.list(card)){if(restockVisitId)setTradeVisit(restockVisitId);setRestockOpen(false)}}} onDone={()=>setRestockOpen(false)}/>}
+      onPick={card=>{if(p.list(card)&&restockVisitId)setTradeVisit(restockVisitId)}} onDone={()=>setRestockOpen(false)}/>}
   </div>
 }

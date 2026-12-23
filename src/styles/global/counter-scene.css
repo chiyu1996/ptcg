@@ -153,7 +153,6 @@
 .counter-scene .counterfeit-confront,.counter-scene .counterfeit-report { margin: 0; padding: 7px; font-size: 12px; line-height: 1.5; }
 .counter-scene .counterfeit-confront strong,.counter-scene .counterfeit-report small { display: none; }
 .counter-scene .counterfeit-report>span { font-size: 11px; white-space: nowrap; }
-.counter-scene .counterfeit-admission { margin: 0; padding: 0; font-size: 11px; line-height: 1.7; }
 .pixel-world .counter-scene .clipboard-empty { grid-template-columns: 1fr auto; padding: 20px; }
 .counter-scene .clipboard-empty>small,.counter-scene .clipboard-empty .paper-doodle { display: none; }
 .pixel-world .counter-scene .clipboard-empty h2 { grid-column: 1; font-size: 20px; margin: 0; }

@@ -1,0 +1,181 @@
+.beginner-guide-prompt {
+  padding: 2px 0;
+  color: var(--shop-ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.beginner-guide-prompt p + p {
+  margin-top: 8px;
+  color: var(--shop-muted-ink);
+  font-size: 13px;
+}
+.beginner-guide-prompt .scene-modal-actions {
+  margin-top: 14px;
+}
+.pixel-world.cartoon-ui dialog[open].modal:has(.beginner-guide-prompt) {
+  width:min(92vw,480px);
+  min-width:0;
+  max-width:min(92vw,480px);
+  height:fit-content !important;
+  min-height:0 !important;
+  max-height:min(90dvh,320px);
+}
+.pixel-world.cartoon-ui dialog[open].modal:has(.beginner-guide-prompt) .desk-tabs {
+  display:none;
+}
+.pixel-world.cartoon-ui dialog[open].modal:has(.beginner-guide-prompt) .window-view > .modal-content {
+  flex:none !important;
+  min-height:0 !important;
+  overflow:visible;
+  padding:14px 16px 16px;
+}
+.pixel-world.cartoon-ui dialog[open].modal:has(.beginner-guide-prompt) .modal-content > * {
+  margin-top:0 !important;
+  margin-bottom:0 !important;
+}
+
+.guide-layer {
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  pointer-events:none;
+  font-family:inherit;
+}
+.guide-layer[popover] { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:visible; background:transparent; }
+.inspection-guide-target { width:100%; min-width:0 }
+body:has(dialog[open]) .guide-layer[data-layer="body"] { display:none }
+.guide-blocker {
+  position:absolute;
+  display:block;
+  pointer-events:auto;
+  touch-action:none;
+}
+.guide-spotlight {
+  position:absolute;
+  border:3px solid var(--shop-gold);
+  border-radius:14px;
+  box-shadow:0 0 0 100vmax #1d1624c7, 0 0 24px #ffd477a8;
+  pointer-events:none;
+  transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease;
+}
+.guide-popover {
+  position:absolute;
+  z-index:1;
+  padding:13px 14px 11px;
+  border:2px solid var(--shop-gold);
+  border-radius:15px;
+  background:var(--shop-paper);
+  color:var(--shop-ink);
+  box-shadow:0 8px 0 #0000002e,0 14px 32px #00000042;
+  pointer-events:auto;
+  font-size:13px;
+  line-height:1.65;
+}
+.guide-popover:before {
+  content:'';
+  position:absolute;
+  width:13px;
+  height:13px;
+  background:var(--shop-paper);
+  border-left:2px solid var(--shop-gold);
+  border-top:2px solid var(--shop-gold);
+  transform:rotate(45deg);
+  top:-8px;
+  left:calc(50% - 7px);
+}
+.guide-layer[data-mode="inspect"] .guide-popover:before {
+  top:32px;
+  left:-8px;
+  transform:rotate(-45deg);
+}
+.guide-layer:is([data-mode="feature"],[data-mode="evidence"]) .guide-popover[data-placement="above"]:before {
+  top:auto;
+  bottom:-8px;
+  transform:rotate(225deg);
+}
+.guide-popover header,
+.guide-popover footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+}
+.guide-popover header > span {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:var(--shop-accent-dark);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.02em;
+}
+.guide-popover header > small {
+  padding:2px 7px;
+  border-radius:999px;
+  background:var(--shop-blush);
+  color:var(--shop-accent-dark);
+  font-size:11px;
+  font-weight:800;
+}
+.guide-popover p {
+  margin:8px 0 9px;
+}
+.guide-popover footer > span {
+  color:var(--shop-muted-ink);
+  font-size:11px;
+}
+.guide-popover-actions {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.guide-popover-actions > button {
+  flex:none;
+  padding:4px 7px;
+  border-radius:7px;
+  background:transparent;
+  color:var(--shop-muted-ink);
+  font-size:11px;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.guide-popover-actions > button:hover,
+.guide-popover-actions > button:focus-visible {
+  background:var(--shop-blush);
+  color:var(--shop-accent-dark);
+}
+.guide-popover-actions > button.guide-next {
+  padding:6px 10px;
+  background:var(--shop-accent);
+  color:var(--shop-paper);
+  font-weight:800;
+  text-decoration:none;
+}
+.guide-popover-actions > button.guide-next:hover,
+.guide-popover-actions > button.guide-next:focus-visible {
+  background:var(--shop-accent-dark);
+  color:var(--shop-paper);
+}
+.beginner-guide-progress {
+  display:flex;
+  gap:5px;
+}
+.beginner-guide-progress i {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:2px 7px;
+  border-radius:999px;
+  background:var(--shop-blush);
+  color:var(--shop-muted-ink);
+  font-size:11px;
+  font-style:normal;
+  font-weight:700;
+}
+.beginner-guide-progress i[data-done="true"] {
+  background:var(--shop-accent);
+  color:var(--shop-paper);
+}
+@media (prefers-reduced-motion:reduce) {
+  .guide-spotlight { transition:none }
+}

@@ -3,16 +3,15 @@ import { isBankrupt, LOAN_DAYS } from './game/emergency-loan'
 import { simplifiedChinese } from './lib/locale'
 import { CardArtworkDetail } from './components/CardArtworkDetail'
 import { featureUnlocked, pageUnlocked } from './game/unlocks'
-import { Activity, useEffect, useRef, useState } from "react";
+import { Activity, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Check,
   X,
 } from './components/PixelIcons';
 import { useGame } from "./hooks/useGame";
-import { exposedSellerOffer } from "./game/reception";
+import { counterCard, exposedSellerOffer } from "./game/reception";
 import { newId, randomRoll } from "./lib/crypto-random";
 import { useBackgroundMusic } from './hooks/useBackgroundMusic'
 import { useCatalog, useMarketCatalog } from "./hooks/useCatalog";
@@ -38,7 +37,7 @@ import { gradingPause } from './game/industry'
 import { GRADING_JOB_LIMIT, gradingUnlocked } from './game/progression'
 import { CardInspector } from "./components/CardInspector";
 
-import { TransactionFeedback } from './components/TransactionFeedback';
+import { AppNotice, TransactionFeedback } from './components/TransactionFeedback';
 import Shop from "./pages/Shop";
 import Packs from "./pages/Packs";
 import { PackReveal } from "./components/PackReveal";
@@ -50,13 +49,13 @@ import { GradingDesk } from './components/GradingDesk'
 import { GradingReview } from './components/GradingReview'
 import Finance from './pages/Finance'
 import Operations from './pages/Operations'
-import { shopTier } from './game/shop-tiers'
-import { recommendedCardQuote } from './game/counter-pricing'
+import { SHOP_TIERS, shopTier } from './game/shop-tiers'
+import { hasCardEstimate, perfectConditionQuote, recommendedCardQuote } from './game/counter-pricing'
 import {MailOptions} from './components/MailOptions'
 import {postalRate,type MailSpeed} from './game/agency-pricing'
 import { agencyFor } from './game/business'
 import { canPlaceInCabinet, isSalePaused } from './game/sale-cabinet'
-import { displayGrade } from './game/authenticity'
+import { displayGrade, inspectAuctionCard } from './game/authenticity'
 import { printKey } from './game/collectors'
 import { TradeAppraisal } from './components/TradeAppraisal'
 import type { AgencyId } from './game/types'
@@ -78,7 +77,7 @@ import { quitDesktopGame } from './lib/desktop'
 import { openingContents } from './game/random'
 
 type Dialog =
-  | { type: "detail"; card: Card | OwnedCard; opener: HTMLElement | null }
+  | { type: "detail"; card: Card | OwnedCard; opener: HTMLElement | null; beginnerGuide?: boolean }
   | { type: "calendar" }
   | { type: 'customer'; guest: CounterCustomer; opener: HTMLElement | null }
   | null;
@@ -93,6 +92,7 @@ export default function App() {
 
 function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()=>void}) {
   const { state, commit, saveWarning, receipts, dismissReceipt } = useGame(active);
+  const guideTradeCard=counterCard(state),guideTradeUnverified=!!guideTradeCard&&!hasCardEstimate(guideTradeCard)
   const [seenLoan,setSeenLoan]=useState<typeof state.emergencyLoans>()
   const latestLoan=state.emergencyLoans?.at(-1)
   const receipt = receipts.find(r=>r.bulk) ?? receipts[0];
@@ -119,6 +119,12 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     if(market.cards?.length)commit({type:'PREPARE_BUSINESS',pool:market.cards,rolls:Array.from({length:64},randomRoll),id:`business-day-${state.day}`})
   },[market.cards,state.day,state.business?.day,commit])
   useEffect(()=>{
+    if(state.beginnerGuide==='enabled'&&guideTradeCard)
+      commit({type:guideTradeUnverified?'START_BEGINNER_GUIDE':'COMPLETE_BEGINNER_GUIDE',id:newId()})
+    else if(state.beginnerGuide==='active'&&(!guideTradeCard||state.reception?.active?.stage==='resolved'))
+      commit({type:'COMPLETE_BEGINNER_GUIDE',id:newId()})
+  },[state.beginnerGuide,guideTradeCard?.uid,guideTradeUnverified,state.reception?.active?.stage,commit])
+  useEffect(()=>{
     if(state.business?.day===state.day&&state.reception?.day!==state.day)commit({type:'PREPARE_RECEPTION',id:`reception-day-${state.day}`})
   },[state.day,state.business?.day,state.reception?.day,commit])
   useEffect(()=>{
@@ -127,19 +133,26 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const [session, setSession] = useState<OpeningSession | null>(null);
   const music = useBackgroundMusic(!!session)
   const [toast, setToast] = useState("");
-  const toastElement=useRef<HTMLDivElement>(null);
-  useEffect(()=>{
-    if(!toast||!toastElement.current)return;
-    toastElement.current.hidePopover();
-    toastElement.current.showPopover();
-  },[toast,dialog,page,session]);
+  const noticeStack=useRef<HTMLDivElement>(null);
+  const showReceipt=!!receipt&&(receipt.bulk||page==='shop');
+  const noticeVisible=showReceipt||!!toast;
+  useLayoutEffect(()=>{
+    const layer=noticeStack.current
+    if(!layer)return
+    if(!noticeVisible){layer.hidePopover();window.dispatchEvent(new Event('game-notice-layout'));return}
+    if(layer.matches(':popover-open'))layer.hidePopover()
+    layer.showPopover()
+    window.dispatchEvent(new Event('game-notice-layout'))
+    const frame=requestAnimationFrame(()=>window.dispatchEvent(new Event('game-notice-layout')))
+    return ()=>cancelAnimationFrame(frame)
+  },[noticeVisible,toast,receipt?.id,dialog,page,session]);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   const notify = (text: string) => {
     setToast(simplifiedChinese(text));
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(""), 2200);
+    toastTimer.current = setTimeout(() => setToast(""), 3600);
   };
   useEffect(() => () => clearTimeout(toastTimer.current), []);
   const navigate = (next: Page|'settings', tab?:InventoryTab) => {
@@ -172,6 +185,9 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     if(!ok)notify("操作未完成，请检查可用资金、库存与出售柜空间。");
     return ok;
   };
+  const answerBeginnerGuide=(enabled:boolean)=>{
+    if(!commit({type:'ANSWER_BEGINNER_GUIDE',enabled,id:newId()}))notify('新手指引设置未能保存，请检查本机存储空间后重试。')
+  }
   const unlist = (listingId: string) =>
     perform(
       { type: "UNLIST", listingId, id: newId() },
@@ -185,7 +201,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const arrival=needsDailyBriefing(state) && state.gradingJobs.find(j=>j.balanceDue && j.dueDay===state.day && !deferredToday.includes(j.id))
   const gradingCard = grading && state.cards.find(c=>c.uid===grading.uid&&!displayGrade(c));
   // The save owns pending events. Consume one at a time, only at the counter.
-  const atCounter = page==='shop' && !dialog && !session && !grading && !manual && !leave
+  const guidePrompt=state.beginnerGuide==='pending'
+  const atCounter = page==='shop' && !dialog && !session && !grading && !manual && !leave && !guidePrompt
   const readyForEvent = atCounter
   const inspectedSnapshot = dialog?.type === "detail" && "uid" in dialog.card ? dialog.card : undefined;
   const inspectedOwned = inspectedSnapshot && state.cards.find(c => c.uid === inspectedSnapshot.uid);
@@ -197,6 +214,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const inspectedPrize = state.blindPool?.cards.find(c=>c.uid===inspectedSnapshot?.uid);
   const inspectedPickup = state.pickup?.card.uid===inspectedSnapshot?.uid ? state.pickup?.card : undefined;
   const inspectedCard = inspectedOwned || inspectedJob?.card || inspectedListing?.card || inspectedOffer?.card || inspectedWeekly || inspectedAuction || inspectedPrize || inspectedPickup || inspectedSnapshot;
+  const inspectionCard=inspectedCard&&(inspectedWeekly||inspectedAuction)&&'uid' in inspectedCard
+    ?inspectAuctionCard(inspectedCard):inspectedCard
   const inspectionAvailability = inspectedOwned ? "" : inspectedJob ? (inspectedJob.balanceDue ? "待补差领取" : "评级中") : inspectedOffer ? "客人持有" : inspectedListing && isSalePaused(inspectedListing) ? (inspectedListing.consignment ? "寄售假卡已停售 · 可退还" : "假卡已停售 · 可收回") : inspectedListing?.consignment ? "客人寄售中" : inspectedListing ? "在架出售中" : inspectedWeekly ? "主题拍品" : inspectedAuction ? "仓库拍品" : inspectedPrize ? (state.blindPool?.drawn.includes(inspectedPrize.uid) ? "已抽出" : "福袋奖品") : "已离开库存";
   const inspectionAppraisal = inspectedOffer?.status==='open' && inspectedOffer.id===state.reception?.active?.offerId ? inspectedOffer.card : undefined;
   const props: ViewProps = {
@@ -207,7 +226,12 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     ...catalog,
     navigate,
     list: (item) => perform({type:"LIST_CARD",uid:item.uid,price:recommendedCardQuote(item,state),id:newId()}, ""),
-    detail: (card) => setDialog({ type: "detail", card, opener: document.activeElement instanceof HTMLElement ? document.activeElement : null }),
+    detail: (card) => {
+      const tradeCard=counterCard(state)
+      const beginnerGuide=!!tradeCard&&"uid" in card&&tradeCard.uid===card.uid&&
+        (state.beginnerGuide==='active'||state.beginnerGuide==='enabled'&&!hasCardEstimate(card))
+      setDialog({ type: "detail", card, opener: document.activeElement instanceof HTMLElement ? document.activeElement : null, beginnerGuide })
+    },
     inspectCustomer: (guest,opener) => setDialog({type:'customer',guest,opener}),
     unlist,
     notify,
@@ -216,7 +240,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   };
   const nextDay = () => {
     if(state.businessClosedDay!==state.day){
-      if(perform({type:'CLOSE_BUSINESS',id:newId()},'已打烊，剩余交易已放弃。')&&featureUnlocked(state,'afterHours'))setPage('operations');
+      perform({type:'CLOSE_BUSINESS',id:newId()},'已打烊，剩余交易已放弃。');
     }else if(commit({ type:'NEXT_DAY',rolls:[],id:`close-day-${state.day}` }))setPage('shop');
   };
   const open = (count: number) => {
@@ -259,7 +283,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
       <WindowHost desk={page==='operations'||nightFinished(state)||state.pendingDayReport!==undefined||
         (readyForEvent&&(reviewCard||arrival||needsDailyBriefing(state)))?undefined:{
           state, room:page==='shop'||page==='catalog'?undefined:page, select:navigate,
-          locked:!!session||needsDailyBriefing(state),
+          locked:!!session||needsDailyBriefing(state)||guidePrompt,
         }} onHome={page==='operations'?undefined:() => {
         setDialog(null); setSession(null); setLeave(null); setGrading(null)
         setManual(false); navigate('shop')
@@ -287,13 +311,24 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
             <Shop {...props} closeDay={nextDay} settings={()=>navigate('settings')} calendar={()=>setDialog({type:'calendar'})} />
           </Activity>
           {dialog?.type==='calendar' && <DailyBriefing state={state} onClose={()=>setDialog(null)}/>}
-          {readyForEvent && (state.pendingDayReport!==undefined?<DayStatistics state={state} day={state.pendingDayReport} closing onClose={()=>commit({type:'DISMISS_DAY_REPORT',day:state.pendingDayReport!,id:newId()})}/>:
+          {guidePrompt&&<Modal title="要显示新手指引吗？" onClose={()=>answerBeginnerGuide(false)}>
+            <section className="beginner-guide-prompt" aria-label="新手指引设置">
+              <p>这是这份新存档第一次进入游戏。显示指引后，周叔会带你熟悉开店流程；首次交易会教你检查卡牌正反面，以后每解锁一项新功能，也会在对应入口高亮说明。</p>
+              <p>选择会立即保存到这份存档，之后进入游戏不会再次询问。</p>
+              <div className="scene-modal-actions">
+                <button type="button" className="button secondary" onClick={()=>answerBeginnerGuide(false)}>暂不显示</button>
+                <button type="button" className="button primary" autoFocus onClick={()=>answerBeginnerGuide(true)}>显示指引</button>
+              </div>
+            </section>
+          </Modal>}
+          {readyForEvent && (state.pendingDayReport!==undefined?<DayStatistics state={state} day={state.pendingDayReport} closing onClose={()=>commit({type:'DISMISS_DAY_REPORT',day:state.pendingDayReport!,id:newId()})}
+            onMove={()=>{const tier=shopTier(state).tier,next=SHOP_TIERS.find(shop=>shop.tier===tier+1);perform({type:'UPGRADE_PREMISES',fromTier:tier,id:newId()},next?`已搬迁至 ${next.name}。`:'搬迁完成。')}}/>:
             review && reviewCard ? <GradingReview card={reviewCard} missedDefectIds={review.missedDefectIds}
               onClose={()=>commit({type:'ACK_GRADING_REVIEW',uid:review.uid,id:newId()})}/>:
             arrival ? <GradeClaim key={arrival.id} job={arrival} cash={state.cash}
               onPay={()=>perform({type:'CLAIM_GRADE',uid:arrival.card.uid,id:newId()},'已补差领取，卡片已放入评级收藏。')}
               onClose={()=>deferGrades({day:state.day,ids:[...deferredToday,arrival.id]})}/>:
-            needsDailyBriefing(state)?<DailyBriefing state={state} journey={()=>navigate('journey')} start={()=>perform({type:'START_BUSINESS',id:newId()},'已开始营业。')}/>:null)}
+            needsDailyBriefing(state)?<DailyBriefing state={state} start={()=>perform({type:'START_BUSINESS',id:newId()},'已开始营业。')}/>:null)}
           {page === 'operations' ? (
             <AfterHoursMarket state={state} act={perform} detail={props.detail} cardPool={market.cards} finishDay={nextDay} onExit={()=>setPage('shop')}/>
           ) : visited.map(room=>(
@@ -329,20 +364,10 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
           ))}
         </main>
       </div>
-      {receipt && (receipt.bulk || page==='shop') && <TransactionFeedback key={receipt.id} receipt={receipt} close={()=>dismissReceipt(receipt.id)}/>}
-      {toast ? (
-        <div ref={toastElement} className="toast" role="status" popover="manual">
-          <Check size={17} />
-          <span>{toast}</span>
-          <button
-            className="icon-button"
-            aria-label="关闭通知"
-            onClick={() => setToast("")}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      ) : null}
+      <div ref={noticeStack} className="notice-stack" popover="manual">
+        {showReceipt && receipt && <TransactionFeedback key={receipt.id} receipt={receipt} close={()=>dismissReceipt(receipt.id)}/>}
+        {toast && <AppNotice message={toast} close={()=>setToast("")}/>}
+      </div>
       {session ? (
         <PackReveal
           shop={props}
@@ -372,26 +397,29 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
           wide={"uid" in dialog.card}
           returnFocusTo={dialog.opener}
         >
-          {"uid" in dialog.card && inspectedCard ? (
+          {"uid" in dialog.card && inspectionCard ? (
             <CardInspector
-              key={inspectedCard.uid}
-              card={inspectedCard}
-              certificateLookup={displayGrade(inspectedCard)?<CertificateLookup card={inspectedCard} state={state}/>:null}
+              key={inspectionCard.uid}
+              card={inspectionCard}
+              certificateLookup={displayGrade(inspectionCard)?<CertificateLookup card={inspectionCard} state={state}/>:null}
               showAuth={!inspectedOffer || inspectedOffer.accusation==='correct'}
               service={service}
               availabilityHint={inspectedPickup?'已预约取卡':inspectionAvailability}
-              grade={() => gradeCard(inspectedCard.uid)}
+              grade={() => gradeCard(inspectionCard.uid)}
               gradeVisible={page==='grading' && featureUnlocked(state,'grading')}
-              marketPrice={recommendedCardQuote(inspectedCard,state)}
+              marketPrice={recommendedCardQuote(inspectionCard,state)}
+              perfectPrice={!hasCardEstimate(inspectionCard)?perfectConditionQuote(inspectionCard,state):undefined}
               list={inspectedOwned && !inspectedPickup && page==='inventory' ? () => {
                 if(props.list(inspectedOwned)) {
                   notify('已放入出售柜')
                   setDialog(null)
                 }
               } : undefined}
-              cabinetFull={!canPlaceInCabinet(state,!!displayGrade(inspectedCard))}
-              onDiscoverDefects={ids=>commit({type:'RECORD_CARD_DEFECTS',uid:inspectedCard.uid,ids,id:newId()})}
+              cabinetFull={!canPlaceInCabinet(state,!!displayGrade(inspectionCard))}
+              onDiscoverDefects={ids=>commit({type:'RECORD_CARD_DEFECTS',uid:inspectionCard.uid,ids,id:newId()})}
               appraisal={inspectionAppraisal?<TradeAppraisal state={state} card={inspectionAppraisal} act={perform} inline ready/>:null}
+              beginnerGuide={!!dialog.beginnerGuide&&(state.beginnerGuide==='enabled'||state.beginnerGuide==='active')}
+              onGuideComplete={()=>perform({type:'COMPLETE_BEGINNER_GUIDE',id:newId()},'')}
               gradeDisabled={
                 !inspectedOwned || !gradingUnlocked(state) ||
                 unlockLevel(state)<activeAgency.level || state.cash < activeAgency.fee ||
@@ -405,7 +433,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
                     ? `资金不足 · 送评费 ${money(activeAgency.fee)}`
                     : state.gradingJobs.length >= GRADING_JOB_LIMIT
                       ? `委托已满（${GRADING_JOB_LIMIT}/${GRADING_JOB_LIMIT}）`
-                      : inspectedCard.restoration?.length?'有修复记录 · 拒评不退费':''
+                      : inspectionCard.restoration?.length?'有修复记录 · 拒评不退费':''
               }
             />
           ) : (

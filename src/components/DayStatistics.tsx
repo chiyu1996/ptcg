@@ -5,6 +5,8 @@ import { gameStatistics, STAT_PERIODS } from '../game/statistics'
 import type { StatisticsPeriod } from '../game/statistics'
 import { getFinanceDays } from '../game/finance'
 import { levelOf } from '../game/progression'
+import { premisesOf, SHOP_TIERS, shopTier } from '../game/shop-tiers'
+import { relocationRequirements } from '../game/premises'
 import { collectorRequests, pickupText } from '../game/collectors'
 import { displayName } from '../lib/locale'
 import { money } from '../game/catalog'
@@ -14,13 +16,15 @@ import '../styles/components/day-statistics.css'
 
 const signed=(n:number)=>`${n>0?'+':n<0?'−':''}${money(Math.abs(n))}`
 
-export function DayStatistics({state,day,closing=false,onClose}:{state:GameState;day:number;closing?:boolean;onClose:()=>void}) {
+export function DayStatistics({state,day,closing=false,onClose,onMove}:{state:GameState;day:number;closing?:boolean;onClose:()=>void;onMove?:()=>void}) {
   const title=useId(),panel=useId()
   const [period,setPeriod]=useState<StatisticsPeriod>('day'),[anchor,setAnchor]=useState(day)
   const summary=useMemo(()=>gameStatistics(state,period,anchor,day),[state,period,anchor,day])
   const [expanded,setExpanded]=useState<string>(),[entryLimit,setEntryLimit]=useState(20)
   const firstDay=getFinanceDays(state)[0]?.day??day
   const cash=getFinanceDays(state).find(record=>record.day===day)?.cash
+  const current=shopTier(state),next=SHOP_TIERS.find(shop=>shop.tier===current.tier+1),requirements=next?relocationRequirements(state):[],canMove=requirements.every(item=>item.met)
+  const canRelocateToday=closing&&!!next&&!!onMove&&premisesOf(state).movedDay<state.day
   useEffect(()=>{setExpanded(undefined);setEntryLimit(20)},[period,anchor])
   const label=STAT_PERIODS.find(p=>p.id===period)!.label
   const range=summary.start===summary.end?`第 ${summary.start} 天`:`第 ${summary.start}–${summary.end} 天`
@@ -66,6 +70,13 @@ export function DayStatistics({state,day,closing=false,onClose}:{state:GameState
         </div>
       </section>
     </div>
-    <footer className="statistics-footer"><span><Check size={16}/>{cash!==undefined?`当日现金 ${money(cash)} · `:''}{closing?'进度已自动保存':'每日结算时保存'}</span><button className="statistics-continue" onClick={onClose} data-window-focus>{closing?`迎接第 ${state.day} 天`:'收好账册'}<ArrowRight size={18}/></button></footer>
+    <footer className="statistics-footer"><span><Check size={16}/>{cash!==undefined?`当日现金 ${money(cash)} · `:''}{closing?'进度已自动保存':'每日结算时保存'}</span>
+      <div className="statistics-footer-actions">
+        {canRelocateToday&&<button className="statistics-move" disabled={!canMove} title={requirements.map(item=>item.label).join(' · ')} onClick={onMove}>
+          搬迁至 Lv.{next.level} · {money(next.fee)}
+        </button>}
+        <button className="statistics-continue" onClick={onClose} data-window-focus>{closing?`迎接第 ${state.day} 天`:'收好账册'}<ArrowRight size={18}/></button>
+      </div>
+    </footer>
   </WindowView>
 }

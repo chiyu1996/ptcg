@@ -4,7 +4,7 @@ import { money } from '../game/catalog'
 import { EMERGENCY_RATE, LENDER_NAME, LOAN_DAYS } from '../game/emergency-loan'
 import { RESIDENT, residentOf } from '../game/resident'
 import { shopTier, weeklyRent } from '../game/shop-tiers'
-import { guidesForLevels, pageUnlocked } from '../game/unlocks'
+import { guidesForLevels, guideUnlocked, pageUnlocked } from '../game/unlocks'
 import { formatStory } from '../game/story/format'
 import { openingParagraphs, visits } from '../game/story/visits'
 import { newId } from '../lib/crypto-random'
@@ -12,8 +12,9 @@ import { BOX_PACKS } from '../game/random'
 import type { GameAction, GameState, ResidentVisit } from '../game/types'
 import type { ViewProps } from '../ui-types'
 import '../styles/components/resident.css'
+import { ConditionCard } from './ConditionCard'
 
-const { resident, opening, appraisal, upgrade, rent } = visits
+const { resident, opening, appraisal, appraisalReview, upgrade, rent } = visits
 
 interface ResidentProps {
   state: GameState
@@ -41,7 +42,7 @@ export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps
   }
 
   const debt=residentOf(state).debt
-  const guides=visit.kind==='upgrade'?guidesForLevels(visit.fromLevel,visit.level):[]
+  const guides=visit.kind==='upgrade'?guidesForLevels(visit.fromLevel,visit.level).filter(g=>guideUnlocked(state,g.guide)):[]
   const guide=guides[Math.min(step,guides.length-1)],last=step>=guides.length-1
   const isRent=visit.kind==='rent'
   function content() {
@@ -56,12 +57,19 @@ export function ResidentCounter({state,visit,blocked,act,navigate}:ResidentProps
         </>
       case 'appraisal':
         return <><h2>{appraisal.title}</h2><p>{appraisal.text}</p></>
+      case 'appraisalReview': {
+        const card=visit.accepted&&visit.cardUid?state.cards.find(item=>item.uid===visit.cardUid):undefined
+        return visit.accepted?<>
+          <h2>{appraisalReview.title}</h2><p>{appraisalReview.text}</p>
+          {card&&<div className="appraisal-review-card"><ConditionCard card={card} highlightClues/></div>}
+        </>:<><h2>{appraisalReview.goodTitle}</h2><p>{appraisalReview.goodText}</p></>
+      }
       case 'upgrade':
         return <>
           <div className="resident-seal"><BookOpen size={24}/><span>{formatStory(upgrade.seal,{level:visit.level})}</span></div>
           <h2>{guide?.title??upgrade.fallback}</h2>{guide&&<p>{guide.text}</p>}
           <div className="resident-guide-progress"><span>{step+1} / {Math.max(1,guides.length)}</span></div>
-          {guide&&guide.page!=='operations'&&pageUnlocked(state,guide.page)&&<button className="button secondary" disabled={blocked} onClick={()=>navigate(guide.page,guide.page==='inventory'?'cabinet':undefined)}>{upgrade.actions[guide.page]} <ArrowRight size={14}/></button>}
+          {guide&&guide.page!=='operations'&&guide.page!=='collectors'&&pageUnlocked(state,guide.page)&&<button className="button secondary" disabled={blocked} onClick={()=>navigate(guide.page,guide.page==='inventory'?'cabinet':undefined)}>{upgrade.actions[guide.page]} <ArrowRight size={14}/></button>}
         </>
     }
   }

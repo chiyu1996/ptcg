@@ -14,7 +14,8 @@ export function syncResidentVisits(before:GameState,next:GameState):GameState {
   const original=next.resident,r=original??residentOf(before)
   let debt=r.debt,lastRentDay=r.lastRentDay
   const visits=r.visits.filter(v=>v.kind!=='opening'||next.day===1)
-  if(next.day===1&&next.randomSeed&&before.businessOpenedDay===0&&next.businessOpenedDay===1&&next.supply?.introduced===false&&!visits.some(v=>v.kind==='opening')){
+  if(next.day===1&&next.randomSeed&&before.businessOpenedDay===0&&next.businessOpenedDay===1&&next.supply?.introduced===false&&
+    (next.beginnerGuide===undefined||next.beginnerGuide==='enabled')&&!visits.some(v=>v.kind==='opening')){
     visits.unshift({id:OPENING_ID,kind:'opening',day:1})
   }
   const periods=Math.max(0,Math.floor((next.day-lastRentDay)/RESIDENT.interval))
@@ -25,6 +26,12 @@ export function syncResidentVisits(before:GameState,next:GameState):GameState {
   const fromLevel=unlockLevel(before),level=unlockLevel(next)
   const scheduled=Math.max(r.introducedLevel,...visits.flatMap(v=>v.kind==='upgrade'?[v.level]:[]))
   if(level>fromLevel&&level>scheduled)visits.push({id:`guide-level-${level}`,kind:'upgrade',day:next.day,fromLevel:Math.max(fromLevel,scheduled),level})
+  const mentor=before.reception?.active?.items?.find(item=>item.card?.uid.startsWith('mentor-')&&item.status==='pending')
+  const settled=mentor&&next.reception?.active?.items?.find(item=>item.card?.uid===mentor.card?.uid&&item.status!=='pending')
+  if(mentor&&settled&&!visits.some(v=>v.kind==='appraisalReview')){
+    const accepted=settled.status==='bought'
+    visits.push({id:'appraisal-review-'+mentor.card!.uid,kind:'appraisalReview',day:next.day,accepted,...(accepted?{cardUid:mentor.card!.uid}:{})})
+  }
   if(original&&debt===r.debt&&lastRentDay===r.lastRentDay&&visits.length===r.visits.length)return next
   return {...next,resident:{...r,debt,lastRentDay,visits}}
 }
@@ -40,6 +47,11 @@ const guideVisit=(state:GameState)=>state.resident?.visits.find(v=>v.kind!=='ren
 /** Opening and level tutorials still run early. Rent waits for the entire queue and supply visits. */
 export function residentVisit(state:GameState):ResidentVisit|undefined {
   const guest=state.reception?.active
+  const review=state.resident?.visits.find(v=>v.kind==='appraisalReview')
+  // Police must finish escorting the reported seller away before the landlord appears.
+  if(guest?.stage==='resolved'&&guest.result==='reported')return
+  const sellerBatchOpen=guest?.stage==='resolved'&&guest.items?.some(item=>item.status==='pending')
+  if(review&&!sellerBatchOpen)return review
   if(guest&&(guest.stage!=='resolved'||guest.items?.some(i=>i.status==='pending')))return
   const guide=guideVisit(state)
   if(guide)return guide
@@ -97,11 +109,12 @@ export function residentReducer(state:GameState,action:GameAction):GameState|und
   }else{
     if(!visit||visit.id!==action.visitId||(action.type==='DEFER_RENT'?visit.kind!=='rent':visit.kind==='rent'))return state
     next={...state,resident:{...r,introducedLevel:visit.kind==='upgrade'?Math.max(r.introducedLevel,visit.level):r.introducedLevel,visits:r.visits.filter(v=>v.id!==visit.id)}}
+    if(visit.kind==='appraisalReview'&&visit.accepted&&visit.cardUid)next={...next,cards:next.cards.map(card=>card.uid===visit.cardUid?{...card,authenticity:{counterfeit:true,quality:card.authenticity?.quality??1,assessment:'counterfeit' as const}}:card)}
   }
   return {...next,processed:[...state.processed,action.id].slice(-500),ledger:[...entries,...state.ledger].slice(0,100),finance:recordFinance(state,entries)}
 }
 
 export function validResident(r:ResidentState,day:number) {
   const integer=(n:number,min:number,max:number)=>Number.isSafeInteger(n)&&n>=min&&n<=max
-  return !!r&&integer(r.lastRentDay,0,day)&&r.lastRentDay%7===0&&integer(r.introducedLevel,1,7)&&integer(r.debt,0,1_000_000_000)&&Array.isArray(r.visits)&&r.visits.length<=10&&new Set(r.visits.map(v=>v?.id)).size===r.visits.length&&r.visits.filter(v=>v?.kind==='rent').length<=1&&r.visits.every(v=>v&&typeof v.id==='string'&&v.id.length<100&&integer(v.day,1,day)&&(v.kind==='opening'?day===1&&v.id===OPENING_ID:v.kind==='rent'?v.day%7===0&&r.debt>0:v.kind==='finance'?v.id==='guide-bank':v.kind==='appraisal'?v.id==='appraisal-lesson':v.kind==='upgrade'&&integer(v.fromLevel,1,6)&&integer(v.level,v.fromLevel+1,7)))
+  return !!r&&integer(r.lastRentDay,0,day)&&r.lastRentDay%7===0&&integer(r.introducedLevel,1,7)&&integer(r.debt,0,1_000_000_000)&&Array.isArray(r.visits)&&r.visits.length<=10&&new Set(r.visits.map(v=>v?.id)).size===r.visits.length&&r.visits.filter(v=>v?.kind==='rent').length<=1&&r.visits.every(v=>v&&typeof v.id==='string'&&v.id.length<100&&integer(v.day,1,day)&&(v.kind==='opening'?day===1&&v.id===OPENING_ID:v.kind==='rent'?v.day%7===0&&r.debt>0:v.kind==='finance'?v.id==='guide-bank':v.kind==='appraisal'?v.id==='appraisal-lesson':v.kind==='appraisalReview'?typeof v.accepted==='boolean'&&(v.accepted?typeof v.cardUid==='string'&&v.cardUid.length<200:v.cardUid===undefined):v.kind==='upgrade'&&integer(v.fromLevel,1,6)&&integer(v.level,v.fromLevel+1,7)))
 }

@@ -33,6 +33,7 @@ import { isNightActivity } from './after-hours-visit'
 import { shopTier, validPremises } from './shop-tiers'
 import { isCabinetLayout } from './cabinet-layout'
 import { validCertificates } from './industry'
+import { UNLOCK_GUIDE_IDS } from './unlocks'
 
 export const SAVE_KEY = 'pokemart-save-v1'
 
@@ -63,6 +64,11 @@ export function validateSave(value: unknown): value is GameState {
   if(!validLegacyBank(s)||!validEmergencyLoans(s))return false
   if(s.gradingInstrument!==undefined&&typeof s.gradingInstrument!=='boolean')return false
   if(s.randomSeed!==undefined&&(typeof s.randomSeed!=='string'||!s.randomSeed||s.randomSeed.length>100))return false
+  if(s.beginnerGuide!==undefined&&!['pending','enabled','disabled','active','completed'].includes(s.beginnerGuide))return false
+  if(s.accusationGuideSeen!==undefined&&typeof s.accusationGuideSeen!=='boolean')return false
+  if(s.afterHoursTourSeen!==undefined&&typeof s.afterHoursTourSeen!=='boolean')return false
+  if(s.pendingUnlockGuides!==undefined&&(!Array.isArray(s.pendingUnlockGuides)||s.pendingUnlockGuides.length>UNLOCK_GUIDE_IDS.length||
+    new Set(s.pendingUnlockGuides).size!==s.pendingUnlockGuides.length||!s.pendingUnlockGuides.every(id=>UNLOCK_GUIDE_IDS.includes(id))))return false
   if(s.appraisalLessonDay!==undefined&&(!Number.isSafeInteger(s.appraisalLessonDay)||s.appraisalLessonDay<1||s.appraisalLessonDay>s.day))return false
   if(s.businessClosedDay!==undefined&&(!Number.isSafeInteger(s.businessClosedDay)||s.businessClosedDay<1||s.businessClosedDay>s.day))return false
   if(s.businessOpenedDay!==undefined&&(!Number.isSafeInteger(s.businessOpenedDay)||s.businessOpenedDay<0||s.businessOpenedDay>s.day))return false

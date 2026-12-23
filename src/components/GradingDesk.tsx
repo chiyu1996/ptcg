@@ -15,11 +15,15 @@ function GradePreview({condition, agency}:{condition:CardCondition; agency:Agenc
   return <span className="grade-preview">预估 {min===max?min:`${min}–${max}`} 分</span>
 }
 
+export function initialGradingFaces(card:Pick<OwnedCard,'inspectedDefectIds'>):CardFace[] {
+  return card.inspectedDefectIds!==undefined?['front','back']:[]
+}
+
 export function GradingDesk({ card, agencyId, service, canSubmit, discover, submit, close }: {
   service:ReactNode; card: OwnedCard; agencyId: AgencyId; canSubmit: boolean
   discover: (ids: string[]) => void; submit: (assessment: GradingAssessment) => void; close: () => void
 }) {
-  const [faces, setFaces] = useState<CardFace[]>([])
+  const [faces, setFaces] = useState<CardFace[]>(()=>initialGradingFaces(card))
   const [focusMark,focus]=useState<{id:string}>()
   const condition = conditionOf(card)
   const found = new Set(card.inspectedDefectIds ?? [])
@@ -49,6 +53,7 @@ export function GradingDesk({ card, agencyId, service, canSubmit, discover, subm
           <span><BadgeCheck size={16}/>邮寄送评 · {agencyId}</span>
           {canEstimate&&<GradePreview condition={{...condition,defects:recorded}} agency={agencyId}/>}
         </button>
+        {!complete&&canSubmit&&<p className="grade-submit-hint" role="status">还需检查背面，才能邮寄送评。</p>}
         <details className="grading-usage"><summary>使用指引</summary><p>移动放大镜检查正反面，滚轮可调倍率。检查完两面后即可邮寄送评。预估分数只考虑已发现的瑕疵，漏检可能让实评分低于预估。各机构按自己的标准给分。</p></details>
       </section>
     </div>

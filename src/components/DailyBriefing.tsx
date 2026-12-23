@@ -4,15 +4,14 @@ import { ArrowRight, ChevronLeft, ChevronRight, Coins, Gavel, Heart, Package, Sp
 import { briefingSchedule, calendarPageStart, PAGE_DAYS, type AgendaItem } from '../game/briefing-schedule'
 import { money } from '../game/catalog'
 import { marketHoldings } from '../game/market-holdings'
-import { relocationRequirements } from '../game/premises'
 import { shopTier } from '../game/shop-tiers'
 import type { GameState } from '../game/types'
 import { simplifiedChinese } from '../lib/locale'
 import '../styles/components/daily-briefing.css'
 
 type BriefingProps = { state: GameState } & (
-  | { start: () => void; journey: () => void; onClose?: never }
-  | { start?: never; journey?: never; onClose: () => void }
+  | { start: () => void; onClose?: never }
+  | { start?: never; onClose: () => void }
 )
 
 const categories = {
@@ -28,7 +27,7 @@ function Mark({ kind }: { kind: AgendaItem['kind'] }) {
   return <i className="diary-mark" data-kind={kind} aria-hidden="true"><Icon size={14}/></i>
 }
 
-export function DailyBriefing({ state, start, journey, onClose }: BriefingProps) {
+export function DailyBriefing({ state, start, onClose }: BriefingProps) {
   const title = useId()
   const { summary, last, dateInfo, upcoming } = useMemo(() => briefingSchedule(state), [state])
   const [selected, select] = useState(state.day)
@@ -38,8 +37,6 @@ export function DailyBriefing({ state, start, journey, onClose }: BriefingProps)
   const today = selected === state.day
   const holdings = useMemo(() => marketHoldings(state, summary.events), [state, summary.events])
   const premises = shopTier(state)
-  const requirements = journey ? relocationRequirements(state) : []
-  const canMove = requirements.length > 0 && requirements.every(item => item.met)
 
   return <WindowView className="morning-dialog shop-diary" labelledBy={title} onBack={onClose} onBackdrop={onClose}
     title={onClose?'经营日历':undefined} closeLabel="关闭日历">
@@ -114,7 +111,6 @@ export function DailyBriefing({ state, start, journey, onClose }: BriefingProps)
     <footer className="diary-footer">
       <Store size={21}/><div><b>Lv.{premises.level} · {premises.name}</b><small>{premises.area}</small></div>
       {onClose ? <button className="diary-primary" onClick={onClose}>返回店铺 <ArrowRight size={16}/></button> : <>
-        <button className="diary-move" aria-label="店铺与登顶主线 ↗" onClick={journey}>{canMove ? `搬迁升至 Lv.${premises.level+1}` : '店铺搬迁'} ↗</button>
         <button className="diary-primary morning-open-sign" disabled={!summary.ready} onClick={start} data-window-focus>
           {summary.ready ? '开始营业' : '准备开门'}<ArrowRight size={17}/>
         </button>

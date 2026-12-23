@@ -157,11 +157,15 @@
 }
 .counter-trade-window .trade-clipboard>.clipboard-content { max-height: none; display: flex; flex-direction: column; align-items: stretch; gap: 14px; overflow: visible; }
 .counter-trade-window .trade-exchange { grid-template-columns: minmax(98px,.7fr) minmax(0,1.3fr); gap: 12px; }
+.counter-trade-window .trade-exchange.is-counterfeit { grid-template-columns: minmax(0,1fr); }
 .pixel-world.cartoon-ui .counter-trade-window .trade-item-name h2 { font-size: 18px; margin: 2px 0; }
 .counter-trade-window .trade-inspection-note { margin-top: 6px; }
 .counter-trade-window .trade-inspection-content { position: static; width: auto; margin-top: 7px; padding: 10px; border: 1px dashed #9b9f72; border-radius: 10px; background: #f4e9c9; }
+.counter-desk .counter-perfect-price { margin-top:4px; color:var(--shop-muted-ink); font-size:11px; }
+.counter-desk .counter-perfect-price b { color:var(--shop-accent-dark); }
+.counter-trade-window .unchecked-perfect-price { margin:7px 0 0; color:#806747; font-size:11px; line-height:1.5; }
+.counter-trade-window .unchecked-perfect-price strong { color:#42634e; font-size:12px; }
 .pixel-world.cartoon-ui .counter-trade-window .paper-price strong { font-size: 30px; }
-.counter-trade-window .counterfeit-admission { grid-column: 1 / -1; }
 .counter-trade-window .counter-accept-problem { padding: 6px 8px; border-radius: 8px; background: #eed9bb; }
 .pixel-world.cartoon-ui .counter-trade-window .clipboard-empty { padding: 20px; }
 .counter-trade-window .clipboard-empty>.accept-trade { grid-column: auto; grid-row: auto; }

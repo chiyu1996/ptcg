@@ -4,6 +4,8 @@
 .resident-clipboard .resident-guide-copy { font-size:14px; line-height:2.2; }
 .resident-guide-progress { display:flex; justify-content:space-between; gap:12px; margin-top:20px; padding-top:12px; border-top:1px dashed #a39c6f; color:var(--shop-muted-ink); font-size:10px; }
 .resident-read-more { margin-top:20px; }
+.appraisal-review-card { width:186px; margin:8px auto 4px; padding:8px; border:2px solid #a44a3f; border-radius:10px; background:#e8d6ad; box-shadow:0 0 0 3px #e3342f33; transform:rotate(-2deg); }
+.appraisal-review-card .condition-card { width:100%; }
 .resident-decisions { flex-shrink:0; display:grid; gap:12px; padding-top:15px; }
 .resident-decisions .game-button { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; min-height:52px; font-size:13px; }
 .resident-decisions>.text-button { justify-self:center; font-size:11px; padding:8px; }

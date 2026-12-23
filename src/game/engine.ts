@@ -44,6 +44,7 @@ import { addCardCost, allocateCardCosts, blendedCost } from './cost-basis'
 import { closeWeeklyDay, weeklyAuctionReducer } from './weekly-auction'
 import { premisesReducer } from './premises'
 import { BOX_PACKS, BOX_SIZE, seededAction, seedHash } from './random'
+import { queueNewUnlockGuides } from './unlocks'
 export { GRADING_JOB_LIMIT, LEVEL_NAMES, LEVEL_THRESHOLDS, levelOf, unlockLevel, shelfCapacity, gradingUnlocked } from './progression'
 export { cardValue, ownCard, ownPackCard } from './valuation'
 export { drawPack, drawSealedPack, drawPackOpening } from './pull-rates'
@@ -86,6 +87,30 @@ function record(state: GameState, actionId: string, entries: Omit<LedgerEntry, '
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   if (isBankrupt(state) && action.type !== 'RESET') return state
+  if(action.type==='ANSWER_BEGINNER_GUIDE'){
+    if(state.beginnerGuide!=='pending')return state
+    return {...state,beginnerGuide:action.enabled?'enabled':'disabled'}
+  }
+  if(action.type==='START_BEGINNER_GUIDE'){
+    if(state.beginnerGuide!=='enabled')return state
+    return {...state,beginnerGuide:'active'}
+  }
+  if(action.type==='COMPLETE_BEGINNER_GUIDE'){
+    if(state.beginnerGuide!=='enabled'&&state.beginnerGuide!=='active')return state
+    return {...state,beginnerGuide:'completed'}
+  }
+  if(action.type==='DISMISS_UNLOCK_GUIDE'){
+    if(!action.id||state.processed.includes(action.id)||!state.pendingUnlockGuides?.includes(action.guide))return state
+    return {...state,pendingUnlockGuides:state.pendingUnlockGuides.filter(id=>id!==action.guide),processed:[...state.processed,action.id].slice(-500)}
+  }
+  if(action.type==='COMPLETE_ACCUSATION_GUIDE'){
+    if(!action.id||state.processed.includes(action.id)||state.accusationGuideSeen)return state
+    return {...state,accusationGuideSeen:true,processed:[...state.processed,action.id].slice(-500)}
+  }
+  if(action.type==='COMPLETE_AFTER_HOURS_TOUR'){
+    if(!action.id||state.processed.includes(action.id)||state.afterHoursTourSeen)return state
+    return {...state,afterHoursTourSeen:true,processed:[...state.processed,action.id].slice(-500)}
+  }
   if (nightFinished(state) && action.type !== 'NEXT_DAY' && action.type !== 'RESET') return state
   if (action.type === 'ARRANGE_CABINET') {
     if (!action.id || state.processed.includes(action.id) ||
@@ -113,7 +138,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   const next = priced.cards!==state.cards ? registerPrints(priced,priced.cards) : priced
   if (next === state) return state
   const covered = coverShortfall(next)
-  const updated = syncFinance(syncResidentVisits(state,action.type==='RESET'?covered:syncCertificates(state,recordMilestones(state,covered,action.type))))
+  const updated = queueNewUnlockGuides(state,syncFinance(syncResidentVisits(state,action.type==='RESET'?covered:syncCertificates(state,recordMilestones(state,covered,action.type)))))
   // Preserve manual positions through sales, restocking and shop upgrades.
   if (updated.cabinetLayout && (updated.listings !== state.listings || updated.premises !== state.premises)) {
     const pages = cabinetPages(updated.listings, shopTier(updated).cabinet, updated.cabinetLayout)

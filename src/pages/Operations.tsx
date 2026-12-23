@@ -15,6 +15,7 @@ import type { AgencyId, CommissionKind, CommissionTier, GameState, OwnedCard } f
 import { newId } from '../lib/crypto-random'
 import { displayName } from '../lib/locale'
 import type { ViewProps } from '../ui-types'
+import { FeatureGuide } from '../components/FeatureGuide'
 import '../styles/pages/workshop.css'
 
 const services = {
@@ -178,13 +179,16 @@ function CommissionDesk({p,kind}:{p:ViewProps;kind:CommissionKind}) {
 export default function Operations(p:ViewProps) {
   const [tab,setTab] = useState<'repair'|'forge'|'records'>('repair')
   const [kind,setKind] = useState<CommissionKind>('repair')
+  const repairGuide=useRef<HTMLButtonElement>(null),forgeGuide=useRef<HTMLButtonElement>(null)
   const unlocked = featureUnlocked(p.state,'forger')
+  const guide=p.state.pendingUnlockGuides?.find(id=>id==='restoration'||id==='forger')
   return <div className="page-enter workshop-page">
     <nav className="workshop-nav" aria-label="后台工作室">
-      <button aria-pressed={tab==='repair'} onClick={()=>{setTab('repair');setKind('repair')}}><Wrench size={17}/>修复师</button>
-      <button aria-pressed={tab==='forge'} disabled={!unlocked} onClick={()=>{setTab('forge');setKind('disguise')}}>{unlocked?<Sparkles size={17}/>:<LockKeyhole size={17}/>}制假师{!unlocked&&' Lv.5'}</button>
+      <button ref={repairGuide} aria-pressed={tab==='repair'} onClick={()=>{setTab('repair');setKind('repair')}}><Wrench size={17}/>修复师</button>
+      <button ref={forgeGuide} aria-pressed={tab==='forge'} disabled={!unlocked} onClick={()=>{setTab('forge');setKind('disguise')}}>{unlocked?<Sparkles size={17}/>:<LockKeyhole size={17}/>}制假师{!unlocked&&' Lv.5'}</button>
       <button aria-pressed={tab==='records'} onClick={()=>setTab('records')}><ReceiptText size={17}/>委托记录</button>
     </nav>
+    {guide&&<FeatureGuide key={guide} state={p.state} guide={guide} targetRef={guide==='forger'?forgeGuide:repairGuide} act={p.act}/>}
     {tab==='records'?<Records state={p.state}/>:<>
       <nav className="workshop-kind" aria-label="委托业务">{(tab==='repair'?repair:forge).map(k=><button key={k} aria-pressed={kind===k} onClick={()=>setKind(k)}>{services[k]}</button>)}</nav>
       <CommissionDesk key={kind} p={p} kind={kind}/>

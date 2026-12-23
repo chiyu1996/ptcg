@@ -1,12 +1,18 @@
 import { cardBackFor } from '../lib/card-back'
 import { seedHash } from './random'
 import { gradedCardValue } from './valuation'
+import { conditionOf } from './condition'
 import type { AgencyId, Card, CardFace, FakeSlab, GameState, OwnedCard } from './types'
 
 export const displayGrade = (card:OwnedCard) => card.fakeSlab?.grade ?? card.grade
 export const displayAgency = (card:OwnedCard) => card.fakeSlab?.agency ?? card.gradingAgency
 export const isFraud = (card:OwnedCard) => !!card.fakeSlab || !!card.authenticity?.counterfeit
 export const knownFraud = (card:OwnedCard) => !!card.slabExposed || card.authenticity?.assessment==='counterfeit'
+
+/** Auction lots expose their full visible condition when opened for inspection. */
+export function inspectAuctionCard(card:OwnedCard):OwnedCard {
+  return {...card,inspectedDefectIds:conditionOf(card).defects.map(defect=>defect.id)}
+}
 
 /** Resolve legacy checks only after acquisition. Never reveal a seller's card before the deal. */
 export function confirmOwnedCard(card:OwnedCard):OwnedCard {

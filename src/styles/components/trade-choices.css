@@ -9,21 +9,17 @@
   font-size:13px; line-height:1.45; text-align:left;
 }
 .trade-choices p { margin:0; font-size:12px; color:var(--shop-muted-ink); line-height:1.5; }
-.trade-choices :is(.talk-item,.talk-levels,.trade-choice-actions) {
+.trade-choices .trade-choice-actions {
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 8px;
 }
-.talk-item span { font-weight:700; color:var(--shop-wood); }
-.talk-levels { border-top:1px dashed var(--shop-rule); padding-top:6px; font-size:12px; }
 .trade-choices label {
   display:flex; align-items:center; gap:5px; padding:7px 5px;
   background:var(--shop-blush); border:1px solid transparent; border-radius:7px;
   color:var(--shop-ink); font-size:12px; cursor:pointer;
 }
-.trade-choices .talk-option { padding:8px; flex-wrap:wrap; }
-.talk-option span { margin-left:auto; font-weight:700; color:var(--shop-accent-dark); }
 .trade-choices label:hover,.trade-choices label:has(:checked) { border-color:var(--shop-accent); }
 .trade-choices label:has(:checked) { color:var(--shop-accent-dark); background:var(--shop-paper); }
-.trade-choices input[type=radio] { margin:0; width:14px; height:14px; accent-color:var(--shop-accent); flex:none; }
+.trade-choices :is(input[type=radio],input[type=checkbox]) { margin:0; width:14px; height:14px; accent-color:var(--shop-accent); flex:none; }
 .trade-evidence { display:grid; gap:6px; }
 .trade-evidence > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
 .trade-evidence b { grid-column:1/-1; font-size:12px; color:var(--shop-wood); }

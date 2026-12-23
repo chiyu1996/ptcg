@@ -42,6 +42,7 @@ function openingBasket(state:GameState,guest:QueuedCustomer,available:Listing[])
 }
 export function buyerPrices(state:GameState,guest:QueuedCustomer,listing:Listing,rapport=0) {
   const budget=Math.min(guest.wallet??Infinity,MAX_COUNTER_QUOTE)
+  const negotiationRapport=listing.consignment?Math.max(rapport,chatRapport(skillLevel(ownerOf(state).conversationXp))):rapport
   const opening=openingCardValue(state,guest,listing)
   if(opening)return {offer:Math.min(budget,opening),ceiling:Math.min(budget,Math.round(opening*openingCollector.premium))}
 
@@ -62,8 +63,8 @@ export function buyerPrices(state:GameState,guest:QueuedCustomer,listing:Listing
   const rate=buyer.ceilingBase+guest.insight*buyer.perInsight+reputationBonus+greedAdjustment(guest)
   // A favorable inspection can earn a premium, but a low hidden grade must
   // not collapse the bid. Rapport still helps even at the minimum rate.
-  const fair=reference*(Math.max(buyer.minimumOffer,rate+buyer.negotiationMargin)+rapport)
-  const willing=Math.max(appraisal*(rate+rapport),fair)*collectorMultiplier(guest,listing.card)
+  const fair=reference*(Math.max(buyer.minimumOffer,rate+buyer.negotiationMargin)+negotiationRapport)
+  const willing=Math.max(appraisal*(rate+negotiationRapport),fair)*collectorMultiplier(guest,listing.card)
   // Match the +10% shortcut at half-yuan boundaries (625 × 1.10 → 688).
   const ceiling=Math.min(budget,Math.max(Math.ceil(reference*buyer.minimumOffer),Math.round(willing+1e-9)))
   const target=listing.consignment?listing.price:Math.round(reference*(useGuestEstimate?buyer.uninspectedOffer:buyer.initialOffer))
@@ -77,7 +78,7 @@ function eligibleShelves(state:GameState,guest:QueuedCustomer) {
   const active=guest as CounterCustomer
   return shoppingShelves(state).filter(l=>!l.consignment||
     active.stage==='negotiating'&&active.listingId===l.id||
-    listingCeiling(state,guest,l,chatRapport(skillLevel(ownerOf(state).conversationXp)))>=consignmentBasePrice(l))
+    listingCeiling(state,guest,l)>=consignmentBasePrice(l))
 }
 
 const stockUnits = (listing: Listing) => listing.kind === 'card' ? 1 : listing.quantity

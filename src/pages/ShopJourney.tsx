@@ -12,7 +12,7 @@ export default function ShopJourney({state,act}:ViewProps) {
   const current=shopTier(state),premises=premisesOf(state)
   const [selected,setSelected]=useState(Math.min(7,current.tier+1))
   const preview=SHOP_TIERS[selected-1],next=selected===current.tier+1
-  const requirements=relocationRequirements(state),ready=next&&requirements.every(c=>c.met)
+  const requirements=relocationRequirements(state),settling=state.pendingDayReport!==undefined,ready=settling&&next&&requirements.every(c=>c.met)
   const complete=premises.completedDay!==undefined
   const legacy=state.legacyUnlockLevel??1
   function relocate() {
@@ -34,7 +34,7 @@ export default function ShopJourney({state,act}:ViewProps) {
       <div className="destination-bottom">
         <section className="journey-lease" aria-label="店铺租约与收益"><h3>{selected===current.tier?'正在经营的店铺':'新店租约'}</h3><dl><div><dt>所在区域</dt><dd>{preview.area}</dd></div><div><dt>出售柜尺寸</dt><dd>{preview.cabinet.columns} × {preview.cabinet.rows} 格</dd></div><div><dt>地点客流加成</dt><dd>+{preview.guests} 位 / 天</dd></div><div className="lease-rent"><dt>每 7 天房租</dt><dd>{money(preview.rent)}{preview.rent>current.rent?<small>比当前 +{money(preview.rent-current.rent)}</small>:null}</dd></div></dl></section>
         <section className="journey-contract" aria-label="搬迁条件">
-          {selected<=current.tier?<div className="journey-arrived"><span>{selected===7?'♛':'✓'}</span><h3>{selected===7&&complete?'登顶成功':selected===current.tier?'当前店铺':'已解锁店铺'}</h3>{selected===7&&complete?<p>第 {premises.completedDay} 天登顶</p>:null}</div>:<><h3>{next?`搬迁后升至 Lv.${preview.level}`:'未解锁店铺'}</h3>{next?<ul className="relocation-requirements">{requirements.map(item=><li key={item.label} data-met={item.met}><span>{item.met?'✓':'○'}</span>{item.label}</li>)}</ul>:<p className="journey-locked">前置店铺 · {SHOP_TIERS[selected-2].name}</p>}<button className="journey-move" disabled={!ready} onClick={relocate}>{next?`签约搬迁 · ${money(preview.fee)}`:'尚未解锁'}<span>↗</span></button></>}
+          {selected<=current.tier?<div className="journey-arrived"><span>{selected===7?'♛':'✓'}</span><h3>{selected===7&&complete?'登顶成功':selected===current.tier?'当前店铺':'已解锁店铺'}</h3>{selected===7&&complete?<p>第 {premises.completedDay} 天登顶</p>:null}</div>:<><h3>{next?`搬迁后升至 Lv.${preview.level}`:'未解锁店铺'}</h3>{next?<ul className="relocation-requirements">{requirements.map(item=><li key={item.label} data-met={item.met}><span>{item.met?'✓':'○'}</span>{item.label}</li>)}</ul>:<p className="journey-locked">前置店铺 · {SHOP_TIERS[selected-2].name}</p>}<button className="journey-move" disabled={!ready} onClick={relocate}>{!settling?'每日结算时可签约搬迁':next?`签约搬迁 · ${money(preview.fee)}`:'尚未解锁'}<span>↗</span></button></>}
         </section>
       </div>
     </section>

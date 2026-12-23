@@ -26,6 +26,11 @@ export function rawCardQuoteAtScore(card: OwnedCard, state: GameState, score: nu
   return wholePrice(marketAdjustment(card,state,rawValueAtScore(card,score)).price)
 }
 
+/** Maximum raw-card quote when an unchecked copy proves to be a clean 10. */
+export function perfectConditionQuote(card: OwnedCard, state: GameState) {
+  return rawCardQuoteAtScore(displayedCard(card),state,10)
+}
+
 /** An unchecked card still needs a market reference for its default shelf ticket. */
 export function cardQuoteDetails(card: OwnedCard, state: GameState) {
   card = displayedCard(card)

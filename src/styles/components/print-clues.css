@@ -11,3 +11,10 @@
 .condition-front > img.mirror-title { transform: scaleX(-1); }
 .condition-front > img.repeat-title { transform: translateY(8%); }
 .condition-front > .missing-image:is(.mirror-title,.repeat-title) { display: none; }
+.print-clue-highlight { position:absolute; z-index:5; display:block; pointer-events:none; border:3px solid #e3342f; border-radius:8px; box-shadow:0 0 0 2px #fff8,0 0 16px #e3342f99; }
+.print-clue-highlight.clue-mirror,
+.print-clue-highlight.clue-wrong-back,
+.print-clue-highlight.clue-inverted-back,
+.print-clue-highlight.clue-mirrored-back { inset:3%; }
+.print-clue-highlight.clue-mirror-title,
+.print-clue-highlight.clue-repeat-title { left:7%; top:5%; width:86%; height:17%; }

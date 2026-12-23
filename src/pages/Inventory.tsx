@@ -6,6 +6,7 @@ import type { OwnedCard } from '../game/types'
 import { Coins, ArrowUpRight } from '../components/PixelIcons'
 import { money } from '../game/catalog'
 import { CardAlbum } from '../components/CardAlbum'
+import { FeatureGuide } from '../components/FeatureGuide'
 import { useOnRoomLeave, useWindowBack } from '../hooks/useWindow'
 import { CabinetStock } from '../components/SaleCabinet'
 import { ShelfAutomation } from '../components/ShelfAutomation'
@@ -56,6 +57,7 @@ export default function Inventory(p: ViewProps & { initialTab?: InventoryTab }) 
   const [panel,setPanel]=useState<'bulk'|'batch'|'automation'>()
   const [risk,setRisk]=useState<OwnedCard>()
   const listTrigger=useRef<HTMLButtonElement|null>(null)
+  const automationGuide=useRef<HTMLButtonElement>(null)
   const automation=featureUnlocked(p.state,'shelfAutomation')
   const trigger=useRef<HTMLElement|null>(null)
   const openPanel=(next:NonNullable<typeof panel>)=>{
@@ -99,7 +101,7 @@ export default function Inventory(p: ViewProps & { initialTab?: InventoryTab }) 
       tools={()=>tab==='cabinet'?<>
         <button className="button secondary" aria-expanded={panel==='batch'}
           onClick={()=>panel==='batch'?closePanel():openPanel('batch')}>批量上架</button>
-        {automation&&<button className="button secondary" aria-expanded={panel==='automation'}
+        {automation&&<button ref={automationGuide} className="button secondary" aria-expanded={panel==='automation'}
           onClick={()=>panel==='automation'?closePanel():openPanel('automation')}>自动理货</button>}
       </>:tab==='cards'&&<button className="button primary" aria-expanded={panel==='bulk'}
         onClick={()=>panel==='bulk'?closePanel():openPanel('bulk')}><Coins size={15}/>一键出售</button>}
@@ -136,9 +138,10 @@ export default function Inventory(p: ViewProps & { initialTab?: InventoryTab }) 
         <h2>{tab==='graded'?'暂无评级卡':'暂无单卡收藏'}</h2>
         <button className="button primary" onClick={()=>p.navigate(tab==='graded'?'grading':'packs')}>{tab==='graded'?'查看评级委托':'前往开包桌'}</button>
       </>}/>
+    <FeatureGuide key="shelfAutomation" state={p.state} guide="shelfAutomation" targetRef={automationGuide} act={p.act} when={automation&&tab==='cabinet'}/>
     {risk&&<section className="album-risk" aria-label="确认上架已知假卡">
       <h3>确认上架已知假卡？</h3>
-      <p>「{displayName(risk.name,risk.language)}」已确认是假卡。售出扣 5 点信誉，被买家识破扣 18 点信誉并立即停售。</p>
+      <p>「{displayName(risk.name,risk.language)}」已确认是假卡。售出扣 5 点声望，被买家识破扣 18 点声望并立即停售。</p>
       <div className="scene-modal-actions">
         <button autoFocus className="button secondary" onClick={()=>setRisk(undefined)}>留在卡册</button>
         <button className="button primary" onClick={()=>{if(p.list(risk))setRisk(undefined)}}>承担风险上架</button>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useWindowActive } from '../hooks/useWindow'
 import { ArrowLeft, ArrowRight, Clock3, Coins, LockKeyhole } from './PixelIcons'
 import { money } from '../game/catalog'
@@ -11,6 +11,7 @@ import { WarehouseAuction } from './WarehouseAuction'
 import { BlindBoxBooth } from './BlindBoxBooth'
 import { WeeklyAuction } from './WeeklyAuction'
 import { weeklyCardEligible, weeklySchedule } from '../game/weekly-auction'
+import { Guide } from './Guide'
 import '../styles/components/night-market.css'
 
 export interface AfterHoursMarketProps {
@@ -30,6 +31,8 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
   const room=nightActivity(state), finished=nightFinished(state)
   const schedule=weeklySchedule(state.day)
   const back=useRef<HTMLButtonElement>(null)
+  const auctionDoor=useRef<HTMLButtonElement>(null),weeklyDoor=useRef<HTMLButtonElement>(null),blindDoor=useRef<HTMLButtonElement>(null)
+  const [tourStep,setTourStep]=useState(0)
   const active=useWindowActive()
   const exit=()=>{
     if(room&&!finished&&act({type:'EXIT_AFTER_HOURS',id:newId()},'')===false)return
@@ -59,6 +62,14 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
     { id:'weekly', label:'主题送拍', ready:canSubmit, note:canSubmit?`今日主题 · ${schedule.theme.title}`:`${schedule.theme.title} · 暂无合适的卡` },
     { id:'blind', label:'前往福袋店', ready:gradingUnlocked(state)&&!!state.blindPool, note:!gradingUnlocked(state)?'Lv.3 · 营业额 ¥3,000 开放':state.blindPool?`${money(state.blindPool.price)} / 袋`:'福袋准备中' },
   ] as const
+  const tourSteps=[
+    {target:auctionDoor,title:'星光拍卖会',detail:'每晚可以在这里举牌竞拍真卡。参与后从左侧退出活动，再回店结算。'},
+    {target:weeklyDoor,title:'主题送拍',detail:'按当天主题从卡册挑一张符合条件的卡送拍。没有合适卡牌时，这里会显示锁定原因。'},
+    {target:blindDoor,title:'秘宝福袋',detail:'选择评级机构后，从该机构的剩余奖池中抽取一张 10 分真卡；各机构奖池独立。未达到开放条件时会保持锁定。'},
+  ] as const
+  const tour=!room&&state.afterHoursTourSeen===false&&state.beginnerGuide!=='disabled'
+  const tourTarget=tourSteps[Math.min(tourStep,tourSteps.length-1)],tourLast=tourStep>=tourSteps.length-1
+  const finishTour=()=>act({type:'COMPLETE_AFTER_HOURS_TOUR',id:newId()},'')
   return <section className="night-market night-page" aria-label="小店后街" data-after-hours-open={open} data-market-view={room??'street'}>
     <nav className="night-locations" aria-label="市场地点">
       <div className="night-place">
@@ -79,7 +90,7 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
       <img src="/images/shop-rooms/cartoon/night.webp" className="night-scenery" alt="" fetchPriority="high"/>
       {destinations.map(({id,label,ready,note})=>{
         const disabled=!open||!ready
-        return <button key={id} className="night-door" data-night-target={id} disabled={disabled}
+        return <button key={id} ref={id==='auction'?auctionDoor:id==='weekly'?weeklyDoor:blindDoor} className="night-door" data-night-target={id} disabled={disabled}
           onClick={()=>enter(id)} aria-label={label} aria-describedby={`night-${id}-note`}>
           <span className="night-sign">
             <strong>{titles[id]}</strong>
@@ -89,6 +100,8 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
         </button>
       })}
     </div>}
+    {tour&&<Guide targetRef={tourTarget.target} mode="feature" title={tourTarget.title} detail={tourTarget.detail} progress={`第 ${tourStep+1} 步 / 共 3 步`}
+      actionLabel={tourLast?'完成指引':'下一步'} onAction={tourLast?finishTour:()=>setTourStep(step=>Math.min(2,step+1))} onSkip={finishTour}/>}
     {room==='auction'&&<WarehouseAuction key={state.business?.auction.id??state.day} {...props} blocked={!open}/>}
     {room==='weekly'&&<WeeklyAuction key={state.day} {...props} blocked={!open}/>}
     {room==='blind'&&gradingUnlocked(state)&&<BlindBoxBooth key={state.blindPool?.id??state.day} {...props} blocked={!open}/>}

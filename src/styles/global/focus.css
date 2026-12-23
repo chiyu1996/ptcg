@@ -1,0 +1,5 @@
+/* Keep the caret and normal field borders, without yellow keyboard-focus rings. */
+:where(button,input,select,textarea,a,summary,[tabindex]):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}

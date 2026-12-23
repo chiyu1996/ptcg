@@ -14,9 +14,30 @@ export function CounterTradeWindow({title, blocked, children,open,onClose }: {
     const el = frame.current, parent = el?.offsetParent
     if (!el || !(parent instanceof HTMLElement) || el.hidden) return
     const width = parent.clientWidth, height = parent.clientHeight
-    const next = {
+    let next = {
       x: Math.max(12, Math.min(x ?? position.current?.x ?? width - el.offsetWidth - 28, width - el.offsetWidth - 12)),
       y: Math.max(12, Math.min(y ?? position.current?.y ?? Math.max(132, height * .22), height - el.offsetHeight - 12)),
+    }
+    const notice = document.querySelector<HTMLElement>('.notice-stack:popover-open')?.getBoundingClientRect()
+    if (notice?.width && notice.height) {
+      const gap = 14
+      const overlaps = next.x < notice.right + gap && next.x + el.offsetWidth > notice.left - gap
+        && next.y < notice.bottom + gap && next.y + el.offsetHeight > notice.top - gap
+      if (overlaps) {
+        const left = { x: notice.left - el.offsetWidth - gap, y: next.y }
+        const below = { x: next.x, y: notice.bottom + gap }
+        const right = { x: notice.right + gap, y: next.y }
+        const above = { x: next.x, y: notice.top - el.offsetHeight - gap }
+        const options = [
+          ...(left.x >= 12 ? [left] : []),
+          ...(below.y + el.offsetHeight <= height - 12 ? [below] : []),
+          ...(right.x + el.offsetWidth <= width - 12 ? [right] : []),
+          ...(above.y >= 12 ? [above] : []),
+        ]
+        next = options.sort((a, b) =>
+          Math.abs(a.x - next.x) + Math.abs(a.y - next.y) - Math.abs(b.x - next.x) - Math.abs(b.y - next.y)
+        )[0] ?? next
+      }
     }
     position.current = next
     el.style.left = `${next.x}px`
@@ -29,7 +50,9 @@ export function CounterTradeWindow({title, blocked, children,open,onClose }: {
     const observer = new ResizeObserver(() => place())
     observer.observe(frame.current!)
     if (frame.current?.parentElement) observer.observe(frame.current.parentElement)
-    return () => observer.disconnect()
+    const onNoticeLayout=()=>place()
+    window.addEventListener('game-notice-layout',onNoticeLayout)
+    return () => { observer.disconnect(); window.removeEventListener('game-notice-layout',onNoticeLayout) }
   }, [visible])
   function close() {
     const focused = frame.current?.contains(document.activeElement)

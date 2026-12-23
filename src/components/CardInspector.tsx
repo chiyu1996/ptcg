@@ -1,5 +1,5 @@
 import { displayedCard, knownFraud } from '../game/authenticity'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useWindowBack } from '../hooks/useWindow'
 import { displaySetName, displayName } from '../lib/locale'
 import { BadgeCheck, ScanSearch } from './PixelIcons'
@@ -11,6 +11,7 @@ import type { OwnedCard } from '../game/types'
 import { CardViewer3D } from './CardViewer3D'
 import { authenticityLabel } from '../game/owner'
 import { PriceReferenceNote } from './PriceReferenceNote'
+import { Guide } from './Guide'
 
 interface InspectorProps {
   card:OwnedCard
@@ -23,20 +24,30 @@ interface InspectorProps {
   gradeVisible?:boolean
   certificateLookup?:ReactNode
   marketPrice?:number
+  perfectPrice?:number
   list?:()=>void
   cabinetFull?:boolean
   appraisal?:ReactNode
+  beginnerGuide?:boolean
+  onGuideComplete?:()=>void
   onDiscoverDefects?:(ids:string[])=>void
 }
 
-export function CardInspector({ card:original, showAuth, service, availabilityHint, grade, gradeDisabled, gradeHint, gradeVisible=false, certificateLookup, marketPrice, list, cabinetFull, appraisal, onDiscoverDefects }: InspectorProps) {
+export function CardInspector({ card:original, showAuth, service, availabilityHint, grade, gradeDisabled, gradeHint, gradeVisible=false, certificateLookup, marketPrice, perfectPrice, list, cabinetFull, appraisal, beginnerGuide=false, onGuideComplete, onDiscoverDefects }: InspectorProps) {
   const card=useMemo(()=>displayedCard(original),[original])
   const condition=useMemo(()=>conditionOf(card),[card])
   const [focusMark,focus]=useState<{id:string}>()
   const [checked,setChecked]=useState({front:false,back:false})
   const [localIds,setLocalIds]=useState<string[]>([])
   const consent=useRef<HTMLDetailsElement>(null)
+  const guideTarget=useRef<HTMLDivElement>(null)
   const [confirming,setConfirming]=useState(false)
+  const guideReported=useRef(false)
+  useEffect(()=>{
+    if(!beginnerGuide||guideReported.current||!checked.front||!checked.back)return
+    guideReported.current=true
+    onGuideComplete?.()
+  },[beginnerGuide,checked.front,checked.back,onGuideComplete])
   useWindowBack(confirming && list && !cabinetFull ? () => {
     if (!consent.current) return
     consent.current.open=false
@@ -60,7 +71,10 @@ export function CardInspector({ card:original, showAuth, service, availabilityHi
   const pending=checked.front?'待查背面':checked.back?'待查正面':'待检查'
   return <div className="card-inspector">
     <section className="inspection-visual" aria-label="卡牌品相检查">
-      <CardViewer3D focusMark={focusMark} marks={found.map(d=>d.id)} card={card} condition={condition} onInspectFace={side=>setChecked(prev=>({...prev,[side]:true}))} onDiscoverDefects={discover}/>
+      <div className="inspection-guide-target" ref={guideTarget}>
+        <CardViewer3D focusMark={focusMark} marks={found.map(d=>d.id)} card={card} condition={condition} onInspectFace={side=>setChecked(prev=>({...prev,[side]:true}))} onDiscoverDefects={discover}/>
+      </div>
+      {beginnerGuide&&<Guide targetRef={guideTarget} frontChecked={checked.front} backChecked={checked.back} onSkip={()=>onGuideComplete?.()}/>}
     </section>
     <section className="inspection-details">
       <span className="card-meta">{LANGUAGE_LABELS[card.language]} · {card.setId} · #{card.localId} <PullTierBadge card={card}/></span>
@@ -81,7 +95,10 @@ export function CardInspector({ card:original, showAuth, service, availabilityHi
       </li>)}</ul>:null}
       {card.restoration?.length?<div className="repair-history"><strong>修复记录 · {card.restoration.length} 次</strong>{card.restoration.map(r=><p key={r.id}>第 {r.day} 天 · {r.outcome==='improved'?'瑕疵改善':r.outcome==='damaged'?'新增损伤':'未见改善'} · {money(r.fee)}</p>)}</div>:null}
       {card.gradingHistory?.length?<div className="repair-history"><strong>评级记录</strong>{card.gradingHistory.slice(-5).map((r,i)=><p key={i}>第 {r.day} 天 · {r.agency}{r.estimate!==undefined?` · 手动估分 ${r.estimate}`:''} · {r.status==='rejected'?`${r.reason==='counterfeit'?'假卡':'修复痕迹'}拒评`:`实评 ${r.grade} 分`} · {money(r.fee)}</p>)}</div>:null}
-      <div className="inspection-value"><span>推荐价</span><strong>{score===undefined?'？ 未验品':money(marketPrice??card.value)}</strong></div>
+      <div className="inspection-value"><span>推荐价</span><div className="inspection-value-copy">
+        <strong>{score===undefined?'？ 未验品':money(marketPrice??card.value)}</strong>
+        {score===undefined&&perfectPrice!==undefined&&<small>10 分参考价 {money(perfectPrice)}</small>}
+      </div></div>
       <PriceReferenceNote card={card} current={marketPrice}/>
       {list && (cabinetFull ? <p>出售柜已满</p> :
         <details className="inspection-consent" ref={consent} onToggle={event=>setConfirming(event.currentTarget.open)}>

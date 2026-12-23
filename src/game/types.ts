@@ -157,7 +157,7 @@ export interface BlindAuction { id: string; title: string; clue: string; cards: 
 export interface BusinessState { day: number; events: MarketEvent[]; offers: VisitorOffer[]; auction: BlindAuction }
 export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'commission' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
 export interface ShopPremises { tier:number; movedDay:number; completedDay?:number }
-export type ResidentVisit = {id:string;kind:'opening';day:number}|{id:string;kind:'finance';day:number}|{id:string;kind:'appraisal';day:number}|{id:string;kind:'rent';day:number}|{id:string;kind:'upgrade';day:number;fromLevel:number;level:number}
+export type ResidentVisit = {id:string;kind:'opening';day:number}|{id:string;kind:'finance';day:number}|{id:string;kind:'appraisal';day:number}|{id:string;kind:'appraisalReview';day:number;accepted:boolean;cardUid?:string}|{id:string;kind:'rent';day:number}|{id:string;kind:'upgrade';day:number;fromLevel:number;level:number}
 export interface ResidentState { lastRentDay:number; introducedLevel:number; debt:number; visits:ResidentVisit[] }
 export interface DayReport { day: number; revenue: number; units: number; customers: number; graded: number; expenses: number; rejected?: number }
 export interface CustomerVisit { id: string; listingId: string; customer: number; name: string; purchased: boolean; amount: number; limit: number }
@@ -229,6 +229,14 @@ export interface GameState {
   day: number
   randomSeed?: string
   appraisalLessonDay?: number
+  /** Per-save onboarding choice. Missing values belong to older saves and retain their existing flow. */
+  beginnerGuide?: 'pending' | 'enabled' | 'disabled' | 'active' | 'completed'
+  /** Newly unlocked feature guides waiting for their normal in-game entry to appear. */
+  pendingUnlockGuides?: UnlockGuideId[]
+  /** The first counterfeit-accusation entry guide is shown once per save. */
+  accusationGuideSeen?: boolean
+  /** The three-storefront after-hours tour is completed once per save. */
+  afterHoursTourSeen?: boolean
   businessClosedDay?: number
   xp: number
   /** Preserves previously earned feature access when importing a pre-relocation-level save. */
@@ -279,14 +287,16 @@ export interface CertificateRecord {
   reviewedDay?: number
 }
 
-export type CollectionClaim = 8 | 9 | 10
+export type UnlockGuideId = 'afterHours'|'packInspection'|'instantBox'|'grading'|'restoration'|'shelfAutomation'|'forger'|'collectors'
+
 export type ReceptionAction = { expectedTrade?: string } & (
-  | { type: 'ACCUSE_SELLER'; uid:string; reason:AccusationReason; id:string }
+  | { type:'ACCUSE_SELLER'; uid:string; reasons:AccusationReason[]; id:string }
+  | { type:'ACCUSE_SELLER'; uid:string; reason:AccusationReason; id:string }
   | { type: 'PREPARE_RECEPTION'; id: string }
   | { type:'RECOMMEND_CARD'; listingId:string; guestId:string; id:string }
   | { type: 'NEXT_CUSTOMER'; id: string }
   | { type: 'SEAT_CUSTOMER'; id: string }
-  | { type: 'CHAT_CUSTOMER'; claim?: CollectionClaim; id: string }
+  | { type: 'CHAT_CUSTOMER'; id: string }
   | { type: 'APPRAISE_CARD'; uid: string; id: string }
   | { type: 'CONFRONT_SELLER'; id: string }
   | { type: 'REPORT_SELLER'; id: string }
@@ -344,6 +354,12 @@ export type GameAction =
   | { type:'PAY_RENT'; id:string }
   | { type:'DEFER_RENT'; visitId:string; id:string }
   | { type:'ACK_GUIDANCE'; visitId:string; id:string }
+  | { type:'ANSWER_BEGINNER_GUIDE'; enabled:boolean; id:string }
+  | { type:'START_BEGINNER_GUIDE'; id:string }
+  | { type:'COMPLETE_BEGINNER_GUIDE'; id:string }
+  | { type:'DISMISS_UNLOCK_GUIDE'; guide:UnlockGuideId; id:string }
+  | { type:'COMPLETE_ACCUSATION_GUIDE'; id:string }
+  | { type:'COMPLETE_AFTER_HOURS_TOUR'; id:string }
   | BusinessAction
   | ReceptionAction
   | StaffAction

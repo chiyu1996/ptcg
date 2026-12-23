@@ -1,7 +1,6 @@
 .counterfeit-confront,.counterfeit-report{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:2px solid #8b6245;padding:10px;background:#eddbaf;color:#754d38;text-align:left;font:inherit}
 .counterfeit-confront{margin-top:12px}.counterfeit-confront>span,.counterfeit-report>span{display:grid;gap:4px;font-size:13px;font-weight:700}.counterfeit-confront strong,.counterfeit-report small{font-size:10px;line-height:1.5;font-weight:400}
 .counterfeit-confront:hover:not(:disabled){background:#e4c68b}.counterfeit-report{margin-top:9px;background:#d7e3dd;border-color:#42636b;color:#2d555d}.counterfeit-report:hover:not(:disabled){background:#bdd4ce}.counterfeit-confront:disabled,.counterfeit-report:disabled{opacity:.5;cursor:default}
-.counterfeit-admission{display:flex;align-items:flex-start;gap:7px;padding:10px;border:1px dashed #ac8a5e;background:#eddfb9;color:#805d3b;font-size:11px;line-height:1.8}.counterfeit-admission svg{flex:none;margin-top:3px}
 .basket-card[data-status=reported]{border-color:#486e75}.basket-card[data-status=reported] .basket-card-art{opacity:.45;filter:grayscale(.7)}
 
 /* Allow the escort to extend past the portrait window, but clip all three at the desk. */
@@ -70,7 +69,6 @@
 }
 @media(min-width:761px) and (max-height:800px) {
   .counterfeit-confront { padding:8px; margin-top:8px }
-  .counterfeit-admission { font-size:10px; padding:8px }
   .counterfeit-report { padding:9px }
 }
 @media(prefers-reduced-motion:reduce) {

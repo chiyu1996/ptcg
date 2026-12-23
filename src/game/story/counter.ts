@@ -18,11 +18,10 @@ function opinion(favorite?: string, score?: number) {
   return formatStory(score < 9 ? lines.opinion.low : lines.opinion.high, { score })
 }
 
-interface OfferContext { opening?: boolean; mentor?: boolean; favorite?: string; score?: number }
+interface OfferContext { opening?: boolean; favorite?: string; score?: number }
 
 function firstOffer({ kind, offer, wallet }: Offer, context: OfferContext) {
   if (context.opening && wallet !== undefined) return formatStory(lines.offer.firstCollector, { offer, wallet })
-  if (context.mentor) return lines.offer.mentor
   return formatStory(lines.offer[kind], {
     offer, commission: commissionPercent, opinion: opinion(context.favorite, context.score),
   })
@@ -64,8 +63,10 @@ export const counterStory = {
   agreeToPrice: (offer: number) => formatStory(lines.bargain.agreeToPrice, { offer }),
   finalOffer: (kind: Kind, offer: number) => formatStory(lines.bargain.final[kind], { offer }),
   admit: (price: number) => price ? formatStory(fake.admit, { price }) : fake.surrender,
+  wrongAccusation: (reasons: string) => formatStory(fake.wrongAccusation, { reasons }),
+  refuseConsignment: (reasons: string) => formatStory(fake.refuseConsignment, { reasons }),
   surrender: (price: number) => price ? formatStory(fake.paid, { price }) : fake.free,
-  report: (gain: number) => formatStory(fake.reported, { gain }),
+  report: () => fake.reported,
   exposed: (consigned: boolean) => formatStory(fake.exposed, { action: consigned ? fake.return : fake.withdraw }),
   consigned: (price: number) => formatStory(lines.deal.consigned, { price, commission: commissionPercent }),
 }

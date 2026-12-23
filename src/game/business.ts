@@ -126,6 +126,14 @@ function prepare(state: GameState, pool: Card[], rolls: number[]): BusinessState
     card.gradingRule='condition-v1'
     card.value=gradedCardValue(card,grade,'PSA')
   }
+  const gradeAuctionCard=(card:OwnedCard)=>{
+    const agency:AgencyId=prestige>=4?'PSA':prestige>=3?'CGC':'CCIC'
+    const grade=agencyGrade(card,agency,state)
+    card.grade=grade
+    card.gradingAgency=agency
+    card.gradingRule='condition-v1'
+    card.value=gradedCardValue(card,grade,agency)
+  }
   const askingPrice=(card:OwnedCard,draw:number)=>Math.max(1,Math.round(marketValue(card,temp)*(visitors.asking.base+draw*visitors.asking.spread)))
   const minimumPrice=(asking:number,draw:number)=>Math.round(asking*(visitors.minimumShare.base+draw*visitors.minimumShare.spread))
   const offers: VisitorOffer[]=sellers.flatMap((seller,i)=>Array.from({length:2+Math.floor(random()*3)},(_,j)=>{
@@ -173,6 +181,7 @@ function prepare(state: GameState, pool: Card[], rolls: number[]): BusinessState
     const c=sample(poolForSale)
     const card=ownCard(c,`auction-${state.day}-${i}-${c.language}-${c.id}`,state.day)
     if(i===0)offerWornSlab(card)
+    if(i===count-1&&!card.grade)gradeAuctionCard(card)
     return card
   })
   const total=cards.reduce((n,c)=>n+marketValue(c,temp),0),increment=Math.max(1,Math.round(total*warehouse.incrementShare))

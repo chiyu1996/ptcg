@@ -1,11 +1,12 @@
 import { consignmentSettlement } from './consignment'
 import { listingCost } from './cost-basis'
 import { hasMoreCards } from './reception'
+import { ownerOf } from './owner'
 import type { Card, GameAction, GameState, Listing } from './types'
 
 export interface TransactionReceipt {
   id: string
-  kind: 'sale' | 'purchase' | 'consignment' | 'contract'
+  kind: 'sale' | 'purchase' | 'consignment' | 'contract' | 'reputation'
   name: string
   card?: Card
   price: number
@@ -18,6 +19,8 @@ export interface TransactionReceipt {
   continuesBasket?: boolean
   bulk?: boolean
   automatic: boolean
+  reputationChange?: number
+  detail?: string
 }
 
 const cents = (n: number) => Math.round(n * 100) / 100
@@ -34,6 +37,20 @@ function saleReceipt(listing: Listing, price: number): Omit<TransactionReceipt, 
 /** Observe only freshly committed settlements. Loading/importing a save never generates a receipt. */
 export function transactionReceipts(before: GameState, after: GameState, action: GameAction): TransactionReceipt[] {
   if (before === after || action.type === 'RESET') return []
+  if(action.type==='ACCUSE_SELLER'){
+    const reputationChange=ownerOf(after).reputation-ownerOf(before).reputation
+    if(reputationChange<0){
+      const offer=before.business?.offers.find(o=>o.card.uid===action.uid)
+      return [{id:action.id,automatic:false,kind:'reputation',name:offer?.card.name??'错误指认',card:offer?.card,price:0,reputationChange,detail:'所指破绽未成立，可以重新选择。'}]
+    }
+  }
+  if(action.type==='REPORT_SELLER'){
+    const reputationChange=ownerOf(after).reputation-ownerOf(before).reputation
+    if(reputationChange>0){
+      const offer=before.business?.offers.find(o=>o.id===before.reception?.active?.offerId)
+      return [{id:action.id,automatic:false,kind:'reputation',name:offer?.card.name??'报警奖励',card:offer?.card,price:0,reputationChange,detail:'涉假卖家已被警方带走。'}]
+    }
+  }
   if(action.type==='CHECKOUT_BASKET'){
     const sold=before.listings.filter(l=>!after.listings.some(other=>other.id===l.id))
     const costs=sold.map(listingCost)

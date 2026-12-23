@@ -33,7 +33,7 @@ function addSaveSlot(name:string,state:GameState,store:LocalStore):SaveSlot {
   return slot
 }
 
-export const createSaveSlot=(name:string,store:LocalStore=localStorage)=>addSaveSlot(name,createGame(),store)
+export const createSaveSlot=(name:string,store:LocalStore=localStorage)=>addSaveSlot(name,{...createGame(),beginnerGuide:'pending'},store)
 export function importSaveSlot(raw:string,name:string,store:LocalStore=localStorage) {
   return addSaveSlot(name,parseSave(raw).state,store)
 }

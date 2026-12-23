@@ -23,6 +23,7 @@ import { usePackSounds } from '../hooks/usePackSounds'
 import { PullTierBadge } from './PackPullRates'
 import { CardBackArtwork } from './CardBackArtwork'
 import { CardSheen } from './CardSheen'
+import { FeatureGuide } from './FeatureGuide'
 import '../styles/components/box-spread.css'
 import { Check, Sparkles } from './PixelIcons'
 import '../styles/components/pack-reveal.css'
@@ -81,6 +82,7 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
   },[shop.state.cards,shop.state.packsOpened])
   const spread=useRef<HTMLDivElement>(null)
   const continueButton=useRef<HTMLButtonElement>(null)
+  const inspectGuideButton=useRef<HTMLButtonElement>(null),instantGuideButton=useRef<HTMLButtonElement>(null)
   const cards=useMemo(()=>instant?sortedBox(packs):packs[packIndex],[instant,packs,packIndex])
   const columns=Math.min(5,cards.length)
   const ready=instant?cards.length:dealt
@@ -174,6 +176,10 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
     setDealt(0);setPackIndex(packIndex+1);setPhase('sealed')
   }
   const shown=phase==='opened'
+  const inspectGuideReady=shown&&canInspect&&complete&&waitingCount===0&&pendingInspection.length>0
+  const instantGuideReady=!instant&&packs.length>1&&!allDone&&canOpenAll&&phase!=='extracting'
+  const packGuide=shop.state.pendingUnlockGuides?.includes('packInspection')&&inspectGuideReady?'packInspection'
+    :shop.state.pendingUnlockGuides?.includes('instantBox')&&instantGuideReady?'instantBox':undefined
   const total=cards.reduce((sum,c)=>sum+c.card.value,0)
   return <WindowView className="pack-theater holo-theater" data={{instant,phase,treasure:treasure && phase!=='sealed',light}} labelledBy={title}
     onGesture={()=>sounds.current?.resume()} onKey={advanceOnSpace} onBack={close} closeLabel="关闭开包结果"
@@ -236,14 +242,15 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
       {allDone&&packs.length>1&&<span>{!instant&&'整盒 '+money(session.cards.reduce((v,c)=>v+c.value,0))+' · '}新收录 {session.newPrints.length} 种</span>}
       {inspectionNotice&&<span>{inspectionNotice}</span>}
     </div><div className="pack-theater-controls">
-      {shown&&canInspect&&complete&&<button type="button" className="pack-inspect-batch"
+      {shown&&canInspect&&complete&&<button ref={inspectGuideButton} type="button" className="pack-inspect-batch"
         disabled={!pendingInspection.length} onClick={()=>setBatchOpen(true)}>
         {pendingInspection.length?'一键鉴定':'已全部鉴定'}
       </button>}
-      {!instant&&packs.length>1&&!allDone&&<button type="button" className="pack-skip" disabled={!canOpenAll||phase==='extracting'} onClick={openAll}>一键开启全部{!canOpenAll&&' · Lv.'+FEATURE_LEVELS.instantBox+' 解锁'}</button>}
+      {!instant&&packs.length>1&&!allDone&&<button ref={instantGuideButton} type="button" className="pack-skip" disabled={!canOpenAll||phase==='extracting'} onClick={openAll}>一键开启全部{!canOpenAll&&' · Lv.'+FEATURE_LEVELS.instantBox+' 解锁'}</button>}
       {phase==='sealed'&&<button type="button" className="pack-theater-primary" aria-keyshortcuts="Space" onClick={tearOpen}>拆开卡包</button>}
       {shown&&complete&&<button ref={continueButton} type="button" className="pack-theater-primary" aria-keyshortcuts="Space" onClick={allDone?close:next}>{allDone?'完成':'下一包'} <Check size={16}/></button>}
     </div></footer>
+    {packGuide&&<FeatureGuide key={packGuide} state={shop.state} guide={packGuide} targetRef={packGuide==='packInspection'?inspectGuideButton:instantGuideButton} act={shop.act}/>}
     {batchOpen&&<PackInspection items={pendingInspection} cash={shop.state.cash} scope={wholeBatch?'本次开包':'本包'}
       returnFocusTo={continueButton.current} close={()=>setBatchOpen(false)} pay={payForInspection}/>}
   </WindowView>

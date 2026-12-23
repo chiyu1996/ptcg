@@ -1,12 +1,22 @@
 [
   {
+    "guide": "afterHours",
     "level": 2,
-    "title": "闭店后的收藏会",
-    "text": "打烊后去「小店后街」，每晚只能选一项。去星光拍卖会竞拍真卡，或按今日主题从卡册里挑卡送拍。退出活动就回店结算，明晚再来。",
+    "title": "打烊后去小店后街",
+    "text": "打烊后点击高亮的「后街」进入，每晚只能选一项活动。退出活动就回店结算，明晚再来。",
     "page": "operations",
     "article": "auction"
   },
   {
+    "guide": "packInspection",
+    "level": 2,
+    "title": "开包后鉴定卡牌品相",
+    "text": "翻完卡后可以点「一键鉴定」，检查品相并记录瑕疵。鉴定会收取费用，已检查正反面的卡牌不会重复收费。",
+    "page": "packs",
+    "article": "collection"
+  },
+  {
+    "guide": "instantBox",
     "level": 2,
     "title": "一键开盒",
     "text": "现在能一键拆完一盒 20 包，发光的高罕卡等你亲手翻开。",
@@ -14,6 +24,7 @@
     "article": "collection"
   },
   {
+    "guide": "grading",
     "level": 3,
     "title": "评级委托与满分福袋",
     "text": "店铺 Lv.3 且累计营业额达到 ¥3,000 后开放评级与秘宝福袋。可向 CCIC、PCG 送评，最多同时挂 8 张委托；后街的福袋店也同步开放。",
@@ -21,6 +32,7 @@
     "article": "grading"
   },
   {
+    "guide": "restoration",
     "level": 4,
     "title": "修复师与 CGC",
     "text": "工作室的修复师可以拆壳、修复或一次完成两项。修复可能留下痕迹，送评前记得权衡风险。现在也可以向 CGC 送评或抽 CGC 福袋。",
@@ -28,6 +40,7 @@
     "article": "restoration"
   },
   {
+    "guide": "shelfAutomation",
     "level": 4,
     "title": "出售柜自动理货",
     "text": "在收藏册的「出售柜」点「自动理货」，设置补货目标、自动定价和高价保护上限。只从自有库存补货，不花钱进货。",
@@ -35,10 +48,19 @@
     "article": "reservation"
   },
   {
+    "guide": "forger",
     "level": 5,
     "title": "制假师与 PSA、BGS",
     "text": "工作室新增假卡伪装与虚假评级卡砖。PSA 和 BGS 评级及对应福袋卡池也已开放，高额送评费要算进经营成本。",
     "page": "workshop",
     "article": "forgery"
+  },
+  {
+    "guide": "collectors",
+    "level": 0,
+    "title": "收卡委托已开通",
+    "text": "每天会刷新两张收藏家求购帖。点「从收藏册选卡」，提交符合要求的真卡，即可锁定收购价并在明早开门时收款。",
+    "page": "collectors",
+    "article": "collection"
   }
 ]

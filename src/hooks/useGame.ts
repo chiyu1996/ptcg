@@ -17,11 +17,15 @@ export function useGame(session?:{slotId:string;state:GameState;warning?:string}
     const before = ref.current
     const next = gameReducer(before, action)
     if (next === ref.current) return false
-    if(next.bankrupt||action.type==='NEXT_DAY'||action.type==='ACK_GRADING_REVIEW'){
+    const guideChoice=action.type==='ANSWER_BEGINNER_GUIDE'||action.type==='START_BEGINNER_GUIDE'||action.type==='COMPLETE_BEGINNER_GUIDE'||action.type==='DISMISS_UNLOCK_GUIDE'||action.type==='COMPLETE_ACCUSATION_GUIDE'||action.type==='COMPLETE_AFTER_HOURS_TOUR'
+    const moving=action.type==='UPGRADE_PREMISES'
+    if(next.bankrupt||action.type==='NEXT_DAY'||action.type==='ACK_GRADING_REVIEW'||guideChoice||moving){
       try{if(session)persistSaveSlot(session.slotId,next);else localStorage.setItem(SAVE_KEY,JSON.stringify(next));setSaveWarning(undefined)}
       catch{
         if(next.bankrupt){setSaveWarning('破产结局未能保存，请检查本机存储空间后再次结清借款。');return false}
         if(action.type==='NEXT_DAY'){setSaveWarning('每日结算未能保存，请检查本机存储空间后再次结算。');return false}
+        if(guideChoice){setSaveWarning('新手指引设置未能保存，请检查本机存储空间后重试。');return false}
+        if(moving){setSaveWarning('搬迁结果未能保存，请检查本机存储空间后重试。');return false}
         setSaveWarning('评级提醒的已读状态未能保存，将在下次日结时重试。')
       }
     }

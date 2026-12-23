@@ -16,7 +16,6 @@
   },
   "offer": {
     "firstCollector": "这张正合我心意！我出 ¥{offer}，预算 ¥{wallet}，还能再谈。",
-    "mentor": "周叔提醒，放大看看正面，卡名和数字应该从哪边读？",
     "buy": "{opinion}这件我出 ¥{offer}，可以吗？",
     "consign": "这张卡想按 ¥{offer} 寄售，你收 {commission}% 佣金。基准价可以再谈。",
     "sell": "{opinion}这张卡我想卖 ¥{offer}，你看看。",
@@ -37,9 +36,11 @@
     }
   },
   "counterfeit": {
-    "admit": "好吧……被你看出来了。这张是假卡，¥{price} 就给你，请别报警。",
-    "surrender": "好吧……这张确实是假卡，免费给你，请别报警。",
-    "reported": "警察已带走涉假卖家及未成交卡牌。本次接待结束，店铺声望 +{gain}。",
+    "wrongAccusation": "{reasons}？！你凭什么说这是假卡！这根本站不住脚！",
+    "refuseConsignment": "{reasons}？！你凭什么说这是假卡！……好吧，这张确实不能寄售。",
+    "admit": "你怎么看出来的？！……好吧，这张确实是假卡，¥{price} 就给你，请别报警。",
+    "surrender": "你居然看出来了？！……好吧，这张确实是假卡，免费给你，请别报警。",
+    "reported": "警察已带走涉假卖家及未成交卡牌。本次接待结束。",
     "paid": "按已知假卡收下，支付 ¥{price}。",
     "free": "免费收下这张已知假卡。",
     "exposed": "假卡已停售，声望 −18。请到「收藏册 → 出售柜」{action}。",

@@ -24,7 +24,7 @@ import { REPORT_REPUTATION_GAIN } from '../game/reception'
 import { RESIDENT } from '../game/resident'
 import { SHOP_TIERS } from '../game/shop-tiers'
 import { COLLECTOR_PREMIUM } from '../game/customer-psychology'
-import { featureUnlocked, UNLOCK_GUIDES } from '../game/unlocks'
+import { featureUnlocked, guidesForLevels } from '../game/unlocks'
 import { unlockLevel } from '../game/progression'
 import type { GameState } from '../game/types'
 
@@ -146,14 +146,13 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
   },
   {
     id: 'trade', category: 'counter', title: '一位客人，多张卡，逐张结账',
-    summary: '聊价格、逐张结算，每笔成交亮出收益。', keywords: '购买 出售 收购 批量 一键出售 回收 重复卡 预约 委托 求购 收卡 整篮 陪验 收录 议价 谈判 报价 钱包 现金 预算 利润 收益 回报率 成本 赚 亏',
+    summary: '聊价格、逐张结算，每笔成交亮出收益。', keywords: '购买 出售 收购 批量 一键出售 回收 重复卡 预约 委托 求购 收卡 陪验 收录 议价 谈判 报价 钱包 现金 预算 利润 收益 回报率 成本 赚 亏',
     sections: [
-      { heading: '从开第一盒到验第一张卡', paragraphs: ['首日开盒后，去卡册挑一张中价卡上架。点结算区的卡，尝试加价 10% 还价。下一位卖家到店时，先放大看正面的卡名和数字，再翻面检查卡背。污点只影响品相。发现反转等异常，点「指出假卡」并选出具体破绽。', '卡册「出售柜」中的批量上架一次可上架最多 6 张上架价 ¥10–125 的未评级真卡。买家剩余 2–4 张卡若都是标价、行情价不超过 ¥30 的自有未评级真卡，可一次接受整篮逐张出价。'] },
+      { heading: '从开第一盒到验第一张卡', paragraphs: ['首日开盒后，去卡册挑一张中价卡上架。点结算区的卡，尝试加价 10% 还价。下一位卖家到店时，先放大看正面的卡名和数字，再翻面检查卡背。污点只影响品相。发现反转等异常，点「指出假卡」并选出具体破绽。', '卡册「出售柜」中的批量上架一次可上架最多 6 张上架价 ¥10–125 的未评级真卡。买家带多张卡时，仍然逐张报价、逐张成交。'] },
       { heading: '明天谁来取卡？', paragraphs: [`点柜台「委托」信封，支付 ${money(pickup.accessFee)} 永久开通收卡委托。每天有两位客户在网上发布求购帖。任选一帖，点「从收藏册选卡」，再点卡面的「提交」。每天限交一张符合要求的真卡，打烊前可撤回。卡会单独保管，次日开始营业时按锁定价格自动成交。`, '预约报价沿用卡牌定价规则，根据稀有度、系列、人气宝可梦、卡面因素、评分和当前行情计算。'] },
       { heading: '一键出售还是上架？', paragraphs: [`一键出售适合清理重复卡。回收商只收参考价低于你所设上限的卡，按参考价的 ${percent(bulk.rate)} 向下取整，每张至少 ${money(bulk.minPrice)}。勾选「每种卡保留 1 张」后会在符合条件的卡里每种留一张，优先留真卡。`, `街角旧铺每天有 ${money(bulk.dailyBudgets[0])} 回收额度，搬迁后按新店额度计算。优先收低价卡，超过额度的留在卡册。好卡可上架找偏爱它的买家，或等明天恢复额度。`] },
       { heading: '看懂你的柜台', paragraphs: ['中央窗口每次接待一位训练家，点击人物或姓名查看心理档案。人物下方是全宽结算区，再下方的出售柜显示店主真实在售库存。', '普通卡占 2×3 格，评级卡占 3×4 格，成交或补货后同步更新。点击本次结算卡打开交易窗口，可拖动标题栏移动，右上角 × 或 Esc 收起；再次点卡重开，报价草稿保留。可以放大卡面、翻看卡背，自己判断真伪。在卡册点「上架」，切到「出售柜」改价或下架。'] },
-      { heading: '柜台的交易顺序', steps: ['每位客户带来一批交易需求。卖家通常带 2–4 张卡，桌面按顺序展示。', '点击当前卡牌，查看客户出价、估价和卡面，选择交谈、报价或直接接受；首单收藏家和需求客会展示预算。', '成交后才扣款或收款，并转移这一张卡；也可以只跳过当前张。', '处理完整批卡后，客人短暂停留再自动离店，也可点击送客立即结束。还有待处理卡时，继续下一张；婉拒整位客户会结束剩余交易。'], note: '所有客人离开后，柜台恢复空闲。暂停迎客或打开内容窗口会暂停自动离店，关闭窗口或继续迎客后恢复。' },
-      { heading: '聊聊收藏，选一句话术', paragraphs: ['每张卡能免费聊一次。选好话术后点「确认交谈」才会使用这次机会。稳妥闲聊能拉近关系。未评级卡有议价空间时，也可以试着给卡报分。收卡和接寄售时可报 9 分或 8 分压价，卖卡时可报 9 分或 10 分涨价。', '报价旁显示说服对方后的价格。9 分比较稳，8 分和 10 分更冒险。店主品鉴越高越容易说服对方，报分越偏离实际品相、顾客品鉴越高，越容易失败。失败维持原价，仍能还价。'] },
+      { heading: '柜台的交易顺序', steps: ['每位客户带来一批交易需求。卖家通常带 2–4 张卡，桌面按顺序展示。', '点击当前卡牌，查看客户出价、估价和卡面，选择报价或直接接受；首单收藏家和需求客会展示预算。', '成交后才扣款或收款，并转移这一张卡；也可以只跳过当前张。', '处理完整批卡后，客人短暂停留再自动离店，也可点击送客立即结束。还有待处理卡时，继续下一张；婉拒整位客户会结束剩余交易。'], note: '所有客人离开后，柜台恢复空闲。暂停迎客或打开内容窗口会暂停自动离店，关闭窗口或继续迎客后恢复。' },
       { heading: '这一笔，赚了多少？', paragraphs: ['售出后显示成交提示。成本 ¥200 的卡卖出 ¥500，利润为 +¥300。', '收购与寄售签约不弹收益牌，售出后才显示实际利润或寄售差价与佣金。卡片成本包括实际收购价、分摊的开包或拍卖成本、福袋购买价及该卡的送评、修复与伪装费用。开包补贴抵减分摊成本，初始赠送卡包成本为零；房租等店铺开销不摊入单卡利润。', '同系列卡包采用加权平均进货成本，上架、下架、自动补货保留成本。开包成本按卡片基础价值比例分摊到分。逐件竞拍的卡按各自落槌价记账。零成本物品不计算百分比，旧存档中未记录成本的库存只显示成交收入；不会用当前估值冒充历史成本。刷新或导入旧成交不会重播收益提示，也不会再次结算。'] },
       { heading: '买家会出多少钱？', paragraphs: [`未验品时，推荐价显示「？」。普通买家会自己看品相，按目测估价与标价中较低的金额出到 ${percent(buyer.uninspectedOffer)} 左右。放大检查时发现瑕疵，或用放大镜看过正反两面，就能看到店主的推荐价。`, '已验品或已评级的自有单卡，买家通常会出到推荐价的 95%–100%。标价较低时按标价起谈。遇上喜欢这张卡的买家，可以试着往上谈。买家的钱包仍是付款上限。寄售卡还要满足约定的寄售基准。'] },
       { heading: '快速填写我的售价', paragraphs: ['+10% 和 −10% 按输入框里的当前报价调整，四舍五入到整元，最低 ¥1、最高 ¥1,000,000。「推荐售价」按稀有度、系列收藏加成、卡面内容、人气与当前行情计算。评级卡再结合实际分数和评级机构，未评级卡根据已发现的瑕疵估价，未验品时只能手动报价或使用加减按钮，卡包采用参考零售价。推荐价不保证顾客接受。', '这些按钮只填入报价，不消耗体力或议价次数，不会修改出售柜标价或自动成交；准备好后点击「还价」。假卡仍冒充真卡报价。寄售同样可以调整售价，推荐价不低于谈妥的寄售基准。'] },
@@ -190,11 +189,11 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
   },
   {
     id: 'authenticity', category: 'counter', title: '真假卡与店铺声望',
-    summary: '识破来访卖家的假卡后，可低价收下或报警增加声望。', keywords: '假卡 真卡 观察 辨伪 伪装 制假 识破 信誉 报警 警察 对质 服软',
+    summary: '识破来访卖家的假卡后，可低价收下或报警增加声望。', keywords: '假卡 真卡 观察 辨伪 伪装 制假 识破 声望 报警 警察 对质 服软',
     sections: [
       { heading: '卡牌从哪里来？', paragraphs: ['卡包开出的卡都是真卡。闭店拍卖和 10 分福袋也提供真卡。来访卖家可能出售假卡。收卡前先核对正反面。'] },
       { heading: '如何识别？', paragraphs: ['观察、翻面和查号免费。检查正面文字、图案是否反转或局部重复，背面是否版本错误、倒置或左右镜像。示意卡背不能用来判断。磨损、偏心、闪光工艺和错版都不足以证明是假卡。', '评级卡可在柜台或鉴赏时直接查号。要手动查询历史证号，打开「评级 → 委托记录 → 按证书编号查档」。逐项对照登记的卡图、卡名、系列、语言、印刷编号和分数。已注销表示原证书已经失效，和查无记录是两种情况。'] },
-      { heading: '当面指出假卡', steps: ['在柜台或放大检查页点「指出假卡」，选一处实际印刷或证书错误，再点「确认指认」。每张只能指认一次，指错扣 5 点声望，不会揭示真伪。指认正确后自动回到柜台与卖家对质，寄售假卡则无法签约。', `卖家认怂后重新报价，最高为真卡当前估值的 ${percent(counterfeit.surrenderRate)}，也不会高于原要价。价格向下取整，折算不足 ¥1 时可免费收下；刷新不会重新报价。`, '选择收下：只结算当前卡，不消耗体力，体力耗尽也可成交，仍按已知假卡入库，之后可继续看这位卖家的其他卡。', `选择报警：不收费、不耗体力，声望增加 ${REPORT_REPUTATION_GAIN} 点。警察带走卖家及全部未成交卡，结束该卖家本次剩余交易；此前已买的卡与付款保留。`], note: '指出假卡本身不增加声望。报警只结算一次。' },
+      { heading: '当面指出假卡', steps: ['在柜台或放大检查页点「指出假卡」，勾选任意真实存在的印刷或证书错误，再点「确认指认」。不必把全部破绽都勾出，但不能选中不存在的破绽；所选全部成立才会识破。指错扣 5 点声望，可以继续指认，也不会揭示真伪。指认正确后自动回到柜台与卖家对质，寄售假卡则无法签约。', `卖家认怂后重新报价，最高为真卡当前估值的 ${percent(counterfeit.surrenderRate)}，也不会高于原要价。价格向下取整，折算不足 ¥1 时可免费收下；刷新不会重新报价。`, '选择收下：只结算当前卡，不消耗体力，体力耗尽也可成交，仍按已知假卡入库，之后可继续看这位卖家的其他卡。', `选择报警：不收费、不耗体力，声望增加 ${REPORT_REPUTATION_GAIN} 点。警察带走卖家及全部未成交卡，结束该卖家本次剩余交易；此前已买的卡与付款保留。`], note: '指出假卡本身不增加声望。报警只结算一次。' },
       { heading: '出售的代价', paragraphs: ['作为奸商店长，售卡统一按正常报价交易，没有主动披露仿卡身份的选项；低价也不能绕过客户辨伪。任何假卡售出都扣 5 声望，包括漏检认证卡。未认证假卡在成交前被客户识破时，交易取消、没有收入，并扣 18 声望。该卡随即停售，在出售柜可退还寄售卡或收回自有卡。自有假卡重新上架前需确认风险。声望会影响之后营业日的来客数量。', `Lv.5 制假师能在游戏中伪装卡牌，无法改变卡牌的真实来源。普通假卡送评识别率为 ${percent(detection.counterfeit)}，伪装后仍有 ${percent(detection.forged)}；识破时评级费和卡牌一起没收。少量漏检认证卡可按评级卡流通，客户不再识破，出售仍扣声望。`], note: '真假、伪装与识别概率均为虚构游戏机制。' },
     ], related: ['owner', 'forgery', 'grading'],
   },
@@ -242,11 +241,11 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
     ], related: ['inspection', 'market', 'sources'],
   },
   {
-    id: 'owner', category: 'owner', title: '品鉴、交易、魅力与体力',
-    summary: '点左上角的体力条，查看各项店长技能的等级、经验和升级条件。', keywords: '技能 等级 经验 体力 声望',
+    id: 'owner', category: 'owner', title: '交易、魅力与体力',
+    summary: '点左上角的体力条，查看店长技能的等级、经验和升级条件。', keywords: '技能 等级 经验 体力 声望',
     sections: [
       { heading: '体力消耗', table: { headers: ['操作', '体力规则'], rows: [['提出报价', '消耗 6 点'],  ['接受成交、交谈、检查卡图', '不消耗'], ['进入下一营业日', '重置至 100 点']] }, note: '营业中无法补充体力。无效输入、资金不足的操作不会付款或消耗体力。' },
-      { heading: '技能成长', paragraphs: [`店长经验的等级门槛为 ${SKILL_THRESHOLDS.join('、')}。每位客人首次成交增加 2 点魅力经验，魅力达到 Lv.3、Lv.5 时，之后每天各增加一位来客。`, '在「聊聊收藏」选报分话术，无论成败都能增加 4 点品鉴经验。交谈和有效交易操作提升交易等级，改善价格协商空间与可议价次数。店铺声望从 70 点起步，没有上限。超过 70 点后，声望越高，每点给客流和买家愿付上限带来的加成越小。'] },
+      { heading: '技能成长', paragraphs: [`店长经验的等级门槛为 ${SKILL_THRESHOLDS.join('、')}。每位客人首次成交增加 2 点魅力经验，魅力达到 Lv.3、Lv.5 时，之后每天各增加一位来客。`, '有效交易操作提升交易等级，改善价格协商空间与可议价次数。店铺声望从 70 点起步，没有上限。超过 70 点后，声望越高，每点给客流和买家愿付上限带来的加成越小。'] },
     ], related: ['authenticity', 'trade', 'restoration'],
   },
   {
@@ -384,7 +383,7 @@ export function visibleEncyclopediaArticles(state:GameState):EncyclopediaArticle
   const clean=(text:string)=>text.split(/(?<=[。！？；])/u).filter(s=>!unavailable?.test(s)).join('')
   return ENCYCLOPEDIA_ARTICLES.filter(a=>level>=(minimum[a.id]??1)&&((a.id!=='grading'&&a.id!=='blind-box')||featureUnlocked(state,'grading'))).map(a=>{
     let article:EncyclopediaArticle={...a,sections:a.sections.map(s=>({...s}))}
-    if(a.id==='levels')article={...article,summary:'支付搬迁费用即可逐站升级店铺。',sections:[article.sections[0],{heading:'目前学会的经营本领',steps:UNLOCK_GUIDES.filter(g=>g.level<=level).map(g=>`Lv.${g.level}：${g.title}。`),note:'尚未解锁的工具暂不显示；升级后周叔会在柜台指导。卡包许可仍需独立付费解锁。'}]}
+    if(a.id==='levels')article={...article,summary:'支付搬迁费用即可逐站升级店铺。',sections:[article.sections[0],{heading:'目前学会的经营本领',steps:guidesForLevels(0,level).map(g=>`Lv.${g.level}：${g.title}。`),note:'尚未解锁的工具暂不显示；升级后周叔会在柜台指导。卡包许可仍需独立付费解锁。'}]}
     if(a.id==='grading')article.sections=article.sections.map(s=>s.table?{...s,table:{headers:s.table.headers.filter((_,i)=>i<4||featureUnlocked(state,'restoration')),rows:s.table.rows.filter(row=>AGENCIES.some(agency=>agency.id===row[0]&&agency.level<=level)).map(row=>row.filter((_,i)=>i<4||featureUnlocked(state,'restoration')))}}:s)
     article.sections=article.sections.filter(s=>!unavailable?.test(s.heading)).map(s=>({...s,paragraphs:s.paragraphs?.map(clean).filter(Boolean),steps:s.steps?.map(clean).filter(Boolean),note:s.note?clean(s.note):undefined,table:s.table?{...s.table,rows:s.table.rows.filter(row=>!unavailable?.test(row.join(' ')))}:undefined}))
     article.sections=article.sections.filter(s=>s.paragraphs?.length||s.steps?.length||s.note||s.table?.rows.length||s.links?.length)

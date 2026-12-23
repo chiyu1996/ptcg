@@ -22,12 +22,12 @@ export function ReceptionSummary({state}:{state:GameState}) {
       <strong className="traffic-row">今日客流<b>共 {total} 位</b></strong>
       {d?<><span className="traffic-row">基础买家<b>{d.base} 位</b></span>
         <Contribution label={`店铺等级 Lv.${d.shop.level}`} count={d.levelBonus}/>
-        <Contribution label={`信誉 ${d.reputation} · ×${d.multiplier.toFixed(2)} 后四舍五入`} count={d.reputationBonus}/>
-        {!!d.adjustment&&<Contribution label={d.adjustment<0?'信誉调整后最多 22 位':'保底 2 位'} count={d.adjustment}/>}
+        <Contribution label={`声望 ${d.reputation} · ×${d.multiplier.toFixed(2)} 后四舍五入`} count={d.reputationBonus}/>
+        {!!d.adjustment&&<Contribution label={d.adjustment<0?'声望调整后最多 22 位':'保底 2 位'} count={d.adjustment}/>}
         <Contribution label={`魅力 Lv.${d.charmLevel}`} count={d.charmBonus}/>
         <Contribution label={`地点 · ${d.shop.name}`} count={d.shop.guests}/>
         {!!d.cap&&<Contribution label="买家上限 24 位" count={d.cap}/>}
-      </>:<small>{state.reception?'今天仅保留了来客人数。下次开店后可查看店铺等级、信誉、魅力和地点的影响。':'正在准备今日来客。'}</small>}
+      </>:<small>{state.reception?'今天仅保留了来客人数。下次开店后可查看店铺等级、声望、魅力和地点的影响。':'正在准备今日来客。'}</small>}
       <span className="traffic-mix">买家 {buyers} · 卖家 {sellers} · 寄售 {consignors}{pickups>0&&` · 预约取卡 ${pickups}`}</span>
       <span className="traffic-status">已接待 {served} · 接待中 {serving} · 等候 {waiting}{departed>0&&` · 离队 ${departed}`}</span>
       <small>{departed>0?'打烊时，未接待的等候顾客已离队。':'同一位顾客带多张卡也只计 1 位。'}{d&&'客流按开店时的加成计算。'}</small>

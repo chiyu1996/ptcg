@@ -80,6 +80,9 @@
 .card-inspector .condition-verdict > strong { position: static; }
 .pixel-world .card-inspector :is(.inspection-value,.inspection-defect-heading h3,.condition-verdict > div) { color:var(--shop-ink); }
 .pixel-world .card-inspector :is(.inspection-value strong,.condition-verdict > strong) { color:var(--shop-accent); }
+.pixel-world .card-inspector .inspection-value-copy { display:grid; justify-items:end; gap:2px; }
+.pixel-world .card-inspector .inspection-value-copy strong { font-size:21px; font-weight:500; }
+.pixel-world .card-inspector .inspection-value-copy small { color:var(--shop-muted-ink); font-size:11px; }
 .pixel-world .card-inspector .authenticity-panel { border:0; background:#f6eee9; }
 .pixel-world .card-inspector .authenticity-panel:not(.is-fake) strong { color:var(--shop-ink); }
 .pixel-world .card-inspector .inspection-value { border-color:var(--shop-blush); }

@@ -50,13 +50,14 @@ function HighResolutionArt({ card, onReady }: { card: Card; onReady: (source:str
   }}/>
 }
 
-export const CardSurface = memo(function CardSurface({ card, condition, face = 'front', highResolution = false, eager=false, markers = false, selectedDefect }: {
-  card: Card & { uid?: string; authenticity?: CardAuthenticity }; condition: CardCondition; face?: CardFace; highResolution?: boolean;eager?:boolean; markers?: boolean | string[]; selectedDefect?: string
+export const CardSurface = memo(function CardSurface({ card, condition, face = 'front', highResolution = false, eager=false, markers = false, selectedDefect, highlightClues=false }: {
+  card: Card & { uid?: string; authenticity?: CardAuthenticity }; condition: CardCondition; face?: CardFace; highResolution?: boolean;eager?:boolean; markers?: boolean | string[]; selectedDefect?: string; highlightClues?:boolean
 }) {
   const [settled,setSettled]=useState('')
   const image=cardImageUrl(card.image),loading=face==='front'&&!!image&&settled!==image
   const visible = condition.defects.filter(d => d.face === face)
   const clue=face==='front'?printClue(card,'front'):undefined
+  const highlightedClue=highlightClues?(face==='front'?clue:printClue(card,'back')):undefined
   const patch=clue==='mirror-title'||clue==='repeat-title'
   return <div className={`condition-card condition-${face}${clue==='mirror'?' reversed-print':''}`} data-card-uid={card.uid}>
     {face === 'front' ? <><CardImage src={card.image} name={displayName(card.name, card.language)} eager={eager||highResolution} onSettled={src=>setSettled(src)}/>{loading?<span className="card-art-loading" role="status" aria-label="卡图加载中"><i aria-hidden="true"/><span>卡图加载中</span></span>:null}{highResolution ? <HighResolutionArt key={card.image} card={card} onReady={setSettled} /> : null}</> : <CardBackArtwork card={card} />}
@@ -65,12 +66,13 @@ export const CardSurface = memo(function CardSurface({ card, condition, face = '
       {visible.map(d => <DamageMark key={d.id} defect={d} />)}
       {visible.filter(d => markers===true || Array.isArray(markers)&&markers.includes(d.id) || d.id === selectedDefect).map(d => <g key={`pin-${d.id}`} className="defect-pin" data-focused={d.id===selectedDefect}><circle cx={Math.max(2, Math.min(98, d.x))} cy={Math.max(2, Math.min(138, d.y * 1.4))} r="2.2" /><circle cx={d.x} cy={d.y * 1.4} r=".4" /></g>)}
     </svg>
+    {highlightedClue&&<i className={`print-clue-highlight clue-${highlightedClue}`} data-review-clue={highlightedClue} aria-hidden="true"/>}
   </div>
 })
 
-export const ConditionCard = memo(function ConditionCard({ card, face = 'front', eager = false, highResolution = false }: { card: OwnedCard; face?: CardFace; eager?: boolean; highResolution?: boolean }) {
+export const ConditionCard = memo(function ConditionCard({ card, face = 'front', eager = false, highResolution = false, highlightClues = false }: { card: OwnedCard; face?: CardFace; eager?: boolean; highResolution?: boolean; highlightClues?:boolean }) {
   const condition = useMemo(() => conditionOf(card), [card])
-  const surface=<CardSurface card={card} condition={condition} face={face} eager={eager} highResolution={highResolution}/>
+  const surface=<CardSurface card={card} condition={condition} face={face} eager={eager} highResolution={highResolution} highlightClues={highlightClues}/>
   if(!displayGrade(card))return surface
   return <div className="condition-card case-thumbnail">
     <div className="holder-print"><GradedCase card={card} back={face==='back'}/>{surface}</div>

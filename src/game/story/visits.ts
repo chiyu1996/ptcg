@@ -30,8 +30,3 @@ export function openingParagraphs(boxes: number) {
   return opening.paragraphs.map(line => formatStory(line, { gift }))
 }
 
-export function mentorAppraisalHint(checked: boolean, found: boolean, inline: boolean) {
-  const lines = visits.mentorAppraisal
-  if (checked) return inline ? lines.checkedInline : lines.checked
-  return found ? lines.found : lines.inspect
-}

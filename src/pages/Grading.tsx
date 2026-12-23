@@ -15,6 +15,7 @@ import { displayName } from '../lib/locale'
 import type { AgencyId, GradingJob } from '../game/types'
 import type { ViewProps } from '../ui-types'
 import { newId } from '../lib/crypto-random'
+import { FeatureGuide } from '../components/FeatureGuide'
 
 export function GradeClaim({job,cash,onPay,onClose}:{
   job:GradingJob
@@ -88,6 +89,7 @@ function CertificateArchive({state}: Pick<ViewProps,'state'>) {
 
 export default function Grading(p: ViewProps & { grade: (uid: string, agency: AgencyId) => void; selectedAgency: AgencyId; selectAgency: (id: AgencyId) => void }) {
   const [showRecords,setShowRecords]=useState(false),[page,setPage]=useState(1)
+  const guideTarget=useRef<HTMLElement>(null)
   const unlocked=gradingUnlocked(p.state),agency=agencyFor(p.selectedAgency)!,agencyUnlocked=unlocked&&unlockLevel(p.state)>=agency.level
   const pause=gradingPause(p.state,agency.id)
   const slow=postalRate(agency.id,'slow'),fast=postalRate(agency.id,'fast')
@@ -101,7 +103,7 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
     .flatMap(card=>(card.gradingHistory??[]).map((record,i)=>({card,record,id:card.uid+'-'+i})))
     .sort((a,b)=>b.record.day-a.record.day).slice(0,30) : []
   return <div className="grading-room page-enter">
-    <section className="grading-window" aria-label="评级接待窗口">
+    <section ref={guideTarget} className="grading-window" aria-label="评级接待窗口">
       <div className="grading-attendant"><SceneNpc id="grading-attendant" name="评级接待员">
         <p>{!agencyUnlocked?'升级店铺后就能送评。':p.state.gradingJobs.length>=GRADING_JOB_LIMIT?'委托已满，先看看返件吧。':!eligible.length?'带上未评级的单卡来找我吧。':'先点卡面检查品相，再决定送评。'}</p>
       </SceneNpc></div>
@@ -119,6 +121,7 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
         <button className="grading-records" onClick={()=>setShowRecords(true)}>委托记录</button>
       </nav>
     </section>
+    <FeatureGuide key="grading" state={p.state} guide="grading" targetRef={guideTarget} act={p.act}/>
     {p.state.gradingJobs.length > 0 && <section className="grading-mail-slots" aria-label="评级中及待领取的委托">
       {p.state.gradingJobs.map(job => <GradingMailSlot key={job.id} job={job} state={p.state} act={p.act}/>)}
     </section>}

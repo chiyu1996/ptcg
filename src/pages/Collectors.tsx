@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CardPicker } from '../components/CardAlbum'
 import { ConditionCard } from '../components/ConditionCard'
 import { BookOpen, Check } from '../components/PixelIcons'
@@ -11,6 +11,7 @@ import { useOnRoomLeave } from '../hooks/useWindow'
 import { newId } from '../lib/crypto-random'
 import { displayName } from '../lib/locale'
 import type { ViewProps } from '../ui-types'
+import { FeatureGuide } from '../components/FeatureGuide'
 import '../styles/pages/collectors.css'
 
 const portraits:Record<number,string>={0:'guest-001',1:'guest-002',2:'guest-004'}
@@ -25,6 +26,7 @@ function Author({customer}:{customer:number}) {
 
 export default function Collectors({state,act,detail}:Pick<ViewProps,'state'|'act'|'detail'>) {
   const [customer,setCustomer]=useState<number>()
+  const pickupGuide=useRef<HTMLButtonElement>(null)
   useOnRoomLeave(()=>setCustomer(undefined))
   const {pickup,collectorAccess,day,cash}=state
   const closed=state.businessClosedDay===day
@@ -65,7 +67,7 @@ export default function Collectors({state,act,detail}:Pick<ViewProps,'state'|'ac
         </div>
         <div className="request-action">
           <small>{post.cards.length?'收藏册有 '+post.cards.length+' 张符合条件':'收藏册暂无符合条件的卡'}</small>
-          {collectorAccess&&<button className="button primary" onClick={()=>setCustomer(post.customer)}>
+          {collectorAccess&&<button ref={post===posts[0]?pickupGuide:undefined} className="button primary" onClick={()=>setCustomer(post.customer)}>
             <BookOpen size={16}/>从收藏册选卡
           </button>}
         </div>
@@ -84,5 +86,6 @@ export default function Collectors({state,act,detail}:Pick<ViewProps,'state'|'ac
           return quote&&<strong title="收购价 · 稀有度、人气、评分与当前行情">{money(quote.price)}</strong>
         }}/>}
     </>}
+    <FeatureGuide key="collectors" state={state} guide="collectors" targetRef={pickupGuide} act={act} when={collectorAccess&&!pickup&&!closed&&posts.length>0}/>
   </section>
 }

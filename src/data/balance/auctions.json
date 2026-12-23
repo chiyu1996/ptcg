@@ -16,7 +16,7 @@
     "budget": { "base": 0.55, "spread": 1 }
   },
   "blindPool": {
-    "returnRate": 0.7,
+    "returnRate": 1,
     "priceStep": 10,
     "rankMinimums": [10000, 3000, 1200, 625, 350, 200],
     "firstMinimumByAgency": { "BGS": 12600 },

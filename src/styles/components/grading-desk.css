@@ -25,6 +25,7 @@
 .grading-sheet .button { justify-content: center; }
 .grading-sheet .grade-submit { flex-wrap: wrap; gap: 3px 10px; min-width: 0; padding-inline: 8px; }
 .grading-sheet .grade-submit > span { display: inline-flex; align-items: center; gap: 5px; }
+.grade-submit-hint { margin: -6px 0 0; color: var(--shop-accent-dark); font-size: 11px; line-height: 1.5; text-align: center; }
 .grade-preview { font-variant-numeric: tabular-nums; }
 .grading-claim { display: grid; gap: 14px; color: var(--shop-ink); font-size: 14px; }
 .grading-claim header { display: flex; align-items: center; gap: 14px; overflow-wrap: anywhere; }
