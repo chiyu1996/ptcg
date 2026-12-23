@@ -8,7 +8,7 @@
 
 ![街角旧铺里，白马蕾冠王 V 的卖家要价 ¥208，柜台推荐价为 ¥450](docs/images/gameplay/counter.webp)
 
-[游玩与开发指南](docs/project-guide.md) · [Windows 客户端](docs/windows-desktop.md) · [开发视频制作说明](scripts/trailer/README.md)
+[游玩指南](docs/project-guide.md) · [Windows 客户端](docs/windows-desktop.md)
 
 ## 游戏玩法
 
