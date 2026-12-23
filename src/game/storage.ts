@@ -69,6 +69,7 @@ export function validateSave(value: unknown): value is GameState {
   if(s.pendingDayReport!==undefined&&(!Number.isSafeInteger(s.pendingDayReport)||s.pendingDayReport<1||s.pendingDayReport!==s.day-1||!Array.isArray(s.history)||!s.history.some(r=>r?.day===s.pendingDayReport)))return false
   if (s.legacyUnlockLevel !== undefined && (!Number.isInteger(s.legacyUnlockLevel) || s.legacyUnlockLevel < 1 || s.legacyUnlockLevel > LEVEL_THRESHOLDS.length)) return false
   if (s.version !== 1 || !nonNegative(s.cash) || !nonNegative(s.revenue) || !nonNegative(s.xp) || !Number.isSafeInteger(s.day) || s.day < 1 || !nonNegative(s.packsOpened)) return false
+  if(s.premises!==undefined&&!validPremises(s.premises,s.day))return false
   if (!s.stock || typeof s.stock !== 'object' || !Array.isArray(s.cards) || !Array.isArray(s.listings) || !Array.isArray(s.gradingJobs) || !Array.isArray(s.ledger) || !Array.isArray(s.history) || !Array.isArray(s.processed)) return false
   if(s.trainerCursor!==undefined&&(!Number.isSafeInteger(s.trainerCursor)||s.trainerCursor<0||s.trainerCursor>=TRAINER_SPRITES.length))return false
   const visit = s.afterHoursVisit
@@ -85,7 +86,6 @@ export function validateSave(value: unknown): value is GameState {
   if (s.packProgression !== undefined && !validPackProgression(s.packProgression)) return false
   if(!validSupply(s)||(s.collectorAccess!==undefined&&typeof s.collectorAccess!=='boolean'))return false
   if(s.resident!==undefined&&!validResident(s.resident,s.day))return false
-  if(s.premises!==undefined&&!validPremises(s.premises,s.day))return false
   if(s.owner!==undefined&&!validOwner(s.owner,s.day)||s.reception!==undefined&&!validReception(s.reception,s,validCard))return false
   if(s.achievements!==undefined&&!validAchievements(s))return false
   if(s.staff!==undefined&&!validStaff(s.staff,s.day)||s.blindPool!==undefined&&!validBlindPool(s.blindPool,validCard,s.day))return false

@@ -103,7 +103,7 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
   return <div className="grading-room page-enter">
     <section className="grading-window" aria-label="评级接待窗口">
       <div className="grading-attendant"><SceneNpc id="grading-attendant" name="评级接待员">
-        <p>{!agencyUnlocked?'升级店铺后就能送评。':p.state.gradingJobs.length>=3?'委托已满，先看看返件吧。':!eligible.length?'带上未评级的单卡来找我吧。':'先点卡面检查品相，再决定送评。'}</p>
+        <p>{!agencyUnlocked?'升级店铺后就能送评。':p.state.gradingJobs.length>=GRADING_JOB_LIMIT?'委托已满，先看看返件吧。':!eligible.length?'带上未评级的单卡来找我吧。':'先点卡面检查品相，再决定送评。'}</p>
       </SceneNpc></div>
       <div className="commission-ticket">
         <h2>{agency.id}</h2>
