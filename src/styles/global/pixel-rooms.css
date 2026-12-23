@@ -27,33 +27,20 @@
   image-rendering:pixelated; pointer-events:none;
 }
 .standalone-game-page .room-panorama::before {
-  content:''; position:absolute; left:0; right:0; top:50%; aspect-ratio:480/112;
-  transform:translateY(-55%); background:var(--shop-room-art) center var(--room-row)/100% 1200% no-repeat;
+  content:none;
 }
 .pixel-world.cartoon-ui .standalone-game-page .game-panel-heading h2 { flex:none; margin:0; }
 .pixel-world.cartoon-ui .standalone-game-page .scene-wall {
-  background:var(--shop-wall); background-image:repeating-linear-gradient(0deg,transparent 0 7px,#223a3020 7px 8px);
+  background:var(--shop-accent);
 }
 .pixel-world.cartoon-ui .standalone-game-page .scene-wall::before {
-  content:''; position:absolute; inset:0 0 auto; height:clamp(150px,29vh,315px); border:0;
-  border-radius:0;
-  background-image:var(--shop-room-art); background-size:auto 1200%; background-position:center var(--room-row); background-repeat:repeat-x;
-  mask-image:linear-gradient(#000 20%,#000a 65%,transparent);
-  image-rendering:pixelated; opacity:.62;
+  content:none; display:none;
 }
 .pixel-world.cartoon-ui .standalone-game-page .scene-wall::after {
   content:''; position:absolute; inset:auto 0 0; height:8px; border:0; border-top:2px solid var(--shop-trim);
-  background:var(--shop-joinery);
+  border-top-color:var(--shop-accent-dark); background:var(--shop-accent-dark);
 }
 .standalone-game-page .scene-wall > i { display:none; }
-.standalone-game-page[data-room-art="inventory"] .room-panorama::before,
-.pixel-world.cartoon-ui .standalone-game-page[data-room-art="inventory"] .scene-wall::before {
-  inset:0;
-  aspect-ratio:auto;
-  transform:none;
-  background:url('/images/shop-rooms/cartoon/album.webp') center 54% / cover no-repeat;
-  image-rendering:auto;
-}
 .pixel-world.cartoon-ui .standalone-game-page .scene-workspace { padding-inline:4px; }
 .pixel-world .staff-panel .staff-heading > span { color:#e8d7aa; }
 .pixel-world .backstreet-room .staff-panel .staff-roster {

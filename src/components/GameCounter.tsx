@@ -35,7 +35,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const item = guest.items?.[guest.itemIndex ?? 0]
   const listing = state.listings.find(l => l.id === (item?.listingId ?? guest.listingId))
   const offer = state.business?.offers.find(o => o.id === (item?.offerId ?? guest.offerId))
-  if(guest.kind==='buy'&&!listing&&guest.stage!=='resolved')return <aside className="trade-clipboard clipboard-empty stock-wait-note" aria-label="顾客等候补货"><span className="clipboard-clip"/><h2>出售柜缺货</h2><button className="game-button accept-trade" aria-label="打开收藏册补货" disabled={blocked} onClick={restock}>补货 <ArrowRight size={18}/></button><button className="text-button stock-turn-away" aria-label="暂不补货，请客人下次再来" disabled={blocked} onClick={()=>act({type:'DISMISS_CUSTOMER',expectedTrade,id:newId()},'已送客。')}>送客</button></aside>
+  if(guest.kind==='buy'&&!listing&&guest.stage!=='resolved')return <aside className="trade-clipboard clipboard-empty stock-wait-note" aria-label="顾客等候补货"><span className="clipboard-clip"/><h2>出售柜缺货</h2><button className="game-button accept-trade" aria-label="从卡册选择补货卡牌" disabled={blocked} onClick={restock}>补货 <ArrowRight size={18}/></button><button className="text-button stock-turn-away" aria-label="暂不补货，请客人下次再来" disabled={blocked} onClick={()=>act({type:'DISMISS_CUSTOMER',expectedTrade,id:newId()},'已送客。')}>送客</button></aside>
   const buying = guest.kind === 'buy', consign = guest.kind === 'consign'
   const ready = guest.stage === 'negotiating' && !blocked, resolved = guest.stage === 'resolved'
   const chatFirst=needsConsignmentChat(state,guest)

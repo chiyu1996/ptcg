@@ -141,6 +141,24 @@
 .pixel-world .finance-page .ledger-slip {
   margin-right:auto;
 }
+/* Shop notebooks use the red shell; their paper panels keep light surfaces readable. */
+.pixel-world.cartoon-ui dialog.game-panel.standalone-game-page {
+  background:var(--shop-accent);
+}
+.pixel-world.cartoon-ui dialog.game-panel.standalone-game-page .game-scene,
+.pixel-world.cartoon-ui dialog.game-panel.standalone-game-page .game-scene .scene-wall {
+  background:var(--shop-accent);
+}
+.pixel-world.cartoon-ui dialog.game-panel.standalone-game-page .scene-wall::before,
+.pixel-world.cartoon-ui dialog.game-panel.standalone-game-page .room-panorama::before {
+  content:none; display:none;
+}
+.pixel-world.cartoon-ui dialog.game-panel.standalone-game-page .scene-wall::after {
+  border-top-color:var(--shop-accent-dark); background:var(--shop-accent-dark);
+}
+.pixel-world.cartoon-ui dialog.game-panel.standalone-game-page .grading-window {
+  background:var(--shop-paper); image-rendering:auto;
+}
 .ledger-slip strong {color:var(--shop-accent-dark);font-family:var(--shop-figures)}
 .pixel-world.cartoon-ui .game-panel .finance-ledger-book {
   background:var(--shop-paper);color:var(--shop-ink);border:0;border-radius:15px;box-shadow:none;
