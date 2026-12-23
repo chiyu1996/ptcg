@@ -3,18 +3,18 @@ import path from 'node:path'
 
 const root = path.resolve('dist')
 const extensions = new Set(['.html', '.js', '.css', '.map'])
-const replacements = [
-  [/(["'(=])\/(?:images|audio|data|favicon\.svg)/g, '$1./$&'],
-]
+const publicPaths = '(audio|card-art|characters|data|images|trainers|favicon\\.svg)'
+const absolute = new RegExp(`(["'(=\\x60])/${publicPaths}(?=["'/?\\x60])`, 'g')
+const remaining = new RegExp(`["'(=\\x60]/${publicPaths}(?=["'/?\\x60])`, 'g')
+const leftovers = []
 
 function rewrite(file) {
   const ext = path.extname(file)
   if (!extensions.has(ext)) return
   const original = fs.readFileSync(file, 'utf8')
-  let next = original
-    .replace(/(["'(=])\/(images|audio|data)(?=\/)/g, '$1./$2')
-    .replace(/(["'(=])\/favicon\.svg(?=["')])/g, '$1./favicon.svg')
+  const next = original.replace(absolute, '$1./$2')
   if (next !== original) fs.writeFileSync(file, next)
+  for (const match of next.matchAll(remaining)) leftovers.push(`${path.relative(root, file)}: ${match[0]}`)
 }
 
 function walk(dir) {
@@ -26,3 +26,8 @@ function walk(dir) {
 }
 
 walk(root)
+if (leftovers.length) {
+  console.error('Static-site public asset paths were not rewritten:')
+  console.error(leftovers.join('\n'))
+  process.exitCode = 1
+}
