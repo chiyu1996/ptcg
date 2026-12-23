@@ -1,5 +1,5 @@
 import { LANGUAGE_LABELS, money } from '../game/catalog'
-import { cardRarityLabel } from '../game/pull-rates'
+import { cardRarityLabel, classifyPullCard } from '../game/pull-rates'
 import type { Card } from '../game/types'
 import { cardValue } from '../game/valuation'
 import { displayName, displaySetName } from '../lib/locale'
@@ -16,7 +16,7 @@ export function CardArtworkDetail({card}: {card: Card}) {
       <p>{displaySetName(card.setName)}</p>
       <dl>
         <div><dt>卡号</dt><dd>{card.localId}</dd></div>
-        <div><dt>稀有度</dt><dd>{cardRarityLabel(card)}</dd></div>
+        <div><dt>稀有度</dt><dd>{cardRarityLabel(card)}{classifyPullCard(card).basis==='rarity'?'':'（推定）'}</dd></div>
         <div><dt>资料来源</dt><dd>{card.source}</dd></div>
         <div><dt>流通品相定价</dt><dd>{money(cardValue(card))}</dd></div>
       </dl>

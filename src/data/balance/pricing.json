@@ -1,12 +1,12 @@
 {
-  "pricingRevision": "collector-all-tiers-v8",
+  "pricingRevision": "collector-all-tiers-v9",
   "minimumPrice": 1,
   "rarityPrices": {
     "common": 1, "rare": 3, "double": 8, "art": 25,
     "super": 80, "special": 250, "gold": 500
   },
   "seriesBasePrices": {
-    "S8B": { "super": 80 }, "S6A": { "super": 100 },
+    "S8B": { "super": 150 }, "S6A": { "super": 100 },
     "SM11B": { "super": 100 }, "SM12A": { "super": 120 }
   },
   "seriesPremium": {

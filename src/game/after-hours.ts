@@ -51,7 +51,7 @@ export const blindPoolPrice = (cards:OwnedCard[],returnRate=BLIND_RETURN_RATE,st
   Math.max(10,Math.ceil(cards.reduce((sum,c)=>sum+c.value,0)/cards.length/returnRate/step)*step)
 export const blindReturnRate = (pool:BlindPool) => pool.layout==='agency'?BLIND_RETURN_RATE:blindTierOf(pool).returnRate
 function matchesTier(card:Card,tier:PullTierId) {
-  return classifyPullCard(card).tier===tier && BLIND_TIERS.find(t=>t.id===tier)!.codes.split(' / ').includes(cardRarityLabel(card).replace(/档$/,''))
+  return classifyPullCard(card).tier===tier && BLIND_TIERS.find(t=>t.id===tier)!.codes.split(' / ').includes(cardRarityLabel(card))
 }
 export const blindAgencyOf = (pool:BlindPool):AgencyId => pool.agency??pool.cards[0].gradingAgency??'PSA'
 export const blindJackpots = (pool:BlindPool) => pool.layout ? pool.cards.slice(REGULAR_TOTAL) : [...pool.cards].sort((a,b)=>b.value-a.value).slice(0,3)

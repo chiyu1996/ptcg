@@ -74,7 +74,7 @@ const SOURCE_CODES: Record<string,string> = {
 }
 const TIER_CODES: Record<PullTierId,string> = { common:'C',rare:'R',double:'RR',art:'AR',super:'SR',special:'SAR',gold:'UR' }
 
-/** Keep a source code when available. Mark a game classification explicitly when print metadata is missing. */
+/** Use one rarity code for both source metadata and inferred game classifications. */
 export function cardRarityLabel(card:Card):string {
   const raw=(catalogRarity(card)??'').normalize('NFKC').trim(), key=raw.toUpperCase().replace(/[\s_-]+/g,'')
   if(PRINT_CODES.has(key))return key
@@ -84,7 +84,7 @@ export function cardRarityLabel(card:Card):string {
   const code=c.tier==='super' && card.setId.toUpperCase()==='S8B' && c.basis==='series' && Number(card.localId)<=254?'CSR':
     c.tier==='art' && ['S8B','SM11B'].includes(card.setId.toUpperCase()) && c.basis==='series'?'CHR':
     c.tier==='double' && /VMAX|VSTAR/i.test(card.name)?'RRR':TIER_CODES[c.tier]
-  return code+'档'
+  return code
 }
 
 export interface PullRate {

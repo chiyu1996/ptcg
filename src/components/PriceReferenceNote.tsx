@@ -21,7 +21,7 @@ export function PriceReferenceNote({card,current}:{card:Card;current?:number}) {
   return <div className="price-reference">
     <button ref={trigger} type="button" aria-label="估值明细" aria-expanded={expanded} onClick={()=>expand(!expanded)}>估值明细</button>
     {expanded && <dl className="price-reference-body">
-      <div><dt>稀有度基础价</dt><dd>{cardRarityLabel(card)} · {money(ref.basePrice)}</dd></div>
+      <div><dt>稀有度基础价</dt><dd>{cardRarityLabel(card)}{ref.tierBasis==='rarity'?'':'（推定）'} · {money(ref.basePrice)}</dd></div>
       {ref.seriesMultiplier>1&&<div><dt>{card.setId} 系列收藏加成</dt><dd>×{ref.seriesMultiplier}</dd></div>}
       {ref.subjectFactors.map(({label,multiplier})=><div key={label}><dt>{label}</dt><dd>×{multiplier}</dd></div>)}
       {ref.popularityMultiplier > 1 && <div><dt>{ref.popularPokemon.join('、')}</dt><dd>×{ref.popularityMultiplier}</dd></div>}

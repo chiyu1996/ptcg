@@ -4,7 +4,7 @@ import type { Card } from '../game/types'
 
 /** Ball patterns are already in the artwork. Only add the light from the base print. */
 export function cardFinish(card: Card & { variant?: PriceVariant }) {
-  const code = cardRarityLabel(card).replace(/档$/, '')
+  const code = cardRarityLabel(card)
   if ((card.variant ?? priceVariant(code)) === 'mirror') return 'silver'
 
   switch (code) {

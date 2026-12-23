@@ -12,10 +12,8 @@ function groupByRarity(items:Candidate[]) {
   const groups = new Map<string,{label:string; tier:PullTierId; uids:string[]}>()
   for (const {card,tier} of items) {
     const label = cardRarityLabel(card)
-    // Keep inferred labels (e.g. C档) with the matching printed code.
-    const key = tier + ':' + label.replace(/档$/,'')
+    const key = tier + ':' + label
     const group = groups.get(key) ?? {label,tier,uids:[]}
-    if (label.endsWith('档')) group.label=label
     group.uids.push(card.uid)
     groups.set(key,group)
   }

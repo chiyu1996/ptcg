@@ -18,7 +18,7 @@
   "blindPool": {
     "returnRate": 1,
     "priceStep": 10,
-    "rankMinimums": [10000, 3000, 1200, 625, 350, 200],
+    "rankMinimums": [10000, 3000, 1200, 675, 400, 200],
     "firstMinimumByAgency": { "BGS": 12600 },
     "minimumRawPrice": 80,
     "rankGapPercent": 35,
