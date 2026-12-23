@@ -4,12 +4,12 @@
 
 ## 直接游玩
 
-默认构建输出在项目的 `release/` 目录。本次构建单独保存在 `release/build-20261216/`，旁边的 `SHA256SUMS.txt` 可用于核对文件。
+默认构建输出在项目的 `release/` 目录。当前 `1.0.1` 发布文件位于 `release/`，同一目录的 `SHA256SUMS.txt` 可用于核对文件。
 
 | 文件 | 用途 |
 | --- | --- |
-| `PTCG-Portable-1.0.0-x64.exe` | 免安装版，双击启动。首次启动会先解压运行文件，请稍候。 |
-| `PTCG-Setup-1.0.0-x64.exe` | 安装版，可选安装目录，创建桌面与开始菜单快捷方式。安装到当前用户，无需管理员权限。 |
+| `PTCG-Portable-1.0.1-x64.exe` | 免安装版，双击启动。首次启动会先解压运行文件，请稍候。 |
+| `PTCG-Setup-1.0.1-x64.exe` | 安装版，可选安装目录，创建桌面与开始菜单快捷方式。安装到当前用户，无需管理员权限。 |
 | `win-unpacked/` | 已打包的应用目录，用于开发验证；分发此目录时需要保留其中全部文件。 |
 
 免安装版的「免安装」指程序启动方式，存档仍统一写入用户数据目录，不随 EXE 存放。两种版本使用同一份桌面进度；同时启动第二个实例会聚焦已经打开的窗口。升级前建议导出备份。当前构建没有数字签名，Windows 可能显示未知发布者或 SmartScreen 提示。
@@ -64,7 +64,7 @@ npm run desktop
 | `npm run test:desktop:portable` | 验证免安装 EXE 自解压、实际开包、品相翻面与重启存档 |
 | `npm run test:desktop -- --development` | 使用开发 Electron 运行时验证项目 |
 
-验证单独输出的版本时，在同一个 PowerShell 窗口先运行 `$env:PTCG_RELEASE_DIR = (Resolve-Path release/build-20261216).Path`，再执行桌面测试。
+验证单独输出的版本时，在同一个 PowerShell 窗口先运行 `$env:PTCG_RELEASE_DIR = (Resolve-Path release).Path`，再执行桌面测试。
 
 版本号来自 `package.json`；文件命名、图标和 NSIS 选项见 `electron-builder.yml`，应用入口为 `desktop/main.cjs`。`release/` 已加入 Git 忽略。`npm run dev`、`npm run build` 和 `npm start` 仍用于原有网页版。
 
