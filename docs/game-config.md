@@ -52,7 +52,7 @@
 | [scoring.json](../src/data/balance/scoring.json) | 瑕疵生成、扣分、机构评分、评级仪、顾客漏判和裸卡估分标准 |
 | [grading-prices.json](../src/data/balance/grading-prices.json) | 评分对价格的影响、满分曲线、机构溢价、评级收费档位和寄送时间 |
 | [market.json](../src/data/balance/market.json) | 涨跌事件、行情倍率范围、卖家出价、查验概率、修复费用与结果概率 |
-| [trading.json](../src/data/balance/trading.json) | 顾客钱包、首单、出价、议价、鉴定估价范围、寄售佣金、批量回收与预约加价 |
+| [trading.json](../src/data/balance/trading.json) | 顾客钱包、首单、出价、议价、鉴定估价范围、寄售佣金、批量回收与预约开通费 |
 | [auctions.json](../src/data/balance/auctions.json) | 仓库和周拍的起拍、跟价、预算和佣金，福袋回报率和奖级门槛 |
 | [packs.json](../src/data/balance/packs.json) | 卡包目录、进价、零售、解锁费、新手补贴和同行折扣 |
 

@@ -6,7 +6,7 @@ import { SceneNpc, BookPager } from '../components/SceneFurniture'
 import { ConditionCard } from '../components/ConditionCard'
 
 import { Modal } from '../components/Modal'
-import { cardValue, gradingUnlocked, levelOf, unlockLevel } from '../game/engine'
+import { cardValue, gradingUnlocked, levelOf, unlockLevel, GRADING_JOB_LIMIT } from '../game/engine'
 import { AGENCIES, agencyFor, detectionChance, marketValue } from '../game/business'
 import { gradingPause } from '../game/industry'
 import { CertificateLookup } from '../components/CertificateLookup'
@@ -111,7 +111,7 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
           <div><dt>慢评 · {slow.days} 天</dt><dd>{money(slow.fee)}</dd></div>
           <div><dt>快评 · {fast.days} 天</dt><dd>{money(fast.fee)}</dd></div>
         </dl>
-        <p>{pause??(agencyUnlocked ? `已占名额 ${p.state.gradingJobs.length} / 3` : `需 Lv.${agency.level} · 营业额 ¥3,000`)}</p>
+        <p>{pause??(agencyUnlocked ? `已占名额 ${p.state.gradingJobs.length} / ${GRADING_JOB_LIMIT}` : `需 Lv.${agency.level} · 营业额 ¥3,000`)}</p>
         {!unlocked?<small>当前 Lv.{levelOf(p.state)} · 营业额 {money(p.state.revenue)}</small>:null}
       </div>
       <nav className="agency-stamps" aria-label="选择评级机构">
@@ -128,7 +128,7 @@ export default function Grading(p: ViewProps & { grade: (uid: string, agency: Ag
         {['value','latest'].map(key=><button key={key} aria-pressed={sort===key} onClick={()=>{setSort(key);setPage(1)}}>{key==='value'?'高价优先':'最近入册'}</button>)}
       </div>}
     </div>
-      {eligible.length?<><div className="grading-card-tray">{eligible.slice((current-1)*6,current*6).map(c=><article className="grading-tray-card" key={c.uid} data-card-uid={c.uid}><button className="card-art-button" onClick={()=>p.detail(c)} aria-label={`检查 ${displayName(c.name,c.language)}`}><ConditionCard card={c}/></button><h3>{displayName(c.name,c.language)}</h3><span>{money(marketValue(c,p.state))}{c.authenticity?.assessment==='counterfeit'?' · 已知假卡':''}</span>{c.restoration?.length?<small>修复识别 {Math.round(detectionChance(c,agency.id)*100)}%</small>:null}<button className="button primary" disabled={!agencyUnlocked||p.state.cash<minimumFee||p.state.gradingJobs.length>=3} onClick={()=>p.grade(c.uid,agency.id)}>{agencyUnlocked?'邮寄送评':<><LockKeyhole size={12}/>尚未开放</>}</button>
+      {eligible.length?<><div className="grading-card-tray">{eligible.slice((current-1)*6,current*6).map(c=><article className="grading-tray-card" key={c.uid} data-card-uid={c.uid}><button className="card-art-button" onClick={()=>p.detail(c)} aria-label={`检查 ${displayName(c.name,c.language)}`}><ConditionCard card={c}/></button><h3>{displayName(c.name,c.language)}</h3><span>{money(marketValue(c,p.state))}{c.authenticity?.assessment==='counterfeit'?' · 已知假卡':''}</span>{c.restoration?.length?<small>修复识别 {Math.round(detectionChance(c,agency.id)*100)}%</small>:null}<button className="button primary" disabled={!agencyUnlocked||p.state.cash<minimumFee||p.state.gradingJobs.length>=GRADING_JOB_LIMIT} onClick={()=>p.grade(c.uid,agency.id)}>{agencyUnlocked?'邮寄送评':<><LockKeyhole size={12}/>尚未开放</>}</button>
       </article>)}</div><BookPager page={current} pages={pages} onChange={setPage} label="送评卡牌翻页"/></>:<div className="album-empty"><BadgeCheck size={40}/><p>暂无待送评的卡牌</p><button className="button primary" onClick={()=>p.navigate('packs')}>前往开包桌</button></div>}
     </section>
     {showRecords?<Modal title="委托记录" onClose={()=>setShowRecords(false)}><div className="scene-rule-copy">

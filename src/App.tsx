@@ -18,7 +18,6 @@ import { useBackgroundMusic } from './hooks/useBackgroundMusic'
 import { useCatalog, useMarketCatalog } from "./hooks/useCatalog";
 import {
   gameReducer,
-  gradingUnlocked,
   unlockLevel,
 } from "./game/engine";
 import { money, packProduct } from "./game/catalog";
@@ -36,6 +35,7 @@ import ShopJourney from './pages/ShopJourney';
 import { AchievementLedger } from './components/AchievementLedger';
 import { CertificateLookup } from './components/CertificateLookup'
 import { gradingPause } from './game/industry'
+import { GRADING_JOB_LIMIT, gradingUnlocked } from './game/progression'
 import { CardInspector } from "./components/CardInspector";
 
 import { TransactionFeedback } from './components/TransactionFeedback';
@@ -122,7 +122,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
     if(state.business?.day===state.day&&state.reception?.day!==state.day)commit({type:'PREPARE_RECEPTION',id:`reception-day-${state.day}`})
   },[state.day,state.business?.day,state.reception?.day,commit])
   useEffect(()=>{
-    if(featureUnlocked(state,'afterHours')&&market.cards?.length)commit({type:'PREPARE_BLIND_POOL',pool:market.cards,rolls:Array.from({length:12},randomRoll),id:`blind-prepare-v1-${state.day}`})
+    if(gradingUnlocked(state)&&market.cards?.length)commit({type:'PREPARE_BLIND_POOL',pool:market.cards,rolls:Array.from({length:12},randomRoll),id:`blind-prepare-v1-${state.day}`})
   },[market.cards,state.day,state.premises,state.legacyUnlockLevel,commit])
   const [session, setSession] = useState<OpeningSession | null>(null);
   const music = useBackgroundMusic(!!session)
@@ -354,7 +354,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
       {dialog?.type === 'customer' ? <CustomerProfile state={state} guest={dialog.guest} returnFocusTo={dialog.opener} onClose={()=>setDialog(null)}/> : null}
       {grading&&gradingCard?<GradingDesk key={gradingCard.uid} card={gradingCard} agencyId={grading.agency}
         discover={ids=>commit({type:'RECORD_CARD_DEFECTS',uid:gradingCard.uid,ids,id:newId()})}
-        service={service} canSubmit={gradingUnlocked(state)&&unlockLevel(state)>=activeAgency.level&&state.cash>=activeAgency.fee&&state.gradingJobs.length<3}
+        service={service} canSubmit={gradingUnlocked(state)&&unlockLevel(state)>=activeAgency.level&&state.cash>=activeAgency.fee&&state.gradingJobs.length<GRADING_JOB_LIMIT}
         close={()=>setGrading(null)} submit={assessment=>{
           if(perform({type:'GRADE',speed,uid:gradingCard.uid,agency:grading.agency,assessment,roll:randomRoll(),id:newId()},'')){
             setGrading(null)
@@ -395,7 +395,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
               gradeDisabled={
                 !inspectedOwned || !gradingUnlocked(state) ||
                 unlockLevel(state)<activeAgency.level || state.cash < activeAgency.fee ||
-                state.gradingJobs.length >= 3
+                state.gradingJobs.length >= GRADING_JOB_LIMIT
               }
               gradeHint={
                 !gradingUnlocked(state)
@@ -403,8 +403,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
                   : unlockLevel(state)<activeAgency.level ? `${selectedAgency} 需 Lv.${activeAgency.level}`
                   : state.cash < activeAgency.fee
                     ? `资金不足 · 送评费 ${money(activeAgency.fee)}`
-                    : state.gradingJobs.length >= 3
-                      ? "委托已满（3/3）"
+                    : state.gradingJobs.length >= GRADING_JOB_LIMIT
+                      ? `委托已满（${GRADING_JOB_LIMIT}/${GRADING_JOB_LIMIT}）`
                       : inspectedCard.restoration?.length?'有修复记录 · 拒评不退费':''
               }
             />

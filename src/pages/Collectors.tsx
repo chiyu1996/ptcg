@@ -61,7 +61,7 @@ export default function Collectors({state,act,detail}:Pick<ViewProps,'state'|'ac
         <div className="request-copy">
           <h4>求购 · {post.target}</h4>
           <p>{CUSTOMERS[post.customer].greeting}</p>
-          <b>加价 {post.premium}% 起</b> · 未评级真卡
+          <b>按卡牌估值与行情报价</b> · 真卡
         </div>
         <div className="request-action">
           <small>{post.cards.length?'收藏册有 '+post.cards.length+' 张符合条件':'收藏册暂无符合条件的卡'}</small>
@@ -77,11 +77,11 @@ export default function Collectors({state,act,detail}:Pick<ViewProps,'state'|'ac
             act({type:'UNLOCK_COLLECTORS',id:newId()},'已永久开通收卡委托')}>永久开通 · {money(COLLECTOR_FEE)}</button>
         </footer>}
       {collectorAccess&&active&&<CardPicker key={active.customer} state={state} source={active.cards} detail={detail}
-        title={active.name+'求购 · '+active.target} summary="收购价已含加价 · 限交 1 张" actionLabel="提交"
-        onPick={submit} onDone={()=>setCustomer(undefined)} emptyMessage={'暂无符合「'+active.target+'」的未评级真卡'}
+        title={active.name+'求购 · '+active.target} summary="按稀有度、人气、评分与行情计算 · 限交 1 张" actionLabel="提交"
+        onPick={submit} onDone={()=>setCustomer(undefined)} emptyMessage={'暂无符合「'+active.target+'」的真卡'}
         price={card=>{
           const quote=pickupQuote(state,card,active.customer)
-          return quote&&<strong title={'收购价 · 加价 '+quote.premium+'%'}>{money(quote.price)}</strong>
+          return quote&&<strong title="收购价 · 稀有度、人气、评分与当前行情">{money(quote.price)}</strong>
         }}/>}
     </>}
   </section>

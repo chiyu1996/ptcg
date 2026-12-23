@@ -11,7 +11,7 @@ import { inspectPackCards, recordInspection } from './inspection-record'
 import { conditionOf } from './condition'
 import { GRADING_INSTRUMENT, instrumentUnlocked } from './grading-instrument'
 import { CUSTOMERS } from './customers'
-import { levelOf, unlockLevel, gradingUnlocked } from './progression'
+import { GRADING_JOB_LIMIT, levelOf, unlockLevel, gradingUnlocked } from './progression'
 import { canPlaceInCabinet, isSalePaused } from './sale-cabinet'
 import { cabinetPages, cabinetPositions, isCabinetLayout } from './cabinet-layout'
 import { shopTier } from './shop-tiers'
@@ -44,7 +44,7 @@ import { addCardCost, allocateCardCosts, blendedCost } from './cost-basis'
 import { closeWeeklyDay, weeklyAuctionReducer } from './weekly-auction'
 import { premisesReducer } from './premises'
 import { BOX_PACKS, BOX_SIZE, seededAction, seedHash } from './random'
-export { LEVEL_NAMES, LEVEL_THRESHOLDS, levelOf, unlockLevel, shelfCapacity, gradingUnlocked } from './progression'
+export { GRADING_JOB_LIMIT, LEVEL_NAMES, LEVEL_THRESHOLDS, levelOf, unlockLevel, shelfCapacity, gradingUnlocked } from './progression'
 export { cardValue, ownCard, ownPackCard } from './valuation'
 export { drawPack, drawSealedPack, drawPackOpening } from './pull-rates'
 
@@ -366,7 +366,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       const provider=agencyFor(action.agency)
       const agency=provider&&{...provider,...postalRate(provider.id,action.speed)}
       if(agency&&action.speed!=='fast'&&gradingPause(state,agency.id))return state
-      if (!agency || action.roll!==undefined&&!Number.isFinite(action.roll) || !gradingUnlocked(state) || unlockLevel(state)<agency.level || state.cash < agency.fee || state.gradingJobs.length >= 3) return state
+      if (!agency || action.roll!==undefined&&!Number.isFinite(action.roll) || !gradingUnlocked(state) || unlockLevel(state)<agency.level || state.cash < agency.fee || state.gradingJobs.length >= GRADING_JOB_LIMIT) return state
       const card = state.cards.find(c => c.uid === action.uid && !displayGrade(c))
       if (!card) return state
       const assessment = action.assessment

@@ -3,7 +3,7 @@ import {displayName} from '../lib/locale'
 import { blindPool as blindPricing } from '../data/balance/auctions.json'
 import { warehouseOpening } from './story/auction-events'
 import { recordFinance } from './accounting'
-import { unlockLevel } from './progression'
+import { gradingUnlocked, unlockLevel } from './progression'
 import { cardValue, gradedCardValue, revalueCard } from './valuation'
 import { perfectGradeValue } from './agency-pricing'
 import { PRICING_REVISION } from './market-prices'
@@ -16,6 +16,7 @@ const LEGACY_SIZE = 12
 const GRID_SIZE = 100
 const REGULAR_TOTAL = 96
 export const BLIND_AGENCIES: AgencyId[] = ['CCIC', 'PCG', 'CGC', 'PSA', 'BGS']
+export const BLIND_AGENCY_LEVELS: Record<AgencyId,number> = {CCIC:3, PCG:3, CGC:4, PSA:5, BGS:5}
 export const BLIND_RANKS = [1,2,3,4,5,6,7] as const
 export const BLIND_QUOTAS: Record<BlindRank,number> = { 1:1, 2:3, 3:6, 4:10, 5:16, 6:24, 7:40 }
 export const BLIND_RETURN_RATE = blindPricing.returnRate
@@ -293,7 +294,7 @@ export function afterHoursReducer(state: GameState, action: GameAction): GameSta
   if (!['PREPARE_BLIND_POOL','SELECT_BLIND_AGENCY','ENTER_AFTER_HOURS','EXIT_AFTER_HOURS','DRAW_BLIND_BOX','REMIND_BLIND_RESTOCK'].includes(action.type)) return undefined
   if (!('id' in action) || !action.id || state.processed.includes(action.id)) return state
   if(action.type==='ENTER_AFTER_HOURS'){
-    if(!afterHoursOpen(state)||unlockLevel(state)<2||!isNightActivity(action.activity)||!activityAvailable(state,action.activity))return state
+    if(!afterHoursOpen(state)||unlockLevel(state)<2||action.activity==='blind'&&!gradingUnlocked(state)||!isNightActivity(action.activity)||!activityAvailable(state,action.activity))return state
     return finish(recordNightVisit(state,action.activity),action.id)
   }
   if(action.type==='EXIT_AFTER_HOURS'){
@@ -302,6 +303,7 @@ export function afterHoursReducer(state: GameState, action: GameAction): GameSta
     return finish({...state,afterHoursVisit:{day:state.day,activity,closed:true}},action.id)
   }
   if (action.type === 'PREPARE_BLIND_POOL') {
+    if(!gradingUnlocked(state))return state
     const blindPool=prepareBlindPool(state,action.pool,action.rolls)
     let blindPools=state.blindPools
     for(const agency of BLIND_AGENCIES){
@@ -314,9 +316,9 @@ export function afterHoursReducer(state: GameState, action: GameAction): GameSta
     return finish({...state,blindPool:blindPool??state.blindPool,blindPools},action.id)
   }
   let pool = state.blindPool
-  if (!afterHoursOpen(state) || unlockLevel(state) < 2 || !activityAvailable(state,'blind') || !pool || !validBlindPool(pool, sourceOK, state.day)) return state
+  if (!afterHoursOpen(state) || unlockLevel(state) < 2 || !gradingUnlocked(state) || !activityAvailable(state,'blind') || !pool || unlockLevel(state)<BLIND_AGENCY_LEVELS[blindAgencyOf(pool)] || !validBlindPool(pool, sourceOK, state.day)) return state
   if(action.type==='SELECT_BLIND_AGENCY'){
-    if(action.poolId!==pool.id||action.agency===blindAgencyOf(pool))return state
+    if(action.poolId!==pool.id||action.agency===blindAgencyOf(pool)||!BLIND_AGENCIES.includes(action.agency)||unlockLevel(state)<BLIND_AGENCY_LEVELS[action.agency])return state
     const next=prepareBlindPool(state,action.pool,[],action.agency)
     if(!next||!validBlindPool(next,sourceOK,state.day))return state
     const blindPools={...state.blindPools,[blindAgencyOf(pool)]:pool}

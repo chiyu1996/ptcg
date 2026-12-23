@@ -46,7 +46,7 @@ export function briefingSchedule(state: GameState) {
   if (supply?.ordered) add(day + 1, 'shop', '预订到货', `${supply.ordered} 盒卡包将在开店前入库。`)
   if (state.collectorAccess && !pickup && state.businessClosedDay !== day) {
     const posts = collectorRequests(state)
-    add(day, 'shop', '网上收卡委托', posts.map(p=>p.name+'求购'+p.target).join('，')+'。加价 '+posts[0].premium+'% 起，点「委托」选一张卡，明早取卡。')
+    add(day, 'shop', '网上收卡委托', posts.map(p=>p.name+'求购'+p.target).join('，')+'。按卡牌稀有度、人气、评分和当前行情报价，点「委托」选一张卡，明早取卡。')
   }
   for (const listing of state.listings) {
     if (listing.consignment)

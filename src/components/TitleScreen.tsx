@@ -19,6 +19,7 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
   const [initial]=useState(()=>{try{return{library:readSaveLibrary(),error:''}}catch(e){return{library:{version:1 as const,slots:[]},error:(e as Error).message}}})
   const [library,setLibrary]=useState<SaveLibrary>(initial.library)
   const [mode,setMode]=useState<'home'|'new'|'load'>('home')
+  const [feedbackOpen,setFeedbackOpen]=useState(false)
   const upload=useRef<HTMLInputElement>(null)
   const [confirmation,setConfirmation]=useState<SaveConfirmation>()
   const [name,setName]=useState('我的小店'),[error,setError]=useState(initial.error)
@@ -72,6 +73,19 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
       <img className="title-visitor" src="/characters/title/collector.webp" width="273" height="720" alt=""/>
       <img className="title-visitor" src="/characters/title/binder.webp" width="301" height="720" alt=""/>
     </div>
+    <aside className="title-feedback" aria-label="QQ群反馈入口">
+      <button type="button" className="title-feedback-trigger" onClick={()=>setFeedbackOpen(true)} aria-label="查看QQ群反馈二维码">
+        <img src="/images/feedback-qq.png" alt="游戏反馈群二维码，QQ群号 1074466976" />
+        <span>扫码加群反馈问题</span>
+      </button>
+    </aside>
+    {feedbackOpen?<div className="title-feedback-modal" role="presentation" onClick={()=>setFeedbackOpen(false)}>
+      <div className="title-feedback-dialog" role="dialog" aria-modal="true" aria-label="QQ群反馈二维码" onClick={event=>event.stopPropagation()}>
+        <button type="button" className="title-feedback-close" aria-label="关闭二维码" onClick={()=>setFeedbackOpen(false)}>×</button>
+        <img src="/images/feedback-qq.png" alt="游戏反馈群二维码，QQ群号 1074466976" />
+        <p>扫码加群反馈问题</p>
+      </div>
+    </div>:null}
     <section ref={menu} onKeyDown={event=>{
       if(event.defaultPrevented||event.nativeEvent.isComposing)return
       if(event.key==='Escape'&&mode!=='home'){

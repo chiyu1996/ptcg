@@ -105,7 +105,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
       { heading: '营业前的每日新闻', paragraphs: ['新店与每个新营业日先展示报纸式早报，汇总实际来客人数、当日行情、昨日营业收入、到期返件，以及房租和评级事项。未解锁的业务不在报纸中预告。点击「开始营业」翻开营业牌，客人才会进店。读报时暂停接待。', '结束今天并结算后，先看营业报告，再读次日早报。早报中的租金仅作提醒，仍由周叔到店收取。'] },
       { heading: '客人怎样来店？', paragraphs: ['每天生成有限的客户队列，买家、卖家和寄售客户依次到店。声望与店长魅力影响客流。当天已生成的身份、钱包与卖家卡牌不会因刷新重抽。'] },
       { heading: '接待什么时候暂停？', paragraphs: ['只有游戏在前台、继续迎客且没有弹窗时，才推进接待。自动理货也遵守这条规则。打开收藏册、开包、百科等功能窗口，切到浏览器后台或暂停迎客，都会暂停自动工作。关闭窗口后继续接待，没有离线销售。'] },
-      { heading: '打烊以后', paragraphs: ['有重要 NPC 来访时不能打烊。周叔收租和顾先生收款都排在普通顾客和供货来访之后。其他日子打烊会取消尚未完成的交易。夜间选择结束今天并结算，会保存进度并打开统计账册。可查看现金结余与收支明细，也可切换周、月与累计统计。关闭或按 Esc 后才进入次日早报；未读统计随存档保留，刷新不会跳过或重复结算。', '次日恢复店主体力。工作室刷新名额，完工的卡自动回到卡册。评级按营业日推进。'], note: '店铺 Lv.2 后，星光拍卖会、主题送拍与秘宝福袋每晚三选一。退出活动后回店，只能打烊结算。' },
+      { heading: '打烊以后', paragraphs: ['有重要 NPC 来访时不能打烊。周叔收租和顾先生收款都排在普通顾客和供货来访之后。其他日子打烊会取消尚未完成的交易。夜间选择结束今天并结算，会保存进度并打开统计账册。可查看现金结余与收支明细，也可切换周、月与累计统计。关闭或按 Esc 后才进入次日早报；未读统计随存档保留，刷新不会跳过或重复结算。', '次日恢复店主体力。工作室刷新名额，完工的卡自动回到卡册。评级按营业日推进。'], note: '店铺 Lv.2 后开放星光拍卖会与主题送拍；福袋店在 Lv.3 且营业额达到 ¥3,000 后一并加入夜间选择。退出活动后回店，只能打烊结算。' },
     ], related: ['auction', 'owner', 'save'],
   },
   {
@@ -113,7 +113,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
     summary: '每搬一次店升一级，支付搬迁费用即可逐步开放更多功能。', keywords: '升级 现金 搬迁费用 出售柜 容量',
     sections: [
       { heading: '等级如何增长？', paragraphs: ['店铺按路线逐站升级，下一站只需准备足够的搬迁费用。升级后出售柜容量、每日客流和可用功能会随店铺等级提升。不能跳过中间店铺，但已经支付过的店铺不会重复收费。'], table: { headers: ['搬迁后等级', '店铺', '搬迁费用'], rows: SHOP_TIERS.map(shop => [`Lv.${shop.level}`, shop.name, money(shop.fee)]) } },
-      { heading: '主要功能门槛', steps: ['Lv.2：一键开盒、开包品相鉴定、打烊后的拍卖与福袋。', 'Lv.3：累计营业额达到 ¥3,000 后可从 CCIC 开始送评。', 'Lv.4：拆壳、修复、PCG、自动补货与定价。Lv.5：制假师和 CGC。', 'Lv.6：BGS；Lv.7：PSA。'], note: '卡包路线使用独立的付费许可，不能用店铺等级跳过解锁费。百科随店铺等级开放，升级后周叔会介绍新本领。' },
+      { heading: '主要功能门槛', steps: ['Lv.2：一键开盒、开包品相鉴定、打烊后的拍卖与主题送拍。', 'Lv.3：累计营业额达到 ¥3,000 后开放 CCIC、PCG 送评与秘宝福袋。', 'Lv.4：拆壳、修复、CGC、自动补货与定价。', 'Lv.5：制假师、PSA 与 BGS。'], note: '卡包路线使用独立的付费许可，不能用店铺等级跳过解锁费。百科随店铺等级开放，升级后周叔会介绍新本领。' },
     ], related: ['journey', 'restoration', 'grading', 'pack-route'],
   },
   {
@@ -149,7 +149,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
     summary: '聊价格、逐张结算，每笔成交亮出收益。', keywords: '购买 出售 收购 批量 一键出售 回收 重复卡 预约 委托 求购 收卡 整篮 陪验 收录 议价 谈判 报价 钱包 现金 预算 利润 收益 回报率 成本 赚 亏',
     sections: [
       { heading: '从开第一盒到验第一张卡', paragraphs: ['首日开盒后，去卡册挑一张中价卡上架。点结算区的卡，尝试加价 10% 还价。下一位卖家到店时，先放大看正面的卡名和数字，再翻面检查卡背。污点只影响品相。发现反转等异常，点「指出假卡」并选出具体破绽。', '卡册「出售柜」中的批量上架一次可上架最多 6 张上架价 ¥10–125 的未评级真卡。买家剩余 2–4 张卡若都是标价、行情价不超过 ¥30 的自有未评级真卡，可一次接受整篮逐张出价。'] },
-      { heading: '明天谁来取卡？', paragraphs: [`点柜台「委托」信封，支付 ${money(pickup.accessFee)} 永久开通收卡委托。每天有两位客户在网上发布求购帖。任选一帖，点「从收藏册选卡」，再点卡面的「提交」。每天限交一张符合要求的未评级真卡，打烊前可撤回。卡会单独保管，次日开始营业时按锁定价格自动成交。`, `预约基础加价 ${pickup.basePercent}%，每次搬迁再加 ${pickup.perTierPercent} 个百分点。「完整卡池」里可筛选缺卡。每个系列收录达到 ${pickup.milestones.map(percent).join('、')} 时，预约各多加 ${pickup.perMilestonePercent} 个百分点。出售后收录记录仍然保留。`] },
+      { heading: '明天谁来取卡？', paragraphs: [`点柜台「委托」信封，支付 ${money(pickup.accessFee)} 永久开通收卡委托。每天有两位客户在网上发布求购帖。任选一帖，点「从收藏册选卡」，再点卡面的「提交」。每天限交一张符合要求的真卡，打烊前可撤回。卡会单独保管，次日开始营业时按锁定价格自动成交。`, '预约报价沿用卡牌定价规则，根据稀有度、系列、人气宝可梦、卡面因素、评分和当前行情计算。'] },
       { heading: '一键出售还是上架？', paragraphs: [`一键出售适合清理重复卡。回收商只收参考价低于你所设上限的卡，按参考价的 ${percent(bulk.rate)} 向下取整，每张至少 ${money(bulk.minPrice)}。勾选「每种卡保留 1 张」后会在符合条件的卡里每种留一张，优先留真卡。`, `街角旧铺每天有 ${money(bulk.dailyBudgets[0])} 回收额度，搬迁后按新店额度计算。优先收低价卡，超过额度的留在卡册。好卡可上架找偏爱它的买家，或等明天恢复额度。`] },
       { heading: '看懂你的柜台', paragraphs: ['中央窗口每次接待一位训练家，点击人物或姓名查看心理档案。人物下方是全宽结算区，再下方的出售柜显示店主真实在售库存。', '普通卡占 2×3 格，评级卡占 3×4 格，成交或补货后同步更新。点击本次结算卡打开交易窗口，可拖动标题栏移动，右上角 × 或 Esc 收起；再次点卡重开，报价草稿保留。可以放大卡面、翻看卡背，自己判断真伪。在卡册点「上架」，切到「出售柜」改价或下架。'] },
       { heading: '柜台的交易顺序', steps: ['每位客户带来一批交易需求。卖家通常带 2–4 张卡，桌面按顺序展示。', '点击当前卡牌，查看客户出价、估价和卡面，选择交谈、报价或直接接受；首单收藏家和需求客会展示预算。', '成交后才扣款或收款，并转移这一张卡；也可以只跳过当前张。', '处理完整批卡后，客人短暂停留再自动离店，也可点击送客立即结束。还有待处理卡时，继续下一张；婉拒整位客户会结束剩余交易。'], note: '所有客人离开后，柜台恢复空闲。暂停迎客或打开内容窗口会暂停自动离店，关闭窗口或继续迎客后恢复。' },
@@ -285,9 +285,9 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
   },
   {
     id: 'grading', category: 'grading', title: '评级机构、费用与拒评风险',
-    summary: 'Lv.3 且营业额 ¥3,000 起送评，最多同时 3 张。', keywords: 'PSA BGS CCIC PCG CGC 10分 分数 认证 没收 返回 天数 补差 领取 快评 慢评',
+    summary: 'Lv.3 且营业额 ¥3,000 起送评，最多同时 8 张。', keywords: 'PSA BGS CCIC PCG CGC 10分 分数 认证 没收 返回 天数 补差 领取 快评 慢评',
     sections: [
-      { heading: '委托与机构', paragraphs: [`店铺达到 Lv.3 且累计营业额达到 ¥3,000 后可送评自有卡，最多同时委托 3 张。评级首页列出基础费和时长。选卡后在送评单上选择速度并预付基础费，慢评 ${grading.postage.slow.days} 个营业日，快评 ${grading.postage.fast.days} 个营业日。低分不退费。`], table: {
+      { heading: '委托与机构', paragraphs: [`店铺达到 Lv.3 且累计营业额达到 ¥3,000 后可送评自有卡，最多同时委托 8 张。评级首页列出基础费和时长。选卡后在送评单上选择速度并预付基础费，慢评 ${grading.postage.slow.days} 个营业日，快评 ${grading.postage.fast.days} 个营业日。低分不退费。`], table: {
         headers: ['机构', '等级', '慢评基础费', '快评基础费', '首次修复识别率'],
         rows: AGENCIES.map(agency => [agency.id, `Lv.${agency.level}`, money(agency.fee), money(postalRate(agency.id,'fast').fee), percent(agency.detection)]),
       } },
@@ -370,7 +370,7 @@ export const ENCYCLOPEDIA_ARTICLES: readonly EncyclopediaArticle[] = [
 /** The handbook grows with the shop instead of advertising unavailable services. */
 export function visibleEncyclopediaArticles(state:GameState):EncyclopediaArticle[] {
   const level=unlockLevel(state)
-  const minimum:Record<string,number>={forgery:5,auction:2,'weekly-auction':2,'blind-box':2,grading:3,restoration:4}
+  const minimum:Record<string,number>={forgery:5,auction:2,'weekly-auction':2,'blind-box':3,grading:3,restoration:4}
   const blocked=[
     ...(!featureUnlocked(state,'afterHours')?['拍卖','福袋']:[]),
     ...(!featureUnlocked(state,'restoration')?['工作室','拆壳','修复']:[]),
@@ -382,13 +382,9 @@ export function visibleEncyclopediaArticles(state:GameState):EncyclopediaArticle
   ]
   const unavailable=blocked.length?new RegExp(blocked.join('|')):undefined
   const clean=(text:string)=>text.split(/(?<=[。！？；])/u).filter(s=>!unavailable?.test(s)).join('')
-  return ENCYCLOPEDIA_ARTICLES.filter(a=>level>=(minimum[a.id]??1)&&(a.id!=='grading'||featureUnlocked(state,'grading'))).map(a=>{
+  return ENCYCLOPEDIA_ARTICLES.filter(a=>level>=(minimum[a.id]??1)&&((a.id!=='grading'&&a.id!=='blind-box')||featureUnlocked(state,'grading'))).map(a=>{
     let article:EncyclopediaArticle={...a,sections:a.sections.map(s=>({...s}))}
     if(a.id==='levels')article={...article,summary:'支付搬迁费用即可逐站升级店铺。',sections:[article.sections[0],{heading:'目前学会的经营本领',steps:UNLOCK_GUIDES.filter(g=>g.level<=level).map(g=>`Lv.${g.level}：${g.title}。`),note:'尚未解锁的工具暂不显示；升级后周叔会在柜台指导。卡包许可仍需独立付费解锁。'}]}
-    if(a.id==='blind-box'&&!featureUnlocked(state,'grading')){
-      article.summary='每池 100 袋，含 4 份大奖。抽完大奖后可提醒老板补货。'
-      article.sections[0]={heading:'有限奖池',paragraphs:['达到 Lv.2 且当日全部客户结束后开放。各家进度独立。每池有同一机构的 100 张封装 10 分真卡，每次随机得到一张未抽出的卡，每张剩余卡的本次概率相等。可以随时查看剩余卡与已抽卡。']}
-    }
     if(a.id==='grading')article.sections=article.sections.map(s=>s.table?{...s,table:{headers:s.table.headers.filter((_,i)=>i<4||featureUnlocked(state,'restoration')),rows:s.table.rows.filter(row=>AGENCIES.some(agency=>agency.id===row[0]&&agency.level<=level)).map(row=>row.filter((_,i)=>i<4||featureUnlocked(state,'restoration')))}}:s)
     article.sections=article.sections.filter(s=>!unavailable?.test(s.heading)).map(s=>({...s,paragraphs:s.paragraphs?.map(clean).filter(Boolean),steps:s.steps?.map(clean).filter(Boolean),note:s.note?clean(s.note):undefined,table:s.table?{...s.table,rows:s.table.rows.filter(row=>!unavailable?.test(row.join(' ')))}:undefined}))
     article.sections=article.sections.filter(s=>s.paragraphs?.length||s.steps?.length||s.note||s.table?.rows.length||s.links?.length)

@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
 import { ChevronRight, Gift, RefreshCw, ScrollText } from './PixelIcons'
 import {
-  BLIND_AGENCIES, blindAgencyOf, blindDrawHistory, blindJackpots, blindRankOf, BLIND_RANKS, canRemindBlindRestock,
+  BLIND_AGENCIES, BLIND_AGENCY_LEVELS, blindAgencyOf, blindDrawHistory, blindJackpots, blindRankOf, BLIND_RANKS, canRemindBlindRestock,
 } from '../game/after-hours'
+import { unlockLevel } from '../game/progression'
 import { money } from '../game/catalog'
 import { cardRarityLabel } from '../game/pull-rates'
 import { newId, randomRoll } from '../lib/crypto-random'
@@ -43,6 +44,7 @@ export function BlindBoxBooth({state,act,detail,blocked,cardPool=[]}:{blocked:bo
   if (!pool || pool.rankVersion!==1) return <div className="night-preparing"><Gift size={38}/><h2>{cardPool.length?'卡库不完整，暂时无法补货':'福袋准备中'}</h2></div>
 
   const agency = blindAgencyOf(pool)
+  const unlockedAgencies = BLIND_AGENCIES.filter(id=>unlockLevel(state)>=BLIND_AGENCY_LEVELS[id])
   const drawn = new Set(pool.drawn)
   const remaining = pool.cards.length-drawn.size
   const closed = !!pool.closed || !remaining
@@ -73,7 +75,7 @@ export function BlindBoxBooth({state,act,detail,blocked,cardPool=[]}:{blocked:bo
   const history = panel==='history' ? blindDrawHistory(pool) : []
   return <>
     <nav className="bag-agencies" aria-label="评级机构卡池">
-      {BLIND_AGENCIES.map(id=><button key={id} aria-pressed={agency===id}
+      {unlockedAgencies.map(id=><button key={id} aria-pressed={agency===id}
         disabled={blocked||busy||!cardPool.length}
         onClick={()=>{if(id!==agency)setFailed(act({type:'SELECT_BLIND_AGENCY',agency:id,pool:cardPool,poolId:pool.id,id:newId()},'')===false)}}>
         {id} <small>10</small>

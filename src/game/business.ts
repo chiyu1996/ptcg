@@ -32,10 +32,10 @@ import type { AgencyId, BusinessState, Card, GameAction, GameState, LedgerEntry,
 
 export const AGENCIES: readonly { id: AgencyId; level: number; fee: number; days: number; detection: number; description: string }[] = [
   {id:'CCIC',level:3,fee:GRADING_FEES.CCIC,days:postage.slow.days,detection:detection.restoration.CCIC,description:'基础认证通道，适合初期周转'},
-  {id:'PCG',level:4,fee:GRADING_FEES.PCG,days:postage.slow.days,detection:detection.restoration.PCG,description:'进阶收藏通道，提供分项记录'},
-  {id:'CGC',level:5,fee:GRADING_FEES.CGC,days:postage.slow.days,detection:detection.restoration.CGC,description:'支持半分评级，修复审查更细'},
-  {id:'BGS',level:6,fee:GRADING_FEES.BGS,days:postage.slow.days,detection:detection.restoration.BGS,description:'支持半分评级，保留品相分项'},
-  {id:'PSA',level:7,fee:GRADING_FEES.PSA,days:postage.slow.days,detection:detection.restoration.PSA,description:'高阶认证通道，修复识别风险最高'},
+  {id:'PCG',level:3,fee:GRADING_FEES.PCG,days:postage.slow.days,detection:detection.restoration.PCG,description:'进阶收藏通道，提供分项记录'},
+  {id:'CGC',level:4,fee:GRADING_FEES.CGC,days:postage.slow.days,detection:detection.restoration.CGC,description:'支持半分评级，修复审查更细'},
+  {id:'BGS',level:5,fee:GRADING_FEES.BGS,days:postage.slow.days,detection:detection.restoration.BGS,description:'支持半分评级，保留品相分项'},
+  {id:'PSA',level:5,fee:GRADING_FEES.PSA,days:postage.slow.days,detection:detection.restoration.PSA,description:'高阶认证通道，修复识别风险最高'},
 ]
 export const agencyFor = (id: AgencyId = 'CCIC') => AGENCIES.find(a => a.id === id)
 export function detectionChance(card:OwnedCard,id:AgencyId) {

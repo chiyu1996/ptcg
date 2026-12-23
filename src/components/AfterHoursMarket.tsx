@@ -3,6 +3,7 @@ import { useWindowActive } from '../hooks/useWindow'
 import { ArrowLeft, ArrowRight, Clock3, Coins, LockKeyhole } from './PixelIcons'
 import { money } from '../game/catalog'
 import { afterHoursOpen } from '../game/after-hours'
+import { gradingUnlocked } from '../game/progression'
 import { activityAvailable, nightActivity, nightFinished, type NightActivity } from '../game/after-hours-visit'
 import { newId } from '../lib/crypto-random'
 import type { Card, CounterCustomer, GameAction, GameState, OwnedCard } from '../game/types'
@@ -56,7 +57,7 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
   const destinations = [
     { id:'auction', label:'前往拍卖会', ready:state.business?.day===state.day, note:state.business?.day===state.day?'举牌竞拍':'拍品准备中' },
     { id:'weekly', label:'主题送拍', ready:canSubmit, note:canSubmit?`今日主题 · ${schedule.theme.title}`:`${schedule.theme.title} · 暂无合适的卡` },
-    { id:'blind', label:'前往福袋店', ready:!!state.blindPool, note:state.blindPool?`${money(state.blindPool.price)} / 袋`:'福袋准备中' },
+    { id:'blind', label:'前往福袋店', ready:gradingUnlocked(state)&&!!state.blindPool, note:!gradingUnlocked(state)?'Lv.3 · 营业额 ¥3,000 开放':state.blindPool?`${money(state.blindPool.price)} / 袋`:'福袋准备中' },
   ] as const
   return <section className="night-market night-page" aria-label="小店后街" data-after-hours-open={open} data-market-view={room??'street'}>
     <nav className="night-locations" aria-label="市场地点">
@@ -90,6 +91,6 @@ export function AfterHoursMarket(props: AfterHoursMarketProps) {
     </div>}
     {room==='auction'&&<WarehouseAuction key={state.business?.auction.id??state.day} {...props} blocked={!open}/>}
     {room==='weekly'&&<WeeklyAuction key={state.day} {...props} blocked={!open}/>}
-    {room==='blind'&&<BlindBoxBooth key={state.blindPool?.id??state.day} {...props} blocked={!open}/>}
+    {room==='blind'&&gradingUnlocked(state)&&<BlindBoxBooth key={state.blindPool?.id??state.day} {...props} blocked={!open}/>}
   </section>
 }

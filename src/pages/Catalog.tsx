@@ -6,7 +6,7 @@ import { CardImage } from '../components/CardImage'
 import { BookPager } from '../components/SceneFurniture'
 import { displayName } from '../lib/locale'
 import type { ViewProps } from '../ui-types'
-import { printKey, seriesBonus, seriesMilestones } from '../game/collectors'
+import { printKey } from '../game/collectors'
 
 const PAGE_SIZE=12
 
@@ -30,13 +30,11 @@ export default function Catalog({data,detail,state}:ViewProps) {
     onlyMissing(false)
     setPage(1)
   }
-  const nextMilestone=seriesMilestones(data?.set.id??'').find(goal=>goal>found)
   return <section className="pool-dex" aria-label="本系列卡牌图鉴">
     <div className="print-progress">
       <i aria-hidden="true" className="dex-lights"/>
       <strong>已收录 {found} / {entries.length}</strong>
       <progress aria-label="系列收录进度" value={found} max={entries.length||1}/>
-      {state.collectorAccess&&<span>预约额外 +{seriesBonus(state,data?.set.id??'')}%{nextMilestone?` · 再收录 ${nextMilestone-found} 种加 5%`:''}</span>}
       <label><input type="checkbox" checked={missing} onChange={e=>{onlyMissing(e.target.checked);setPage(1)}}/> 只看缺卡</label>
     </div>
     <div className="pool-dex-tools">

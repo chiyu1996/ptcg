@@ -12,4 +12,5 @@ export const shelfCapacity = (state: GameState) => {
   const {columns,rows}=shopTier(state).cabinet
   return columns*rows
 }
+export const GRADING_JOB_LIMIT = 8
 export const gradingUnlocked = (state: GameState) => unlockLevel(state) >= 3 && state.revenue >= 3000
