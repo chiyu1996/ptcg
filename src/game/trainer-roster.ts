@@ -4,8 +4,9 @@ import type { CounterCustomer, GameState, QueuedCustomer } from './types'
 
 // Legacy saves can still contain a cursor from the original 400-sprite roster.
 export const TRAINER_SPRITES=catalog.sprites
+const guestExtension=import.meta.env.VITE_STATIC_SITE==='true'?'webp':'png'
 export const COUNTER_TRAINERS=COUNTER_TRAINER_IDS.map(id=>{
-  const file=id.slice('guest-'.length)+'.png'
+  const file=id.slice('guest-'.length)+'.'+guestExtension
   return {id,src:'/characters/guests/'+file,avatarSrc:'/characters/guests/avatars/'+file}
 })
 const guestById=new Map(COUNTER_TRAINERS.map(sprite=>[sprite.id,sprite]))

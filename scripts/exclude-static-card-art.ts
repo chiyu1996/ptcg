@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import sharp from 'sharp'
 import type { Plugin } from 'vite'
 
 const M6_ARTWORK = /^https:\/\/www\.pokemon-card\.com\/assets\/images\/card_images\/large\/M6\/([A-Za-z0-9_-]+)\.jpe?g$/i
@@ -37,6 +38,15 @@ export function excludeStaticCardArt(enabled: boolean): Plugin {
           const [, offset, length, type] = entry
           if (type !== 'image/webp') throw new Error(`Unexpected M6 artwork type: ${card.image}`)
           await writeFile(join(directory, `${name}.webp`), archive.subarray(offset, offset + length))
+        }
+      }
+      for (const directory of [join(outDir, 'characters', 'guests'), join(outDir, 'characters', 'guests', 'avatars')]) {
+        for (const name of await readdir(directory)) {
+          if (!name.endsWith('.png')) continue
+          const source = join(directory, name)
+          const webp = await sharp(source).webp({ quality: 82, effort: 6, alphaQuality: 85, smartSubsample: true }).toBuffer()
+          await writeFile(source.slice(0, -4) + '.webp', webp)
+          await rm(source)
         }
       }
       await rm(sourceDir, { recursive: true, force: true })

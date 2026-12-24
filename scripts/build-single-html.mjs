@@ -1,6 +1,7 @@
 import { readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
 import { build } from 'vite'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -30,11 +31,21 @@ async function filesUnder(directory, base = directory) {
   return files
 }
 
-async function embeddedFile(publicRoot, publicPath) {
+async function embeddedFile(publicRoot, publicPath, optimizeRaster = false) {
   const extension = path.extname(publicPath).toLowerCase()
-  const type = extension === '.json' ? 'application/json' : mime[extension]
+  let type = extension === '.json' ? 'application/json' : mime[extension]
   if (!type) return
-  const bytes = await readFile(path.join(publicRoot, publicPath))
+  let bytes = await readFile(path.join(publicRoot, publicPath))
+  // PNG portraits make up most of the single-file download. Embedding a
+  // transparent WebP preserves the original URL map while avoiding a very
+  // large Base64 expansion; source files in public/ remain unchanged.
+  if (optimizeRaster && extension === '.png') {
+    const webp = await sharp(bytes).webp({ quality: 82, effort: 6, alphaQuality: 85, smartSubsample: true }).toBuffer()
+    if (webp.length < bytes.length) {
+      bytes = webp
+      type = 'image/webp'
+    }
+  }
   return `data:${type};base64,${bytes.toString('base64')}`
 }
 
@@ -82,10 +93,15 @@ const fetchAssets = {}
 for (const publicPath of publicFiles) {
   if (!/^(?:\/(?:audio|data|favicon\.svg|images|characters|trainers)\/|\/favicon\.svg$)/.test(publicPath)) continue
   if (/\/(?:SOURCES|README)\.md$/.test(publicPath)) continue
-  const embedded = await embeddedFile(publicRoot, publicPath)
+  const embedded = await embeddedFile(publicRoot, publicPath, true)
   if (!embedded) continue
   if (/^\/(?:audio|data)\//.test(publicPath)) fetchAssets[publicPath] = embedded
-  else imageAssets[publicPath] = embedded
+  else {
+    // Static builds request counter portraits with .webp, while the original
+    // public assets remain PNG for desktop/dev builds.
+    const embeddedPath = /^\/characters\/guests\/.+\.png$/.test(publicPath) ? publicPath.replace(/\.png$/, '.webp') : publicPath
+    imageAssets[embeddedPath] = embedded
+  }
 }
 
 // The static-site plugin converts the server-only M6 archive into WebP files
