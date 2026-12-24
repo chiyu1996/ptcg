@@ -56,5 +56,4 @@ npm run desktop
 - [卡包价格依据](pack-prices.md)
 - [中文卡名](card-names.md)
 - [卡牌品相](card-condition.md)
-- [工作室委托](workshop-commissions.md)
 - [剧情与数值配置](game-config.md)
