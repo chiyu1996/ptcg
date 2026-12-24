@@ -155,7 +155,7 @@ export interface AuctionSession {
 }
 export interface BlindAuction { id: string; title: string; clue: string; cards: OwnedCard[]; bidders: AuctionBidder[]; currentBid: number; increment: number; leader: string; round: number; status: 'active' | 'won' | 'lost'; log: string[]; session?: AuctionSession; started?: true }
 export interface BusinessState { day: number; events: MarketEvent[]; offers: VisitorOffer[]; auction: BlindAuction }
-export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'commission' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
+export interface LedgerEntry { id: string; day: number; text: string; amount: number; kind: 'sale' | 'purchase' | 'grading' | 'open' | 'restoration' | 'commission' | 'auction' | 'auction-sale' | 'auction-fee' | 'consignment' | 'collector-review' | 'refund' | 'rest' | 'incident' | 'unlock' | 'support' | 'dismissal' | 'rent' | 'relocation' | 'bank' }
 export interface ShopPremises { tier:number; movedDay:number; completedDay?:number }
 export type ResidentVisit = {id:string;kind:'opening';day:number}|{id:string;kind:'finance';day:number}|{id:string;kind:'appraisal';day:number}|{id:string;kind:'appraisalReview';day:number;accepted:boolean;cardUid?:string}|{id:string;kind:'rent';day:number}|{id:string;kind:'upgrade';day:number;fromLevel:number;level:number}
 export interface ResidentState { lastRentDay:number; introducedLevel:number; debt:number; visits:ResidentVisit[] }
@@ -235,12 +235,30 @@ export interface CollectorPayment {
   submittedDay: number
   deadline: number
 }
+export interface CollectorAudit {
+  id: string
+  offerId: string
+  kind: CollectorOrderKind
+  collector: number
+  cardName: string
+  language: 'ja' | 'zh-tw'
+  reviewDay: number
+  reportedScore: number
+  actualScore: number
+  paid: number
+  corrected: number
+  clawback: number
+  reputationPenalty: number
+  reputationReward: number
+}
 export interface CollectorBoard {
   dailyDay?: number
   weeklyWeek?: number
   daily: CollectorOffer[]
   weekly: CollectorOffer[]
   pending: CollectorPayment[]
+  audits?: CollectorAudit[]
+  debt?: number
 }
 export interface GameState {
   supply?: {introduced:boolean; ordered:number; orders:{setId:string;boxes:number;total:number}[]; peer?:import('./peer-supply').PeerOffer; delivered?:number}

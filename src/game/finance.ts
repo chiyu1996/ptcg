@@ -24,7 +24,8 @@ export function assetBreakdown(state: GameState) {
   const cards = ownedAssetCards(state).reduce((n,c) => n + marketValue(c,state),0) - unpaid
   const loan=state.emergencyLoans?.reduce((sum, note)=>sum+emergencyOwed(note.principal),0)??0
   const rent=state.resident?.debt??0
-  return { cash:state.cash, products, cards, loan, rent, total:state.cash + products + cards - loan - rent }
+  const collectorDebt=state.collectorBoard?.debt??0
+  return { cash:state.cash, products, cards, loan, rent, collectorDebt, total:state.cash + products + cards - loan - rent - collectorDebt }
 }
 
 export function getFinanceDays(state: GameState) { return (state.finance ?? initialFinance(state)).days }

@@ -22,7 +22,7 @@ import { agencyFor, agencyGrade, estimatedAgencyGrade, businessReducer, counterf
 import { recordFinance } from './accounting'
 import { getFinanceDays, syncFinance } from './finance'
 import { newAchievements, recordMilestones, recordSale } from './achievements'
-import { collectorOffer, collectorProfile, ensureCollectorOrders, expireCollectorOrders, pickupQuote, registerPrints, stockBatch } from './collectors'
+import { collectorOffer, collectorProfile, collectorReview, ensureCollectorOrders, expireCollectorOrders, pickupQuote, registerPrints, stockBatch } from './collectors'
 import { peerReducer } from './peer-supply'
 import { deliverOrders, orderBoxes, preparePeer, supplyOf } from './supply'
 import { retireMerchandise } from './retire-merchandise'
@@ -83,6 +83,42 @@ function record(state: GameState, actionId: string, entries: Omit<LedgerEntry, '
     finance: recordFinance(state, added),
     processed: [...state.processed, actionId].slice(-500),
   }
+}
+
+function settleCollectorDebt(state:GameState):GameState {
+  const board=state.collectorBoard,debt=board?.debt??0
+  if(!board||debt<=0||state.cash<=0)return state
+  const paid=Math.min(debt,state.cash)
+  return {...state,cash:state.cash-paid,collectorBoard:{...board,debt:debt-paid}}
+}
+
+function applyCollectorReviews(state:GameState,entries:Omit<LedgerEntry,'id'|'day'>[]):GameState {
+  const board=state.collectorBoard,audits=board?.audits??[]
+  const due=audits.filter(review=>review.reviewDay<=state.day)
+  if(!board||!due.length)return state
+  let cash=state.cash,debt=board.debt??0,expense=0,rewardsLeft=3,penaltyLeft=5
+  for(const review of due){
+    const name=displayName(review.cardName,review.language)
+    if(review.reputationReward>0&&rewardsLeft>0){
+      const reward=Math.min(rewardsLeft,review.reputationReward)
+      rewardsLeft-=reward
+      entries.push({text:`收卡委托复核 · ${name} · 品相检查准确 · 声望 +${reward}`,amount:0,kind:'incident'})
+    }
+    if(review.clawback>0){
+      const applied=Math.min(cash,review.clawback),shortage=review.clawback-applied
+      cash-=applied;debt+=shortage;expense+=review.clawback
+      const penalty=Math.min(penaltyLeft,review.reputationPenalty)
+      penaltyLeft-=penalty
+      const missed=Math.max(0,review.reportedScore-review.actualScore)
+      entries.push({amount:-review.clawback,kind:'collector-review',
+        text:`收卡委托复核 · ${name} · 检查 ${review.reportedScore} 分，实际 ${review.actualScore} 分${missed?`，少看 ${missed} 分`:''} · 退还差价 ¥${review.clawback} · 声望 −${penalty}${shortage?` · 现金不足，记欠款 ¥${shortage}`:''}`})
+    }
+  }
+  const reward=3-rewardsLeft,penalty=5-penaltyLeft
+  const reputation=Math.max(0,ownerOf(state).reputation-penalty+reward)
+  return {...state,cash,xp:Math.max(0,state.xp-expense),revenue:Math.max(0,state.revenue-expense),
+    owner:{...ownerOf(state),reputation},
+    collectorBoard:{...board,audits:audits.filter(review=>review.reviewDay>state.day),debt}}
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -221,21 +257,23 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       if (state.pendingDayReport!==undefined || state.businessOpenedDay === undefined || state.businessOpenedDay === state.day || state.reception?.day !== state.day || state.business?.day !== state.day) return state
       const board=state.collectorBoard
       const due=(board?.pending??[]).filter(order=>order.day<=state.day)
+      const entries:Omit<LedgerEntry,'id'|'day'>[]=[]
       let opened:GameState={...state,businessOpenedDay:state.day,
         ...(board?{collectorBoard:{...board,pending:board.pending.filter(order=>order.day>state.day)}}:{})}
       if(due.length){
-        const entries=due.map(order=>({
+        entries.push(...due.map(order=>({
           text:`网上委托到账 · ${order.kind==='daily'?'临时委托':'周委托'} · ${collectorProfile(order.collector).name} 购买 ${displayName(order.card.name,order.card.language)}`,
           amount:order.price,kind:'sale' as const,
-        }))
+        })))
         for(const order of due){
           opened=recordSale({...opened,cash:opened.cash+order.price,xp:opened.xp+order.price,
             revenue:opened.revenue+order.price},order.price,order.card)
         }
-        opened={...opened,...record(opened,action.id,entries)}
       }
+      opened=settleCollectorDebt(opened)
+      opened=applyCollectorReviews(opened,entries)
       opened=ensureCollectorOrders(opened)
-      return due.length?opened:{...opened,...record(opened,action.id,[])}
+      return {...opened,...record(opened,action.id,entries)}
     }
     case 'BOOK_PICKUP': {
       if((state.businessOpenedDay!==undefined&&state.businessOpenedDay!==state.day)||state.businessClosedDay===state.day)return state
@@ -244,12 +282,14 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       const card=state.cards.find(c=>c.uid===action.uid)
       const quote=card&&pickupQuote(state,card,order.id)
       if(!card||!quote||quote.price!==action.price)return state
+      const review=collectorReview(state,card,quote.price,order)
       const update=(orders:CollectorOffer[])=>orders.map(item=>item.id===order.id?{...item,claimedDay:state.day}:item)
-      const settled=recordSale({...state,collectorBoard:{...board,daily:update(board.daily),weekly:update(board.weekly)},
+      const settled=recordSale({...state,collectorBoard:{...board,daily:update(board.daily),weekly:update(board.weekly),
+          audits:[...(board.audits??[]),...(review?[review]:[])]},
         cards:state.cards.filter(c=>c.uid!==card.uid),cash:state.cash+quote.price,xp:state.xp+quote.price,revenue:state.revenue+quote.price},
         quote.price,card)
       const label=order.kind==='daily'?'临时委托':'周委托'
-      return {...settled,...record(state,action.id,[{
+      return {...settleCollectorDebt(settled),...record(state,action.id,[{
         text:`网上委托结算 · ${label} · ${collectorProfile(order.collector).name} 购买 ${displayName(card.name,card.language)}`,
         amount:quote.price,kind:'sale',
       }])}
@@ -449,7 +489,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     case 'NEXT_DAY': {
       if((state.pickup&&state.pickup.day<=state.day)||state.collectorBoard?.pending.some(order=>order.day<=state.day))return state
       if(dueLoan(state)||(state.randomSeed&&state.businessClosedDay!==state.day))return state
-      let settled = settleNight(state,action.id)
+      let settled = settleNight(settleCollectorDebt(state),action.id)
       const totals = dailyTradeTotals(settled)
       const sold: Omit<LedgerEntry, 'id' | 'day'>[] = []
       const returned = state.gradingJobs.filter(j => !j.balanceDue && j.dueDay <= state.day + 1)

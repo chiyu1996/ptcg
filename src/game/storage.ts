@@ -6,7 +6,7 @@ import { restoreAchievements, validAchievements } from './achievements'
 import { createGame } from './engine'
 import { validSavedEstimate } from './grading-instrument'
 import { validGradingSurcharge } from './agency-pricing'
-import type { CollectorOffer, CollectorPayment, GameState, GradingJob, OwnedCard } from './types'
+import type { CollectorAudit, CollectorOffer, CollectorPayment, GameState, GradingJob, OwnedCard } from './types'
 import { conditionOf, isCardCondition } from './condition'
 import { CUSTOMERS } from './customers'
 import { agencyFor, validBusinessState, validCardBusiness } from './business'
@@ -77,6 +77,22 @@ function validCollectorPayment(value:unknown,validCard:(card:OwnedCard)=>boolean
     (payment.day===day||payment.day===day+1)&&payment.submittedDay===payment.day-1
 }
 
+function validCollectorAudit(value:unknown,day:number):value is CollectorAudit {
+  if(!value||typeof value!=='object')return false
+  const audit=value as CollectorAudit
+  return typeof audit.id==='string'&&audit.id.length>0&&typeof audit.offerId==='string'&&audit.offerId.length>0&&
+    ['daily','weekly'].includes(audit.kind)&&Number.isSafeInteger(audit.collector)&&audit.collector>=0&&audit.collector<9&&
+    typeof audit.cardName==='string'&&audit.cardName.length>0&&['ja','zh-tw'].includes(audit.language)&&
+    Number.isSafeInteger(audit.reviewDay)&&audit.reviewDay>=day&&audit.reviewDay<=day+1&&
+    Number.isSafeInteger(audit.reportedScore)&&audit.reportedScore>=1&&audit.reportedScore<=10&&
+    Number.isSafeInteger(audit.actualScore)&&audit.actualScore>=1&&audit.actualScore<=10&&
+    Number.isSafeInteger(audit.paid)&&audit.paid>=1&&audit.paid<=1_500_000&&
+    Number.isSafeInteger(audit.corrected)&&audit.corrected>=1&&audit.corrected<=1_500_000&&
+    Number.isSafeInteger(audit.clawback)&&audit.clawback>=0&&audit.clawback<=audit.paid&&
+    Number.isSafeInteger(audit.reputationPenalty)&&audit.reputationPenalty>=0&&audit.reputationPenalty<=3&&
+    [0,1].includes(audit.reputationReward)&&(audit.clawback>0||audit.reputationReward===1)
+}
+
 export function validateSave(value: unknown): value is GameState {
   if (!value || typeof value !== 'object') return false
   const s = value as GameState
@@ -121,6 +137,8 @@ export function validateSave(value: unknown): value is GameState {
       !board.daily.every(offer=>validCollectorOffer(offer,'daily',s.day))||
       !board.weekly.every(offer=>validCollectorOffer(offer,'weekly',s.day))||
       !board.pending.every(payment=>validCollectorPayment(payment,validCard,s.day))||
+      (board.audits!==undefined&&(!Array.isArray(board.audits)||board.audits.length>18||!board.audits.every(audit=>validCollectorAudit(audit,s.day))))||
+      (board.debt!==undefined&&(!Number.isSafeInteger(board.debt)||board.debt<0))||
       new Set([...board.daily,...board.weekly].map(offer=>offer.id)).size!==board.daily.length+board.weekly.length||
       new Set([...board.daily,...board.weekly].map(offer=>offer.collector)).size!==board.daily.length+board.weekly.length)return false
   }

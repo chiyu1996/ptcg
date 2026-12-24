@@ -1,12 +1,15 @@
 import { crackedValue } from './commission-rates'
-import { marketValue } from './business'
-import { recommendedCardQuote } from './counter-pricing'
+import { estimatedAgencyGrade, marketValue } from './business'
+import { conditionOf } from './condition'
+import { rawCardQuoteAtScore, recommendedCardQuote } from './counter-pricing'
 import { CUSTOMERS } from './customers'
 import { classifyPullCard, type PullTierId } from './pull-rates'
 import { gameRandom } from './random'
+import { scoreAtAgency } from './grading-instrument'
 import { canPlaceInCabinet } from './sale-cabinet'
+import { RAW_CARD_AGENCY } from './scoring'
 import { shopTier } from './shop-tiers'
-import type { Card, CollectorOffer, CollectorOrderKind, CollectorPayment, GameState, Listing, OwnedCard } from './types'
+import type { Card, CollectorAudit, CollectorOffer, CollectorOrderKind, CollectorPayment, GameState, Listing, OwnedCard } from './types'
 
 export const printKey = (c:Card) => c.language + ':' + c.setId + ':' + c.id
 
@@ -21,7 +24,9 @@ export function registerPrints(state:GameState, cards:OwnedCard[]) {
 }
 
 export const readyForShelf=(card:OwnedCard)=>!card.fakeSlab&&card.grade===undefined&&card.authenticity?.assessment==='genuine'
-export const readyForPickup=(card:OwnedCard)=>!card.fakeSlab&&!card.authenticity?.counterfeit&&card.authenticity?.assessment==='genuine'
+const pickupAuthentic=(card:OwnedCard)=>!card.fakeSlab&&!card.authenticity?.counterfeit&&card.authenticity?.assessment==='genuine'
+/** Raw cards need a recorded condition check before a remote collector will quote them. */
+export const readyForPickup=(card:OwnedCard)=>pickupAuthentic(card)&&(card.grade!==undefined||card.inspectedDefectIds!==undefined)
 
 const requests: {target:string; tiers:PullTierId[]}[] = [
   {target:'SR 及以上',tiers:['super','special','gold']},
@@ -104,7 +109,7 @@ export function ensureCollectorOrders(state:GameState):GameState {
   const weekly=current.weeklyWeek===week&&current.weekly.length?current.weekly:weeklyOrders(state,week)
   const daily=current.dailyDay===state.day&&current.daily.every(order=>order.deadline===state.day)?current.daily:dailyOrders(state,weekly,state.day)
   if(state.collectorBoard&&daily===current.daily&&weekly===current.weekly&&current.weeklyWeek===week&&current.dailyDay===state.day)return state
-  return {...state,collectorBoard:{dailyDay:state.day,weeklyWeek:week,daily,weekly,pending:current.pending}}
+  return {...state,collectorBoard:{...current,dailyDay:state.day,weeklyWeek:week,daily,weekly,pending:current.pending}}
 }
 
 /** Drop stale offers at rollover while preserving any legacy queued payment. */
@@ -129,6 +134,11 @@ export function matchesCollectorRequest(card:OwnedCard,request:{tiers:PullTierId
   return readyForPickup(card)&&request.tiers.includes(classifyPullCard(card).tier)
 }
 
+export function collectorInspectionNeeded(card:OwnedCard,request:{tiers:PullTierId[]}) {
+  return pickupAuthentic(card)&&card.grade===undefined&&card.inspectedDefectIds===undefined&&
+    request.tiers.includes(classifyPullCard(card).tier)
+}
+
 export function pickupQuote(state:GameState,card:OwnedCard,offerId:string) {
   const order=collectorOffer(state,offerId)
   if(!order||order.claimedDay!==undefined)return
@@ -139,6 +149,26 @@ export function pickupQuote(state:GameState,card:OwnedCard,offerId:string) {
     : recommendedCardQuote(card,state)
   const price=Math.min(MAX_COLLECTOR_PRICE,Math.ceil(basePrice*(100+order.premiumPercent)/100))
   return {offerId:order.id,kind:order.kind,collector:order.collector,price,basePrice,premiumPercent:order.premiumPercent}
+}
+
+/** A remote collector rechecks raw-card condition after the parcel arrives. */
+export function collectorReview(state:GameState,card:OwnedCard,paid:number,offer:CollectorOffer):CollectorAudit|undefined {
+  if(card.grade!==undefined||card.cracked||card.inspectedDefectIds===undefined)return
+  const condition=conditionOf(card),found=new Set(card.inspectedDefectIds)
+  const reportedScore=estimatedAgencyGrade(card)
+  const actualScore=scoreAtAgency(condition,RAW_CARD_AGENCY)
+  const correctedBase=rawCardQuoteAtScore(card,state,actualScore)
+  const corrected=Math.min(MAX_COLLECTOR_PRICE,Math.ceil(correctedBase*(100+offer.premiumPercent)/100))
+  const clawback=Math.max(0,paid-corrected)
+  const gap=Math.max(0,reportedScore-actualScore)
+  const share=paid>0?clawback/paid:0
+  const reputationPenalty=clawback>0?1+(gap>=2||share>=.1?1:0)+(gap>=4||share>=.25?1:0):0
+  const missed=condition.defects.some(defect=>!found.has(defect.id))
+  const reputationReward=!missed&&clawback===0?1:0
+  if(!reputationReward&&!reputationPenalty)return
+  return {id:`review-${offer.id}`,offerId:offer.id,kind:offer.kind,collector:offer.collector,
+    cardName:card.name,language:card.language,reviewDay:state.day+1,reportedScore,actualScore,
+    paid,corrected:clawback>0?corrected:paid,clawback,reputationPenalty,reputationReward}
 }
 
 export function pickupText(order:CollectorPayment) {

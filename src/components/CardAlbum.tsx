@@ -19,6 +19,8 @@ type AlbumProps = {
   state: GameState
   source: OwnedCard[]
   tabs: readonly [AlbumTab, ...AlbumTab[]]
+  initialFilters?: Partial<CollectionFilters>
+  presetFilterLabel?: string
   navigation?: ReactNode
   inert?: boolean
   hideFilters?: boolean
@@ -54,13 +56,13 @@ function AlbumPocket({card,detail,actions,price}:Pick<AlbumProps,'detail'|'actio
 }
 
 // Filtering, pagination and focus belong to this instance. The caller owns all card operations.
-export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,renderBody,detail,actions,price,tools,empty}:AlbumProps) {
+export function CardAlbum({state,source,tabs,initialFilters,presetFilterLabel,navigation,inert,hideFilters,renderBody,detail,actions,price,tools,empty}:AlbumProps) {
   const [selectedTab,setTab]=useState<AlbumTab>(tabs[0])
   const [pageByTab,setPageByTab]=useState({cards:1,graded:1})
   const tab=tabs.includes(selectedTab)?selectedTab:tabs[0]
   const page=pageByTab[tab]
   const setPage=(page:number)=>setPageByTab(prev=>({...prev,[tab]:page}))
-  const [filters,setFilters]=useState<CollectionFilters>(DEFAULT_COLLECTION_FILTERS)
+  const [filters,setFilters]=useState<CollectionFilters>(()=>({...DEFAULT_COLLECTION_FILTERS,...initialFilters}))
   const [filtersOpen,setFiltersOpen]=useState(false)
   const filterButton=useRef<HTMLButtonElement>(null)
   const closeFilters=()=>{
@@ -70,7 +72,8 @@ export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,render
   useWindowBack(filtersOpen&&!hideFilters?closeFilters:undefined)
   const cards=useMemo(()=>selectCollection(state,{...filters,grading:tab==='graded'?'graded':'ungraded'},false,source),[state,source,filters,tab])
   const size=8,pages=Math.max(1,Math.ceil(cards.length/size)),sheet=Math.min(page,pages),visible=cards.slice((sheet-1)*size,sheet*size)
-  const filterCount=(['language','series','rarity','authenticity','restoration'] as const).filter(k=>filters[k]!=='all').length
+  const selectedFilterCount=(['language','series','rarity','authenticity','restoration'] as const).filter(k=>filters[k]!=='all').length
+  const filterCount=selectedFilterCount+(presetFilterLabel?1:0)
   const series=[...new Map(source.map(c=>[cardSeriesKey(c),{key:cardSeriesKey(c),label:`${c.setId} · ${displaySetName(c.setName)}`}])).values()]
   const rarities=[...new Set(source.map(cardRarityLabel))].sort()
   const fields=([
@@ -80,7 +83,7 @@ export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,render
     {key:'authenticity',label:'真伪状态',options:[['all','全部真伪状态'],['genuine','已确认真卡'],['counterfeit','已识别假卡'],['unverified','尚未鉴定'],['uncertain','鉴定存疑']]},
     {key:'restoration',label:'修复状态',options:[['all','全部修复状态'],['untouched','未修复'],['restored','有修复记录']]},
   ] as const).filter(f=>f.key!=='restoration'||featureUnlocked(state,'restoration')||source.some(c=>c.restoration?.length))
-  const reset=()=>{setFilters({...DEFAULT_COLLECTION_FILTERS});setPage(1)}
+  const reset=()=>{setFilters({...DEFAULT_COLLECTION_FILTERS,...initialFilters});setPage(1)}
   const handleKeys=(event:KeyboardEvent<HTMLDivElement>)=>{
     if(event.defaultPrevented||event.nativeEvent.isComposing||!event.currentTarget.contains(event.target as Node))return
     if((event.key==='PageDown'||event.key==='PageUp')&&pages>1&&!(event.target instanceof HTMLSelectElement||event.target instanceof HTMLInputElement)){
@@ -93,7 +96,7 @@ export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,render
       requestAnimationFrame(()=>album.querySelector<HTMLButtonElement>('.collection-image')?.focus({preventScroll:true}))
     }
   }
-  const filtered=!!(filters.query.trim()||filterCount)
+  const filtered=!!(filters.query.trim()||selectedFilterCount)
   const spread=(
     <section className="open-album" aria-label="双页收藏册">
       <div className="album-spine" aria-hidden="true"><i/><i/><i/></div>
@@ -111,6 +114,7 @@ export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,render
     <header className="room-tools album-toolbar">
       {navigation??<nav className="storage-labels" aria-label="卡册分类">{([{id:'cards',name:'单卡收藏'},{id:'graded',name:'评级收藏'}] as const).filter(t=>tabs.includes(t.id)).map(t=><button key={t.id} aria-pressed={tab===t.id} onClick={()=>{setTab(t.id);setPage(1)}}>{t.name}<small>{source.filter(c=>t.id==='graded'?displayGrade(c)!==undefined:displayGrade(c)===undefined).length}</small></button>)}</nav>}
       {!hideFilters&&<>
+        {presetFilterLabel&&<span className="collector-filter-preset" title="按委托目标自动筛选">{presetFilterLabel}</span>}
         <label className="search-field"><Search size={15}/><input type="search" aria-label="搜寻库存" placeholder="卡名、编号…" value={filters.query} onChange={e=>{setFilters(f=>({...f,query:e.target.value}));setPage(1)}}/></label>
         <button className="button secondary" ref={filterButton} aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={14}/>筛选{filterCount?` · ${filterCount}`:''}</button>
         <select aria-label="收藏排序" value={filters.sort} onChange={e=>{setFilters(f=>({...f,sort:e.target.value as CollectionSort}));setPage(1)}}><option value="newest">最新入库</option><option value="oldest">最早入库</option><option value="price-desc">价格从高到低</option><option value="price-asc">价格从低到高</option><option value="condition-desc">品相从高到低</option><option value="condition-asc">品相从低到高</option><option value="name">名称排序</option></select>
@@ -118,6 +122,7 @@ export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,render
       {tools?.(tab,cards,filtered)}
     </header>
     {!hideFilters&&filtersOpen&&<section className="album-index" aria-label="整理收藏册">
+      {presetFilterLabel&&<p className="collector-filter-lock"><strong>委托条件</strong>{presetFilterLabel.replace(/^委托：/,'')}<small>已自动筛选，重置时保留</small></p>}
       {fields.map(field=><label key={field.key}>{field.label}
         <select aria-label={field.label} value={filters[field.key]} onChange={e=>{setFilters(f=>({...f,[field.key]:e.target.value}));setPage(1)}}>
           {field.options.map(([value,label])=><option key={value} value={value}>{label}</option>)}
@@ -129,7 +134,7 @@ export function CardAlbum({state,source,tabs,navigation,inert,hideFilters,render
   </div>
 }
 
-type PickerProps = Pick<AlbumProps,'state'|'source'|'detail'|'price'> & {
+type PickerProps = Pick<AlbumProps,'state'|'source'|'detail'|'price'|'initialFilters'|'presetFilterLabel'> & {
   title: string
   emptyMessage: string
   actionLabel: string
@@ -139,11 +144,11 @@ type PickerProps = Pick<AlbumProps,'state'|'source'|'detail'|'price'> & {
   summary?: ReactNode
 }
 
-export function CardPicker({title,state,source,detail,price,emptyMessage,actionLabel,selected,onPick,onDone,summary}:PickerProps) {
+export function CardPicker({title,state,source,detail,price,emptyMessage,actionLabel,selected,onPick,onDone,summary,initialFilters,presetFilterLabel}:PickerProps) {
   const graded=source.some(c=>displayGrade(c)!==undefined)
   const singles=source.some(c=>displayGrade(c)===undefined)
   return <GamePage scene="inventory" title={title} state={state} back={onDone}>
-    <CardAlbum state={state} source={source} detail={detail} price={price}
+    <CardAlbum state={state} source={source} detail={detail} price={price} initialFilters={initialFilters} presetFilterLabel={presetFilterLabel}
       tabs={graded?(singles?['cards','graded']:['graded']):['cards']}
       empty={()=><h2>{emptyMessage}</h2>}
       tools={()=><>

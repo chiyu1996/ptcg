@@ -13,7 +13,7 @@ import type { ViewProps } from '../ui-types'
 import { RESIDENT, residentVisit } from '../game/resident'
 import { newId } from '../lib/crypto-random'
 
-const KIND_LABEL: Record<LedgerEntry['kind'],string>={bank:'资金往来',sale:'销售收入',purchase:'进货收卡',grading:'评级费用',open:'开包',commission:'工作室委托',restoration:'修复费用',auction:'拍卖支出','auction-sale':'送拍成交','auction-fee':'拍卖佣金',consignment:'寄售结算',refund:'库存退回',rest:'店主补给',incident:'交易纠纷',unlock:'卡包解锁',support:'新手开包补贴',dismissal:'福袋换店费',rent:'店铺房租',relocation:'搬迁装修'}
+const KIND_LABEL: Record<LedgerEntry['kind'],string>={bank:'资金往来',sale:'销售收入',purchase:'进货收卡',grading:'评级费用',open:'开包',commission:'工作室委托',restoration:'修复费用',auction:'拍卖支出','auction-sale':'送拍成交','auction-fee':'拍卖佣金',consignment:'寄售结算','collector-review':'委托复核退款',refund:'库存退回',rest:'店主补给',incident:'交易纠纷',unlock:'卡包解锁',support:'新手开包补贴',dismissal:'福袋换店费',rent:'店铺房租',relocation:'搬迁装修'}
 const signed=(value:number)=>`${value>0?'+':value<0?'−':''}${money(Math.abs(value))}`
 
 export default function Finance(p: ViewProps) {
@@ -74,6 +74,7 @@ export default function Finance(p: ViewProps) {
           <span>自有单卡 <b>{money(assets.cards)}</b></span>
           {assets.loan>0&&<span>应急借款本息 <b>−{money(assets.loan)}</b></span>}
           {assets.rent>0&&<span>待付房租 <b>−{money(assets.rent)}</b></span>}
+          {assets.collectorDebt>0&&<span>收卡委托欠款 <b>−{money(assets.collectorDebt)}</b></span>}
         </div>
         {loans.length>0&&<section className="emergency-repayments" aria-label="应急借款还款明细">
           <strong>{LENDER_NAME}的应急借款 · 周息 {EMERGENCY_RATE}%</strong>

@@ -1,6 +1,10 @@
 .pixel-world.cartoon-ui dialog.game-panel[data-room-art=collectors] {
   --room-row:54.54545%;
-  width:min(980px,94vw); height:min(640px,90dvh);
+  width:min(980px,94vw); height:min(640px,90dvh); max-height:90dvh;
+}
+.game-panel[data-room-art=collectors] .game-scene { flex:1; min-height:0; }
+.game-panel[data-room-art=collectors] .scene-workspace {
+  display:flex; padding:0; overflow:hidden;
 }
 .game-panel[data-room-art=collectors]:has(.desk-tabs) {
   min-width:min(1080px,92vw); min-height:min(560px,88dvh);
@@ -12,11 +16,21 @@
 :where(.game-panel[data-room-art=collectors],.game-panel:has(.pocket-pick)) .desk-frame:not(:has(.desk-tabs)) h2 {
   font-size:18px; color:inherit; margin:0 auto 0 0;
 }
+.collector-filter-preset {
+  display:inline-flex; align-items:center; min-height:30px; padding:4px 10px;
+  color:var(--shop-accent-dark); background:#f9e3db; border:2px solid #d6a69f; border-radius:999px;
+  font-size:12px; font-weight:700; white-space:nowrap;
+}
+.album-index .collector-filter-lock {
+  flex:1 0 100%; display:flex; align-items:center; gap:8px; margin:0;
+  padding:6px 9px; color:#375944; background:#e9f2df; border-radius:8px;
+}
+.collector-filter-lock small { margin-left:auto; color:var(--shop-muted-ink); font-weight:400; }
 .collector-board {
   display:grid; gap:10px; color:var(--shop-ink); font-size:14px; line-height:1.5;
   padding:12px; border-radius:14px; background:var(--shop-paper);
   box-shadow:var(--shop-shadow);
-  max-height:min(610px,88dvh); overflow:auto;
+  flex:1; min-height:0; margin:12px 0; overflow-y:auto; align-content:start;
 }
 .collector-board :is(h3,h4,p) { margin:0; }
 .collector-board :is(header,footer),.request-author {
@@ -37,9 +51,9 @@
 .collector-offers { display:grid; gap:8px; }
 .collector-offers-weekly { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .collector-offers .request-post { padding:10px 14px; background:#f9ede5; border-radius:10px; }
-.collector-offers-weekly .request-post { grid-template-columns:minmax(0,1fr) auto; align-items:start; }
-.collector-offers-weekly .request-author { grid-column:1/-1; }
-.collector-offers-weekly .request-copy { padding-left:0; }
+.collector-offers-weekly .request-post { grid-template-columns:auto minmax(0,1fr); align-items:center; }
+.collector-offers-weekly .request-author { grid-column:1; }
+.collector-offers-weekly .request-copy { grid-column:2; padding-left:0; }
 .collector-offers-weekly .request-action { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; text-align:left; }
 .request-post.is-claimed { opacity:.78; }
 .request-deadline { color:var(--shop-accent-dark); font-weight:700; margin-top:4px; }
@@ -56,9 +70,17 @@
 .request-action { display:grid; gap:8px; text-align:center; }
 .collector-board footer { justify-content:space-between; background:var(--shop-blush); font-size:13px; }
 .collector-board footer b { color:var(--shop-accent-dark); }
+@media(min-width:801px) {
+  .collector-offers-weekly .request-post:last-child:nth-child(odd) {
+    grid-column:1/-1; grid-template-columns:auto minmax(0,1fr) auto;
+  }
+  .collector-offers-weekly .request-post:last-child:nth-child(odd) .request-action {
+    grid-column:3; grid-row:1; display:grid; justify-items:end; align-content:center;
+  }
+}
 @media(max-width:800px) {
   .request-post,.collector-offers-weekly { grid-template-columns:1fr; gap:10px; }
   .request-copy { border:0; padding:0; }
-  .collector-offers-weekly .request-author,.collector-offers-weekly .request-action { grid-column:1; }
+  .collector-offers-weekly :is(.request-author,.request-copy,.request-action) { grid-column:1; }
   .collector-board :is(header,footer) { flex-wrap:wrap; gap:6px; }
 }
