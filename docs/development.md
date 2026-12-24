@@ -2,6 +2,39 @@
 
 [返回项目介绍](../README.md) · [剧情与数值配置](game-config.md) · [Windows 桌面版](windows-desktop.md)
 
+## 项目结构
+
+```text
+ptcg/
+├── src/
+│   ├── pages/                 # 柜台、开包、收藏册、评级、委托、账本等页面
+│   ├── components/            # 窗口、卡牌选卡器、人物立绘、统计面板等共用组件
+│   ├── game/                  # reducer、存档、经济、定价、评级、委托、拍卖等规则
+│   ├── data/
+│   │   ├── story/             # 剧情、台词、顾客、升级指导、新闻与活动
+│   │   └── balance/           # 定价、评分、交易、行情、拍卖、卡包数值与概率
+│   ├── hooks/                 # 窗口导航、回退与页面交互 Hook
+│   ├── lib/                   # 本地化、卡名、收藏筛选、随机 ID 等工具
+│   ├── styles/                # global、pages、components 样式，入口为 index.css
+│   └── assets/                # 源码引用的项目内素材
+├── server/                    # 网页服务、卡图缓存、目录接口与静态资源回退
+├── desktop/                   # Electron 主进程、预加载脚本、资源与安全策略
+├── public/                    # 卡图、卡包、人物、店铺场景、图标和音频
+├── scripts/                   # 构建、单文件导出、素材处理、种子与桌面验证
+├── docs/                      # 玩家指南、经营规则、数值说明和开发文档
+├── test/                      # 单元测试、浏览器验证、存档、截图与日志（本地测试产物）
+├── dist/                      # 前端构建输出
+├── release/                   # 桌面打包与单文件输出
+├── .cache/                    # 本地运行缓存
+├── package.json               # 依赖、脚本和版本号
+├── vite.config.ts             # 前端构建与开发服务配置
+└── electron-builder.yml       # Windows 桌面安装包配置
+```
+
+核心依赖方向是：页面与组件调用 `src/game/` 中的规则和 `src/lib/` 中的工具，规则模块读取 `src/data/` 配置；`server/` 和 `desktop/` 分别提供网页服务与 Windows 桌面外壳。调整规则时优先改 `src/game/`，调整数值或文案时优先改 `src/data/`。
+
+具体配置位置见[配置文件位置](game-config.md#配置文件位置)，场景与样式约定见[店内场景界面](game-scenes-ui.md)。
+
 ## 本地开发与验证
 
 使用 Node.js 22.18+，项目已在 Node.js 24 下验证。
