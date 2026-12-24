@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { CardArtExtensions } from './CardArtExtensions'
 import { ArrowRight } from './PixelIcons'
 import '../styles/components/title-resource-manager.css'
@@ -51,7 +52,7 @@ export function TitleResourceManager({desktop}: {desktop: NonNullable<Window['po
         <img className="title-resource-logo" src="/images/resource-manager-logo.svg" alt=""/><span>资源管理</span><ArrowRight size={17}/>
       </button>
     </div>
-    {open&&<div className="title-resource-modal" role="presentation" onClick={()=>setOpen(false)}>
+    {open&&createPortal(<div className="title-resource-modal" role="presentation" onClick={()=>setOpen(false)}>
       <section className="title-resource-dialog" role="dialog" aria-modal="true" aria-labelledby="title-resource-heading" onClick={event=>event.stopPropagation()}>
         <header>
           <img className="title-resource-header-logo" src="/images/resource-manager-logo.svg" alt=""/>
@@ -60,6 +61,6 @@ export function TitleResourceManager({desktop}: {desktop: NonNullable<Window['po
         </header>
         <CardArtExtensions desktop={desktop}/>
       </section>
-    </div>}
+    </div>,document.body)}
   </>
 }
