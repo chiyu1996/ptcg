@@ -46,6 +46,20 @@ npm run dev
 
 开发地址为 [http://127.0.0.1:5188](http://127.0.0.1:5188)，API 默认端口为 3001。运行 `npm run build` 和 `npm start` 后，生产服务在 [http://127.0.0.1:3001](http://127.0.0.1:3001) 提供页面与 API，可用 `PORT` 更改端口。
 
+## 网页打包
+
+### 单文件网页版
+
+运行 `npm run build:html` 会生成 `release/PTCG-<版本>-single.html`，可以直接双击游玩，不需要启动服务器。基础资源与部分卡图已内置，其他卡图仍由 TCGdex 在线提供，首次展示时需要网络。
+
+### 哔哩哔哩 Toy 网页包
+
+运行 `npm run build:toy` 会生成供 Toy 上传的 `release/PTCG-<版本>-toy.zip`，同时保留解包目录 `release/PTCG-<版本>-toy/`。入口页与脚本、样式、图片均分开保存，入口文件小于 Toy 的 1 MiB 限制，压缩包小于 50 MiB。
+
+运行 `npm run preview:toy` 会在 `http://127.0.0.1:5190/toy/preview/index.html` 按 Toy 的子路径方式预览。Toy 会把作品放在 `/toy/<slug>/` 下，页面、脚本和样式里的资源地址必须使用相对路径。`npm run test:toy` 会把 ZIP 放在模拟子路径下检查路径、体积和移动端运行情况。
+
+Toy 版会打包低清卡图与压缩后的场景素材，停用第三方卡图服务和站外入口。上传前需要开启访问者水印，或者为输入框接入官方安全检查。具体发布要求见 [Toy 发布说明](toy-publishing.md)。
+
 | 命令 | 用途 |
 | --- | --- |
 | `npm test` | 游戏规则、存档、服务端和桌面协议测试 |
