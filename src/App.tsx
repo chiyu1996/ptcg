@@ -235,6 +235,16 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const guidePrompt=state.beginnerGuide==='pending'
   const atCounter = page==='shop' && !dialog && !session && !grading && !manual && !leave && !guidePrompt
   const readyForEvent = atCounter
+  const canOpenSettingsOnEscape=atCounter&&state.pendingDayReport===undefined&&!reviewCard&&!arrival&&!needsDailyBriefing(state)&&state.beginnerGuide!=='active'&&!isBankrupt(state)&&latestLoan?.due!==state.day+LOAN_DAYS
+  useEffect(()=>{
+    if(!canOpenSettingsOnEscape)return
+    const openSettings=(event:KeyboardEvent)=>{
+      if(event.key!=='Escape'||event.repeat||event.defaultPrevented||event.isComposing)return
+      event.preventDefault();navigate('settings')
+    }
+    window.addEventListener('keydown',openSettings)
+    return ()=>window.removeEventListener('keydown',openSettings)
+  },[canOpenSettingsOnEscape,navigate])
   const inspectedSnapshot = dialog?.type === "detail" && "uid" in dialog.card ? dialog.card : undefined;
   const inspectedOwned = inspectedSnapshot && state.cards.find(c => c.uid === inspectedSnapshot.uid);
   const inspectedJob = inspectedSnapshot && state.gradingJobs.find(j => j.card.uid === inspectedSnapshot.uid);
