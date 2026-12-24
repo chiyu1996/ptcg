@@ -80,7 +80,7 @@ export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { 
         {article ? <article ref={reader} className="encyclopedia-reader" aria-labelledby="encyclopedia-article-title" data-article={article.id} key={article.id}>
           <header className="encyclopedia-article-heading"><span>{categoryLabel(article.category)}</span><h3 id="encyclopedia-article-title" ref={heading} tabIndex={-1}>{article.title}</h3><p>{article.summary}</p></header>
           {article.id === 'support' && <p className="encyclopedia-context">本存档剩余扶持开包次数：<strong>{starterSupportRemaining(state)}</strong> 次。仅太晶庆典 ex 可获补贴。</p>}
-          {article.id === 'grading' && <p className="encyclopedia-context">当前店铺 Lv.{levelOf(state)} · 累计营业额 {money(state.revenue)}。各机构按下表门槛开放。</p>}
+          {article.id === 'grading' && <p className="encyclopedia-context">当前店铺 Lv.{levelOf(state)} · 累计营业额 {money(state.revenue)}。可用机构会随店铺成长逐步显示。</p>}
           {article.sections.map(section => <section className="encyclopedia-section" key={section.heading}>
             <h4>{section.heading}</h4>
             {section.paragraphs?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
