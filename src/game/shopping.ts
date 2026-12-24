@@ -13,7 +13,7 @@ import { isSalePaused } from './sale-cabinet'
 import { collectorLikes, collectorMultiplier, greedAdjustment } from './customer-psychology'
 import { gameRandom } from './random'
 import { popularityOf } from './market-prices'
-import type { CounterCustomer, CounterItem, GameState, Listing, QueuedCustomer } from './types'
+import type { CounterCustomer, CounterItem, GameState, Listing, OwnedCard, QueuedCustomer } from './types'
 
 export const shoppingShelves = (state: GameState) => state.listings.filter(l => l.quantity > 0 && (!l.consignment || l.consignment.expiresDay >= state.day) && l.kind === 'card' && !!l.card && !isSalePaused(l))
 export const OPENING_COLLECTOR = 'opening-collector'
@@ -176,7 +176,11 @@ function wishFor(state:GameState,guest:QueuedCustomer,card:NonNullable<Listing['
 }
 export function recommendationChoices(s:GameState,g:QueuedCustomer){
   return eligibleShelves(s,g).filter(l=>(!l.consignment||listingCeiling(s,g,l)>=consignmentBasePrice(l))&&l.price<=(g.wallet??0)&&!reservedShoppingUnits(s,l.id,g.id)
-    &&(!g.wish||(g.wish.kind==='pokemon'?cardPokemonNames(l.card!).includes(g.wish.key):wishFor(s,g,l.card!,g.wish.kind).key===g.wish.key)))
+    &&matchesCustomerWish(s,g,l.card!))
+}
+
+export function matchesCustomerWish(s:GameState,g:QueuedCustomer,card:OwnedCard){
+  return !g.wish||(g.wish.kind==='pokemon'?cardPokemonNames(card).includes(g.wish.key):wishFor(s,g,card,g.wish.kind).key===g.wish.key)
 }
 export function askForAdvice(s:GameState,g:QueuedCustomer):CounterCustomer{
   const choices=recommendationChoices(s,g)

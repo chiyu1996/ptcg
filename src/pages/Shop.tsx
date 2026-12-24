@@ -1,13 +1,11 @@
 import { visitPresentation, visits } from '../game/story/visits'
-import { recommendationChoices } from '../game/shopping'
-import { displayName } from '../lib/locale'
+import { matchesCustomerWish, waitingStockBuyer } from '../game/shopping'
 import { ArrowRight, Calendar, Check, Coins, Gavel, Heart, MessageCircle, Pause, Play, Settings2, ShoppingBag, Sparkles } from '../components/PixelIcons'
 import { levelOf } from '../game/engine'
 import { shopTier } from '../game/shop-tiers'
 import { ownerOf, SKILL_THRESHOLDS, skillLevel } from '../game/owner'
 import type { ShopOwner } from '../game/types'
 import { counterCard, customerName, hasMoreCards } from '../game/reception'
-import { waitingStockBuyer } from '../game/shopping'
 import { money } from '../game/catalog'
 import { newId } from '../lib/crypto-random'
 import { useReception } from '../hooks/useReception'
@@ -35,7 +33,9 @@ import { LockKeyhole, UserRound } from '../components/PixelIcons'
 import { canPlaceInCabinet } from '../game/sale-cabinet'
 import { FeatureGuide } from '../components/FeatureGuide'
 import { displayGrade, knownFraud } from '../game/authenticity'
-import { cardQuoteDetails, hasCardEstimate } from '../game/counter-pricing'
+import { cardQuoteDetails, hasCardEstimate, recommendedCardQuote } from '../game/counter-pricing'
+import { cardSeriesKey } from '../lib/collection'
+import type { CollectionFilters } from '../lib/collection'
 import type { ViewProps } from '../ui-types'
 import '../styles/components/multi-counter.css'
 import '../styles/pages/shop-counter.css'
@@ -80,6 +80,7 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   const [earlyDay,setEarlyDay]=useState<number>()
   const [showVisit,setShowVisit]=useState(false)
   const [restockOpen,setRestockOpen]=useState(false)
+  const [wishPickId,setWishPickId]=useState<string>()
   const backstreetDoor=useRef<HTMLButtonElement>(null)
   const shopActive = useWindowActive()
   const finishedNight = nightFinished(state)
@@ -91,7 +92,6 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   const [tradeVisit,setTradeVisit]=useState<string>()
   const { running, setRunning, active, guest, reception } = useReception(state, p.act, occupied, tradeVisit)
   const owner = ownerOf(state), card = counterCard(state), listing = state.listings.find(l => l.id === guest?.listingId)
-  const choices=guest?.wish&&!listing&&!card?recommendationChoices(state,guest):[]
   const resolved = guest?.stage === 'resolved'
   const happy = guest?.result === 'sold' || guest?.result === 'bought' || guest?.result === 'consigned'
   const stockBuyer=waitingStockBuyer(state)
@@ -100,6 +100,10 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
   const tradeOpen=!!tradeVisit&&tradeVisit===visitId
   const finished=resolved&&!hasMoreCards(guest)
   const restockSource=state.cards.filter(card=>!knownFraud(card)&&canPlaceInCabinet(state,!!displayGrade(card)))
+  const wishGuest=guest?.wish&&guest.id===wishPickId?guest:undefined
+  const wishSource=wishGuest?restockSource.filter(card=>matchesCustomerWish(state,wishGuest,card)&&recommendedCardQuote(card,state)<=(wishGuest.wallet??0)):[]
+  const wishFilters:Partial<CollectionFilters>=wishGuest?.wish?.kind==='set'&&wishSource[0]?{series:cardSeriesKey(wishSource[0])}:
+    wishGuest?.wish?.kind==='rarity'?{rarity:wishGuest.wish.key}:{}
   const hasRestockCard=state.cards.some(card=>!knownFraud(card))
   const restockEmptyMessage=hasRestockCard?'出售柜已满，暂时无法补货。':'卡册里没有可上架的卡牌。'
   const openRestock=()=>setRestockOpen(true)
@@ -202,10 +206,12 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
     {!special&&guest&&(card||listing)?<section className="counter-workmat settlement-tray" aria-label="柜台卡牌检查区">
       <SettlementTray state={state} guest={guest} card={card} blocked={blocked} detail={p.detail} trade={index=>{if(index!==(guest.itemIndex??0))p.act({type:'NEXT_CARD',id:newId()},'');setTradeVisit(visitId)}}/>
     </section>:null}
-    {!special&&guest&&!card&&!listing&&guest.stage!=='resolved'?<div className="counter-stock-actions">{guest.wish&&<select className="recommend-pick" aria-label="从出售柜推荐卡牌" disabled={blocked} value="" onChange={e=>p.act({type:'RECOMMEND_CARD',guestId:guest.id,listingId:e.target.value,id:newId()},'')&&setTradeVisit(guest.id)}>
-        <option value="" disabled>{choices.length?'选择符合需求的卡':'暂无符合需求的卡'}</option>
-        {choices.map(l=><option key={l.id} value={l.id}>{displayName(l.name,l.card!.language)} · {l.card!.setId} #{l.card!.localId} · ¥{l.price}</option>)}
-      </select>}<button className={firstBox?'button primary':'button secondary'} disabled={blocked} onClick={()=>{if(firstBox){p.selectSet('SV8a');p.navigate('packs')}else openRestock()}}>{firstBox?visits.opening.openBox:'从卡册补货'}</button><button className="text-button" disabled={blocked} onClick={()=>p.act({type:'DISMISS_CUSTOMER',id:newId()},'')}>送客</button></div>:null}
+    {!special&&guest&&!card&&!listing&&guest.stage!=='resolved'?<div className="counter-stock-actions">
+      {guest.wish&&<button className="button primary" disabled={blocked} onClick={()=>setWishPickId(guest.id)}>从收藏册选卡</button>}
+      {firstBox?<button className="button primary" disabled={blocked} onClick={()=>{p.selectSet('SV8a');p.navigate('packs')}}>{visits.opening.openBox}</button>:
+        !guest.wish&&<button className="button secondary" disabled={blocked} onClick={openRestock}>从卡册补货</button>}
+      <button className="text-button" disabled={blocked} onClick={()=>p.act({type:'DISMISS_CUSTOMER',id:newId()},'')}>送客</button>
+    </div>:null}
     <div className="shop-queue-control"><ReceptionSummary state={state}/><button onClick={() => setRunning(v => !v)} aria-label={running ? '暂停迎客' : '继续迎客'} aria-pressed={!running}>{running ? <Pause size={13}/> : <Play size={13}/>}<span>{running ? '暂停迎客' : '继续迎客'}</span></button></div>
     </>}
     <div className="counter-furniture" aria-hidden="true"><div className="counter-top"><i/><i/><i/></div><div className="counter-front"><span className="counter-emblem">PM<span>TRADING CARD SHOP</span></span></div></div>
@@ -214,5 +220,17 @@ export default function Shop(p: ViewProps & { closeDay: () => void; settings: ()
       price={card=><MarketPrice quote={cardQuoteDetails(card,state)} unchecked={!hasCardEstimate(card)}/>}
       emptyMessage={restockEmptyMessage} actionLabel="上架"
       onPick={card=>{if(p.list(card)&&restockVisitId)setTradeVisit(restockVisitId)}} onDone={()=>setRestockOpen(false)}/>}
+    {wishGuest&&<CardPicker title="为客人选卡" state={state} source={wishSource} detail={p.detail}
+      initialFilters={wishFilters}
+      presetFilterLabel={'客人需求：'+wishGuest.wish!.label+' · 预算 ≤ '+money(wishGuest.wallet??0)}
+      price={card=><MarketPrice quote={cardQuoteDetails(card,state)} unchecked={!hasCardEstimate(card)}/>}
+      emptyMessage={'收藏册暂无符合「'+wishGuest.wish!.label+'」且预算内的卡'} actionLabel="推荐"
+      onPick={card=>{
+        const listingId=newId(),price=recommendedCardQuote(card,state)
+        if(p.act({type:'LIST_CARD',uid:card.uid,price,id:listingId},'')&&
+          p.act({type:'RECOMMEND_CARD',guestId:wishGuest.id,listingId,id:newId()},'')){
+          setWishPickId(undefined);setTradeVisit(wishGuest.id)
+        }
+      }} onDone={()=>setWishPickId(undefined)}/>}
   </div>
 }
