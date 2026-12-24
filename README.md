@@ -10,6 +10,10 @@
 
 [游玩指南](docs/project-guide.md) · [Windows 客户端](docs/windows-desktop.md)
 
+## 单文件网页版
+
+运行 `npm run build:html` 会生成 `release/PTCG-<版本>-single.html`。文件包含游戏代码、样式、卡池资料、界面图片、音效和 M6 卡图，可以直接双击游玩，不需要启动服务器。其他系列的卡牌图片仍从 TCGdex 加载，因此首次展示这些卡图时需要网络。
+
 ## 游戏玩法
 
 白天守着柜台，和客人买卖卡牌、谈价或接寄售；打烊后开包、逛拍卖、抽福袋，再把赚来的钱投进下一间店面。
