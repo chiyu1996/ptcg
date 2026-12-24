@@ -1,6 +1,6 @@
 {
   "name": "ptcg",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "license": "MIT",
   "description": "PTCG：可能是假的 · 开包与卡店经营模拟器",
   "main": "desktop/main.cjs",

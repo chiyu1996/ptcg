@@ -113,7 +113,7 @@ Lv.4 起在「收藏册 → 出售柜 → 自动理货」可分别开启自动�
 
 标题页提供 3 个存档位。结算时保存，未结算就退出会丢失当天操作。每份存档使用固定随机种子。标题页「加载存档」可导出 JSON 或导入到空位。旧单存档会被识别，旧版在售卡包回到库存。
 
-当前 `1.0.2` 发布文件位于 `release/`。Windows 10/11 x64 可运行 `PTCG-Portable-1.0.2-x64.exe`，也可使用 `PTCG-Setup-1.0.2-x64.exe` 安装。桌面版沿用 `%APPDATA%\PokeMart` 和 `pokemart://app/`，移动 EXE 不改变存档位置。网页和桌面进度独立，可用 JSON 迁移。当前构建未签名，Windows 可能提示未知发布者。详见 [Windows 桌面版说明](windows-desktop.md)。
+当前 `1.0.3` 发布文件位于 `release/`。Windows 10/11 x64 可运行 `PTCG-Portable-1.0.3-x64.exe`，也可使用 `PTCG-Setup-1.0.3-x64.exe` 安装。桌面版沿用 `%APPDATA%\PokeMart` 和 `pokemart://app/`，移动 EXE 不改变存档位置。网页和桌面进度独立，可用 JSON 迁移。当前构建未签名，Windows 可能提示未知发布者。详见 [Windows 桌面版说明](windows-desktop.md)。
 
 ## 本地开发与验证
 
