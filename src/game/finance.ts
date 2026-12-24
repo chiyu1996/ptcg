@@ -11,6 +11,7 @@ export function ownedAssetCards(state: GameState) {
   const owned = [...state.cards, ...state.listings.flatMap(l => l.card && !l.consignment ? [l.card] : []), ...state.gradingJobs.map(j=>j.card)]
   owned.push(...(state.commissions?.jobs.map(job=>job.card)??[]))
   owned.push(...(state.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[]))
+  owned.push(...(state.collectorBoard?.pending.map(payment=>payment.card)??[]))
   if(state.pickup) owned.push(state.pickup.card)
   return owned
 }
@@ -44,6 +45,7 @@ export function syncFinance(state: GameState): GameState {
     cards:state.cards.map(stamp), listings:state.listings.map(l=>l.card && !l.consignment ? {...l,card:stamp(l.card)} : l),
     ...(state.commissions?{commissions:{...state.commissions,jobs:state.commissions.jobs.map(job=>({...job,card:stamp(job.card)}))}}:{}),
     gradingJobs:state.gradingJobs.map(j=>({...j,card:stamp(j.card)})),
+    ...(state.collectorBoard?{collectorBoard:{...state.collectorBoard,pending:state.collectorBoard.pending.map(payment=>({...payment,card:stamp(payment.card)}))}}:{}),
     ...(state.pickup?{pickup:{...state.pickup,card:stamp(state.pickup.card)}}:{}),
     ...(state.weeklyAuction?{weeklyAuction:{...state.weeklyAuction,lots:state.weeklyAuction.lots.map(l=>l.status==='queued'||l.status==='active'?{...l,card:stamp(l.card)}:l)}}:{})}
 }

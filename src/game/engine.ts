@@ -6,7 +6,7 @@ import {displayName} from '../lib/locale'
 import { collectEmergencyLoan, coverShortfall, dueLoan, isBankrupt } from './emergency-loan'
 import { GRADING_FEES, gradingSurcharge, postalRate } from './agency-pricing'
 import { packProduct, packSize, STARTER_SET } from './catalog'
-import type { GameAction, GameState, GradingJob, LedgerEntry, Listing, OwnedCard } from './types'
+import type { CollectorOffer, GameAction, GameState, GradingJob, LedgerEntry, Listing, OwnedCard } from './types'
 import { inspectPackCards, recordInspection } from './inspection-record'
 import { conditionOf } from './condition'
 import { GRADING_INSTRUMENT, instrumentUnlocked } from './grading-instrument'
@@ -22,7 +22,7 @@ import { agencyFor, agencyGrade, estimatedAgencyGrade, businessReducer, counterf
 import { recordFinance } from './accounting'
 import { getFinanceDays, syncFinance } from './finance'
 import { newAchievements, recordMilestones, recordSale } from './achievements'
-import { COLLECTOR_FEE, pickupQuote, registerPrints, stockBatch } from './collectors'
+import { collectorOffer, collectorProfile, ensureCollectorOrders, expireCollectorOrders, pickupQuote, registerPrints, stockBatch } from './collectors'
 import { peerReducer } from './peer-supply'
 import { deliverOrders, orderBoxes, preparePeer, supplyOf } from './supply'
 import { retireMerchandise } from './retire-merchandise'
@@ -219,34 +219,47 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
     }
     case 'START_BUSINESS': {
       if (state.pendingDayReport!==undefined || state.businessOpenedDay === undefined || state.businessOpenedDay === state.day || state.reception?.day !== state.day || state.business?.day !== state.day) return state
-      const order=state.pickup
-      if(order?.day===state.day){
-        const {card,customer,price}=order
-        const text=`预约取卡 · ${CUSTOMERS[customer].name} 购买 ${displayName(card.name,card.language)}`
-        const visit={id:action.id,listingId:'pickup-'+card.uid,customer,name:card.name,purchased:true,amount:price,limit:1}
-        return recordSale({...state,businessOpenedDay:state.day,pickup:undefined,cash:state.cash+price,
-          xp:state.xp+price,revenue:state.revenue+price,customerVisits:[...(state.customerVisits??[]),visit],
-          ...record(state,action.id,[{text,amount:price,kind:'sale'}])},price,card)
+      const board=state.collectorBoard
+      const due=(board?.pending??[]).filter(order=>order.day<=state.day)
+      let opened:GameState={...state,businessOpenedDay:state.day,
+        ...(board?{collectorBoard:{...board,pending:board.pending.filter(order=>order.day>state.day)}}:{})}
+      if(due.length){
+        const entries=due.map(order=>({
+          text:`网上委托到账 · ${order.kind==='daily'?'临时委托':'周委托'} · ${collectorProfile(order.collector).name} 购买 ${displayName(order.card.name,order.card.language)}`,
+          amount:order.price,kind:'sale' as const,
+        }))
+        for(const order of due){
+          opened=recordSale({...opened,cash:opened.cash+order.price,xp:opened.xp+order.price,
+            revenue:opened.revenue+order.price},order.price,order.card)
+        }
+        opened={...opened,...record(opened,action.id,entries)}
       }
-      return {...state, businessOpenedDay:state.day, ...record(state,action.id,[])}
-    }
-    case 'UNLOCK_COLLECTORS': {
-      if(state.collectorAccess||state.cash<COLLECTOR_FEE)return state
-      return {...state,collectorAccess:true,cash:state.cash-COLLECTOR_FEE,
-        ...record(state,action.id,[{kind:'unlock',text:'开通收藏家预约',amount:-COLLECTOR_FEE}])}
+      opened=ensureCollectorOrders(opened)
+      return due.length?opened:{...opened,...record(opened,action.id,[])}
     }
     case 'BOOK_PICKUP': {
-      if(state.pickup||(state.businessOpenedDay!==undefined&&state.businessOpenedDay!==state.day)||state.businessClosedDay===state.day)return state
+      if((state.businessOpenedDay!==undefined&&state.businessOpenedDay!==state.day)||state.businessClosedDay===state.day)return state
+      const board=state.collectorBoard,order=collectorOffer(state,action.offerId)
+      if(!board||!order||order.claimedDay!==undefined)return state
       const card=state.cards.find(c=>c.uid===action.uid)
-      const quote=card&&pickupQuote(state,card,action.customer)
+      const quote=card&&pickupQuote(state,card,order.id)
       if(!card||!quote||quote.price!==action.price)return state
-      return {...state,pickup:{card,customer:quote.customer,price:quote.price,day:state.day+1},
-        cards:state.cards.filter(c=>c.uid!==card.uid),...record(state,action.id,[])}
+      const update=(orders:CollectorOffer[])=>orders.map(item=>item.id===order.id?{...item,claimedDay:state.day}:item)
+      const settled=recordSale({...state,collectorBoard:{...board,daily:update(board.daily),weekly:update(board.weekly)},
+        cards:state.cards.filter(c=>c.uid!==card.uid),cash:state.cash+quote.price,xp:state.xp+quote.price,revenue:state.revenue+quote.price},
+        quote.price,card)
+      const label=order.kind==='daily'?'临时委托':'周委托'
+      return {...settled,...record(state,action.id,[{
+        text:`网上委托结算 · ${label} · ${collectorProfile(order.collector).name} 购买 ${displayName(card.name,card.language)}`,
+        amount:quote.price,kind:'sale',
+      }])}
     }
     case 'CANCEL_PICKUP': {
-      const order=state.pickup
-      if(!order||order.card.uid!==action.uid||order.day!==state.day+1||state.businessClosedDay===state.day)return state
-      return {...state,pickup:undefined,cards:[...state.cards,order.card],...record(state,action.id,[])}
+      const board=state.collectorBoard,payment=board?.pending.find(order=>order.card.uid===action.uid)
+      if(!board||!payment||payment.submittedDay!==state.day||payment.day!==state.day+1||state.businessClosedDay===state.day)return state
+      const release=(orders:CollectorOffer[])=>orders.map(item=>item.id===payment.offerId?{...item,claimedDay:undefined}:item)
+      return {...state,collectorBoard:{...board,daily:release(board.daily),weekly:release(board.weekly),
+        pending:board.pending.filter(item=>item.card.uid!==action.uid)},cards:[...state.cards,payment.card],...record(state,action.id,[])}
     }
     case 'STOCK_CARDS': {
       const stocked=stockBatch(state,action.uids,action.id)
@@ -434,7 +447,7 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       }
     }
     case 'NEXT_DAY': {
-      if(state.pickup&&state.pickup.day<=state.day)return state
+      if((state.pickup&&state.pickup.day<=state.day)||state.collectorBoard?.pending.some(order=>order.day<=state.day))return state
       if(dueLoan(state)||(state.randomSeed&&state.businessClosedDay!==state.day))return state
       let settled = settleNight(state,action.id)
       const totals = dailyTradeTotals(settled)
@@ -472,8 +485,10 @@ function reduceGame(state: GameState, requested: GameAction): GameState {
       for(const j of confiscated)sold.push({text:`${displayName(j.card.name)} · ${j.agency??'CCIC'} 识别为假卡，卡片和评级费均被没收`,amount:0,kind:'grading'})
       const expired=settled.listings.filter(l=>l.consignment&&l.consignment.expiresDay<state.day+1)
       settled=syncFinance(settled)
+      const collectorBoard=settled.collectorBoard&&expireCollectorOrders(settled,state.day).collectorBoard
       for(const l of expired)sold.push({text:`${displayName(l.name)} 寄售到期，已归还 ${l.consignment!.owner}`,amount:0,kind:'consignment'})
       return { ...settled, day: state.day + 1, businessOpenedDay:state.day, businessClosedDay:undefined, pendingDayReport:state.day, dailyBulkSales:undefined, customerVisits: [], reception:undefined,owner:{...ownerOf(settled),stamina:100,rests:0},
+        ...(collectorBoard?{collectorBoard}:{}),
         listings:settled.listings.filter(l=>!expired.some(e=>e.id===l.id)),
         gradingReview, cards: [...settled.cards, ...graded], gradingJobs,
         confiscated:[...(state.confiscated??[]),...confiscated.map(j=>({uid:j.card.uid,name:j.card.name,agency:j.agency??'CCIC' as const,day:state.day+1}))].slice(-100),

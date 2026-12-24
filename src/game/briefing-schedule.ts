@@ -1,6 +1,6 @@
 import { emergencyOwed, LENDER_NAME } from './emergency-loan'
 import { money } from './catalog'
-import { collectorRequests, pickupText } from './collectors'
+import { collectorOffers, collectorRequest, collectorProfile, pickupText } from './collectors'
 import { dailyBriefing } from './daily-briefing'
 import { RESIDENT } from './resident'
 import { weeklyRent } from './shop-tiers'
@@ -27,7 +27,7 @@ export type AgendaItem = {
  * Never prepare another business day to find out its market rolls. */
 export function briefingSchedule(state: GameState) {
   const summary = dailyBriefing(state)
-  const { day, pickup, supply } = state
+  const { day, supply } = state
   const items: AgendaItem[] = []
   const add = (date: number, kind: AgendaItem['kind'], title: string, detail: string) =>
     items.push({ day: date, kind, title, detail })
@@ -41,12 +41,19 @@ export function briefingSchedule(state: GameState) {
     add(loan.due, 'bill', LENDER_NAME+'收款', `当天接待结束后应还本息 ${payment}，还不清将破产。`)
   }
   for (const entry of summary.complaints) add(day, 'shop', '交易投诉', entry.text)
-  if (pickup) add(pickup.day, 'shop', '开门取卡', `${pickupText(state)} · ${displayName(pickup.card.name, pickup.card.language)} · ${money(pickup.price)}`)
+  for(const payment of state.collectorBoard?.pending??[]){
+    add(payment.day, 'shop', '委托自动到账', `${pickupText(payment)} · ${displayName(payment.card.name,payment.card.language)} · ${money(payment.price)}`)
+  }
   if (supply?.delivered) add(day, 'shop', '林经理送货到店', `预订的 ${supply.delivered} 盒卡包已入库。`)
   if (supply?.ordered) add(day + 1, 'shop', '预订到货', `${supply.ordered} 盒卡包将在开店前入库。`)
-  if (state.collectorAccess && !pickup && state.businessClosedDay !== day) {
-    const posts = collectorRequests(state)
-    add(day, 'shop', '网上收卡委托', posts.map(p=>p.name+'求购'+p.target).join('，')+'。按卡牌稀有度、人气、评分和当前行情报价，点「委托」选一张卡，明早取卡。')
+  if (state.businessClosedDay !== day) {
+    const daily=collectorOffers(state,'daily').filter(order=>order.claimedDay===undefined)
+    if(daily.length)add(day,'shop','今日临时委托',daily.map(order=>collectorProfile(order.collector).name+'求购'+collectorRequest(order).target).join('，')+'。今日打烊前截止。')
+  }
+  const weekly=collectorOffers(state,'weekly').filter(order=>order.claimedDay===undefined)
+  if(weekly.length){
+    const deadline=weekly[0].deadline
+    add(deadline,'shop','本周委托截止',weekly.map(order=>collectorProfile(order.collector).name+'求购'+collectorRequest(order).target).join('，')+`。第 ${deadline} 天打烊前截止。`)
   }
   for (const listing of state.listings) {
     if (listing.consignment)

@@ -23,6 +23,7 @@ export function repriceSave(state: GameState): { state: GameState; changed: bool
   }
   const r = state.reception
   const next: GameState = { ...state,
+    ...(state.collectorBoard?{collectorBoard:{...state.collectorBoard,pending:state.collectorBoard.pending.map(payment=>({...payment,card:card(payment.card)}))}}:{}),
     ...(state.pickup?{pickup:{...state.pickup,card:card(state.pickup.card)}}:{}),
     cards:state.cards.map(card),
     listings:state.listings.map(l => {

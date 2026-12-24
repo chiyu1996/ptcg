@@ -7,8 +7,7 @@ import { getFinanceDays } from '../game/finance'
 import { levelOf } from '../game/progression'
 import { premisesOf, SHOP_TIERS, shopTier } from '../game/shop-tiers'
 import { relocationRequirements } from '../game/premises'
-import { collectorRequests, pickupText } from '../game/collectors'
-import { displayName } from '../lib/locale'
+import { collectorOffers, collectorProfile, collectorRequest } from '../game/collectors'
 import { money } from '../game/catalog'
 import { simplifiedChinese } from '../lib/locale'
 import type { GameState } from '../game/types'
@@ -23,6 +22,7 @@ export function DayStatistics({state,day,closing=false,onClose,onMove}:{state:Ga
   const [expanded,setExpanded]=useState<string>(),[entryLimit,setEntryLimit]=useState(20)
   const firstDay=getFinanceDays(state)[0]?.day??day
   const cash=getFinanceDays(state).find(record=>record.day===day)?.cash
+  const weeklyOpen=collectorOffers(state,'weekly').filter(order=>order.claimedDay===undefined)
   const current=shopTier(state),next=SHOP_TIERS.find(shop=>shop.tier===current.tier+1),requirements=next?relocationRequirements(state):[],canMove=requirements.every(item=>item.met)
   const canRelocateToday=closing&&!!next&&!!onMove&&premisesOf(state).movedDay<state.day
   useEffect(()=>{setExpanded(undefined);setEntryLimit(20)},[period,anchor])
@@ -48,9 +48,9 @@ export function DayStatistics({state,day,closing=false,onClose,onMove}:{state:Ga
           <div className={`statistics-balance${summary.net<0?' is-loss':''}`}><span>{period==='day'?'当日结余':period==='all'?'累计结余':'本期结余'}</span><strong>{summary.recordedDays?signed(summary.net):'—'}</strong>{!summary.recordedDays?<p>暂无记录</p>:null}</div>
           <div className="statistics-totals"><span>收入 <b>{summary.recordedDays?money(summary.income):'—'}</b></span><span>支出 <b>{summary.recordedDays?money(summary.expenses):'—'}</b></span><span>已记录 {summary.recordedDays} 个营业日</span></div>
           {closing&&period==='day'&&anchor===day&&!!state.supply?.delivered&&<p className="next-collector">明早到货 · 林经理送来 {state.supply.delivered} 盒预订卡包，货款已付。</p>}
-          {closing&&period==='day'&&anchor===day&&(state.collectorAccess||state.pickup)&&<p className="next-collector">
-            {state.pickup?<><b>明早取卡 · {pickupText(state)}</b>　{displayName(state.pickup.card.name,state.pickup.card.language)} · 开门收款 {money(state.pickup.price)}</>:
-            <>明日委托 · {collectorRequests(state).map(p=>p.name+'求购'+p.target).join('，')}</>}
+          {closing&&period==='day'&&anchor===day&&<p className="next-collector">
+            {weeklyOpen.length?<><b>本周委托还剩 {weeklyOpen.length} 位</b>　{weeklyOpen.map(order=>collectorProfile(order.collector).name+'求购'+collectorRequest(order).target).join('，')} · 第 {weeklyOpen[0].deadline} 天打烊前截止。</>:
+            <>明早开门刷新今日临时委托。</>}
           </p>}
           {summary.partial?<p className="statistics-partial"><ReceiptText size={15}/>此时段部分流水缺失</p>:null}
           <div className="statistics-rows" aria-label="分类收支">{(['income','expense'] as const).map(direction=>{

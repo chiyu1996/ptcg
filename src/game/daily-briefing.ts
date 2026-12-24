@@ -8,7 +8,6 @@ import { industryStory } from './industry'
 export const needsDailyBriefing = (state:GameState) => state.businessOpenedDay !== undefined && state.businessOpenedDay < state.day
 
 export function dailyBriefing(state:GameState) {
-  const pickups=state.pickup?.day===state.day?1:0
   const r=state.reception
   const guests=r?.day===state.day?[...r.queue,...r.completed,...(r.active?[r.active]:[]),...(r.retailQueue??[]),...(r.retailCompleted??[]),...(r.retail?[r.retail]:[])]:[]
   const industry=industryStory(state)
@@ -16,7 +15,7 @@ export function dailyBriefing(state:GameState) {
     ready:r?.day===state.day&&state.business?.day===state.day,
     industry:industry?.event||industry?.topic==='backlog'&&!featureUnlocked(state,'grading')?undefined:industry,
     complaints:state.ledger.filter(e=>e.day===state.day&&e.id.startsWith('certificate-claim-')),
-    guests:guests.length+pickups, buyers:guests.filter(guest=>guest.kind==='buy').length+pickups,
+    guests:guests.length, buyers:guests.filter(guest=>guest.kind==='buy').length,
     sellers:guests.filter(guest=>guest.kind==='sell').length, consignors:guests.filter(guest=>guest.kind==='consign').length,
     events:(state.business?.events??[]).filter(event=>event.startDay<=state.day&&event.endDay>=state.day&&(event.target.kind!=='graded'||featureUnlocked(state,'grading'))),
     reputation:ownerOf(state).reputation,

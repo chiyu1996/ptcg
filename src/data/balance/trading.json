@@ -31,6 +31,5 @@
     "rate": 0.5, "minPrice": 1, "revenuePerXp": 5,
     "dailyBudgets": [600, 900, 1200, 1800, 2400, 3600, 6000]
   },
-  "pickup": { "accessFee": 3000 },
   "directSale": { "min": 0.01, "max": 0.96, "base": 0.82, "priceSensitivity": 0.7, "perLevel": 0.025 }
 }

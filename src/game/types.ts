@@ -215,10 +215,38 @@ export interface WeeklyAuction {
   step: number
   log: string[]
 }
+export type CollectorOrderKind = 'daily' | 'weekly'
+export interface CollectorOffer {
+  id: string
+  kind: CollectorOrderKind
+  collector: number
+  request: number
+  premiumPercent: number
+  deadline: number
+  claimedDay?: number
+}
+export interface CollectorPayment {
+  offerId: string
+  card: OwnedCard
+  collector: number
+  price: number
+  day: number
+  kind: CollectorOrderKind
+  submittedDay: number
+  deadline: number
+}
+export interface CollectorBoard {
+  dailyDay?: number
+  weeklyWeek?: number
+  daily: CollectorOffer[]
+  weekly: CollectorOffer[]
+  pending: CollectorPayment[]
+}
 export interface GameState {
   supply?: {introduced:boolean; ordered:number; orders:{setId:string;boxes:number;total:number}[]; peer?:import('./peer-supply').PeerOffer; delivered?:number}
-  collectorAccess?: boolean
   discoveries?: string[]
+  collectorBoard?: CollectorBoard
+  /** Legacy single-card reservation, converted to collectorBoard.pending on load. */
   pickup?: {card:OwnedCard; day:number; price:number; customer:number}
   dailyBulkSales?:{units:number;revenue:number}
   bankrupt?:true
@@ -330,12 +358,11 @@ export type BusinessAction =
   | { type: 'RESTORE_CARD'; uid: string; operator?: 'owner' | 'staff'; roll: number; id: string }
 
 export type GameAction =
-  | {type:'UNLOCK_COLLECTORS';id:string}
   | import('./peer-supply').PeerAction
   | {type:'MEET_SUPPLIER';id:string}
   | {type:'ORDER_BOXES';setId:string;boxes:number;id:string}
   | { type:'CHECKOUT_BASKET'; expectedTrade:string; total:number; id:string }
-  | { type:'BOOK_PICKUP'; uid:string; price:number; customer?:number; id:string }
+  | { type:'BOOK_PICKUP'; offerId:string; uid:string; price:number; id:string }
   | { type:'CANCEL_PICKUP'; uid:string; id:string }
   | { type:'STOCK_CARDS'; uids:string[]; id:string }
   | { type:'SELL_LOW_CARDS'; limit:number; uids:string[]; includeUnchecked:boolean; total:number; id:string }

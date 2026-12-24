@@ -253,7 +253,8 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const inspectedWeekly = state.weeklyAuction?.lots.find(l=>l.card.uid===inspectedSnapshot?.uid)?.card;
   const inspectedAuction = state.business?.auction.cards.find(c=>c.uid===inspectedSnapshot?.uid);
   const inspectedPrize = state.blindPool?.cards.find(c=>c.uid===inspectedSnapshot?.uid);
-  const inspectedPickup = state.pickup?.card.uid===inspectedSnapshot?.uid ? state.pickup?.card : undefined;
+  const inspectedPickup = state.collectorBoard?.pending.find(payment=>payment.card.uid===inspectedSnapshot?.uid)?.card
+    ??(state.pickup?.card.uid===inspectedSnapshot?.uid ? state.pickup?.card : undefined);
   const inspectedCard = inspectedOwned || inspectedJob?.card || inspectedListing?.card || inspectedOffer?.card || inspectedWeekly || inspectedAuction || inspectedPrize || inspectedPickup || inspectedSnapshot;
   const inspectionCard=inspectedCard&&(inspectedWeekly||inspectedAuction)&&'uid' in inspectedCard
     ?inspectAuctionCard(inspectedCard):inspectedCard

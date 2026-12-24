@@ -1,12 +1,12 @@
 import {retireBank, validLegacyBank} from './legacy-bank'
 import {validEmergencyLoans} from './emergency-loan'
-import { registerPrints } from './collectors'
+import { DAILY_PREMIUMS, WEEKLY_PREMIUMS, ensureCollectorOrders, registerPrints } from './collectors'
 import { validSupply } from './supply'
 import { restoreAchievements, validAchievements } from './achievements'
 import { createGame } from './engine'
 import { validSavedEstimate } from './grading-instrument'
 import { validGradingSurcharge } from './agency-pricing'
-import type { GameState, GradingJob, OwnedCard } from './types'
+import type { CollectorOffer, CollectorPayment, GameState, GradingJob, OwnedCard } from './types'
 import { conditionOf, isCardCondition } from './condition'
 import { CUSTOMERS } from './customers'
 import { agencyFor, validBusinessState, validCardBusiness } from './business'
@@ -54,6 +54,29 @@ function validGradingBalance(job:GradingJob, day:number) {
     job.balanceDue>0 && validGradingSurcharge(job.agency,job.returnValue,job.balanceDue)
 }
 
+function validCollectorOffer(value:unknown,kind:'daily'|'weekly',day:number):value is CollectorOffer {
+  if(!value||typeof value!=='object')return false
+  const offer=value as CollectorOffer
+  const premiums:readonly number[]=kind==='daily'?DAILY_PREMIUMS:WEEKLY_PREMIUMS
+  return typeof offer.id==='string'&&offer.id.length>0&&offer.kind===kind&&
+    Number.isSafeInteger(offer.collector)&&offer.collector>=0&&offer.collector<9&&
+    Number.isSafeInteger(offer.request)&&offer.request>=0&&offer.request<3&&
+    premiums.includes(offer.premiumPercent)&&offer.deadline>=day&&offer.deadline<=day+6&&
+    (offer.claimedDay===undefined||Number.isSafeInteger(offer.claimedDay)&&offer.claimedDay>=1&&offer.claimedDay<=day)
+}
+
+function validCollectorPayment(value:unknown,validCard:(card:OwnedCard)=>boolean,day:number):value is CollectorPayment {
+  if(!value||typeof value!=='object')return false
+  const payment=value as CollectorPayment
+  return typeof payment.offerId==='string'&&payment.offerId.length>0&&validCard(payment.card)&&
+    payment.card.authenticity?.assessment==='genuine'&&!payment.card.authenticity.counterfeit&&!payment.card.fakeSlab&&
+    Number.isSafeInteger(payment.collector)&&payment.collector>=0&&payment.collector<9&&
+    Number.isSafeInteger(payment.price)&&payment.price>=1&&payment.price<=1_500_000&&
+    ['daily','weekly'].includes(payment.kind)&&Number.isSafeInteger(payment.submittedDay)&&
+    Number.isSafeInteger(payment.deadline)&&payment.deadline>=payment.submittedDay&&
+    (payment.day===day||payment.day===day+1)&&payment.submittedDay===payment.day-1
+}
+
 export function validateSave(value: unknown): value is GameState {
   if (!value || typeof value !== 'object') return false
   const s = value as GameState
@@ -90,7 +113,17 @@ export function validateSave(value: unknown): value is GameState {
   if (s.business!==undefined&&!validBusinessState(s.business,validCard))return false
   if(s.weeklyAuction!==undefined&&!validWeeklyAuction(s.weeklyAuction,s.day,validCard))return false
   if (s.packProgression !== undefined && !validPackProgression(s.packProgression)) return false
-  if(!validSupply(s)||(s.collectorAccess!==undefined&&typeof s.collectorAccess!=='boolean'))return false
+  if(!validSupply(s))return false
+  if(s.collectorBoard!==undefined){
+    const board=s.collectorBoard
+    if(!board||typeof board!=='object'||!Array.isArray(board.daily)||!Array.isArray(board.weekly)||!Array.isArray(board.pending)||
+      board.daily.length>3||board.weekly.length>6||board.pending.length>9||
+      !board.daily.every(offer=>validCollectorOffer(offer,'daily',s.day))||
+      !board.weekly.every(offer=>validCollectorOffer(offer,'weekly',s.day))||
+      !board.pending.every(payment=>validCollectorPayment(payment,validCard,s.day))||
+      new Set([...board.daily,...board.weekly].map(offer=>offer.id)).size!==board.daily.length+board.weekly.length||
+      new Set([...board.daily,...board.weekly].map(offer=>offer.collector)).size!==board.daily.length+board.weekly.length)return false
+  }
   if(s.resident!==undefined&&!validResident(s.resident,s.day))return false
   if(s.owner!==undefined&&!validOwner(s.owner,s.day)||s.reception!==undefined&&!validReception(s.reception,s,validCard))return false
   if(s.achievements!==undefined&&!validAchievements(s))return false
@@ -111,6 +144,7 @@ export function validateSave(value: unknown): value is GameState {
     return !lot||lot.status==='active'||lot.status==='queued'
   }):[]
   const activeCards=[...s.cards,...(s.commissions?.jobs.map(j=>j.card)??[]),...s.listings.flatMap(l=>l?.card?[l.card]:[]),...s.gradingJobs.flatMap(j=>j?.card?[j.card]:[]),...(s.business?.offers??[]).flatMap(o=>o.status==='open'?[o.card]:[]),...pendingLots,...(s.blindPool?.cards??[]).filter(c=>!s.blindPool!.drawn.includes(c.uid)),...(s.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[])]
+  activeCards.push(...(s.collectorBoard?.pending.map(payment=>payment.card)??[]))
   for(const pool of Object.values(s.blindPools??{}))activeCards.push(...pool.cards.filter(c=>!pool.drawn.includes(c.uid)))
   if(s.pickup!==undefined){
     const o=s.pickup
@@ -176,6 +210,14 @@ function retireEmployees(state:GameState):GameState {
 }
 
 function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
+      if(parsed.pickup){
+        const legacy=parsed.pickup
+        parsed={...parsed,pickup:undefined,collectorBoard:{
+          ...(parsed.collectorBoard??{daily:[],weekly:[],pending:[]}),
+          pending:[...(parsed.collectorBoard?.pending??[]),{offerId:'legacy-'+legacy.card.uid,card:legacy.card,
+            collector:legacy.customer,price:legacy.price,day:legacy.day,kind:'daily',submittedDay:legacy.day-1,deadline:legacy.day-1}],
+        }}
+      }
       const legacy = retireBank(parsed)
       parsed = retireEmployees(migrateWeeklyAuction(legacy.shop))
       let migrated = false
@@ -197,7 +239,7 @@ function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
       }
       const retired=retireMerchandise(registerPrints(state,[
         ...state.cards,...state.listings.flatMap(l=>l.card&&!l.consignment?[l.card]:[]),
-        ...(state.commissions?.jobs.map(j=>j.card)??[]),...state.gradingJobs.map(j=>j.card),...(state.pickup?[state.pickup.card]:[]),
+        ...(state.commissions?.jobs.map(j=>j.card)??[]),...state.gradingJobs.map(j=>j.card),...(state.collectorBoard?.pending.map(p=>p.card)??[]),
         ...(state.weeklyAuction?.lots.filter(l=>l.status==='queued'||l.status==='active').map(l=>l.card)??[])
       ]))
       const packs=repricePackStock(retired)
@@ -205,7 +247,8 @@ function migrateSave(parsed:GameState):{state:GameState;warning?:string} {
       if(repriced.state.blindPool)repriced.state={...repriced.state,blindPool:repairBlindTier(repriced.state.blindPool)}
       const warning=[...(legacy.retired?['旧投资本金已退回，旧贷款余额已免除。']:[]),...(migrated?['已为旧收藏建立固定品相；已完成的历史评级保持原结果。']:[]),...(repriced.changed?['已更新单卡稀有度与人气定价、卡面倍率、系列加成和评级溢价。现金、成交记录与已约定售价保留。']:[]),...(packs.changed?['卡包进货价已更新，原有库存和历史收支保留。']:[]),...(state.listings.some(l=>l.kind==='product'&&state.stock[l.productId!]?.kind==='pack')?['在售卡包已退回开包库存。']:[]),...(Object.values(state.stock).some(p=>p.kind!=='pack')?['周边售卖已取消，库存与在架周边已按进货价退回资金，不计营业额或经验。']:[])].join(' ')
       const shop=syncFinance(syncResidentVisits(repriced.state,repriced.state))
-      return { state:restoreAchievements(assignTrainerRoster(refreshShoppingReception(migrateCustomerPsychology(shop)))), ...(warning?{warning}:{}) }
+      const prepared=ensureCollectorOrders(shop)
+      return { state:restoreAchievements(assignTrainerRoster(refreshShoppingReception(migrateCustomerPsychology(prepared)))), ...(warning?{warning}:{}) }
 }
 
 /** Validate and migrate an uploaded save before touching the current shop. */

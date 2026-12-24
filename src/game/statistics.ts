@@ -7,10 +7,11 @@ export function dailyTradeTotals(state:GameState) {
   const visits=state.customerVisits??[]
   const lots=state.weeklyAuction?.day===state.day?state.weeklyAuction.lots.filter(l=>l.status==='sold'):[]
   const r=state.reception
+  const collectorSales=state.ledger.filter(entry=>entry.day===state.day&&entry.kind==='sale'&&entry.text.startsWith('网上委托'))
   const pickups=visits.filter(v=>v.listingId.startsWith('pickup-')).length
   const customers=r?[...r.completed,r.active,...(r.retailCompleted??[]),r.retail].filter(g=>g&&g.stage!=='arriving').length+pickups:visits.length
-  const revenue=(state.dailyBulkSales?.revenue??0)+visits.reduce((sum,v)=>sum+v.amount,0)+lots.reduce((sum,l)=>sum+(l.net??0),0)
-  const units=(state.dailyBulkSales?.units??0)+visits.filter(v=>v.purchased).length+lots.length
+  const revenue=(state.dailyBulkSales?.revenue??0)+visits.reduce((sum,v)=>sum+v.amount,0)+lots.reduce((sum,l)=>sum+(l.net??0),0)+collectorSales.reduce((sum,entry)=>sum+entry.amount,0)
+  const units=(state.dailyBulkSales?.units??0)+visits.filter(v=>v.purchased).length+lots.length+collectorSales.length
   return {customers,revenue,units}
 }
 

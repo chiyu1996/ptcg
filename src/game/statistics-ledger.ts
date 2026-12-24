@@ -3,7 +3,7 @@ import type { FinanceArchive, FinanceDay, FinanceState, LedgerEntry } from './ty
 export const STAT_GROUPS = [
   {id:'sales',label:'单卡销售',direction:'income'},
   {id:'bulk-sales',label:'批量回收',direction:'income'},
-  {id:'pickups',label:'收藏家预约',direction:'income'},
+  {id:'pickups',label:'收卡委托',direction:'income'},
   {id:'consignments',label:'寄售差价与佣金',direction:'income'},
   {id:'auction-sales',label:'主题拍卖成交',direction:'income'},
   {id:'support',label:'开包补贴与库存退回',direction:'income'},
@@ -29,7 +29,7 @@ export type StatGroupId = typeof STAT_GROUPS[number]['id']
 export type StatGroups = Partial<Record<StatGroupId, number>>
 export function ledgerGroup(entry:LedgerEntry):StatGroupId {
   if(entry.kind==='sale'&&entry.text.startsWith('一键出售'))return 'bulk-sales'
-  if(entry.kind==='sale'&&entry.text.startsWith('预约取卡'))return 'pickups'
+  if(entry.kind==='sale'&&(entry.text.startsWith('预约取卡')||entry.text.startsWith('网上委托')))return 'pickups'
   if(entry.kind==='bank')return entry.amount>0?'investment-gain':'bank-expenses'
   if(entry.amount>0)return entry.kind==='auction-sale'?'auction-sales':entry.kind==='sale'?'sales':entry.kind==='consignment'?'consignments':entry.kind==='support'||entry.kind==='refund'?'support':'other-income'
   if(entry.kind==='auction-fee')return 'auction-fees'

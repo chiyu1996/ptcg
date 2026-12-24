@@ -7,7 +7,7 @@ export type Feature = keyof typeof FEATURE_LEVELS
 export const featureUnlocked = (state:GameState,feature:Feature) => unlockLevel(state)>=FEATURE_LEVELS[feature]&&(feature!=='grading'||gradingUnlocked(state))
 export const pageUnlocked = (state:GameState,page:Page) => page==='operations'?featureUnlocked(state,'afterHours'):page==='workshop'?featureUnlocked(state,'restoration'):page==='grading'?featureUnlocked(state,'grading'):true
 export const UNLOCK_GUIDE_IDS = ['afterHours','packInspection','instantBox','grading','restoration','shelfAutomation','forger','collectors'] as const satisfies readonly UnlockGuideId[]
-export const guideUnlocked = (state:GameState,id:UnlockGuideId) => id==='collectors'?!!state.collectorAccess:featureUnlocked(state,id)
+export const guideUnlocked = (state:GameState,id:UnlockGuideId) => id==='collectors'||featureUnlocked(state,id)
 export function queueNewUnlockGuides(before:GameState,after:GameState):GameState {
   if(after.beginnerGuide==='disabled')return after
   const pending=after.pendingUnlockGuides??[]

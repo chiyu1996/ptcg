@@ -58,9 +58,24 @@ export function transactionReceipts(before: GameState, after: GameState, action:
     const price=after.cash-before.cash
     return [{id:action.id,automatic:false,kind:'sale',name:'整篮结账 · '+sold.length+' 张',price,cost,gain:cost===undefined?undefined:cents(price-cost)}]
   }
-  if(action.type==='START_BUSINESS'&&before.pickup&&!after.pickup){
-    const {card,price}=before.pickup,cost=card.costBasis
-    return [{id:action.id,automatic:false,kind:'sale',name:card.name,card,price,cost,gain:cost===undefined?undefined:cents(price-cost)}]
+  if(action.type==='BOOK_PICKUP'){
+    const card=before.cards.find(item=>item.uid===action.uid),price=after.cash-before.cash
+    if(card&&price===action.price){
+      const cost=card.costBasis
+      return [{id:action.id,automatic:false,kind:'sale',name:card.name,card,price,cost,gain:cost===undefined?undefined:cents(price-cost)}]
+    }
+  }
+  if(action.type==='START_BUSINESS'){
+    const due=before.collectorBoard?.pending.filter(payment=>payment.day<=after.day).map((payment,index)=>{
+      const {card,price}=payment,cost=card.costBasis
+      return {id:`${action.id}:${index}`,automatic:false,kind:'sale' as const,name:card.name,card,price,cost,
+        gain:cost===undefined?undefined:cents(price-cost)}
+    })??[]
+    if(due.length)return due
+    if(before.pickup&&!after.pickup){
+      const {card,price}=before.pickup,cost=card.costBasis
+      return [{id:action.id,automatic:false,kind:'sale',name:card.name,card,price,cost,gain:cost===undefined?undefined:cents(price-cost)}]
+    }
   }
   if(action.type==='SELL_LOW_CARDS'){
     const remaining=new Set(after.cards.map(c=>c.uid))

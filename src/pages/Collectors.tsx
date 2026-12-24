@@ -1,91 +1,94 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { CardPicker } from '../components/CardAlbum'
-import { ConditionCard } from '../components/ConditionCard'
-import { BookOpen, Check } from '../components/PixelIcons'
+import { BookOpen } from '../components/PixelIcons'
 import { TrainerSpriteImage } from '../components/TrainerSpriteImage'
 import { money } from '../game/catalog'
-import { COLLECTOR_FEE, collectorRequests, matchesCollectorRequest, pickupQuote } from '../game/collectors'
-import { CUSTOMERS } from '../game/customers'
-import type { OwnedCard } from '../game/types'
+import { collectorOffer, collectorOffers, collectorProfile, collectorRequest, pickupQuote } from '../game/collectors'
+import type { CollectorOffer, OwnedCard } from '../game/types'
 import { useOnRoomLeave } from '../hooks/useWindow'
 import { newId } from '../lib/crypto-random'
-import { displayName } from '../lib/locale'
 import type { ViewProps } from '../ui-types'
 import { FeatureGuide } from '../components/FeatureGuide'
 import '../styles/pages/collectors.css'
 
-const portraits:Record<number,string>={0:'guest-001',1:'guest-002',2:'guest-004'}
-
-function Author({customer}:{customer:number}) {
-  const profile=CUSTOMERS[customer]
+function Author({collector}:{collector:number}) {
+  const profile=collectorProfile(collector)
   return <div className="request-author">
-    <TrainerSpriteImage visitorId={'collector-'+customer} spriteId={portraits[customer]} framing="avatar"/>
+    <TrainerSpriteImage visitorId={'collector-'+collector} spriteId={profile.spriteId} framing="avatar"/>
     <div><strong>{profile.name}</strong><small>{profile.role}</small></div>
   </div>
 }
 
 export default function Collectors({state,act,detail}:Pick<ViewProps,'state'|'act'|'detail'>) {
-  const [customer,setCustomer]=useState<number>()
+  const [activeId,setActiveId]=useState<string>()
   const pickupGuide=useRef<HTMLButtonElement>(null)
-  useOnRoomLeave(()=>setCustomer(undefined))
-  const {pickup,collectorAccess,day,cash}=state
+  useOnRoomLeave(()=>setActiveId(undefined))
+  const {day}=state
   const closed=state.businessClosedDay===day
-  const posts=useMemo(()=>collectorRequests(state).map(post=>({
-    ...post,cards:state.cards.filter(card=>matchesCollectorRequest(card,post)),
-  })),[state])
-  const active=posts.find(post=>post.customer===customer)
+  const daily=collectorOffers(state,'daily'),weekly=collectorOffers(state,'weekly')
+  const active=activeId?collectorOffer(state,activeId):undefined
+  const activeCards=active?state.cards.filter(card=>pickupQuote(state,card,active.id)):[]
+  const firstAvailable=[...daily,...weekly].find(order=>order.claimedDay===undefined)
+
   function submit(card:OwnedCard) {
     if(!active)return
-    const quote=pickupQuote(state,card,active.customer)
-    if(quote&&act({type:'BOOK_PICKUP',uid:card.uid,customer:quote.customer,price:quote.price,id:newId()},
-      '已提交给'+active.name+'，明早开门收款。'))setCustomer(undefined)
+    const quote=pickupQuote(state,card,active.id)
+    if(quote&&act({type:'BOOK_PICKUP',offerId:active.id,uid:card.uid,price:quote.price,id:newId()},
+      '已寄出，'+collectorProfile(active.collector).name+'的委托款 '+money(quote.price)+' 已现金结算。'))setActiveId(undefined)
+  }
+
+  function offerCard(order:CollectorOffer) {
+    const request=collectorRequest(order),profile=collectorProfile(order.collector)
+    const claimed=order.claimedDay!==undefined
+    const available=claimed?0:state.cards.filter(card=>pickupQuote(state,card,order.id)).length
+    const deadline=order.kind==='daily'
+      ? `截止：第 ${order.deadline} 天打烊前`
+      : `截止：第 ${order.deadline} 天打烊前 · 还剩 ${Math.max(1,order.deadline-day+1)} 天`
+    return <article className={'request-post'+(claimed?' is-claimed':'')} key={order.id} data-offer-id={order.id} data-collector-kind={order.kind} aria-label={profile.name+'的收卡委托'}>
+      <Author collector={order.collector}/>
+      <div className="request-copy">
+        <h4>{order.kind==='daily'?'今日急单':'本周委托'} · 求购 {request.target}</h4>
+        <p>{request.greeting}</p>
+        <b>单张卡价 +{order.premiumPercent}%</b> · 真卡
+        <small className="request-deadline">{deadline}</small>
+        {claimed&&<small>已完成 · 现金已结算</small>}
+      </div>
+      <div className="request-action">
+        <small>{claimed?'已寄出并结算':available?'收藏册有 '+available+' 张符合条件':'收藏册暂无符合条件的卡'}</small>
+        {!claimed&&<button ref={firstAvailable?.id===order.id?pickupGuide:undefined} className="button primary" disabled={closed||!available} onClick={()=>setActiveId(order.id)}>
+          <BookOpen size={16}/>从收藏册选卡
+        </button>}
+      </div>
+    </article>
   }
 
   return <section className="page-enter collector-board">
     <header>
       <img src="/images/shop-tools/collectors.svg" alt=""/>
       <h3>网上求购</h3>
-      <span>{pickup?'已提交 1 / 1 张':closed?'今日已结束':'每日限交 1 张 · 次日开门收款'}</span>
+      <span>{closed?'今日已结束':'临时急单当天截止 · 周委托持续一周'}</span>
     </header>
-    {pickup?<article className="request-receipt" aria-live="polite">
-      <Author customer={pickup.customer}/>
-      <strong><Check size={16}/>已提交 · 等待取卡</strong>
-      <button className="request-card" onClick={()=>detail(pickup.card)}>
-        <ConditionCard card={pickup.card}/>
-        <span>{displayName(pickup.card.name,pickup.card.language)}<small>{pickup.card.setId} #{pickup.card.localId}</small></span>
-      </button>
-      <p>第 {pickup.day} 天开门收款 <b>{money(pickup.price)}</b></p>
-      {!closed&&pickup.day===day+1&&<button className="button secondary" onClick={()=>
-        act({type:'CANCEL_PICKUP',uid:pickup.card.uid,id:newId()},'已撤回，卡牌已放回收藏册。')}>撤回提交</button>}
-    </article>:closed?<p>今日委托已截止，明天开门后再来看新帖。</p>:<>
-      {posts.map(post=><article className="request-post" key={post.customer} aria-label={post.name+'的收卡委托'}>
-        <Author customer={post.customer}/>
-        <div className="request-copy">
-          <h4>求购 · {post.target}</h4>
-          <p>{CUSTOMERS[post.customer].greeting}</p>
-          <b>按卡牌估值与行情报价</b> · 真卡
-        </div>
-        <div className="request-action">
-          <small>{post.cards.length?'收藏册有 '+post.cards.length+' 张符合条件':'收藏册暂无符合条件的卡'}</small>
-          {collectorAccess&&<button ref={post===posts[0]?pickupGuide:undefined} className="button primary" onClick={()=>setCustomer(post.customer)}>
-            <BookOpen size={16}/>从收藏册选卡
-          </button>}
-        </div>
-      </article>)}
-      {collectorAccess?<footer>点卡面上的「提交」锁定收购价。打烊前可以撤回，改交其他卡。</footer>:
-        <footer>
-          <span>一次付费，永久开通收卡委托。<br/>{cash<COLLECTOR_FEE?'还差 '+money(COLLECTOR_FEE-cash):'开通后余额 '+money(cash-COLLECTOR_FEE)}</span>
-          <button className="button primary" disabled={cash<COLLECTOR_FEE} onClick={()=>
-            act({type:'UNLOCK_COLLECTORS',id:newId()},'已永久开通收卡委托')}>永久开通 · {money(COLLECTOR_FEE)}</button>
-        </footer>}
-      {collectorAccess&&active&&<CardPicker key={active.customer} state={state} source={active.cards} detail={detail}
-        title={active.name+'求购 · '+active.target} summary="按稀有度、人气、评分与行情计算 · 限交 1 张" actionLabel="提交"
-        onPick={submit} onDone={()=>setCustomer(undefined)} emptyMessage={'暂无符合「'+active.target+'」的真卡'}
-        price={card=>{
-          const quote=pickupQuote(state,card,active.customer)
-          return quote&&<strong title="收购价 · 稀有度、人气、评分与当前行情">{money(quote.price)}</strong>
-        }}/>}
-    </>}
-    <FeatureGuide key="collectors" state={state} guide="collectors" targetRef={pickupGuide} act={act} when={collectorAccess&&!pickup&&!closed&&posts.length>0}/>
+
+    <section className="collector-offers collector-offers-daily" aria-label="今日临时委托">
+      {daily.length?daily.map(offerCard):<article className="request-empty"><div><strong>今日没有临时委托</strong><small>收藏家今天没有发布急单，明早开门后再来看看。</small></div></article>}
+    </section>
+    <section className="collector-offers collector-offers-weekly" aria-label="本周委托">
+      {weekly.map(offerCard)}
+    </section>
+
+    <footer>
+      <span>每位收藏家只收 1 张卡，报价已包含委托溢价。提交后卡牌寄出，委托款立即以现金结算。</span>
+      <b>现金直接到账</b>
+    </footer>
+    {active&&<CardPicker key={active.id} state={state} source={activeCards} detail={detail}
+      title={collectorProfile(active.collector).name+'求购 · '+collectorRequest(active).target}
+      summary={'单张卡价 +'+active.premiumPercent+'% · 截止第 '+active.deadline+' 天打烊前'}
+      actionLabel="提交" onPick={submit} onDone={()=>setActiveId(undefined)}
+      emptyMessage={'暂无符合「'+collectorRequest(active).target+'」的真卡'}
+      price={card=>{
+        const quote=pickupQuote(state,card,active.id)
+        return quote&&<strong title={'行情参考 '+money(quote.basePrice)+' · 委托溢价 +'+quote.premiumPercent+'%'}>{money(quote.price)}</strong>
+      }}/>}
+    <FeatureGuide key="collectors" state={state} guide="collectors" targetRef={pickupGuide} act={act} when={!!firstAvailable&&!closed}/>
   </section>
 }
