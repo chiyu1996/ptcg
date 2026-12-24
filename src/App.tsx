@@ -23,6 +23,7 @@ import { money, packProduct } from "./game/catalog";
 import { canOpenPack } from './game/pack-catalog';
 import { Modal } from "./components/Modal";
 import { DisplaySettings } from './components/DisplaySettings'
+import { CardArtExtensions } from './components/CardArtExtensions'
 import { WindowHost } from './components/WindowHost'
 import { GameEncyclopedia } from './components/GameEncyclopedia'
 import { CustomerProfile } from './components/CustomerProfile';
@@ -345,6 +346,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
                       <output>{music.volume ? `${music.volume}%` : '静音'}</output>
                     </label>
                     {typeof window.pokemartDesktop?.getDisplay === 'function' && <DisplaySettings desktop={window.pokemartDesktop}/>}
+                    {typeof window.pokemartDesktop?.getCardArtExtensions === 'function' && <CardArtExtensions desktop={window.pokemartDesktop}/>}
                     <button className="settings-action" onClick={()=>{setLeave(null);setManual(true)}}><BookOpen size={19}/><div><strong>游戏百科</strong></div><ArrowRight size={15}/></button>
                     <button className="settings-action" onClick={()=>setLeave('title')}><ArrowRight size={19}/><div><strong>返回标题页</strong></div><ArrowUpRight size={15}/></button>
                     <button className="settings-action" onClick={()=>setLeave('quit')}><X size={19}/><div><strong>退出游戏</strong></div></button>

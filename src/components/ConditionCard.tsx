@@ -37,12 +37,12 @@ function DamageMark({ defect: d }: { defect: CardDefect }) {
   </g>
 }
 
-function HighResolutionArt({ card, onReady }: { card: Card; onReady: (source:string)=>void }) {
+function HighResolutionArt({ card, ready, onReady }: { card: Card; ready: boolean; onReady: (source:string)=>void }) {
   const [loaded, setLoaded] = useState('')
   // CardImage already displays the preview below this layer while HD retries.
   const {url, fail} = useCardImageRequest(cardImageSources(card.image, true, false))
   const preview = cardImageUrl(card.image)
-  if (!url || !preview || url === preview) return null
+  if (!ready || !url || !preview || url === preview) return null
   return <img key={url} className={`inspection-hires ${loaded === url ? 'is-loaded' : ''}`} src={url} alt="" aria-hidden="true" decoding="async" fetchPriority="high" onError={fail} onLoad={e=>{
     setLoaded(url)
     if (e.currentTarget.naturalWidth < 480) fail()
@@ -60,7 +60,7 @@ export const CardSurface = memo(function CardSurface({ card, condition, face = '
   const highlightedClue=highlightClues?(face==='front'?clue:printClue(card,'back')):undefined
   const patch=clue==='mirror-title'||clue==='repeat-title'
   return <div className={`condition-card condition-${face}${clue==='mirror'?' reversed-print':''}`} data-card-uid={card.uid}>
-    {face === 'front' ? <><CardImage src={card.image} name={displayName(card.name, card.language)} eager={eager||highResolution} onSettled={src=>setSettled(src)}/>{loading?<span className="card-art-loading" role="status" aria-label="卡图加载中"><i aria-hidden="true"/><span>卡图加载中</span></span>:null}{highResolution ? <HighResolutionArt key={card.image} card={card} onReady={setSettled} /> : null}</> : <CardBackArtwork card={card} />}
+    {face === 'front' ? <><CardImage src={card.image} name={displayName(card.name, card.language)} eager={eager||highResolution} onSettled={src=>setSettled(src)}/>{loading?<span className="card-art-loading" role="status" aria-label="卡图加载中"><i aria-hidden="true"/><span>卡图加载中</span></span>:null}{highResolution ? <HighResolutionArt key={card.image} card={card} ready={settled===image} onReady={setSettled} /> : null}</> : <CardBackArtwork card={card} />}
     {patch?<CardImage src={card.image} name="" className={clue} highResolution={highResolution} eager={eager||highResolution}/>:null}
     <svg className="condition-overlay" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
       {visible.map(d => <DamageMark key={d.id} defect={d} />)}

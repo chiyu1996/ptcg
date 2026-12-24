@@ -1,0 +1,21 @@
+.card-art-extensions { margin-top: 14px; border: 1px solid var(--shop-rule, #b9aa8a); background: #fff7da; color: var(--shop-ink, #362b25); }
+.card-art-extensions>header { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-bottom: 1px solid var(--shop-rule, #d4c59f); background: var(--shop-blush, #f3dfcf); }
+.card-art-extensions>header>svg { flex: 0 0 auto; color: var(--shop-accent-dark, #8b4d2f); }
+.card-art-extensions>header>div { display: grid; gap: 3px; min-width: 0; }
+.card-art-extensions>header strong { font-size: 15px; }
+.card-art-extensions>header span { color: var(--shop-muted-ink, #766b59); font-size: 12px; line-height: 1.55; }
+.card-art-extensions>header small { margin-left: auto; white-space: nowrap; color: var(--shop-accent-dark, #8b4d2f); font-size: 12px; }
+.card-art-extensions-list { display: grid; gap: 1px; max-height: min(34dvh, 310px); overflow: auto; background: var(--shop-rule, #d4c59f); }
+.card-art-extensions-list article { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 7px 11px; background: #fff7da; }
+.card-art-extensions-list article[data-installed=true] { background: #eef1d7; }
+.card-art-extensions-list article>div:first-child { display: grid; gap: 2px; min-width: 0; }
+.card-art-extensions-list b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.card-art-extensions-list small { color: var(--shop-muted-ink, #766b59); font-size: 11px; }
+.card-art-extensions-list button { display: inline-flex; align-items: center; gap: 5px; min-height: 33px; margin-left: auto; padding: 6px 11px; border: 1px solid #aa9d80; background: #fffdf0; color: #563c2b; white-space: nowrap; font-size: 12px; }
+.card-art-extensions-list button:hover:enabled { filter: brightness(.96); }
+.card-art-extension-progress { display: grid; grid-template-columns: minmax(80px,1fr) auto; align-items: center; gap: 8px; width: min(190px,42%); margin-left: auto; }
+.card-art-extension-progress>span { height: 7px; overflow: hidden; border: 1px solid #aa9d80; background: #e7ddc1; }
+.card-art-extension-progress i { display: block; height: 100%; background: var(--shop-accent, #b55e3d); transition: width .12s linear; }
+.card-art-extensions-status,.card-art-extensions-error { padding: 11px 13px; font-size: 12px; }
+.card-art-extensions-error { color: #8e3228; background: #ffe2d5; }
+@media(max-width:760px){.card-art-extensions>header{flex-wrap:wrap}.card-art-extensions>header small{margin-left:31px}.card-art-extension-progress{width:130px}}

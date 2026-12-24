@@ -216,7 +216,7 @@ export function PackReveal({session,close,inspect,shop,turnStyle}:{session:Openi
                 }}>
                   {(!instant||manual)&&<span className="box-back" aria-hidden={up}><CardBackArtwork card={card}/></span>}
                   <span className="box-face" aria-hidden={!up}>
-                    {(!manual||up)&&<ConditionCard card={card} eager={!instant||manual} highResolution={!instant||manual}/>}
+                    {(!manual||up)&&<ConditionCard card={card} eager={!instant||manual}/>}
                     {up&&(!instant||manual)&&<CardSheen card={card}/>}
                   </span>
                 </button>

@@ -5,6 +5,24 @@ export type DisplaySettings = {
   options: string[]
 }
 
+export type CardArtExtension = {
+  id: string
+  setId: string
+  title: string
+  bytes: number
+  sha256: string
+  installed: boolean
+  updateAvailable: boolean
+}
+
+export type CardArtExtensionState = {
+  available: boolean
+  packs: CardArtExtension[]
+  error?: string
+}
+
+export type CardArtExtensionProgress = { id: string; received: number; total: number }
+
 declare global {
   interface Window {
     pokemartDesktop?: {
@@ -12,6 +30,10 @@ declare global {
       getDisplay: () => Promise<DisplaySettings>
       setDisplay: (value: string | boolean) => Promise<DisplaySettings>
       onDisplayChange: (refresh: () => void) => () => void
+      getCardArtExtensions?: () => Promise<CardArtExtensionState>
+      installCardArtExtension?: (id: string) => Promise<CardArtExtensionState>
+      removeCardArtExtension?: (id: string) => Promise<CardArtExtensionState>
+      onCardArtExtensionProgress?: (callback: (progress: CardArtExtensionProgress) => void) => () => void
     }
   }
 }

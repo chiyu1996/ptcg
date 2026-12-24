@@ -8,14 +8,15 @@ import { createArtworkFallback } from './image-fallback.mjs';
 import { createBundledArt } from './bundled-art.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-export function createApp({rootDir=ROOT,cacheDir=path.join(rootDir,'.cache'),catalog,images}={}) {
+export function createApp({rootDir=ROOT,cacheDir=path.join(rootDir,'.cache'),catalog,images,installedArt}={}) {
  const seedDir=path.join(rootDir,'public/data'),catalogCache=path.join(cacheDir,'catalog');
  catalog??=createCatalogService({seedDir,cacheDir:catalogCache});
  const sourceArt=path.join(rootDir,'public/card-art');
- images??=createImageCache({cacheDir:path.join(cacheDir,'images'),bundled:createBundledArt(existsSync(sourceArt)?sourceArt:path.join(rootDir,'dist/card-art')),resolveFallback:createArtworkFallback({seedDir,cacheDir:catalogCache})});
+ const bundled=createBundledArt(existsSync(sourceArt)?sourceArt:path.join(rootDir,'dist/card-art'));
+ images??=createImageCache({cacheDir:path.join(cacheDir,'images'),bundled:async url=>await bundled(url)||await installedArt?.(url),resolveFallback:createArtworkFallback({seedDir,cacheDir:catalogCache})});
  const app=express();app.disable('x-powered-by');
  app.get('/api/health',(_req,res)=>res.json({ok:true,service:'ptcg-catalog'}));
- app.get('/api/image',async(req,res,next)=>{try{const image=await images.get(req.query.url);res.set({'Content-Type':image.contentType,'Content-Length':String(image.buffer.length),'Cache-Control':image.degraded?'no-store':'public, max-age=2592000','X-Content-Type-Options':'nosniff','X-Image-Cache':image.cacheStatus||'download'}).send(image.buffer);}catch(error){res.set('Cache-Control','no-store');next(error);}});
+ app.get('/api/image',async(req,res,next)=>{try{const image=await images.get(req.query.url,{resolution:req.query.resolution==='high'?'high':undefined});res.set({'Content-Type':image.contentType,'Content-Length':String(image.buffer.length),'Cache-Control':image.degraded||image.cacheStatus==='extension'?'no-store':'public, max-age=2592000','X-Content-Type-Options':'nosniff','X-Image-Cache':image.cacheStatus||'download'}).send(image.buffer);}catch(error){res.set('Cache-Control','no-store');next(error);}});
  const refreshOptions=req=>({refresh:req.query.refresh==='1'||req.query.refresh==='true'});
  app.use('/api/sets',(req,res,next)=>{if(req.query.lang!==undefined&&req.query.lang!=='ja')return res.status(400).json({error:'当前仅提供日文卡池。'});next();});
  app.get('/api/sets',async(req,res,next)=>{try{res.json(await catalog.getSets('ja',refreshOptions(req)));}catch(error){next(error);}});

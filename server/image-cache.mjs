@@ -94,10 +94,12 @@ export function createImageCache({fetchImpl=globalThis.fetch,resolveFallback,bun
   }catch(error){onWarning(`卡图已加载，但无法保存本地副本：${error.code||error.message}`);}
   finally{await unlink(temporary).catch(()=>{});}
  }
- async function get(input){
-  const url=validateImageUrl(input),key=keyOf(url);if(inflight.has(key))return inflight.get(key);
+ async function get(input,{resolution}={}){
+  const variant=resolution==='high'?'#high':'',cacheKey=(source,includeVariant=true)=>keyOf(source+(includeVariant?variant:''));
+  const url=validateImageUrl(input),key=cacheKey(url);if(inflight.has(key))return inflight.get(key);
   const pending=(async()=>{
-   const local=async source=>await fromDisk(keyOf(source))||await bundled?.(source);
+   const local=async source=>await fromDisk(cacheKey(source))||await bundled?.(source+variant);
+   const thumbnail=async source=>variant&&(await fromDisk(cacheKey(source,false))||await bundled?.(source));
    const stored=await local(url);if(stored)return stored;
    const isTcgArtwork=/^https:\/\/assets\.tcgdex\.net\/(ja|zh-tw)\/.+\/(low|high)\.webp$/.test(url);
    // A saved high image can serve its thumbnail without another upstream fetch.
@@ -107,6 +109,7 @@ export function createImageCache({fetchImpl=globalThis.fetch,resolveFallback,bun
    await acquire();try{
     let result;
     try{result=await downloadWithRetry(url);}catch(originalError){
+     if(variant){const saved=await thumbnail(url);if(saved)return {...saved,cacheStatus:'local-fallback',degraded:true};}
      if(isTcgArtwork){
       const wantsHigh=url.endsWith('/high.webp');
       const other=wantsHigh?url.replace(/\/high\.webp$/,'/low.webp'):url.replace(/\/low\.webp$/,'/high.webp');

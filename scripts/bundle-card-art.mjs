@@ -60,8 +60,9 @@ for(const name of (await readdir(seeds)).filter(name=>/^ja-[\w-]+\.json$/.test(n
   const available=records.filter(Boolean);
   const chunks=[]; let offset=0;
   for(const {url,buffer,contentType} of available) {
-    if(originals && index[artKey(url)]?.[0]===set.id)continue;
-    index[artKey(url)]=[group,offset,buffer.length,contentType,artKey(buffer)];
+    const highKey=originals && !/^https:\/\/assets\.tcgdex\.net\/.+\/high\.webp$/.test(url) ? url+'#high' : url
+    if(originals && index[artKey(highKey)]?.[0]===set.id)continue;
+    index[artKey(highKey)]=[group,offset,buffer.length,contentType,artKey(buffer)];
     chunks.push(buffer); offset+=buffer.length;
   }
   const archive=path.join(target,group+'.bin');

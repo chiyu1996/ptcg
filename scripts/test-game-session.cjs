@@ -13,6 +13,7 @@ const archive = path.join(root,'test','shop-ui')
 const output = path.join(archive,'screenshots',run)
 const release = process.env.PTCG_RELEASE_DIR || path.join(root,'release')
 const errors = []
+const imageRequests = []
 let page, profile, quit, application
 const button = name => page.getByRole('button',{ name, exact:typeof name==='string' })
 const click = name => button(name).click()
@@ -68,6 +69,7 @@ async function launch(){
     expect(meta).toMatchObject({packaged:!dev,profile,prefs:{nodeIntegration:false,contextIsolation:true,sandbox:true}})
   }
   if(!web)page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',request=>{if(request.url().includes('/api/image?'))imageRequests.push(decodeURIComponent(request.url()))})
   page.setDefaultTimeout(10000)
   await expect(button('新建游戏')).toBeVisible({timeout:30000})
   if(!web)expect(page.url()).toBe('pokemart://app/')
@@ -99,6 +101,7 @@ async function play(){
   await shot('shop')
   await click('开包时刻')
   await click('打开一盒')
+  imageRequests.length=0
   await click('拆开卡包')
   const slots=page.locator('.box-slot')
   await expect(slots).toHaveCount(10,{timeout:15000})
@@ -120,7 +123,9 @@ async function play(){
     })
   })
   expect(fits).toBe(true)
+  expect(imageRequests.filter(url=>url.endsWith('/high.webp'))).toHaveLength(0)
   await page.locator('.box-hover button').first().click()
+  await expect.poll(()=>imageRequests.filter(url=>url.endsWith('/high.webp')).length).toBeGreaterThan(0)
   await expect(page.locator('.card-inspector .accuse-seller')).toHaveCount(0)
   await scan()
   await expect(page.locator('.card-3d-controls')).toHaveCount(0)

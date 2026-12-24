@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { mkdir, writeFile } = require('node:fs/promises');
 const { APP_URL, isAppUrl, serviceUrl, externalUrl } = require('./urls.cjs');
 const { setupDisplay } = require('./display.cjs');
+const { createExtensionManager, DEFAULT_BASE_URL } = require('./extensions.cjs');
 
 // A stable scheme keeps localStorage independent of the server's random port.
 protocol.registerSchemesAsPrivileged([{ scheme:'pokemart', privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true} }]);
@@ -23,8 +24,18 @@ else {
 }
 
 async function start() {
-  const { createApp } = await import(pathToFileURL(path.join(app.getAppPath(),'server/index.mjs')).href);
-  server = http.createServer(createApp({rootDir:app.getAppPath(),cacheDir:path.join(app.getPath('userData'),'cache')}));
+  const [{ createApp }, { createInstalledArt }] = await Promise.all([
+    import(pathToFileURL(path.join(app.getAppPath(),'server/index.mjs')).href),
+    import(pathToFileURL(path.join(app.getAppPath(),'server/bundled-art.mjs')).href),
+  ]);
+  const extensionDirectory=path.join(app.getPath('userData'),'extensions'),installedArt=createInstalledArt(extensionDirectory);
+  const extensions=createExtensionManager({
+    directory:extensionDirectory,
+    baseUrl:process.env.PTCG_EXTENSION_BASE_URL||DEFAULT_BASE_URL,
+    fetchImpl:(url,options)=>net.fetch(String(url),options),
+    onChange:()=>installedArt.invalidate(),
+  });
+  server = http.createServer(createApp({rootDir:app.getAppPath(),cacheDir:path.join(app.getPath('userData'),'cache'),installedArt}));
   await new Promise((resolve,reject)=>{
     server.once('error',reject);
     server.listen(0,'127.0.0.1',()=>{server.off('error',reject);resolve();});
@@ -72,6 +83,18 @@ async function start() {
   ipcMain.handle('pokemart:set-display', (event,value) => {
     if (!fromGame(event)) throw new Error('Invalid display request');
     return display.setDisplay(value);
+  });
+  ipcMain.handle('pokemart:get-card-art-extensions',event=>{
+    if(!fromGame(event))throw new Error('Invalid extension request');
+    return extensions.getState();
+  });
+  ipcMain.handle('pokemart:install-card-art-extension',(event,id)=>{
+    if(!fromGame(event))throw new Error('Invalid extension request');
+    return extensions.install(id,progress=>{if(!event.sender.isDestroyed())event.sender.send('pokemart:card-art-extension-progress',progress);});
+  });
+  ipcMain.handle('pokemart:remove-card-art-extension',(event,id)=>{
+    if(!fromGame(event))throw new Error('Invalid extension request');
+    return extensions.remove(id);
   });
   ipcMain.on('pokemart:quit',event=>{
     if(fromGame(event))app.quit();

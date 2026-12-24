@@ -3,13 +3,17 @@ productName: PTCG：可能是假的
 copyright: 非官方爱好者模拟器。相关卡牌与角色权利归各自权利人所有。
 asar: true
 electronDist: node_modules/electron/dist
+electronLanguages: [zh-CN, zh-TW, en-US]
 directories:
   output: release
   buildResources: desktop
 files:
   - dist/**/*
+  - '!dist/card-art/*-hd.bin'
+  - '!dist/extensions/**/*'
   - desktop/main.cjs
   - desktop/display.cjs
+  - desktop/extensions.cjs
   - desktop/preload.cjs
   - desktop/urls.cjs
   - desktop/icon.png
