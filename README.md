@@ -12,15 +12,15 @@
 
 ## 单文件网页版
 
-运行 `npm run build:html` 会生成 `release/PTCG-<版本>-single.html`。文件包含游戏代码、样式、卡池资料、界面图片、音效和 M6 卡图，可以直接双击游玩，不需要启动服务器。其他系列的卡牌图片仍从 TCGdex 加载，因此首次展示这些卡图时需要网络。
+运行 `npm run build:html` 会生成 `release/PTCG-<版本>-single.html`，可以直接双击游玩，不需要启动服务器。基础资源与部分卡图已内置，其他卡图仍由 TCGdex 在线提供，首次展示时需要网络。
 
 ## 游戏玩法
 
-白天守着柜台，和客人买卖卡牌、谈价或接寄售；打烊后开包、逛拍卖、抽福袋，再把赚来的钱投进下一间店面。
+在柜台接待客人、验卡议价，也可以开包、整理收藏、送修或送评；打烊后去后街参加拍卖和福袋。赚来的钱继续用于进货、交租和搬迁，小店会从街角一路经营到顶层。
 
 ### 柜台交易
 
-每位客人都有自己的预算、眼光和耐心。你可以还价，也可以直接成交；卡是真是假，要自己翻面、放大、查证书。发现破绽可以当场指出，看走眼则会损失金钱和声誉。
+每位客人都有自己的预算、眼光和耐心。你可以收购、出售或替人寄售；卡是真是假，要自己翻面、放大、查证书。发现破绽可以当场指出，看走眼则会损失金钱和声誉。
 
 | 检查卡面与品相 | 指出具体破绽 |
 | :---: | :---: |
@@ -28,7 +28,7 @@
 
 ### 修复与制假
 
-有瑕疵的卡可以送去修复或拆壳重评，但不一定变好，留下的痕迹也可能在评级时被发现。再往后还能委托制假：把假卡伪装得更像真卡，或做成虚假评级卡砖；看起来更值钱了，风险也更高。
+有瑕疵的卡可以送去修复或拆壳，结果不一定更好，留下的痕迹也可能在评级时被发现。往后还能委托制假：把假卡伪装得更像真卡，或做成虚假评级卡砖；看起来更值钱了，风险也更高。
 
 | 委托修复 | 确认委托 |
 | :---: | :---: |
@@ -36,15 +36,15 @@
 
 ### 开包、收藏与评级
 
-从卡包里追稀有卡，卖掉后仍会留在图鉴里。品相好的卡可以送评，搏一张高分证书；漏看瑕疵、藏着修复痕迹或送出假卡，都要自己承担后果。
+从卡包里追稀有卡，卖掉后仍会留在图鉴里。未评级卡可以送评，搏一张高分证书；漏看瑕疵、藏着修复痕迹或送出假卡，都会影响评级结果和收益。
 
 | 拆开卡包 | 送评评级 |
 | :---: | :---: |
 | ![拆开卡包查看本包结果](docs/images/gameplay/reveal.jpg) | ![送评前检查卡面和估分](docs/images/gameplay/grade-desk.jpg) |
 
-### 打烊之后
+### 收卡与打烊之后
 
-收藏家每天会发来求购帖。晚上还能参加拍卖会、把卡送去主题送拍，或去秘宝福袋试试手气。行情和运气每天都在变化。
+收藏家会发来求购帖。打烊后还能参加星光拍卖会、把卡送去主题送拍，或去秘宝福袋试试手气。行情和运气每天都在变化。
 
 | 收卡求购 | 星光拍卖会 | 秘宝福袋 |
 | :---: | :---: | :---: |
@@ -52,7 +52,7 @@
 
 ### 把店越开越大
 
-交房租、攒口碑、搬去更大的店。新地点会带来更多客人和新生意，最终可以把街角旧铺开到豪华大厦顶层。
+交房租、搬去更大的店。新地点会带来更多客人和新生意，最终可以把街角旧铺开到豪华大厦顶层。
 
 ![店铺搬迁与升级路线](docs/images/gameplay/journey.jpg)
 
@@ -66,16 +66,19 @@
 
 | 内容 | 来源与用途 |
 | --- | --- |
-| 日版卡牌与卡图 | 主要来自 [TCGdex](https://tcgdex.dev/)，部分系列和卡牌详情参考[宝可梦日本官方卡牌检索](https://www.pokemon-card.com/card-search/)。通过 [TCGCSV 收录的 TCGplayer 日版目录](https://tcgcsv.com/tcgplayer/85/23637/products) 核对「伊布英雄」等系列的卡号和稀有度。 |
-| 中文卡名 | 结合 [PokéAPI 物种名称](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv)、TCGdex 日文与繁体中文卡名及人工校对结果。旧版繁中卡池还使用了[宝可梦台湾官方卡牌资料](https://asia.pokemon-card.com/tw/card-search/)。 |
-| 卡包价格 | 部分卡包参考日版发行价、TCGplayer 历史价格和 [Exchange API](https://github.com/fawazahmed0/exchange-api) 的历史汇率。 |
-| 卡背与人物 | [日版卡背](https://github.com/arunbab996/pokemontcg/blob/bd11c3ebde5cc62a39fd0dd6e8047e2a6eca2de1/public/cardback-jp.jpg)和[国际版卡背](https://github.com/suenz001/ptcg-tw-sim/blob/main/src/lib/assets/pokemon-card-back.jpg)采用通用参考图。柜台人物和警察立绘取自 [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/) 的素材目录，其中包含社区作者的重绘作品。 |
+| 日版卡牌与卡图 | 大部分来自 [TCGdex](https://tcgdex.dev/)；M6 的资料与卡图由 TCGdex 和[宝可梦日本官方卡牌检索](https://www.pokemon-card.com/card-search/)共同提供。通过 [TCGCSV 收录的 TCGplayer 日版目录](https://tcgcsv.com/tcgplayer/85/23637/products) 核对卡号和稀有度。 |
+| 中文卡名 | 物种名称来自 [PokéAPI](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv)，卡名由 TCGdex 日文与繁中资料匹配，再结合人工校正生成。详见[中文卡名来源](docs/card-names.md)。 |
+| 卡包价格 | 参考日版发行价、TCGplayer 历史价格与 [Exchange API](https://github.com/fawazahmed0/exchange-api) 的历史汇率，具体依据见[卡包价格说明](docs/pack-prices.md)。 |
+| 卡背 | [日版卡背](https://github.com/arunbab996/pokemontcg/blob/bd11c3ebde5cc62a39fd0dd6e8047e2a6eca2de1/public/cardback-jp.jpg)和[国际版卡背](https://github.com/suenz001/ptcg-tw-sim/blob/main/src/lib/assets/pokemon-card-back.jpg)采用通用参考图。 |
+| 人物立绘 | 标题人物、柜台顾客、店铺 NPC 与警员使用 GPT Image 2 生成；旧版 Pokémon Showdown 素材仅保留作历史对照。原始图集、提示词与逐项说明见[人物素材来源](public/characters/SOURCES.md)。 |
 
 **游戏内的金额均为虚拟游戏币。** 单卡估值由稀有度、系列、人气和游戏内行情等因素决定。开包概率、卡牌磨损、真伪和评级结果均由游戏模拟，不能作为现实交易、鉴定或判断官方出卡概率的依据。
 
 ## 参与贡献
 
-第一版目前只收录了日版近几年比较经典的卡包。如果你想加入简中卡包或其他日版卡包，欢迎通过 [Issue](https://github.com/chiyu1996/ptcg/issues) 或 QQ 群（1074466976）反馈。也欢迎[提交 Pull Request](https://github.com/chiyu1996/ptcg/pulls)，分享更好的美术作品，一起把游戏做得更完善。
+当前开放进货与开包的卡包均为日版。如果你想加入简中卡包或其他日版卡包，欢迎通过 [Issue](https://github.com/chiyu1996/ptcg/issues) 或 QQ 群（1074466976）反馈。也欢迎[提交 Pull Request](https://github.com/chiyu1996/ptcg/pulls)，分享更好的美术作品，一起把游戏做得更完善。
+
+本地开发与验证请见[开发指南](docs/development.md)，调整剧情文案、卡价与评分可查阅[剧情与数值配置](docs/game-config.md)。
 
 ## 开源许可
 
