@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Download, Play, Plus, Trash2 } from './PixelIcons'
+import { ArrowLeft, ArrowRight, Download, Play, Plus, Trash2 } from './PixelIcons'
 import '../styles/components/title-menu.css'
 import { createSaveSlot, deleteSaveSlot, importSaveSlot, loadSaveSlot, MAX_SAVE_SLOTS, readSaveLibrary, saveSlotSummary } from '../game/save-slots'
 import { parseSave } from '../game/storage'
@@ -104,11 +104,11 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
     }} className={`title-menu ${mode!=='home'?'title-save-menu':''}`} aria-label={mode==='home'?'主菜单':'存档管理'}>
       <span className="title-menu-hanger" aria-hidden="true"/>
       {mode==='home'?<><div className="title-menu-crest" aria-hidden="true"><i/><i/><i/></div>
-        {latest?<button autoFocus={!homeItem} className="title-menu-button title-primary" onClick={()=>open(latest.id)}><Play size={19}/><span>{summaries.get(latest.id)?.bankrupt?'查看破产结局':'继续游戏'}<small>{latest.name} · 第 {summaries.get(latest.id)!.day} 天</small></span><ArrowRight size={17}/></button>:null}
-        <button autoFocus={homeItem==='new'||(!latest&&!homeItem)} className={latest ? "title-menu-button" : "title-menu-button title-primary"} onClick={()=>{setMode('new');setError('')}}><Plus size={19}/><span>新建游戏</span><ArrowRight size={17}/></button>
-        <button autoFocus={homeItem==='load'} className="title-menu-button" onClick={()=>{setMode('load');setError('')}}><BookOpen size={19}/><span>加载存档</span><ArrowRight size={17}/></button>
+        {latest?<button autoFocus={!homeItem} className="title-menu-button title-primary" onClick={()=>open(latest.id)}><img className="title-menu-icon-logo" src="/images/menu-continue.svg" alt=""/><span>{summaries.get(latest.id)?.bankrupt?'查看破产结局':'继续游戏'}<small>{latest.name} · 第 {summaries.get(latest.id)!.day} 天</small></span><ArrowRight size={17}/></button>:null}
+        <button autoFocus={homeItem==='new'||(!latest&&!homeItem)} className={latest ? "title-menu-button" : "title-menu-button title-primary"} onClick={()=>{setMode('new');setError('')}}><img className="title-menu-icon-logo" src="/images/menu-new-game.svg" alt=""/><span>新建游戏</span><ArrowRight size={17}/></button>
+        <button autoFocus={homeItem==='load'} className="title-menu-button" onClick={()=>{setMode('load');setError('')}}><img className="title-menu-icon-logo" src="/images/menu-load-save.svg" alt=""/><span>加载存档</span><ArrowRight size={17}/></button>
         {typeof window.pokemartDesktop?.getCardArtExtensions === 'function' && <TitleResourceManager desktop={window.pokemartDesktop}/>}
-        <button className="title-menu-button title-quit" onClick={quit}><ArrowLeft size={18}/><span>退出游戏</span></button>
+        <button className="title-menu-button title-quit" onClick={quit}><img className="title-menu-icon-logo" src="/images/menu-exit.svg" alt=""/><span>退出游戏</span><ArrowLeft size={17}/></button>
       </>:<>
         <header className="title-save-heading"><button aria-label={confirmation?'返回存档列表':'返回主菜单'} onClick={confirmation?cancel:goHome} autoFocus={mode==='load'}><ArrowLeft size={18}/></button><h2>{confirmation?(confirmation.type==='delete'?'删除这份存档？':'导入这份存档？'):mode==='new'?'新建游戏':'加载存档'}</h2><span>{library.slots.length} / {MAX_SAVE_SLOTS}</span></header>
         {confirmation&&<section className="save-confirmation" aria-label="存档操作确认">

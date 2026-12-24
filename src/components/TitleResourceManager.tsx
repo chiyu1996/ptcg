@@ -49,7 +49,7 @@ export function TitleResourceManager({desktop}: {desktop: NonNullable<Window['po
         </div>
       </aside>}
       <button type="button" className="title-menu-button title-resource-trigger" onClick={openManager}>
-        <img className="title-resource-logo" src="/images/resource-manager-logo.svg" alt=""/><span>资源管理</span><ArrowRight size={17}/>
+        <img className="title-resource-logo title-menu-icon-logo" src="/images/resource-manager-logo.svg" alt=""/><span>资源管理</span><ArrowRight size={17}/>
       </button>
     </div>
     {open&&createPortal(<div className="title-resource-modal" role="presentation" onClick={()=>setOpen(false)}>
