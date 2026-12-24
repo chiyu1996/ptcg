@@ -21,7 +21,7 @@ export type CardArtExtensionState = {
   error?: string
 }
 
-export type CardArtExtensionProgress = { id: string; received: number; total: number }
+export type CardArtExtensionProgress = { id: string; completed: number; total: number }
 
 declare global {
   interface Window {

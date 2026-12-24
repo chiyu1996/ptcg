@@ -1,38 +1,40 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
-const {mkdtemp,readFile,readdir,rm}=require('node:fs/promises');
+const {mkdtemp,mkdir,readFile,readdir,rm,writeFile}=require('node:fs/promises');
 const {tmpdir}=require('node:os');
 const path=require('node:path');
 const {createExtensionManager}=require('../../../desktop/extensions.cjs');
 
-const bytes=Buffer.from('524946460400000057454250','hex'),sha256=createHash('sha256').update(bytes).digest('hex');
-const url='https://assets.tcgdex.net/ja/S/SV8a/001/high.webp',key=createHash('sha256').update(url).digest('hex');
-const pack={id:'SV8a-hd',setId:'SV8a',title:'SV8a · 示例扩展包',bytes:bytes.length,sha256,file:'packs/SV8a-hd.ptcg-art',entries:{[key]:['SV8a-hd',0,bytes.length,'image/webp',sha256]}};
+const bytes=Buffer.from('524946460400000057454250','hex'),id='SV8a-hd';
+const image='https://assets.tcgdex.net/ja/SV/SV8a/001/high.webp';
+const key=value=>createHash('sha256').update(value).digest('hex');
 
-test('card art extensions download into the player directory with progress and can be removed',async()=>{
- const directory=await mkdtemp(path.join(tmpdir(),'ptcg-extension-'));test.after(()=>rm(directory,{recursive:true,force:true}));
- const requested=[],progress=[];let changed=0;
- const manager=createExtensionManager({directory,baseUrl:'https://example.test/ptcg/extensions/',onChange:()=>changed++,fetchImpl:async input=>{requested.push(String(input));return String(input).endsWith('catalog.json')?new Response(JSON.stringify({schema:1,packs:[pack]}),{headers:{'content-type':'application/json'}}):new Response(bytes,{headers:{'content-length':String(bytes.length)}});}});
- const initial=await manager.getState();assert.equal(initial.available,true);assert.equal(initial.packs[0].installed,false);
- const installed=await manager.install(pack.id,value=>progress.push(value));assert.equal(installed.packs[0].installed,true);assert.equal(progress.at(-1).received,bytes.length);assert.equal(changed,1);
- assert.deepEqual(await readFile(path.join(directory,'packs',pack.id+'.ptcg-art')),bytes);
- const record=JSON.parse(await readFile(path.join(directory,'installed',pack.id+'.json'),'utf8'));assert.equal(record.sha256,sha256);assert.deepEqual(record.entries,pack.entries);
- assert.equal(requested.length,2);assert.ok(requested.every(value=>value.startsWith('https://example.test/ptcg/extensions/')));
- const removed=await manager.remove(pack.id);assert.equal(removed.packs[0].installed,false);assert.deepEqual(await readdir(path.join(directory,'installed')),[]);
+async function fixture(cardImage=image){
+ const root=await mkdtemp(path.join(tmpdir(),'ptcg-extension-')),dataDir=path.join(root,'data'),artIndexPath=path.join(root,'index.json');
+ await mkdir(dataDir,{recursive:true});
+ await writeFile(path.join(dataDir,'ja-SV8a.json'),JSON.stringify({set:{id:'SV8a',name:'テラスタルフェスex'},cards:[{image:cardImage}]}));
+ await writeFile(artIndexPath,JSON.stringify({[key(image)]:[id,0,bytes.length,'image/webp',key(bytes)]}));
+ return {root,dataDir,artIndexPath};
+}
+
+test('card art extensions download high images from TCGdex, assemble an archive and can be removed',async()=>{
+ const source=await fixture();test.after(()=>rm(source.root,{recursive:true,force:true}));const directory=path.join(source.root,'extensions'),requested=[],progress=[];let changed=0;
+ const manager=createExtensionManager({directory,...source,assetOriginUrl:'https://tcgdex.test/',onChange:()=>changed++,fetchImpl:async input=>{requested.push(String(input));return new Response(bytes,{headers:{'content-type':'image/webp'}});}});
+ const initial=await manager.getState();assert.equal(initial.available,true);assert.equal(initial.packs[0].title,'SV8a · テラスタルフェスex');assert.equal(initial.packs[0].installed,false);
+ const installed=await manager.install(id,value=>progress.push(value));assert.equal(installed.packs[0].installed,true);assert.deepEqual(progress.at(-1),{id,completed:1,total:1});assert.equal(changed,1);
+ assert.deepEqual(await readFile(path.join(directory,'packs',id+'.ptcg-art')),bytes);assert.deepEqual(requested,['https://tcgdex.test/ja/SV/SV8a/001/high.webp']);
+ const record=JSON.parse(await readFile(path.join(directory,'installed',id+'.json'),'utf8'));assert.equal(record.archive,id+'.ptcg-art');assert.deepEqual(record.entries[key(image)], [id,0,bytes.length,'image/webp',key(bytes)]);
+ const removed=await manager.remove(id);assert.equal(removed.packs[0].installed,false);assert.deepEqual(await readdir(path.join(directory,'installed')),[]);
 });
 
-test('card art extensions reject mismatched archives and leave no installed record',async()=>{
- const directory=await mkdtemp(path.join(tmpdir(),'ptcg-extension-'));test.after(()=>rm(directory,{recursive:true,force:true}));
- const tampered=Buffer.from(bytes);tampered[11]^=1;
- const manager=createExtensionManager({directory,baseUrl:'https://example.test/ptcg/extensions/',fetchImpl:async input=>String(input).endsWith('catalog.json')?new Response(JSON.stringify({schema:1,packs:[pack]})):new Response(tampered)});
- await assert.rejects(manager.install(pack.id),/校验失败/);
- assert.deepEqual(await readdir(path.join(directory,'packs')),[]);assert.deepEqual(await readdir(path.join(directory,'installed')),[]);
+test('card art extensions reject invalid TCGdex images and leave no installed record',async()=>{
+ const source=await fixture();test.after(()=>rm(source.root,{recursive:true,force:true}));const directory=path.join(source.root,'extensions'),tampered=Buffer.from(bytes);tampered[11]^=1;
+ const manager=createExtensionManager({directory,...source,assetOriginUrl:'https://tcgdex.test/',fetchImpl:async()=>new Response(tampered,{headers:{'content-type':'image/webp'}})});
+ await assert.rejects(manager.install(id),/校验失败/);assert.equal((await manager.getState()).packs[0].installed,false);assert.equal(require('node:fs').existsSync(path.join(directory,'installed')),false);
 });
 
-test('card art extension catalogs cannot escape the configured download directory',async()=>{
- const directory=await mkdtemp(path.join(tmpdir(),'ptcg-extension-'));test.after(()=>rm(directory,{recursive:true,force:true}));
- const bad={...pack,file:'../outside.ptcg-art'};
- const manager=createExtensionManager({directory,baseUrl:'https://example.test/ptcg/extensions/',fetchImpl:async()=>new Response(JSON.stringify({schema:1,packs:[bad]}))});
- const state=await manager.getState();assert.equal(state.available,false);assert.match(state.error,/无效/);
+test('card art extension lists only images hosted by TCGdex',async()=>{
+ const source=await fixture('https://www.pokemon-card.com/assets/images/card_images/large/M6/050339.jpg');test.after(()=>rm(source.root,{recursive:true,force:true}));
+ const manager=createExtensionManager({directory:path.join(source.root,'extensions'),...source,fetchImpl:async()=>{throw Error('should not fetch')}});const state=await manager.getState();assert.equal(state.available,false);assert.equal(state.packs.length,0);assert.match(state.error,/TCGdex/);
 });

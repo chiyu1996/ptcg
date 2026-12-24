@@ -39,37 +39,6 @@ export function excludeStaticCardArt(enabled: boolean): Plugin {
           await writeFile(join(directory, `${name}.webp`), archive.subarray(offset, offset + length))
         }
       }
-      const packageDir = join(outDir, 'extensions', 'packs')
-      await mkdir(packageDir, { recursive: true })
-      const groups = new Map<string, Record<string, unknown>>()
-      for (const [key, entry] of Object.entries(index)) {
-        const group = Array.isArray(entry) ? entry[0] : undefined
-        if (typeof group !== 'string' || !group.endsWith('-hd')) continue
-        if (!groups.has(group)) groups.set(group, {})
-        groups.get(group)![key] = entry
-      }
-      const packs = []
-      for (const [id, entries] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
-        const setId = id.slice(0, -3)
-        const archive = await readFile(join(sourceDir, `${id}.bin`))
-        let setTitle = setId
-        try {
-          const record = JSON.parse(await readFile(join(outDir, 'data', `ja-${setId}.json`), 'utf8'))
-          setTitle = record.set?.name ?? record.value?.set?.name ?? setId
-        } catch {}
-        const file = `packs/${id}.ptcg-art`
-        await writeFile(join(outDir, 'extensions', file), archive)
-        packs.push({
-          id,
-          setId,
-          title: `${setId} · ${setTitle}`,
-          bytes: archive.length,
-          sha256: artKey(archive),
-          file,
-          entries,
-        })
-      }
-      await writeFile(join(outDir, 'extensions', 'catalog.json'), JSON.stringify({ schema: 1, packs }) + '\n')
       await rm(sourceDir, { recursive: true, force: true })
     },
   }
