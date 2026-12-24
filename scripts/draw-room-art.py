@@ -324,40 +324,6 @@ def shopfront(p,x,y,w,h,paint):
     p.rect(x+1,aw-1,w-2,1,INK)
 
 
-def title_world():
-    w,h=480,270
-    p=Pixels((w,h),"#a8cfc5",7251)
-    skyline(p,0,0,w,154,5,"#b4d9ce","#88aba6")
-    p.rect(0,102,w,2,"#a5c7bc")
-    for x,y in [(17,30),(188,20),(337,47),(405,16)]:
-        for dx,dy,r in [(0,5,6),(10,1,9),(19,6,5)]:p.ellipse(x+dx,y+dy,r*2,r,"#eae9cb")
-        p.rect(x+4,y+8,24,2,"#d7dfc4")
-    # The distant landmark shares a silhouette with the final property.
-    for x,y,ww,hh in [(318,69,42,84),(324,50,30,98),(330,40,18,94),(337,28,4,27)]:
-        p.rect(x,y,ww,hh,"#7d9da1");p.rect(x+2,y,ww-4,3,"#b5c6b4")
-    for yy in range(60,127,6):p.rect(325,yy,26,2,"#a5bfb4")
-    p.rect(0,168,w,102,"#ccbc9a")
-    for y in range(174,238,9):
-        p.rect(0,y,w,1,"#b5ac91")
-        for xx in range((y%2)*12,w,24):p.rect(xx,y+1,1,8,"#b5ac91")
-    for x,y,ww,hh,c in [(-19,129,61,48,"#769b91"),(225,121,74,58,"#769b91"),(296,111,83,61,"#a791a1"),(375,115,97,63,"#779689")]:shopfront(p,x,y,ww,hh,c)
-    # Corner shop and card-shaped brass sign.
-    shopfront(p,42,98,174,91,"#bc7459")
-    p.box(79,105,102,19,"#456c60",GOLD)
-    for i in [0,1,2]:card(p,94+i*9,106+(i!=1)*2,9,13,PAINT[i])
-    for i in range(3):
-        p.rect(136+i*9,111,5,5,GOLD);p.rect(137+i*9,110,3,7,GOLD)
-    for x,y,s in [(12,190,2),(275,182,1),(385,181,1),(463,193,2)]:tree(p,x,y,s)
-    for x in [24,237,419]:
-        p.rect(x,144,3,48,INK);p.rect(x-2,190,8,2,WOOD[1]);p.box(x-4,137,12,11,GOLD);p.rect(x-3,135,10,2,INK)
-    crate(p,32,175,21);plant(p,211,189);plant(p,224,187)
-    p.rect(0,225,w,3,PAPER);p.rect(0,228,w,3,"#929b89");p.rect(0,231,w,39,"#86968e")
-    for x in range(-28,w,61):p.rect(x,250,33,2,"#cad0b6")
-    for x in (51,350):
-        p.box(x,231,17,4,"#84968d");p.line([(x+3,231),(x+2,234)],INK);p.line([(x+8,231),(x+7,234)],INK)
-    return p.image
-
-
 def save(image, name):
     image.convert("P", palette=Image.Palette.ADAPTIVE, colors=180).save(OUT / name, optimize=True)
 
@@ -368,4 +334,3 @@ if __name__ == "__main__":
         atlas=Image.new("RGB",(WIDTH,HEIGHT*len(ROOMS)))
         for row,room in enumerate(ROOMS):atlas.paste(scene(room,tier),(0,row*HEIGHT))
         save(atlas,f"rooms-{tier}.png")
-    save(title_world(),"title-street.png")

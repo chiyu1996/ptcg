@@ -45,11 +45,6 @@
 .opening-support-receipt b { white-space: nowrap; }
 .trade-reserve { margin-top: 12px; color: #567544; font-size: 11px; line-height: 1.9; }
 .trade-reserve.low { padding: 10px; background: #f6e6bc; border-left: 3px solid #a56b36; color: #89542d; }
-.pack-price-reference { margin-top: 14px; border-top: 1px dashed #b9bd93; padding-top: 10px; color: var(--shop-muted-ink); font-size: 10px; line-height: 1.9; }
-.pack-price-reference summary { cursor: pointer; color: #35584b; font-weight: 650; }
-.pack-price-reference p { margin-top: 8px; }
-.pack-price-reference a { text-decoration: underline; text-underline-offset: 3px; }
-.pack-price-reference small { display: block; margin-top: 6px; font-size: 9px; }
 @media (max-width: 760px) {
   .pull-tier-badge { font-size: 8px; padding: 2px 3px; }
 }

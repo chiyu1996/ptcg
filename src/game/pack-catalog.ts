@@ -14,7 +14,7 @@ export interface CuratedPack {
   languages: readonly Language[]
 }
 
-// Procurement is a game estimate. See pack-price-reference.ts for retail anchors.
+// Procurement is a game estimate; retail amounts are part of the curated pack catalog.
 export const CURATED_PACKS: readonly CuratedPack[] = packs.catalog.map(pack => ({
   ...pack, languages: ['ja'] as const,
 }))

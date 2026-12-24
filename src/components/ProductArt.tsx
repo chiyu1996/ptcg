@@ -17,7 +17,7 @@ interface ProductArtProps {
 
 export function ProductArt({ kind, image, productId, setId, language, small = false }: ProductArtProps) {
   const [failed, setFailed] = useState<string>()
-  const source = image?.includes('tw_SV8aF_pkg.png') ? '/images/tw-sv8a-pack.png' : image
+  const source = image
   const usable = source && !source.includes('www.pokemon-card.com/ex/sv8a/') && failed !== source
   if (kind === 'pack') {
     const identified = /^pack:(ja|zh-tw):([\w.-]+)$/.exec(productId ?? '')
