@@ -26,7 +26,7 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
   const sample=useRef<LensPoint|undefined>(undefined), scan=useRef(false), frame=useRef<number|null>(null)
   const bounds=useRef<DOMRect|undefined>(undefined), dirty=useRef(true)
   const geometry=useRef<{quad:FaceCorners;map:NonNullable<ReturnType<typeof projectCardFace>>}|undefined>(undefined)
-  const pointer=useRef<{id:number;x:number;y:number;start:CardRotation}|undefined>(undefined)
+  const pointer=useRef<{id:number;x:number;y:number;start:CardRotation;moved:boolean}|undefined>(undefined)
   const reported=useRef(new Set<string>()), seenFaces=useRef(new Set<CardFace>())
   const live=useRef({condition,lensEnabled,onInspectFace,onDiscoverDefects,zoom})
   useLayoutEffect(()=>{live.current={condition,lensEnabled,onInspectFace,onDiscoverDefects,zoom}})
@@ -104,6 +104,13 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
     if(p&&r){sample.current={x:r.left+p.x,y:r.top+p.y};schedule()}
   },[focusMark,paint,schedule])
   const adjustZoom=(amount:number)=>setZoom(n=>Math.max(2,Math.min(5,n+amount)))
+  const zoomFromButton=(amount:number)=>{
+    if(lensEnabled&&!sample.current&&geometry.current&&bounds.current){
+      const center=geometry.current.map.point(.5,.5),rect=bounds.current
+      sample.current={x:rect.left+center.x,y:rect.top+center.y};scan.current=true
+    }
+    adjustZoom(amount);schedule()
+  }
   useLayoutEffect(()=>{
     const stage=scene.current!
     const measure=()=>{dirty.current=true;scan.current=false;schedule()}
@@ -126,29 +133,37 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
     pose.current={x:-8,y:-18};dirty.current=true;sample.current=undefined;scan.current=false;schedule()
   },[card.uid,card.id,schedule])
   useLayoutEffect(()=>{schedule()},[lensEnabled,zoom,schedule])
-  const release=(id:number)=>{
+  const release=(id:number,inspect=false)=>{
     if(pointer.current?.id!==id)return
+    if(inspect&&!pointer.current.moved&&lensEnabled&&bounds.current){
+      const rect=bounds.current,p=pointer.current
+      sample.current={x:Math.max(rect.left,Math.min(rect.right,p.x)),y:Math.max(rect.top,Math.min(rect.bottom,p.y))}
+      scan.current=true;schedule()
+    }
     pointer.current=undefined
     if(scene.current?.hasPointerCapture(id))scene.current.releasePointerCapture(id)
   }
   return <div className="card-3d-viewer">
     <div className={`card-3d-scene${lensEnabled?' with-loupe':''}`} ref={scene} role="group" tabIndex={0}
-      aria-label="卡牌鉴赏。移动放大镜检查，滚轮调倍率，拖动或方向键旋转，空格翻面。按住 Shift 加方向键移动放大镜。"
+      aria-label="卡牌鉴赏。轻点放置放大镜，拖动旋转，缩放按钮调整倍率。"
       onPointerEnter={()=>{dirty.current=true;schedule()}} onPointerLeave={()=>{if(!pointer.current)hideLens()}}
       onPointerDown={e=>{
         if(pointer.current||e.button!==0)return
         e.preventDefault();e.currentTarget.focus({preventScroll:true});e.currentTarget.setPointerCapture(e.pointerId)
-        pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:{...pose.current}}
+        pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:{...pose.current},moved:false}
       }}
       onPointerMove={e=>{
         const drag=pointer.current
-        if(drag?.id===e.pointerId){turnTo(dragCardRotation(drag.start,e.clientX-drag.x,e.clientY-drag.y));return}
+        if(drag?.id===e.pointerId){
+          if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return
+          drag.moved=true;turnTo(dragCardRotation(drag.start,e.clientX-drag.x,e.clientY-drag.y));return
+        }
         const rect=bounds.current
         if(!rect||!lensEnabled||(!e.movementX&&!e.movementY))return
         sample.current={x:e.clientX,y:e.clientY}
         scan.current=true;schedule()
       }}
-      onPointerUp={e=>release(e.pointerId)} onPointerCancel={e=>release(e.pointerId)} onLostPointerCapture={e=>release(e.pointerId)}
+      onPointerUp={e=>release(e.pointerId,true)} onPointerCancel={e=>release(e.pointerId)} onLostPointerCapture={e=>release(e.pointerId)}
       onKeyDown={e=>{
         const {x,y}=pose.current
         if(lensEnabled&&e.shiftKey&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
@@ -173,6 +188,13 @@ export function CardViewer3D({card,condition,marks,focusMark,lensEnabled=true,on
       </div>
       <span className="card-3d-badge">{face==='front'?'正面':'背面'}</span>
       <InspectionLoupe markers={marks} card={card} condition={condition} glass={glass} projection={projection} artwork={artwork} zoom={zoom}/>
+    </div>
+    <div className="card-3d-controls" aria-label="卡牌鉴赏操作">
+      <button type="button" onClick={()=>zoomFromButton(-.5)} disabled={zoom<=2} aria-label="缩小放大镜">−</button>
+      <span aria-live="polite">放大镜 {zoom.toFixed(1)}×</span>
+      <button type="button" onClick={()=>zoomFromButton(.5)} disabled={zoom>=5} aria-label="放大放大镜">＋</button>
+      <button type="button" onClick={()=>{turnTo({...pose.current,y:pose.current.y+180})}}>翻面</button>
+      <button type="button" onClick={()=>{pose.current=presetCardRotation('front');dirty.current=true;hideLens()}}>复位</button>
     </div>
   </div>
 }

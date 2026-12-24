@@ -112,6 +112,29 @@
   background:var(--shop-accent-dark);
 }
 .title-screen .title-save-menu .save-confirmation [data-action]:focus-visible { outline-color:var(--shop-gold) }
+.title-sync-status {
+  margin:0 0 8px;
+  padding:7px 10px;
+  border:2px solid #6f8b68;
+  background:#e4e9c7;
+  color:#36533e;
+  font-size:11px;
+  line-height:1.55;
+  text-align:center;
+}
+.title-sync-status[data-status=pending],
+.title-sync-status[data-status=syncing] { border-color:#b19a61; background:#f3e4b6; color:#69542f; }
+.title-sync-status[data-status=unavailable],
+.title-sync-status[data-status=conflict] { border-color:#a86455; background:#f1d1b6; color:#743d35; }
+.title-screen .title-save-menu .title-new-game select {
+  min-height:42px;
+  padding:7px 10px;
+  border:2px solid var(--shop-accent);
+  border-radius:8px;
+  background:var(--shop-paper);
+  color:var(--shop-ink);
+  font:inherit;
+}
 @media(min-width:1024px) {
   .title-screen.pixel-world .title-save-menu {
     left:auto;

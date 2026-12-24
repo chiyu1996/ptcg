@@ -2,6 +2,7 @@ import { isBankrupt } from './emergency-loan'
 import { createGame, levelOf } from './engine'
 import { parseSave, SAVE_KEY } from './storage'
 import type { GameState } from './types'
+import { newId } from '../lib/crypto-random'
 
 export const SAVE_LIBRARY_KEY = `${SAVE_KEY}-slots-v1`
 export const MAX_SAVE_SLOTS = 3
@@ -28,7 +29,7 @@ export function readSaveLibrary(store:LocalStore=localStorage):SaveLibrary {
 function addSaveSlot(name:string,state:GameState,store:LocalStore):SaveSlot {
   const library=readSaveLibrary(store)
   if(library.slots.length>=MAX_SAVE_SLOTS)throw new Error('存档位已满，请先删除一份不需要的存档。')
-  const now=Date.now(),slot={id:crypto.randomUUID(),name:name.trim().slice(0,20)||'我的小店',createdAt:now,updatedAt:now,raw:JSON.stringify({...state,randomSeed:state.randomSeed??crypto.randomUUID()})}
+  const now=Date.now(),slot={id:newId(),name:name.trim().slice(0,20)||'我的小店',createdAt:now,updatedAt:now,raw:JSON.stringify({...state,randomSeed:state.randomSeed??newId()})}
   store.setItem(SAVE_LIBRARY_KEY,JSON.stringify({...library,activeId:slot.id,slots:[...library.slots,slot]}))
   return slot
 }
@@ -44,7 +45,7 @@ export function loadSaveSlot(id:string,store:LocalStore=localStorage) {
   // Validate and migrate before selecting it; a damaged slot never overwrites another one.
   const result=parseSave(slot.raw)
   if(!result.state.randomSeed){
-    result.state={...result.state,randomSeed:crypto.randomUUID()}
+    result.state={...result.state,randomSeed:newId()}
     slot.raw=JSON.stringify(result.state)
   }
   store.setItem(SAVE_LIBRARY_KEY,JSON.stringify({...library,activeId:id}))

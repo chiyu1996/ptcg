@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Card, OwnedCard } from '../game/types'
 import { printClue } from '../game/authenticity'
 import { cardBackFor } from '../lib/card-back'
+import { isToyRuntime } from '../lib/platform'
 
 export function CardBackArtwork({ card }: { card: Pick<Card, 'language' | 'setId'> & Partial<Pick<OwnedCard,'uid'|'authenticity'|'forgeTier'>> }) {
   const clue=printClue(card,'back')
@@ -15,5 +16,5 @@ export function CardBackArtwork({ card }: { card: Pick<Card, 'language' | 'setId
 
 export function CardBackSource({ card }: { card: Pick<Card, 'language' | 'setId'> }) {
   const back = cardBackFor(card)
-  return <p className="card-back-source">{back.source ? <a href={back.source} target="_blank" rel="noreferrer" aria-label={`${back.label}图像来源`}>{back.label} ↗</a> : back.label}</p>
+  return <p className="card-back-source">{back.source&&!isToyRuntime() ? <a href={back.source} target="_blank" rel="noreferrer" aria-label={`${back.label}图像来源`}>{back.label} ↗</a> : back.label}</p>
 }

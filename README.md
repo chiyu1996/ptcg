@@ -14,6 +14,14 @@
 
 运行 `npm run build:html` 会生成 `release/PTCG-<版本>-single.html`，可以直接双击游玩，不需要启动服务器。基础资源与部分卡图已内置，其他卡图仍由 TCGdex 在线提供，首次展示时需要网络。
 
+## 哔哩哔哩 Toy 网页包
+
+运行 `npm run build:toy` 会生成供 Toy 上传的 `release/PTCG-<版本>-toy.zip`，同时保留解包目录 `release/PTCG-<版本>-toy/`。入口页与脚本、样式、图片均分开保存，上传入口小于 Toy 的 1 MiB 限制，压缩包小于 50 MiB。
+
+运行 `npm run preview:toy` 会在 `http://127.0.0.1:5190/toy/preview/index.html` 按 Toy 的子路径方式预览。Toy 会把作品放在 `/toy/<slug>/` 下，页面、脚本和样式里的图片地址都必须使用相对路径；如果请求落到 `https://www.bilibilitoy.com/images/...`，说明用了普通站点根路径，会得到 404。`npm run test:toy` 会把 ZIP 直接放在模拟子路径下检查这类问题。
+
+Toy 版把当前卡池的低清卡图与压缩后的场景素材放进包内，停用第三方卡图服务，并隐藏站外入口；高清图不进入 Toy 包。上传前需要开启访问者水印，或者为输入框接入官方安全检查。具体检查项见 [Toy 发布说明](docs/toy-publishing.md)。
+
 ## 游戏玩法
 
 在柜台接待客人、验卡议价，也可以开包、整理收藏、送修或送评；打烊后去后街参加拍卖和福袋。赚来的钱继续用于进货、交租和搬迁，小店会从街角一路经营到顶层。

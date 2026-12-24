@@ -75,6 +75,8 @@ import { TitleScreen } from './components/TitleScreen'
 import type { ActiveGame } from './components/TitleScreen'
 import { quitDesktopGame } from './lib/desktop'
 import { openingContents } from './game/random'
+import { isToyRuntime } from './lib/platform'
+import { DeviceOrientationGate } from './components/DeviceOrientationGate'
 
 type Dialog =
   | { type: "detail"; card: Card | OwnedCard; opener: HTMLElement | null; beginnerGuide?: boolean }
@@ -86,8 +88,8 @@ export default function App() {
   const [active,setActive]=useState<ActiveGame|null>(null)
   const [exited,setExited]=useState(false)
   const quit=()=>{if(!quitDesktopGame()){setActive(null);setExited(true)}}
-  if(exited)return <main className="game-exited pixel-world cartoon-ui"><span aria-hidden="true">☾</span><h1>游戏已退出</h1><button className="button primary" onClick={()=>setExited(false)}>返回标题页</button></main>
-  return active?<GameSession key={active.slotId} active={active} exit={()=>setActive(null)} quit={quit}/>:<TitleScreen start={setActive} quit={quit}/>
+  if(exited)return <><DeviceOrientationGate/><main className="game-exited pixel-world cartoon-ui"><span aria-hidden="true">☾</span><h1>游戏已退出</h1><button className="button primary" onClick={()=>setExited(false)}>返回标题页</button></main></>
+  return <><DeviceOrientationGate/>{active?<GameSession key={active.slotId} active={active} exit={()=>setActive(null)} quit={quit}/>:<TitleScreen start={setActive} quit={quit}/>}</>
 }
 
 function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()=>void}) {
@@ -389,7 +391,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
                     {typeof window.pokemartDesktop?.getDisplay === 'function' && <DisplaySettings desktop={window.pokemartDesktop}/>}
                     <button className="settings-action" onClick={()=>{setLeave(null);setManual(true)}}><BookOpen size={19}/><div><strong>游戏百科</strong></div><ArrowRight size={15}/></button>
                     <button className="settings-action" onClick={()=>setLeave('title')}><ArrowRight size={19}/><div><strong>返回标题页</strong></div><ArrowUpRight size={15}/></button>
-                    <button className="settings-action" onClick={()=>setLeave('quit')}><X size={19}/><div><strong>退出游戏</strong></div></button>
+                    {!isToyRuntime()&&<button className="settings-action" onClick={()=>setLeave('quit')}><X size={19}/><div><strong>退出游戏</strong></div></button>}
                   </SettingsContent>
                 </Modal> :
                 <GameNotebook page={room} navigate={navigate} state={state}>

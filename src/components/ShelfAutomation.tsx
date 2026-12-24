@@ -19,7 +19,7 @@ export function ShelfAutomation({state,act}:{state:GameState;act:(action:GameAct
     if(amount!==currentLimit&&!act({type:'SET_STAFF_THRESHOLD',amount,id:newId()},changed?'':'高价保护上限已保存。'))return
     if(changed)act({type:'SET_SHELF_AUTOMATION',settings:draft,id:newId()},'理货设置已保存。')
   }
-  return <form className="shelf-automation" onSubmit={e=>{e.preventDefault();save()}}>
+  return <div className="shelf-automation">
     {!enabled?<p className="automation-locked"><LockKeyhole size={15}/>需店铺 Lv.{SHELF_STAFF_LEVEL}</p>:null}
     <fieldset disabled={!enabled}>
       <label className="automation-toggle"><input type="checkbox" checked={draft.autoRestock} onChange={e=>setDraft(d=>({...d,autoRestock:e.target.checked}))}/><span><b>自动补货</b><small>只从卡册补充库存，不会自动进货。</small></span></label>
@@ -29,7 +29,7 @@ export function ShelfAutomation({state,act}:{state:GameState;act:(action:GameAct
         <label>高价保护上限（含）<input type="number" min={1} max={1000000} step={1} value={limit} onChange={e=>setLimit(e.target.value)}/></label>
       </div>
       <p className="automation-note">只处理未评级的自有真卡。{valid?'估值达到 '+money(amount)+' 的卡由你手动处理。':'目标为 1–12 张，保护上限为 ¥1–1,000,000。'}</p>
-      <button className="button primary" disabled={!valid||(!changed&&amount===currentLimit)}>保存理货指令</button>
+      <button type="button" className="button primary" disabled={!valid||(!changed&&amount===currentLimit)} onClick={save}>保存理货指令</button>
     </fieldset>
-  </form>
+  </div>
 }

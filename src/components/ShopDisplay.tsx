@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState, type MouseEvent } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import type { Listing, OwnedCard } from '../game/types'
 import { cabinetPages, rotateCabinetItem, sortCabinet, type CabinetPosition, type CabinetSort } from '../game/cabinet-layout'
 import { CounterGrid } from './CounterGrid'
@@ -23,11 +23,9 @@ export const ShopDisplay = memo(function ShopDisplay({ listings, cabinet, saved,
     return () => clearTimeout(timer)
   }, [noSpace])
 
-  function openMenu(event: MouseEvent) {
-    event.preventDefault()
+  function openMenu(target: CabinetMenuTarget) {
     if (blocked || !pages[current].length) return
-    const item = (event.target as Element).closest<HTMLElement>('[data-listing-id]')
-    setMenu({ x: event.clientX, y: event.clientY, item })
+    setMenu(target)
   }
   function rotate(id: string) {
     const positions = rotateCabinetItem(pages, cabinet, id)

@@ -13,6 +13,7 @@ import Catalog from '../pages/Catalog'
 import { CURATED_PACKS, curatedPack } from '../game/pack-catalog'
 import { LoadingState } from './LoadingState'
 import type { ViewProps } from '../ui-types'
+import { isToyRuntime } from '../lib/platform'
 import '../styles/components/game-encyclopedia.css'
 
 const makeSearchIndex = (articles:ReturnType<typeof visibleEncyclopediaArticles>) => articles.map(article => ({
@@ -87,7 +88,7 @@ export function GameEncyclopedia({ state, catalog, onClose, initialArticle }: { 
             {section.steps && <ol>{section.steps.map(step => <li key={step}>{step}</li>)}</ol>}
             {section.table && <table><caption className="sr-only">{section.heading}</caption><thead><tr>{section.table.headers.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map(row => <tr key={row[0]}>{row.map((value, index) => index === 0 ? <th key={index} scope="row">{value}</th> : <td key={index}>{value}</td>)}</tr>)}</tbody></table>}
             {section.note && <aside className="encyclopedia-note">{section.note}</aside>}
-            {section.links && <div className="encyclopedia-links">{section.links.map(link => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={12}/></a>)}</div>}
+            {!isToyRuntime()&&section.links && <div className="encyclopedia-links">{section.links.map(link => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={12}/></a>)}</div>}
           </section>)}
           <footer className="encyclopedia-related"><span>相关词条</span>{article.related.map(id => { const related = articles.find(entry => entry.id === id); return related ? <button key={id} onClick={() => openRelated(id)}>{related.title}<ArrowRight size={12}/></button> : null })}</footer>
         </article> : <div className="encyclopedia-empty"><Search size={32}/><h3>未找到词条</h3><button onClick={() => { setQuery(''); setCategory('all'); search.current?.focus() }}>查看全部词条 <ArrowRight size={14}/></button></div>}

@@ -53,6 +53,7 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
   const outcome = guest.result === 'reported' ? '警方已带走卖家' : guest.result === 'bought' ? '收卡成功' : guest.result === 'sold' ? '交易完成' : guest.result === 'consigned' ? '寄售已上架' : guest.result === 'exposed' ? '假卡被识破' : '本次交易结束'
   const noPurchase = buying && guest.items?.length === 0
   const cost = buying && listing ? listingCost(listing) : undefined
+  const submitOffer=()=>{if(bargaining&&canBid&&owner.stamina>=6&&!full)act({type:'COUNTER_OFFER',expectedTrade,price:bid,id:newId()},'报价已递给顾客。')}
   return <aside className={`trade-clipboard ${resolved ? 'trade-complete' : guest.finalOffer ? 'trade-final-offer' : ''}`} aria-label="柜台交易便笺" data-active-customer={guest.id}>
     <div className="clipboard-content">
     <div className="trade-summary">
@@ -74,13 +75,13 @@ export function GameCounter({ state, act, blocked, afterHours, restock, detail }
     <div className={`trade-exchange${admitted ? ' is-counterfeit' : ''}`}>
     {!noPurchase&&guest.result!=='reported'?<div className={`paper-price ${guest.finalOffer&&!resolved?'is-final-offer':''}`}><span>{admitted ? '假卡收购价' : guest.finalOffer&&!resolved ? '最终报价' : consign ? '寄售基准' : buying ? resolved?'成交价':'顾客出价' : '卖家要价'}</span><strong>{money(asked)}</strong>{!resolved&&!guest.finalOffer?<i>{admitted?`≤ 真卡估值 ${Number((counterfeit.surrenderRate*100).toFixed(6))}%`:`议价 ${guest.attempts} / ${negotiationLimit(guest,skillLevel(owner.conversationXp))}`}</i>:null}</div>:null}
     {resolved ? <div className="paper-outcome"><strong className={guest.result === 'exposed' ? 'outcome-warning' : ''}>{outcome}</strong>{guest.amount ? <span>{guest.amount > 0 ? '+' : '−'}{money(Math.abs(guest.amount))}</span> : null}</div> : <>
-      {admitted ? null : <form className="paper-offer" onSubmit={e => { e.preventDefault(); if (bargaining && canBid && owner.stamina >= 6 && !full) act({ type:'COUNTER_OFFER',expectedTrade, price: bid, id: newId() }, '报价已递给顾客。') }}>
-        <label htmlFor="counter-bid">{consign?'我的寄售基准报价':`我的${buying ? '售价' : '收购报价'}`}</label><div className="handwritten-input"><span>¥</span><input id="counter-bid" aria-label="柜台报价" type="number" min={contractFloor} max={1_000_000} value={bidText} onChange={e => setBid(e.target.value)} disabled={!ready} readOnly={!!guest.finalOffer}/><button aria-label="提出报价 · −6 体力" type="submit" disabled={!bargaining || !canBid || owner.stamina < 6 || full}><Handshake size={20}/><span>{guest.finalOffer?'已定价':'还价'}</span></button></div>
+      {admitted ? null : <div className="paper-offer">
+        <label htmlFor="counter-bid">{consign?'我的寄售基准报价':`我的${buying ? '售价' : '收购报价'}`}</label><div className="handwritten-input"><span>¥</span><input id="counter-bid" aria-label="柜台报价" type="number" min={contractFloor} max={1_000_000} value={bidText} onChange={e => setBid(e.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();submitOffer()}}} disabled={!ready} readOnly={!!guest.finalOffer}/><button aria-label="提出报价 · −6 体力" type="button" onClick={submitOffer} disabled={!bargaining || !canBid || owner.stamina < 6 || full}><Handshake size={20}/><span>{guest.finalOffer?'已定价':'还价'}</span></button></div>
         {buying && listing && !guest.finalOffer ? <CounterQuoteTools value={bid} change={setBid} recommendation={recommendation} disabled={!bargaining}/> : null}
         {bargaining&&buying&&bid<asked?<p className="paper-contract" role="status">售价不能低于顾客出价 {money(asked)}</p>
           :bargaining&&opening&&bid===asked&&asked<(guest.wallet??0)?<p className="paper-contract">试试 +10% 再还价，争取收藏溢价。</p>:null}
         {owner.stamina<6?<p className="paper-contract">议价体力不足</p>:null}
-      </form>}
+      </div>}
     </>}
     </div>
     </div>

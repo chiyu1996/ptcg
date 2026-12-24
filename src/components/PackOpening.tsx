@@ -120,6 +120,13 @@ export function TearablePacket({ artwork, card, extracting, open, onTear }: Pack
     drag.current = null
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
+  function openFromButton() {
+    if (extracting || !packet.current) return
+    const current = tear.current ??= { direction: 1, progress: 0, pull: 0, path: createTearPath() }
+    peel(packet.current, current, 1, current.pull)
+    onTear(1)
+    open()
+  }
   return <div className="foil-stage">
     <div className="foil-packet" data-open={extracting} ref={packet}>
       <div className="foil-contents" aria-hidden="true"><i/><CardBackArtwork card={card}/></div>
@@ -144,5 +151,6 @@ export function TearablePacket({ artwork, card, extracting, open, onTear }: Pack
       <div className="burst-wave burst-echo"/>
       {speedLines.map((style, i) => <i key={i} style={style}/>)}
     </div>}
+    {!extracting && <button type="button" className="foil-open-fallback" onClick={openFromButton}>撕开卡包</button>}
   </div>
 }

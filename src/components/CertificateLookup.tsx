@@ -12,10 +12,11 @@ export function CertificateLookup({state,card}:{state:GameState;card?:OwnedCard}
   const record=checked?certificateRecord(state,checked):undefined
   const result=!checked?undefined:!record?'无记录':record.revokesDay!==undefined&&record.revokesDay<=state.day?'已注销':'有效'
   const print=record?.details
-  return <form className="certificate-lookup" onSubmit={event=>{event.preventDefault();if(number.trim())setChecked(number.trim())}}>
+  const submit=()=>{if(number.trim())setChecked(number.trim())}
+  return <div className="certificate-lookup">
     <label htmlFor={id}>证书编号</label>
-    <div><input id={id} spellCheck={false} autoComplete="off" maxLength={35} value={number} onChange={event=>{setNumber(event.target.value);setChecked(undefined)}}/>
-      <button type="submit" disabled={!number.trim()}>查号</button></div>
+    <div><input id={id} spellCheck={false} autoComplete="off" maxLength={35} value={number} onChange={event=>{setNumber(event.target.value);setChecked(undefined)}} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();submit()}}}/>
+      <button type="button" onClick={submit} disabled={!number.trim()}>查号</button></div>
     {result?<output data-result={result} aria-live="polite">
       <strong>{result}</strong>
       {print?<span className="certificate-print">
@@ -28,5 +29,5 @@ export function CertificateLookup({state,card}:{state:GameState;card?:OwnedCard}
         </span>
       </span>:record?<small> · 旧档未留存卡片资料</small>:null}
     </output>:null}
-  </form>
+  </div>
 }

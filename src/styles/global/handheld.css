@@ -1,0 +1,439 @@
+/* Phone landscape mode. Components reflow inside one available viewport instead
+   of shrinking the desktop canvas, so labels and touch targets stay usable. */
+html.handheld-device {
+  --safe-top: max(env(safe-area-inset-top), 0px);
+  --safe-right: max(env(safe-area-inset-right), 0px);
+  --safe-bottom: max(env(safe-area-inset-bottom), 0px);
+  --safe-left: max(env(safe-area-inset-left), 0px);
+  --touch-target: 44px;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+html.handheld-device body {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.handheld-device button,
+html.handheld-device [role=button] { touch-action: manipulation; }
+html.handheld-device button:not(.counter-grid-item):not(.shop-object):not(.desk-tab) {
+  min-height: 40px;
+}
+html.handheld-device input,
+html.handheld-device select { font-size: 16px; }
+
+.device-orientation-gate {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  min-width: 0;
+  max-width: none;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--shop-ink, #263e33) 94%, black);
+  color: #fff2ce;
+  text-align: center;
+}
+.device-orientation-gate:not([open]) { display: none; }
+.device-orientation-gate::backdrop { background: transparent; }
+.device-orientation-gate>div { display: grid; justify-items: center; gap: 12px; }
+.device-orientation-gate svg { animation: device-turn-hint 1.8s ease-in-out infinite; }
+.device-orientation-gate strong { font-size: 22px; }
+.device-orientation-gate span { color: #c8d6b5; font-size: 14px; }
+@keyframes device-turn-hint { 50% { transform: rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { .device-orientation-gate svg { animation: none; transform: rotate(90deg); } }
+
+/* Title menu fits in a short landscape viewport and stays scrollable for save lists. */
+html.handheld-device .title-screen.pixel-world {
+  width: 100%;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+html.handheld-device .title-screen .title-brand {
+  top: calc(10px + var(--safe-top));
+  left: calc(18px + var(--safe-left));
+  width: min(43%, 330px);
+  transform: rotate(-2deg);
+  text-align: left;
+}
+html.handheld-device .title-brand h1 { margin: 0; font-size: clamp(24px, 5vw, 42px); white-space: normal; }
+html.handheld-device .title-brand p,
+html.handheld-device .title-visitors { display: none; }
+html.handheld-device .title-screen .title-menu,
+html.handheld-device .title-screen.pixel-world .title-menu {
+  box-sizing: border-box;
+  top: calc(8px + var(--safe-top));
+  right: calc(12px + var(--safe-right));
+  left: auto;
+  width: min(46%, 310px);
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 16px);
+  padding: 10px 12px;
+  overflow: auto;
+  transform: none;
+}
+html.handheld-device .title-menu .title-menu-hanger,
+html.handheld-device .title-menu .title-menu-crest { display: none; }
+html.handheld-device .title-menu .title-menu-button { min-height: 44px; margin-top: 6px; padding: 8px 11px; }
+html.handheld-device .title-menu-button>span { font-size: 15px; }
+html.handheld-device .title-menu-button small { font-size: 10px; }
+html.handheld-device .title-screen:has(.title-save-menu) { min-height: 0; }
+html.handheld-device .title-save-menu { width: min(58%, 420px) !important; }
+html.handheld-device .title-save-list { max-height: calc(100dvh - 124px); overflow: auto; }
+html.handheld-device .title-corner-tools {
+  right: auto;
+  bottom: calc(8px + var(--safe-bottom));
+  left: calc(12px + var(--safe-left));
+}
+html.handheld-device .title-feedback { width: 104px; padding: 4px; }
+html.handheld-device .title-feedback-trigger span { font-size: 9px; }
+
+/* The shop scene may be taller than a phone, but it scrolls as a complete workspace. */
+html.handheld-device .game-shell,
+html.handheld-device .game-exited {
+  width: 100%;
+  min-width: 0;
+  height: 100dvh;
+  min-height: 0;
+  padding-top: var(--safe-top);
+  padding-right: var(--safe-right);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  box-sizing: border-box;
+}
+html.handheld-device .game-shell { overflow: auto; overscroll-behavior: contain; }
+html.handheld-device .game-shell.pixel-world.in-notebook { min-width: 0; min-height: 0; }
+html.handheld-device .game-shop {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 670px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html.handheld-device .game-shop .counter-furniture { min-height: 210px; }
+html.handheld-device .game-hud { top: calc(10px + var(--safe-top)); }
+html.handheld-device[data-handheld-orientation=landscape] .game-shop {
+  min-height: 670px;
+  padding-bottom: 72px;
+}
+html.handheld-device[data-handheld-orientation=landscape] .game-shop .game-hud {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) auto auto;
+  align-items: start;
+  gap: 8px;
+}
+html.handheld-device[data-handheld-orientation=landscape] .game-hud :is(.shop-sign,.hud-wallet,.day-ticket) {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+html.handheld-device[data-handheld-orientation=landscape] .game-dock {
+  position: fixed;
+  right: calc(8px + var(--safe-right));
+  bottom: calc(6px + var(--safe-bottom));
+  left: calc(8px + var(--safe-left));
+  z-index: 70;
+  width: auto;
+  max-width: none;
+  transform: none;
+  justify-content: space-around;
+  overflow-x: auto;
+  border-radius: 10px;
+}
+html.handheld-device[data-handheld-orientation=landscape] .game-dock>button {
+  flex: 1 1 0;
+  min-width: 74px;
+  min-height: 46px;
+  font-size: 10px;
+}
+html.handheld-device[data-handheld-orientation=landscape] :is(.counter-stock-actions,.counter-idle-note) {
+  position: fixed;
+  right: auto;
+  bottom: calc(66px + var(--safe-bottom));
+  left: 50%;
+  z-index: 65;
+  max-width: calc(100vw - 24px);
+  padding: 7px 10px;
+  transform: translateX(-50%);
+  border: 2px solid #6d7655;
+  border-radius: 9px;
+  background: #fff2cef2;
+  box-shadow: 0 3px 0 #5b4a372e;
+}
+html.handheld-device[data-handheld-orientation=landscape] .counter-stock-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+html.handheld-device .counter-trade-window {
+  position: fixed;
+  top: calc(var(--safe-top) + 6px) !important;
+  right: calc(var(--safe-right) + 6px) !important;
+  bottom: calc(var(--safe-bottom) + 6px) !important;
+  left: auto !important;
+  width: min(62vw, 560px);
+  max-height: none;
+  z-index: 80;
+  border-radius: 11px;
+  box-shadow: -8px 8px 0 #182d2840;
+}
+html.handheld-device .counter-trade-window .trade-window-titlebar { flex-basis: 42px; }
+html.handheld-device .counter-trade-window .trade-window-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: var(--safe-bottom);
+  overscroll-behavior: contain;
+}
+html.handheld-device .counter-trade-window .trade-clipboard { padding: 10px 12px !important; gap: 8px !important; }
+html.handheld-device .counter-trade-window .trade-window-body :is(button,input) { min-height: 40px; }
+html.handheld-device .trade-window-drag { cursor: default; touch-action: pan-y; }
+html.handheld-device[data-handheld-orientation=landscape] .game-shop:has(.counter-trade-window:not([hidden])) .customer-speech {
+  position: fixed;
+  top: calc(102px + var(--safe-top));
+  left: calc(10px + var(--safe-left));
+  z-index: 75;
+  width: calc(38vw - 20px);
+  max-width: none;
+}
+html.handheld-device[data-handheld-orientation=landscape] .game-shop:has(.counter-trade-window:not([hidden])) :is(.game-dock,.counter-stock-actions,.counter-workmat,.sale-cabinet,.owner-pocket) {
+  visibility: hidden;
+  pointer-events: none;
+}
+html.handheld-device[data-handheld-orientation=landscape] .game-shop:has(.counter-trade-window:not([hidden])) .counter-character {
+  left: 21%;
+  opacity: .86;
+}
+
+/* Toy can lock its iframe upright. The portrait workspace keeps the same
+   actions available in one vertical scroll instead of blocking the game. */
+html.handheld-device[data-handheld-orientation=portrait] .title-screen .title-brand {
+  top: calc(28px + var(--safe-top)) !important;
+  left: 50% !important;
+  width: calc(100% - 24px) !important;
+  transform: translateX(-50%) rotate(-2deg) !important;
+  text-align: center !important;
+  white-space: normal !important;
+}
+html.handheld-device[data-handheld-orientation=portrait] .title-brand h1 {
+  justify-content: center;
+  font-size: clamp(28px, 9vw, 44px) !important;
+}
+html.handheld-device[data-handheld-orientation=portrait] .title-brand p {
+  display: inline-block !important;
+  margin-top: 8px;
+  font-size: 12px !important;
+  white-space: normal;
+}
+html.handheld-device[data-handheld-orientation=portrait] .title-visitors { display: none !important; }
+html.handheld-device[data-handheld-orientation=portrait] .title-screen .title-menu,
+html.handheld-device[data-handheld-orientation=portrait] .title-screen.pixel-world .title-menu {
+  top: calc(176px + var(--safe-top)) !important;
+  right: calc(12px + var(--safe-right)) !important;
+  bottom: auto !important;
+  left: calc(12px + var(--safe-left)) !important;
+  width: auto !important;
+  max-height: calc(100dvh - 188px - var(--safe-top) - var(--safe-bottom)) !important;
+  padding: 14px;
+  overflow: auto;
+  transform: none !important;
+}
+html.handheld-device[data-handheld-orientation=portrait] .title-screen:has(.title-save-menu) .title-brand { display: none; }
+html.handheld-device[data-handheld-orientation=portrait] .title-screen .title-save-menu {
+  top: calc(10px + var(--safe-top)) !important;
+  max-height: calc(100dvh - 20px - var(--safe-top) - var(--safe-bottom)) !important;
+}
+html.handheld-device[data-handheld-orientation=portrait] .title-menu .title-menu-button {
+  min-height: 50px;
+  font-size: 16px;
+}
+html.handheld-device[data-handheld-orientation=portrait] .title-corner-tools { display: none; }
+
+html.handheld-device[data-handheld-orientation=portrait] .game-shop { padding-bottom: 70px; }
+html.handheld-device[data-handheld-orientation=portrait] .game-dock {
+  position: fixed;
+  right: calc(6px + var(--safe-right));
+  bottom: calc(6px + var(--safe-bottom));
+  left: calc(6px + var(--safe-left));
+  z-index: 70;
+  width: auto;
+  max-width: none;
+  transform: none;
+  overflow-x: auto;
+}
+html.handheld-device[data-handheld-orientation=portrait] :is(.counter-stock-actions,.counter-idle-note) {
+  position: fixed;
+  right: auto;
+  bottom: calc(68px + var(--safe-bottom));
+  left: 50%;
+  z-index: 65;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 7px 10px;
+  transform: translateX(-50%);
+  border: 2px solid #6d7655;
+  border-radius: 9px;
+  background: #fff2cef5;
+  box-shadow: 0 3px 0 #5b4a372e;
+}
+html.handheld-device[data-handheld-orientation=portrait] .counter-stock-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+html.handheld-device[data-handheld-orientation=portrait] .counter-trade-window {
+  position: fixed;
+  top: calc(var(--safe-top) + 8px) !important;
+  right: calc(var(--safe-right) + 8px) !important;
+  bottom: calc(var(--safe-bottom) + 8px) !important;
+  left: calc(var(--safe-left) + 8px) !important;
+  width: auto !important;
+  max-height: none;
+  z-index: 90;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px #182d2866;
+}
+
+/* Store tools use the whole phone screen with one scrolling content column. */
+html.handheld-device .pixel-world.cartoon-ui dialog[open]:has(> .window-view) {
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  border-radius: 0;
+}
+html.handheld-device .pixel-world.cartoon-ui dialog[open] > .desk-frame {
+  padding-top: var(--safe-top);
+  padding-right: var(--safe-right);
+  background: var(--shop-accent);
+}
+html.handheld-device .desk-heading { min-height: 42px; height: 42px; padding: 0 8px 0 10px; gap: 8px; }
+html.handheld-device .desk-heading h2 { font-size: 16px; }
+html.handheld-device .desk-heading :is(.room-panorama,.page-day) { display: none; }
+html.handheld-device .desk-heading .scene-cash { margin-left: auto; padding: 4px 8px; font-size: 14px; }
+html.handheld-device .pixel-world.cartoon-ui dialog[open] .desk-heading :is(.window-back,.panel-close) { min-width: 40px; height: 38px; }
+html.handheld-device .desk-tabs {
+  display: flex;
+  height: 46px;
+  padding: 4px 6px;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+html.handheld-device .desk-tabs::-webkit-scrollbar { display: none; }
+html.handheld-device .pixel-world.cartoon-ui .desk-tabs button {
+  flex: 1 0 96px;
+  min-height: 38px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+html.handheld-device .desk-tabs button small { display: none; }
+html.handheld-device .pixel-world.cartoon-ui dialog[open].modal .window-view > .modal-content {
+  padding: 10px calc(10px + var(--safe-left)) calc(12px + var(--safe-bottom)) calc(10px + var(--safe-right));
+  overscroll-behavior: contain;
+}
+html.handheld-device .pixel-world.in-notebook .main-content {
+  width: 100%;
+  max-width: none;
+  padding: 10px calc(10px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  box-sizing: border-box;
+}
+html.handheld-device .scene-workspace {
+  width: 100%;
+  padding: 10px 4px 16px;
+  box-sizing: border-box;
+}
+html.handheld-device .notebook-paper { padding: 12px 12px 8px; }
+html.handheld-device .page-title-row { margin-bottom: 12px; padding-bottom: 10px; }
+html.handheld-device .page-title-row h1 { font-size: 21px; }
+html.handheld-device .page-title-row p { font-size: 11px; }
+html.handheld-device :is(.panel,.notebook-paper,.grading-desk,.business-tabs,.inventory-toolbar,.collection-filter-grid) { min-width: 0; }
+html.handheld-device :is(.tabs,.business-tabs,.after-hours-tabs) {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html.handheld-device :is(.tabs,.business-tabs,.after-hours-tabs)>button { flex: 0 0 auto; min-height: 40px; padding: 8px 11px; font-size: 12px; }
+html.handheld-device .pack-theater[open] { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+html.handheld-device .pack-theater-top { padding-top: var(--safe-top); padding-inline: calc(10px + var(--safe-left)) calc(10px + var(--safe-right)); }
+html.handheld-device .pack-theater-footer { padding-bottom: calc(8px + var(--safe-bottom)); }
+
+/* Cabinet management is discoverable without a mouse or right click. */
+.cabinet-touch-tools { display: none; }
+html.handheld-device .cabinet-touch-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  color: #fff4d5;
+}
+html.handheld-device .cabinet-touch-tools>span { flex: 1; min-width: 0; font-size: 10px; }
+html.handheld-device .cabinet-touch-tools button {
+  min-height: 36px !important;
+  padding: 5px 9px;
+  border: 2px solid #354f3e;
+  background: #fff0c5;
+  color: #314e3d;
+  font-size: 11px;
+  font-weight: 700;
+}
+html.handheld-device .cabinet-touch-tools button:disabled { opacity: .45; }
+html.handheld-device .cabinet-touch-toggle { margin-left: auto; }
+html.handheld-device .counter-grid-item[data-selected=true] { outline: 3px solid #ffe08a; outline-offset: -3px; background: #8c9e5b55; }
+html.handheld-device .cabinet-hint { display: none; }
+html.handheld-device .cabinet-menu { left: 12px !important; right: 12px; top: calc(56px + var(--safe-top)) !important; width: auto; max-height: calc(100dvh - 70px - var(--safe-bottom)); }
+html.handheld-device .cabinet-menu button { min-height: 44px; }
+
+/* Card controls complement gestures so zoom and flip remain available on every touch browser. */
+.card-3d-controls { display: none; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+.card-3d-controls button { min-width: 36px; min-height: 34px; padding: 4px 9px; border: 2px solid #536b4e; background: #f5e8bd; color: #35543d; font-size: 12px; font-weight: 700; }
+.card-3d-controls button:disabled { opacity: .45; }
+.card-3d-controls span { min-width: 78px; text-align: center; color: #66775a; font-size: 10px; }
+html.handheld-device .card-3d-controls { display: flex; position: sticky; bottom: 0; z-index: 8; padding: 5px; background: #fff2cee8; }
+html.handheld-device .card-3d-controls button { min-width: 44px; min-height: 42px; }
+
+/* A visible fallback avoids making the tear gesture the only way forward. */
+.foil-open-fallback { display: none; }
+html.handheld-device .foil-open-fallback {
+  display: block;
+  position: absolute;
+  bottom: calc(8px + var(--safe-bottom));
+  left: 50%;
+  z-index: 7;
+  min-height: 44px !important;
+  padding: 8px 22px;
+  transform: translateX(-50%);
+  border: 2px solid #f4d790;
+  background: #304c3eeb;
+  color: #fff2ce;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Keep secondary scrolling inside the active surface. */
+html.handheld-device :is(.counter-grid-scroll,.scene-workspace,.notebook-paper,.modal-content,.trade-window-body,.inspection-details) {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+html.handheld-device :is(.counter-grid-scroll,.cabinet-menu,.title-menu,.desk-tabs,.scene-workspace,.notebook-paper) {
+  scrollbar-color: #8f9a70 transparent;
+}

@@ -18,7 +18,7 @@ import { isSalePaused, usedCabinetCells } from '../game/sale-cabinet'
 
 function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editing:boolean;edit:(id?:string)=>void}) {
   const trigger=useRef<HTMLButtonElement>(null)
-  const editor=useRef<HTMLFormElement>(null)
+  const editor=useRef<HTMLDivElement>(null)
   const [draft,setDraft]=useState<string>()
   const price=Number(draft??l.price)
   const minimum=l.consignment?consignmentBasePrice(l):1
@@ -34,6 +34,12 @@ function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editin
     setDraft(undefined)
     edit()
     trigger.current?.focus({preventScroll:true})
+  }
+  const savePrice=()=>{
+    if(valid&&p.act({type:'REPRICE',listingId:l.id,price,id:newId()},'')){
+      p.notify('售价已更新')
+      close()
+    }
   }
   useWindowBack(editing?close:undefined)
   useLayoutEffect(()=>{
@@ -53,16 +59,10 @@ function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editin
         onClick={()=>editing?close():edit(l.id)}>{reserved?'已选中':'改价'}</button>}
       <button className="text-button" aria-label={`${removeLabel}${name}`} disabled={reserved>0} onClick={()=>p.unlist(l.id)}><X size={11}/>{removeLabel}</button>
     </div>
-    {editing&&<form ref={editor} className="cabinet-editor" onSubmit={event=>{
-      event.preventDefault()
-      if(valid&&p.act({type:'REPRICE',listingId:l.id,price,id:newId()},'')){
-        p.notify('售价已更新')
-        close()
-      }
-    }}>
+    {editing&&<div ref={editor} className="cabinet-editor">
       <label>新售价 ¥
         <input type="number" autoFocus aria-label="新的每件售价" min={minimum} max={1000000} step={1}
-          onFocus={e=>e.target.select()} value={draft??l.price} onChange={e=>setDraft(e.target.value)}/>
+          onFocus={e=>e.target.select()} value={draft??l.price} onChange={e=>setDraft(e.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();savePrice()}}}/>
       </label>
       {l.consignment?<ConsignmentTerms listing={l} price={price}/>:<small>
         推荐价 {unchecked?'？ 未验品':money(quote?.price??l.basePrice)}
@@ -70,9 +70,9 @@ function SaleSlot({listing:l,p,editing,edit}:{listing:Listing;p:ViewProps;editin
       {!valid&&<small role="alert">请输入 {money(minimum)} 至 ¥1,000,000 的整数。</small>}
       <div>
         <button type="button" className="button secondary" onClick={close}>取消</button>
-        <button className="button primary" disabled={!valid||!!reserved||paused}>保存售价</button>
+        <button type="button" className="button primary" disabled={!valid||!!reserved||paused} onClick={savePrice}>保存售价</button>
       </div>
-    </form>}
+    </div>}
   </article>
 }
 

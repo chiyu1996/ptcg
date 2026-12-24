@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ConditionCard } from './ConditionCard'
 import { ProductArt } from './ProductArt'
 import type { CabinetSize } from '../lib/counter-grid'
@@ -8,6 +8,7 @@ import { useCabinetDrag } from '../hooks/useCabinetDrag'
 import { displayName } from '../lib/locale'
 import { money } from '../game/catalog'
 import type { Listing, OwnedCard } from '../game/types'
+import type { CabinetMenuTarget } from './CabinetMenu'
 
 function gridArea(position: CabinetPlacement) {
   return {
@@ -20,10 +21,12 @@ function gridArea(position: CabinetPlacement) {
 export function CounterGrid({ listings, cabinet, pages, current, arrange, blocked, detail, openInventory, openMenu, rotate }: {
   listings: Listing[]; cabinet: CabinetSize; pages: CabinetPlacement[][]; current: number
   arrange: (positions: CabinetPosition[]) => void; blocked: boolean; detail: (card: OwnedCard) => void
-  openInventory: (tab: 'cards' | 'cabinet') => void; openMenu: (event: MouseEvent) => void; rotate: (id: string) => void
+  openInventory: (tab: 'cards' | 'cabinet') => void; openMenu: (target: CabinetMenuTarget) => void; rotate: (id: string) => void
 }) {
   const container = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 1100, height: 160 })
+  const [arranging, setArranging] = useState(false)
+  const [selected, setSelected] = useState<string>()
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
@@ -39,8 +42,29 @@ export function CounterGrid({ listings, cabinet, pages, current, arrange, blocke
   const preview = drag.preview
   const layout = pages[current]
   const origin = preview && layout.find(p => p.id === preview.id)
-  return <div className="counter-grid-scroll" ref={container}
-    onContextMenu={event => { drag.cancel(); openMenu(event) }}>
+  useEffect(() => {
+    if (blocked) setArranging(false)
+    if (selected && !layout.some(item => item.id === selected)) setSelected(undefined)
+  }, [blocked, current, layout, selected])
+  const selectedElement = () => selected ? container.current?.querySelector<HTMLElement>(`[data-listing-id="${CSS.escape(selected)}"]`) ?? null : null
+  const openAtCenter = () => {
+    const item = selectedElement()
+    openMenu({ x: Math.max(6, window.innerWidth - 190), y: 54, item })
+  }
+  return <>{layout.length > 0 && <div className="cabinet-touch-tools">
+    {!arranging ? <button type="button" className="cabinet-touch-toggle" disabled={blocked} onClick={() => setArranging(true)}>整理出售柜</button> : <>
+      <span>{selected ? '已选一件，可排序或旋转' : '点选一件商品'}</span>
+      <button type="button" disabled={blocked || !selected} onClick={() => selected && rotate(selected)}>旋转 90°</button>
+      <button type="button" disabled={blocked} onClick={openAtCenter}>排序</button>
+      <button type="button" disabled={blocked} onClick={() => { setSelected(undefined); setArranging(false) }}>完成</button>
+    </>}
+  </div>}
+  <div className="counter-grid-scroll" ref={container}
+    onContextMenu={event => {
+      event.preventDefault()
+      drag.cancel()
+      openMenu({ x: event.clientX, y: event.clientY, item: (event.target as Element).closest<HTMLElement>('[data-listing-id]') })
+    }}>
     <div className="counter-storage-grid" ref={drag.grid} role="group" aria-label="店主摆放出售的卡牌与卡包"
       style={{ '--counter-cell': `${cell}px`, '--grid-columns': columns, '--grid-rows': rows } as CSSProperties}>
       {origin && <span className="cabinet-origin" aria-hidden="true" style={gridArea(origin)}/>}
@@ -53,6 +77,7 @@ export function CounterGrid({ listings, cabinet, pages, current, arrange, blocke
         return <button key={item.id} className={`counter-grid-item display-merchandise${listing.card?.fakeSlab || listing.card?.grade ? ' is-slab' : ''}`}
           data-paused={paused} data-rotated={position.rotated} data-drop={moving ? (preview.positions ? 'valid' : 'invalid') : undefined}
           data-listing-id={item.id} data-grid-width={position.width} data-grid-height={position.height}
+          data-selected={arranging && selected === item.id}
           style={gridArea(position)} aria-keyshortcuts="R Shift+F10"
           aria-label={paused ? `假卡停售 ${name}，管理出售柜` : `在售 ${name}，${money(listing.price)}，${listing.quantity} 件`}
           title={moving ? undefined : paused ? `${name} · 假卡停售，点击管理` : `${name} · ${money(listing.price)} · ${position.width}×${position.height} 格`}
@@ -66,6 +91,7 @@ export function CounterGrid({ listings, cabinet, pages, current, arrange, blocke
           }}
           onClick={event => {
             if (event.detail && drag.moved.current) return
+            if (arranging) { setSelected(item.id); return }
             if (listing.card && !paused) detail(listing.card)
             else openInventory('cabinet')
           }}>
@@ -77,4 +103,5 @@ export function CounterGrid({ listings, cabinet, pages, current, arrange, blocke
       {!layout.length && <button className="display-empty" disabled={blocked} onClick={()=>openInventory('cards')}>＋ 补货</button>}
     </div>
   </div>
+  </>
 }

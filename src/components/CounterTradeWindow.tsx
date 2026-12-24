@@ -69,7 +69,9 @@ export function CounterTradeWindow({title, blocked, children,open,onClose }: {
   }, [blocked,open,onClose])
 
   function start(event: PointerEvent<HTMLButtonElement>) {
-    if (blocked || event.button !== 0) return
+    // The phone layout pins this panel as a full-height work surface, so a
+    // horizontal swipe must never move it away from the customer conversation.
+    if (blocked || event.button !== 0 || window.matchMedia('(pointer: coarse)').matches) return
     place()
     const p = position.current
     if (!p) return
