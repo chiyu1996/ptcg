@@ -7,6 +7,7 @@ import type { SaveSlot } from '../game/save-slots'
 import type { SaveLibrary } from '../game/save-slots'
 import type { GameState } from '../game/types'
 import { money } from '../game/catalog'
+import { TitleResourceManager } from './TitleResourceManager'
 
 type SaveConfirmation =
   | { type:'delete'; name:string; id:string }
@@ -73,12 +74,14 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
       <img className="title-visitor" src="/characters/title/collector.webp" width="273" height="720" alt=""/>
       <img className="title-visitor" src="/characters/title/binder.webp" width="301" height="720" alt=""/>
     </div>
-    <aside className="title-feedback" aria-label="QQ群反馈入口">
-      <button type="button" className="title-feedback-trigger" onClick={()=>setFeedbackOpen(true)} aria-label="查看QQ群反馈二维码">
-        <img src="/images/feedback-qq.png" alt="游戏反馈群二维码，QQ群号 1074466976" />
-        <span>扫码加群反馈问题</span>
-      </button>
-    </aside>
+    <div className="title-corner-tools">
+      <aside className="title-feedback" aria-label="QQ群反馈入口">
+        <button type="button" className="title-feedback-trigger" onClick={()=>setFeedbackOpen(true)} aria-label="查看QQ群反馈二维码">
+          <img src="/images/feedback-qq.png" alt="游戏反馈群二维码，QQ群号 1074466976" />
+          <span>扫码加群反馈问题</span>
+        </button>
+      </aside>
+    </div>
     {feedbackOpen?<div className="title-feedback-modal" role="presentation" onClick={()=>setFeedbackOpen(false)}>
       <div className="title-feedback-dialog" role="dialog" aria-modal="true" aria-label="QQ群反馈二维码" onClick={event=>event.stopPropagation()}>
         <button type="button" className="title-feedback-close" aria-label="关闭二维码" onClick={()=>setFeedbackOpen(false)}>×</button>
@@ -104,6 +107,7 @@ export function TitleScreen({start,quit}:{start:(game:ActiveGame)=>void;quit:()=
         {latest?<button autoFocus={!homeItem} className="title-menu-button title-primary" onClick={()=>open(latest.id)}><Play size={19}/><span>{summaries.get(latest.id)?.bankrupt?'查看破产结局':'继续游戏'}<small>{latest.name} · 第 {summaries.get(latest.id)!.day} 天</small></span><ArrowRight size={17}/></button>:null}
         <button autoFocus={homeItem==='new'||(!latest&&!homeItem)} className={latest ? "title-menu-button" : "title-menu-button title-primary"} onClick={()=>{setMode('new');setError('')}}><Plus size={19}/><span>新建游戏</span><ArrowRight size={17}/></button>
         <button autoFocus={homeItem==='load'} className="title-menu-button" onClick={()=>{setMode('load');setError('')}}><BookOpen size={19}/><span>加载存档</span><ArrowRight size={17}/></button>
+        {typeof window.pokemartDesktop?.getCardArtExtensions === 'function' && <TitleResourceManager desktop={window.pokemartDesktop}/>}
         <button className="title-menu-button title-quit" onClick={quit}><ArrowLeft size={18}/><span>退出游戏</span></button>
       </>:<>
         <header className="title-save-heading"><button aria-label={confirmation?'返回存档列表':'返回主菜单'} onClick={confirmation?cancel:goHome} autoFocus={mode==='load'}><ArrowLeft size={18}/></button><h2>{confirmation?(confirmation.type==='delete'?'删除这份存档？':'导入这份存档？'):mode==='new'?'新建游戏':'加载存档'}</h2><span>{library.slots.length} / {MAX_SAVE_SLOTS}</span></header>

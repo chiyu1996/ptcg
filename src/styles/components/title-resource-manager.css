@@ -1,0 +1,69 @@
+.title-resource-control { position: relative; width: 100%; }
+.title-resource-trigger {
+  display: flex; align-items: center; gap: 13px;
+}
+.title-resource-logo { width: 28px; height: 28px; flex: 0 0 auto; }
+.title-resource-header-logo { width: 48px; height: 48px; flex: 0 0 auto; filter: drop-shadow(2px 3px 0 rgba(65,39,46,.28)); }
+.title-resource-guide {
+  position: absolute; right: calc(100% + 16px); bottom: 0; width: 310px; padding: 14px 15px 13px;
+  border: 3px solid var(--shop-ink, #41272e); border-radius: 14px;
+  background: var(--shop-paper, #fffaf3); color: var(--shop-ink, #41272e);
+  box-shadow: 6px 8px 0 rgba(65, 39, 46, .3);
+}
+.title-resource-guide:after {
+  content: ''; position: absolute; right: -11px; bottom: 18px; width: 17px; height: 17px;
+  border-top: 3px solid var(--shop-ink, #41272e); border-right: 3px solid var(--shop-ink, #41272e);
+  background: var(--shop-paper, #fffaf3); transform: rotate(45deg);
+}
+.title-resource-guide-heading { display: flex; align-items: center; gap: 9px; }
+.title-resource-guide-heading img { width: 38px; height: 38px; }
+.title-resource-guide-heading strong { font-size: 17px; }
+.title-resource-guide p { margin: 8px 0 12px; color: var(--shop-muted-ink, #766b59); font-size: 13px; line-height: 1.7; }
+.title-resource-guide-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.title-resource-guide-actions button {
+  min-height: 34px; padding: 6px 11px; border: 2px solid var(--shop-ink, #41272e); border-radius: 8px;
+  background: var(--shop-paper, #fffaf3); color: var(--shop-ink, #41272e); font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.title-resource-guide-actions button.primary { background: var(--shop-accent, #b55e3d); color: var(--shop-paper, #fffaf3); }
+.title-resource-guide-actions button:hover, .title-resource-guide-actions button:focus-visible { filter: brightness(1.06); }
+.title-resource-modal {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px;
+  background: rgba(20, 24, 28, .68); backdrop-filter: blur(3px);
+}
+.title-resource-dialog {
+  width: min(720px, 92vw); max-height: min(88vh, 720px); overflow: auto;
+  border: 3px solid var(--shop-ink, #41272e); border-radius: 18px;
+  background: var(--shop-paper, #fffaf3); color: var(--shop-ink, #41272e);
+  box-shadow: 9px 11px 0 rgba(0, 0, 0, .28);
+}
+.title-resource-dialog>header {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 14px;
+  padding: 17px 19px 14px; border-bottom: 2px solid var(--shop-rule, #d4c59f);
+  background: var(--shop-accent, #b55e3d); color: var(--shop-paper, #fffaf3);
+}
+.title-resource-dialog>header>div { flex: 1; min-width: 0; }
+.title-resource-dialog h2 { margin: 0; font-size: 22px; letter-spacing: .08em; }
+.title-resource-dialog header p { margin: 4px 0 0; font-size: 12px; opacity: .9; }
+.title-resource-close {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border: 2px solid var(--shop-ink, #41272e); border-radius: 50%;
+  background: var(--shop-paper, #fffaf3); color: var(--shop-ink, #41272e); cursor: pointer;
+}
+.title-resource-close:hover, .title-resource-close:focus-visible { background: var(--shop-gold, #f0c85a); }
+.title-resource-dialog .card-art-extensions { margin: 0; border: 0; }
+.title-resource-dialog .card-art-extensions>header { padding: 13px 19px; }
+.title-resource-dialog .card-art-extensions-list { max-height: none; padding: 0 8px 10px; background: var(--shop-paper, #fffaf3); }
+.title-resource-dialog .card-art-extensions-list article { min-height: 57px; padding: 8px 11px; border-bottom: 1px solid var(--shop-rule, #d4c59f); }
+.title-resource-dialog .card-art-extensions-list b { font-size: 16px; }
+.title-resource-dialog .card-art-extensions-list small { font-size: 12px; }
+.card-art-extension-logo { width: 34px; height: 34px; flex: 0 0 auto; }
+.card-art-extensions-list button.card-art-extension-installed:disabled { opacity: 1; cursor: default; background: #dfe5c6; color: #657151; }
+@media(max-width:760px) {
+  .title-resource-guide { right: 0; bottom: calc(100% + 12px); width: min(290px, calc(100vw - 28px)); }
+  .title-resource-guide:after { right: 58px; bottom: -11px; transform: rotate(135deg); }
+  .title-resource-modal { padding: 10px; }
+  .title-resource-dialog { width: 100%; max-height: 92dvh; }
+  .title-resource-dialog>header { padding: 13px; }
+  .title-resource-dialog h2 { font-size: 19px; }
+  .title-resource-dialog header p { display: none; }
+}

@@ -39,6 +39,17 @@
   color:var(--shop-paper);
 }
 .title-screen .title-menu .title-quit { color:var(--shop-paper) }
+.title-screen .title-menu .title-menu-button.title-quit {
+  min-height:48px;
+  margin-top:11px;
+  padding:9px 16px;
+  border:0;
+  border-radius:12px;
+  background:var(--shop-paper);
+  color:var(--shop-ink);
+  box-shadow:none;
+}
+.title-screen .title-menu .title-menu-button.title-quit>span { font-size:16px; }
 .title-screen.pixel-world .title-menu :is(button.title-menu-button,button.title-import-save,button.save-slot-load):disabled {
   opacity:1;
   background:var(--shop-inactive-paper);

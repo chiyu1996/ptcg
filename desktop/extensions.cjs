@@ -7,6 +7,8 @@ const MAX_IMAGE_BYTES=8*1024*1024,MAX_PACK_BYTES=64*1024*1024;
 const safeId=/^[A-Za-z0-9_-]{1,64}$/,digest=/^[a-f0-9]{64}$/;
 const keyOf=value=>createHash('sha256').update(value).digest('hex');
 const isWebp=bytes=>bytes.length>=12&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'&&bytes.readUInt32LE(4)+8===bytes.length;
+const GAME_PACKS=[['SV8a','太晶庆典 ex'],['S12a','VSTAR 宇宙'],['S8b','VMAX 巅峰'],['SV2a','宝可梦 151'],['S6a','伊布英雄'],['SM11b','梦之联盟'],['SM12a','TAG TEAM GX 全明星']];
+const PACK_NAMES=Object.fromEntries(GAME_PACKS),PACK_ORDER=new Map(GAME_PACKS.map(([id],index)=>[id,index]));
 
 function assetOrigin(input){
   const origin=new URL(input);
@@ -42,13 +44,14 @@ function createExtensionManager({directory,dataDir,artIndexPath,fetchImpl=global
       const [names,index]=await Promise.all([readdir(dataDir),readFile(artIndexPath,'utf8').then(JSON.parse)]),packs=[];
       for(const name of names.filter(name=>/^ja-[A-Za-z0-9_-]+\.json$/.test(name)).sort()){
         let record;try{record=JSON.parse(await readFile(path.join(dataDir,name),'utf8'));}catch{continue;}
-        const set=record.set??record.value?.set,cards=record.cards??record.value?.cards??[];if(!set?.id||!safeId.test(set.id)||!Array.isArray(cards))continue;
+        const set=record.set??record.value?.set,cards=record.cards??record.value?.cards??[];if(!set?.id||!safeId.test(set.id)||!PACK_NAMES[set.id]||!Array.isArray(cards))continue;
         const images=cards.map(card=>highTcgdexUrl(card.image)).filter(Boolean);if(!images.length)continue;
         const id=set.id+'-hd',entries=images.map(url=>index[keyOf(url)]);
         if(entries.some(entry=>!Array.isArray(entry)))continue;
         const bytes=entries.reduce((sum,entry)=>sum+entry[2],0);if(!Number.isSafeInteger(bytes)||bytes<1||bytes>MAX_PACK_BYTES)continue;
-        packs.push({id,setId:set.id,title:set.id+' · '+(set.name??set.id),bytes,urls:images,source:keyOf(images.join('\n'))});
+        packs.push({id,setId:set.id,title:PACK_NAMES[set.id],bytes,urls:images,source:keyOf(images.join('\n'))});
       }
+      packs.sort((a,b)=>PACK_ORDER.get(a.setId)-PACK_ORDER.get(b.setId));
       if(!packs.length)throw Error('当前卡牌目录中没有可从 TCGdex 下载的高清系列。');
       catalog=packs;catalogLoadedAt=Date.now();return packs;
     })();
@@ -140,4 +143,4 @@ function createExtensionManager({directory,dataDir,artIndexPath,fetchImpl=global
   return {getState,install,remove};
 }
 
-module.exports={DEFAULT_ASSET_ORIGIN,createExtensionManager};
+module.exports={DEFAULT_ASSET_ORIGIN,PACK_NAMES,createExtensionManager};
