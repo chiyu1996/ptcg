@@ -2,6 +2,16 @@
 
 改台词到 [src/data/story](../src/data/story)，调价格、评分和交易参数到 [src/data/balance](../src/data/balance)。文件均为 UTF-8 JSON，编辑时保留双引号，不写注释和末尾逗号。配置随游戏打包，已发布的桌面版需要重新构建后才会使用新配置。
 
+## 配置文件位置
+
+| 内容 | 位置 | 说明 |
+| --- | --- | --- |
+| 剧情、台词、新闻与升级指导 | [src/data/story](../src/data/story) | 按场景拆分的 UTF-8 JSON |
+| 定价、评分、收费、行情、交易与拍卖参数 | [src/data/balance](../src/data/balance) | 数值和概率 JSON |
+| 卡牌品相数据 | [src/data/balance/card-subjects.json](../src/data/balance/card-subjects.json) | 特殊卡面、道具区间、双角色和群像名单 |
+| 收卡委托人数、期限与溢价 | [src/game/collectors.ts](../src/game/collectors.ts) | 当前在规则模块中集中定义 |
+| 存档校验与迁移 | [src/game/storage.ts](../src/game/storage.ts) | 字段范围、旧档转换和兼容检查 |
+
 ## 修改剧情
 
 | 想改的内容 | 配置文件与字段 |
@@ -52,17 +62,32 @@
 | [scoring.json](../src/data/balance/scoring.json) | 瑕疵生成、扣分、机构评分、评级仪、顾客漏判和裸卡估分标准 |
 | [grading-prices.json](../src/data/balance/grading-prices.json) | 评分对价格的影响、满分曲线、机构溢价、评级收费档位和寄送时间 |
 | [market.json](../src/data/balance/market.json) | 涨跌事件、行情倍率范围、卖家出价、查验概率、修复费用与结果概率 |
-| [trading.json](../src/data/balance/trading.json) | 顾客钱包、首单、出价、议价、鉴定估价范围、寄售佣金、批量回收与预约开通费 |
+| [trading.json](../src/data/balance/trading.json) | 顾客钱包、首单、出价、议价、鉴定估价范围、寄售佣金与批量回收 |
 | [auctions.json](../src/data/balance/auctions.json) | 仓库和周拍的起拍、跟价、预算和佣金，福袋回报率和奖级门槛 |
 | [packs.json](../src/data/balance/packs.json) | 卡包目录、进价、零售、解锁费、新手补贴和同行折扣 |
 
-**改卡价**时，先区分基础价与加成。例如 `rarityPrices.special` 为 250，人气倍率为 2.5，在没有其他加成时，裸卡价格为 ¥625。所有加成相乘后再取整。系列键使用大写。详见[单卡定价](market-prices.md)。
+| 改价项目 | 规则 |
+| --- | --- |
+| 计算顺序 | 先取基础价，再乘系列、卡面、人气等加成；所有加成相乘后取整 |
+| 示例 | `rarityPrices.special` 为 250、人气倍率 2.5、无其他加成时，裸卡价格为 ¥625 |
+| 系列键 | 使用大写 |
+| 完整说明 | 见[单卡游戏定价](market-prices.md) |
 
 **改评分**时，`condition.penalties.edge` 的三个值依次对应轻微、明显、严重的边缘瑕疵。机构按 `severityDeductions` 直接扣分，或按 `wearFactor` 和 `gemTolerance` 计算磨损与满分容忍度。`tolerance` 影响实际评级落在估分区间上限的概率。生成参数的 `Cutoff` 是累计分界，`kindPool` 中重复项代表抽样权重。保留 1–10 分和现有机构步长，以兼容历史估分记录。
 
-**改评分对应的售价**时，`grading-prices.json` 中的 `condition` 控制 1–9 分的线性权重，9 分等于裸价。`rawPerfectMultiplier` 影响顾客对未评级满分卡的出价。`gemCurve` 的每一对数值是裸价和满分参考价，`gemPremium` 仅放大超出裸价的部分。收费表 `feeTiers` 按上限升序排列，最后一档用 `null` 表示无上限。
+| 字段 | 作用或规则 |
+| --- | --- |
+| `condition` | 控制 1–9 分的线性权重，9 分等于裸价 |
+| `rawPerfectMultiplier` | 影响顾客对未评级满分卡的出价 |
+| `gemCurve` | 每一对数值是裸价和满分参考价 |
+| `gemPremium` | 仅放大超出裸价的部分 |
+| `feeTiers` | 按上限升序排列，最后一档用 `null` 表示无上限 |
 
-倍率 1.25 表示原值的 125%。概率和佣金率通常用 0–1 小数，字段以 `Percent` 结尾时使用百分数，例如 35 表示 35%。
+| 数值写法 | 含义 |
+| --- | --- |
+| 倍率 `1.25` | 原值的 125% |
+| 普通概率或佣金率 | 通常用 0–1 小数 |
+| `Percent` 字段 | 使用百分数，例如 `35` 表示 35% |
 
 ## 发布与存档
 

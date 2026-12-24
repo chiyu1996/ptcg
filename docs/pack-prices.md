@@ -21,6 +21,16 @@
 
 老包快照为既有 2026-10-23 TCGCSV 数据中明确名为 Booster Pack 的产品，排除 Booster Box 和同名训练家单卡。来源为 [梦之联盟单包](https://www.tcgplayer.com/product/576956/pokemon-japan-sm11b-dream-league-dream-league-booster-pack) 和 [全明星单包](https://www.tcgplayer.com/product/576963/pokemon-japan-sm12a-tag-team-gx-tag-all-stars-tag-team-gx-tag-all-stars-booster-pack)。使用 `marketPrice`，不拿最低挂单替代市场值。
 
-汇率日期 2026-10-23：1 JPY = 0.042519529 CNY，1 USD = 6.67320177 CNY，来自已有 Exchange API 快照；折算不含运费和税费，不代表国内市场成交价。
+| 汇率日期 | 币种 | 折算汇率 | 说明 |
+| --- | --- | ---: | --- |
+| 2026-10-23 | 1 JPY | 0.042519529 CNY | 来自已有 Exchange API 快照 |
+| 2026-10-23 | 1 USD | 6.67320177 CNY | 来自已有 Exchange API 快照 |
 
-进货参考价和零售参考价分别配置；新手补贴按实际游戏进货价的 80% 向上取整，当前为 ¥15。旧存档库存及默认标价同步，现金、数量、自定义售价、已成交记录和解锁状态保留。代码见 `pack-catalog.ts` 与 `reprice-pack-stock.ts`。
+折算不含运费和税费，不代表国内市场成交价。
+
+进货参考价和零售参考价分别配置。旧存档库存及默认标价同步，现金、数量、自定义售价、已成交记录和解锁状态保留。代码见 `pack-catalog.ts` 与 `reprice-pack-stock.ts`。
+
+| 项目 | 公式或规则 |
+| --- | --- |
+| 新手补贴目标 | 实际游戏进货价 × 80%，向上取整 |
+| 当前首档目标 | ¥15 |
