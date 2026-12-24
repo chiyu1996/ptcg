@@ -18,10 +18,12 @@ export type CardArtExtension = {
 export type CardArtExtensionState = {
   available: boolean
   packs: CardArtExtension[]
+  downloads?: CardArtExtensionProgress[]
   error?: string
 }
 
 export type CardArtExtensionProgress = { id: string; completed: number; total: number }
+export type CardArtExtensionFinished = { id: string; title: string; status: 'installed' | 'failed'; error?: string; sequence: number }
 
 declare global {
   interface Window {
@@ -34,6 +36,9 @@ declare global {
       installCardArtExtension?: (id: string) => Promise<CardArtExtensionState>
       removeCardArtExtension?: (id: string) => Promise<CardArtExtensionState>
       onCardArtExtensionProgress?: (callback: (progress: CardArtExtensionProgress) => void) => () => void
+      getCardArtExtensionEvents?: () => Promise<CardArtExtensionFinished[]>
+      ackCardArtExtensionEvents?: (sequence: number) => Promise<void>
+      onCardArtExtensionFinished?: (callback: (result: CardArtExtensionFinished) => void) => () => void
     }
   }
 }

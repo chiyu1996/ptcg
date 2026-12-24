@@ -28,6 +28,18 @@ test('card art extensions download high images from TCGdex, assemble an archive 
  const removed=await manager.remove(id);assert.equal(removed.packs[0].installed,false);assert.deepEqual(await readdir(path.join(directory,'installed')),[]);
 });
 
+test('different card art series download concurrently through the shared TCGdex limit',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ptcg-extension-multi-')),dataDir=path.join(root,'data'),artIndexPath=path.join(root,'index.json');test.after(()=>rm(root,{recursive:true,force:true}));
+ await mkdir(dataDir,{recursive:true});
+ const specs=[['SV8a','太晶庆典 ex'],['S12a','VSTAR 宇宙']],index={};
+ for(const [set,name] of specs){const setId=set+'-hd',url='https://assets.tcgdex.net/ja/S/'+set+'/001/high.webp';await writeFile(path.join(dataDir,'ja-'+set+'.json'),JSON.stringify({set:{id:set,name},cards:[{image:url}]}));index[key(url)]=[setId,0,bytes.length,'image/webp',key(bytes)];}
+ await writeFile(artIndexPath,JSON.stringify(index));
+ let active=0,maximum=0,requests=0;const progress={};
+ const manager=createExtensionManager({directory:path.join(root,'extensions'),dataDir,artIndexPath,assetOriginUrl:'https://tcgdex.test/',concurrency:2,fetchImpl:async()=>{requests++;active++;maximum=Math.max(maximum,active);await new Promise(resolve=>setTimeout(resolve,30));active--;return new Response(bytes,{headers:{'content-type':'image/webp'}});}});
+ const results=await Promise.all(['SV8a-hd','S12a-hd'].map(id=>manager.install(id,item=>(progress[item.id]=item))));
+ assert.equal(requests,2);assert.equal(maximum,2);assert.ok(results.every(result=>result.packs[0].installed));assert.deepEqual(progress['SV8a-hd'],{id:'SV8a-hd',completed:1,total:1});assert.deepEqual(progress['S12a-hd'],{id:'S12a-hd',completed:1,total:1});
+});
+
 test('card art extensions reject invalid TCGdex images and leave no installed record',async()=>{
  const source=await fixture();test.after(()=>rm(source.root,{recursive:true,force:true}));const directory=path.join(source.root,'extensions'),tampered=Buffer.from(bytes);tampered[11]^=1;
  const manager=createExtensionManager({directory,...source,assetOriginUrl:'https://tcgdex.test/',fetchImpl:async()=>new Response(tampered,{headers:{'content-type':'image/webp'}})});

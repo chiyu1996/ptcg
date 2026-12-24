@@ -133,6 +133,10 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const [session, setSession] = useState<OpeningSession | null>(null);
   const music = useBackgroundMusic(!!session)
   const [toast, setToast] = useState("");
+  const pendingResourceNotices=useRef<string[]>([])
+  const gameStarted=state.businessOpenedDay===state.day
+  const gameStartedRef=useRef(gameStarted)
+  gameStartedRef.current=gameStarted
   const noticeStack=useRef<HTMLDivElement>(null);
   const showReceipt=!!receipt&&(receipt.bulk||page==='shop');
   const noticeVisible=showReceipt||!!toast;
@@ -149,12 +153,39 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+  const dismissToast=()=>{
+    setToast('');clearTimeout(toastTimer.current)
+  }
   const notify = (text: string) => {
     setToast(simplifiedChinese(text));
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(""), 3600);
+    toastTimer.current = setTimeout(dismissToast, 3600);
   };
+  const flushResourceNotices=()=>{
+    if(!gameStartedRef.current||!pendingResourceNotices.current.length)return
+    notify(pendingResourceNotices.current.splice(0).join(' '))
+  }
+  useEffect(()=>{if(gameStarted)flushResourceNotices()},[gameStarted])
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(()=>{
+    const desktop=window.pokemartDesktop,onFinished=desktop?.onCardArtExtensionFinished
+    if(!onFinished)return
+    const seen=new Set<number>()
+    const receive=(result:{id:string;title:string;status:'installed'|'failed';error?:string;sequence:number})=>{
+      if(seen.has(result.sequence))return
+      seen.add(result.sequence)
+      const message=result.status==='installed'?`${result.title} 高清资源下载完成，已可离线鉴赏。`:`${result.title} 下载失败：${result.error??'请稍后重试。'}`
+      pendingResourceNotices.current.push(message)
+      flushResourceNotices()
+    }
+    const stop=onFinished(receive)
+    desktop?.getCardArtExtensionEvents?.().then(events=>{
+      events.forEach(receive)
+      const sequence=Math.max(0,...events.map(event=>event.sequence))
+      if(sequence)void desktop.ackCardArtExtensionEvents?.(sequence)
+    }).catch(()=>{})
+    return stop
+  },[])
   const navigate = (next: Page|'settings', tab?:InventoryTab) => {
     if(next!=='settings'&&!pageUnlocked(state,next))return;
     if(nightFinished(state) && next!=='shop')return
@@ -179,7 +210,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
   const perform = (action: GameAction, success: string) => {
     const ok = commit(action, (hasReceipt,next) => {
       if(action.type==='ACCUSE_SELLER' && dialog?.type==='detail' && exposedSellerOffer(next)?.counterfeitPrice!==undefined)setDialog(null)
-      if(hasReceipt){setToast('');clearTimeout(toastTimer.current);}
+      if(hasReceipt)dismissToast()
       else if(success&&!['LIST_CARD','LIST_PRODUCT','UNLIST','REPRICE','BUY','COUNTER_OFFER','COUNTER_ACCEPT','CHAT_CUSTOMER','APPRAISE_CARD','NEXT_CARD','NEXT_CUSTOMER','DECLINE_CARD','DISMISS_CUSTOMER','ACCEPT_CONSIGNMENT','BUY_VISITOR_CARD'].includes(action.type))notify(success);
     });
     if(!ok)notify("操作未完成，请检查可用资金、库存与出售柜空间。");
@@ -366,7 +397,7 @@ function GameSession({active,exit,quit}:{active:ActiveGame;exit:()=>void;quit:()
       </div>
       <div ref={noticeStack} className="notice-stack" popover="manual">
         {showReceipt && receipt && <TransactionFeedback key={receipt.id} receipt={receipt} close={()=>dismissReceipt(receipt.id)}/>}
-        {toast && <AppNotice message={toast} close={()=>setToast("")}/>}
+        {toast && <AppNotice message={toast} close={dismissToast}/>}
       </div>
       {session ? (
         <PackReveal

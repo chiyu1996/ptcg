@@ -13,9 +13,13 @@
 .card-art-extensions-list small { color: var(--shop-muted-ink, #766b59); font-size: 11px; }
 .card-art-extensions-list button { display: inline-flex; align-items: center; gap: 5px; min-height: 33px; margin-left: auto; padding: 6px 11px; border: 1px solid #aa9d80; background: #fffdf0; color: #563c2b; white-space: nowrap; font-size: 12px; }
 .card-art-extensions-list button:hover:enabled { filter: brightness(.96); }
-.card-art-extension-progress { display: grid; grid-template-columns: minmax(80px,1fr) auto; align-items: center; gap: 8px; width: min(190px,42%); margin-left: auto; }
+.card-art-extension-progress { display: grid; grid-template-columns: minmax(72px,1fr) auto; align-items: center; gap: 8px; width: min(245px,50%); margin-left: auto; }
 .card-art-extension-progress>span { height: 7px; overflow: hidden; border: 1px solid #aa9d80; background: #e7ddc1; }
 .card-art-extension-progress i { display: block; height: 100%; background: var(--shop-accent, #b55e3d); transition: width .12s linear; }
+.card-art-extension-progress small { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-art-extension-progress[data-waiting=true] i { width: 35%!important; animation: card-art-progress-wait 1s ease-in-out infinite alternate; }
+@keyframes card-art-progress-wait { from { transform: translateX(-90%) } to { transform: translateX(270%) } }
 .card-art-extensions-status,.card-art-extensions-error { padding: 11px 13px; font-size: 12px; }
 .card-art-extensions-error { color: #8e3228; background: #ffe2d5; }
-@media(max-width:760px){.card-art-extensions>header{flex-wrap:wrap}.card-art-extensions>header small{margin-left:31px}.card-art-extension-progress{width:130px}}
+@media(max-width:760px){.card-art-extensions>header{flex-wrap:wrap}.card-art-extensions>header small{margin-left:31px}.card-art-extension-progress{width:170px}}
+@media(prefers-reduced-motion:reduce){.card-art-extension-progress[data-waiting=true] i { animation:none; width:100%!important; transform:none }}

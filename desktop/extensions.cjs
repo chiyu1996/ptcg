@@ -29,7 +29,16 @@ function highTcgdexUrl(input){
 function createExtensionManager({directory,dataDir,artIndexPath,fetchImpl=globalThis.fetch,assetOriginUrl=DEFAULT_ASSET_ORIGIN,concurrency=6,timeoutMs=30000,onChange=()=>{}}={}){
   if(typeof fetchImpl!=='function')throw Error('扩展包下载器不可用。');
   const remoteOrigin=assetOrigin(assetOriginUrl),packsDir=path.join(directory,'packs'),installedDir=path.join(directory,'installed'),tmpDir=path.join(directory,'tmp');
-  let catalog,catalogLoadedAt=0,loadingCatalog,installing=new Set();
+  let catalog,catalogLoadedAt=0,loadingCatalog,activeImages=0;
+  const installing=new Set(),waitingImages=[],activeDownloads=new Map();
+
+  function releaseImageSlot(){
+    const next=waitingImages.shift();if(next)next();else activeImages--;
+  }
+  async function withImageSlot(task){
+    if(activeImages>=concurrency)await new Promise(resolve=>waitingImages.push(resolve));else activeImages++;
+    try{return await task();}finally{releaseImageSlot();}
+  }
 
   function fetchUrl(source){
     const original=new URL(source);if(original.origin!==DEFAULT_ASSET_ORIGIN||original.protocol!=='https:')throw Error('扩展包只从 TCGdex 下载卡图。');
@@ -78,7 +87,7 @@ function createExtensionManager({directory,dataDir,artIndexPath,fetchImpl=global
       packs.push({id:pack.id,setId:pack.setId,title:pack.title,bytes:pack.bytes,installed:!!current&&(same||legacy),updateAvailable:!!current&&!same&&!legacy});
     }
     for(const pack of installed.values())if(!seen.has(pack.id))packs.push({id:pack.id,setId:pack.setId??pack.id,title:pack.title??pack.id,bytes:pack.bytes,installed:true,updateAvailable:false});
-    return {available:!!available,packs,...(error?{error}:{})};
+    return {available:!!available,packs,downloads:[...activeDownloads.values()],...(error?{error}:{})};
   }
 
   async function getState({refresh=false}={}){
@@ -87,7 +96,7 @@ function createExtensionManager({directory,dataDir,artIndexPath,fetchImpl=global
     catch(error){return summarize(catalog,installed,error.message||'无法读取扩展包目录。');}
   }
 
-  async function fetchImage(url,id){
+  async function fetchImageRequest(url,id){
     let lastError;
     for(let attempt=0;attempt<3;attempt++){
       let response;
@@ -103,6 +112,10 @@ function createExtensionManager({directory,dataDir,artIndexPath,fetchImpl=global
       const bytes=Buffer.concat(chunks,size);if(!isWebp(bytes))throw Error('TCGdex 的 '+id+' 卡图校验失败。');return bytes;
     }
     throw Error('无法连接 TCGdex 下载 '+id+' 高清卡图'+(lastError?.message?'：'+lastError.message:''));
+  }
+
+  async function fetchImage(url,id){
+    return withImageSlot(()=>fetchImageRequest(url,id));
   }
 
   async function download(pack,onProgress){
@@ -128,11 +141,13 @@ function createExtensionManager({directory,dataDir,artIndexPath,fetchImpl=global
   async function install(id,onProgress){
     if(!safeId.test(String(id)))throw Error('扩展包编号无效。');
     if(installing.has(id))throw Error('此扩展包正在下载。');installing.add(id);
+    let pack;
     try{
-      const available=await readCatalog(),pack=available.find(item=>item.id===id);if(!pack)throw Error('当前卡牌目录中找不到此 TCGdex 扩展包。');
+      const available=await readCatalog();pack=available.find(item=>item.id===id);if(!pack)throw Error('当前卡牌目录中找不到此 TCGdex 扩展包。');
       const installed=(await scanInstalled()).get(id);if(installed?.source===pack.source)return summarize(available,await scanInstalled());
-      await download(pack,onProgress);return summarize(available,await scanInstalled());
-    }finally{installing.delete(id);}
+      const initial={id,completed:0,total:pack.urls.length};activeDownloads.set(id,initial);onProgress?.(initial);
+      await download(pack,progress=>{activeDownloads.set(id,progress);onProgress?.(progress);});return summarize(available,await scanInstalled());
+    }finally{activeDownloads.delete(id);installing.delete(id);}
   }
 
   async function remove(id){

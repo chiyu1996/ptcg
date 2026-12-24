@@ -78,6 +78,13 @@ async function start() {
   window.once('ready-to-show',()=>{if(!testing)window.show();});
   const fromGame = event => window && event.sender === window.webContents &&
     event.senderFrame === window.webContents.mainFrame && isAppUrl(event.senderFrame.url);
+  let extensionEventSequence=0;
+  let extensionEvents=[];
+  function announceExtension(event,sender,payload){
+    const finished={...payload,sequence:++extensionEventSequence};
+    extensionEvents=[...extensionEvents.slice(-49),finished];
+    if(!sender.isDestroyed())sender.send('pokemart:card-art-extension-finished',finished);
+  }
   ipcMain.handle('pokemart:get-display', event => {
     if (!fromGame(event)) throw new Error('Invalid display request');
     return display.getDisplay();
@@ -90,9 +97,21 @@ async function start() {
     if(!fromGame(event))throw new Error('Invalid extension request');
     return extensions.getState();
   });
-  ipcMain.handle('pokemart:install-card-art-extension',(event,id)=>{
+  ipcMain.handle('pokemart:install-card-art-extension',async(event,id)=>{
     if(!fromGame(event))throw new Error('Invalid extension request');
-    return extensions.install(id,progress=>{if(!event.sender.isDestroyed())event.sender.send('pokemart:card-art-extension-progress',progress);});
+    const title=(await extensions.getState()).packs.find(pack=>pack.id===id)?.title??String(id);
+    try{
+      const result=await extensions.install(id,progress=>{if(!event.sender.isDestroyed())event.sender.send('pokemart:card-art-extension-progress',progress);});
+      announceExtension(event,event.sender,{id,title,status:'installed'});return result;
+    }catch(error){announceExtension(event,event.sender,{id,title,status:'failed',error:error.message});throw error;}
+  });
+  ipcMain.handle('pokemart:get-card-art-extension-events',event=>{
+    if(!fromGame(event))throw new Error('Invalid extension request');
+    return extensionEvents;
+  });
+  ipcMain.handle('pokemart:ack-card-art-extension-events',(event,sequence)=>{
+    if(!fromGame(event))throw new Error('Invalid extension request');
+    if(Number.isFinite(sequence))extensionEvents=extensionEvents.filter(item=>item.sequence>sequence);
   });
   ipcMain.handle('pokemart:remove-card-art-extension',(event,id)=>{
     if(!fromGame(event))throw new Error('Invalid extension request');
